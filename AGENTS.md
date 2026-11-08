@@ -15,3 +15,11 @@
 13. Enforce configurable permissions in BOTH Payload and custom operational endpoints. Adi's protected Super Admin recovery access must not be removable through ordinary role edits.
 14. Demo seed content is development/staging-only, visibly labeled DEMO, and must never be deployed or copied into Production by default.
 
+## Cross-account AI agent handover
+
+15. GitHub is the durable project source of truth; approved PRDs and Adi's latest explicit instructions govern scope.
+16. Every task must have a progress record: scope, status, files, checks/results, unresolved risks, next action and approval state. Maintain task status in `docs/tasks/TASK_MANIFEST.md` and the current handover in `docs/HANDOVER.md`.
+17. Before handover, save all important authorized changes through Git commits and push them to the authorized remote branch. Record branch, commit and PR; verify remote availability. If blocked, explicitly record what remains local and why. Never commit secrets or unrelated user changes.
+18. Never assume uncommitted changes, local files, installed tools, credentials or chat history are available in another account/environment. A local commit alone is not remotely available until pushed.
+19. New agents must read `START_HERE.md`, `AGENTS.md`, `docs/HANDOVER.md` and `docs/tasks/TASK_MANIFEST.md`, then relevant PRDs. Fetch and verify remote state before continuing; handover snapshots can become stale.
+20. Never store secrets, tokens, passwords or credentials in handover/progress documents. Reference environment variable names and secure configuration procedures only. Handover does not authorize a new task, merge or deployment.
