@@ -1,6 +1,11 @@
 # Task Manifest — AI Agent Execution Queue
 
-**All tasks status: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: Pending Final Review. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+
+F01 implementation and local test results have been reviewed by Adi and approved
+for final code review through `feature/f01-project-foundation` → `main`.
+Commit, push and Pull Request are authorized; merge, deployment and F02 are not.
+F01 is not accepted or DONE until Adi approves the Pull Request review.
 
 | ID | Phase | Deliverable | Primary PRD | Depends on |
 |---|---|---|---|---|

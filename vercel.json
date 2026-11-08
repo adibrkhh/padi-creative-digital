@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "feature/f01-project-foundation": false
+    }
+  }
+}
