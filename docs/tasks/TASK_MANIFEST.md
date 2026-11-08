@@ -1,6 +1,32 @@
 # Task Manifest — AI Agent Execution Queue
 
-**All tasks status: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+
+Adi accepted F01 on 2026-11-09 (Asia/Jakarta), based on implementation,
+successful F01 checks, GitHub Actions SUCCESS, and independent code review
+**APPROVE** of PR #1 at `97a90cc`. All executed F01 checks passed: clean install,
+lint, TypeScript, 11 unit/boundary tests, 9 development browser tests, dependency
+tree validation, production build without CMS credentials with the PostgreSQL
+tripwire active, 9 production smoke tests, and diff whitespace checks.
+Runtime CMS/PostgreSQL and Safari iPad remain unverified; acceptance does not
+claim those deferred checks passed. The dependency security audit remains
+non-clean under the documented F01-only exception.
+
+Before F02 activates database or CMS tooling, the following review requirements
+must be addressed and verified:
+- Fix `payload.config.ts` compatibility with Payload CLI: its environment reader
+  currently imports the React `server-only` marker, which fails under the CLI loader.
+- Tighten environment validation, including blank/whitespace secrets, application
+  origin constraints and database URL requirements, with positive and negative tests.
+- Re-evaluate dependency security findings and tooling support; the temporary
+  F01 exception does not automatically authorize F02/F04 exposure.
+- Verify actual Staging/Production isolation: separate PostgreSQL, media storage
+  and secrets, restricted staging access and DEMO-only seed safeguards. `APP_ENV`
+  validation alone does not establish isolation.
+
+PRD decisions and scope remain unchanged. Only this acceptance documentation
+update is authorized for commit/push to PR #1. Merge, deployment and starting
+F02 remain unauthorized; each subsequent task requires separate approval.
 
 | ID | Phase | Deliverable | Primary PRD | Depends on |
 |---|---|---|---|---|

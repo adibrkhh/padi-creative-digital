@@ -1,0 +1,27 @@
+import { expect, test } from '@playwright/test'
+
+test('frontend scaffold renders without CMS credentials and stays non-indexable', async ({ page }) => {
+  const response = await page.goto('/')
+  expect(response?.status()).toBe(200)
+  expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
+  await expect(page.getByRole('heading', { name: 'F01 — Project Foundation' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'F01 — Project Foundation' })).toHaveCSS('font-size', '30px')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('unimplemented CMS API refuses reads and writes without reflecting input', async ({ request }) => {
+  for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
+    const response = await request.fetch('/api/users', { method })
+    expect(response.status()).toBe(503)
+    expect(await response.json()).toEqual({ error: 'CMS_NOT_AVAILABLE' })
+    expect(response.headers()['cache-control']).toBe('no-store')
+  }
+})
+
+test('disabled admin returns 404 without bootstrapping Payload', async ({ request }) => {
+  for (const route of ['/admin', '/admin/login', '/admin/create-first-user']) {
+    const response = await request.get(route)
+    expect(response.status()).toBe(404)
+  }
+})

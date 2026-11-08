@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* Neutral scaffold, not the F03 brand tokens or theme system. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  background: white;
+  color: #171717;
+}
