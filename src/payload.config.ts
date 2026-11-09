@@ -3,13 +3,16 @@ import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig } from 'payload'
 import { Media } from './collections/Media'
-import { getPayloadEnvironment } from './lib/env/payload'
+import { getPayloadEnvironment, isOfficialMigrationMode } from './lib/env/payload'
 import { getObjectStorageEnvironment } from './lib/env/storage'
 import { createR2StoragePlugin } from './storage/r2'
 
 const directory = path.dirname(fileURLToPath(import.meta.url))
 const env = getPayloadEnvironment()
-const storageEnv = getObjectStorageEnvironment()
+const migrationMode = isOfficialMigrationMode()
+const plugins = migrationMode
+  ? []
+  : [createR2StoragePlugin(getObjectStorageEnvironment())]
 
 export default buildConfig({
   admin: {
@@ -18,7 +21,7 @@ export default buildConfig({
   },
   collections: [Media],
   globals: [],
-  plugins: [createR2StoragePlugin(storageEnv)],
+  plugins,
   secret: env.PAYLOAD_SECRET,
   serverURL: env.APP_URL,
   graphQL: { disable: true },

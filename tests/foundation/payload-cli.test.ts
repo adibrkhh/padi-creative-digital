@@ -1,15 +1,35 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { assertPayloadCliAccess } from '../../src/lib/env/payload'
+import { assertPayloadCliAccess, isOfficialMigrationMode } from '../../src/lib/env/payload'
+
+const validCmsEnvironment = {
+  APP_ENV: 'development',
+  APP_URL: 'http://localhost:3000',
+  DATABASE_URL: 'postgresql://test_user:test_password@localhost:5432/test_database',
+  PAYLOAD_SECRET: 'TEST_ONLY-aB3$kL7!mN9@pQ2#rS5%tV8&wX4*',
+}
+
+function loadPayloadConfig(environment: NodeJS.ProcessEnv, migrationCommand?: string) {
+  const source = [
+    migrationCommand ? `process.argv.push('${migrationCommand}')` : '',
+    "const { tsImport } = await import('tsx/esm/api')",
+    "const configModule = await tsImport('./src/payload.config.ts', import.meta.url)",
+    "const config = await configModule.default",
+    "process.stdout.write(JSON.stringify({ plugins: config.plugins?.length ?? 0 }))",
+  ].filter(Boolean).join(';')
+
+  return spawnSync(process.execPath, ['--input-type=module', '--eval', source], {
+    cwd: process.cwd(),
+    env: environment,
+    encoding: 'utf8',
+  })
+}
 
 it('loads Payload config through its CLI TypeScript loader without React server-only', () => {
   const env = {
     ...process.env,
-    APP_ENV: 'development',
-    APP_URL: 'http://localhost:3000',
-    DATABASE_URL: 'postgresql://test_user:test_password@localhost:5432/test_database',
-    PAYLOAD_SECRET: 'TEST_ONLY-aB3$kL7!mN9@pQ2#rS5%tV8&wX4*',
+    ...validCmsEnvironment,
     R2_ENVIRONMENT: 'development',
     R2_BUCKET: 'test-development',
     R2_ENDPOINT: 'https://testaccount.r2.cloudflarestorage.com',
@@ -49,6 +69,38 @@ it('keeps automatic schema push and database creation disabled', () => {
   expect(source).toMatch(/disableCreateDatabase:\s*true/)
 })
 
+it('loads migration config without R2 credentials only for the guarded migration process', () => {
+  const result = loadPayloadConfig({
+    ...process.env,
+    ...validCmsEnvironment,
+    F02_MIGRATION_MODE: '1',
+    R2_ENVIRONMENT: undefined,
+    R2_BUCKET: undefined,
+    R2_ENDPOINT: undefined,
+    R2_ACCESS_KEY_ID: undefined,
+    R2_SECRET_ACCESS_KEY: undefined,
+  }, 'migrate:status')
+
+  expect(result.status, result.stderr).toBe(0)
+  expect(JSON.parse(result.stdout)).toEqual({ plugins: 0 })
+})
+
+it('still requires valid R2 configuration during normal runtime', () => {
+  const result = loadPayloadConfig({
+    ...process.env,
+    ...validCmsEnvironment,
+    F02_MIGRATION_MODE: '1',
+    R2_ENVIRONMENT: undefined,
+    R2_BUCKET: undefined,
+    R2_ENDPOINT: undefined,
+    R2_ACCESS_KEY_ID: undefined,
+    R2_SECRET_ACCESS_KEY: undefined,
+  })
+
+  expect(result.status).not.toBe(0)
+  expect(result.stderr).toContain('Konfigurasi object storage belum valid')
+})
+
 it('refuses direct migration CLI commands that bypass the guarded scripts', () => {
   expect(() => assertPayloadCliAccess(['node', 'payload', 'migrate'], {}))
     .toThrow('use an approved db:migrate script')
@@ -60,4 +112,10 @@ it('refuses direct migration CLI commands that bypass the guarded scripts', () =
     .toThrow('use an approved db:migrate script')
   expect(() => assertPayloadCliAccess(['node', 'payload', 'generate:types'], {}))
     .not.toThrow()
+})
+
+it('recognizes migration mode only when the marker and migration command are both present', () => {
+  expect(isOfficialMigrationMode(['node', 'payload', 'migrate:status'], { F02_MIGRATION_MODE: '1' })).toBe(true)
+  expect(isOfficialMigrationMode(['node', 'payload', 'migrate:status'], {})).toBe(false)
+  expect(isOfficialMigrationMode(['node', 'payload', 'generate:types'], { F02_MIGRATION_MODE: '1' })).toBe(false)
 })
