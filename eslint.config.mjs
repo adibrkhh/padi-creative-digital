@@ -7,6 +7,12 @@ export default defineConfig([
   ...nextTypescript,
   globalIgnores(['.next/**', 'next-env.d.ts', 'work/**', 'test-results/**', 'playwright-report/**']),
   {
+    files: ['src/migrations/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^(payload|req)$' }],
+    },
+  },
+  {
     files: ['src/app/(frontend)/**/*.{ts,tsx}', 'src/content/contracts/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {

@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest'
+import { Media, validateStorageKey } from '../../src/collections/Media'
+
+describe('minimal Media collection', () => {
+  it('uses Payload upload metadata instead of duplicating generated fields', () => {
+    expect(Media.slug).toBe('media')
+    expect(Media.timestamps).toBe(true)
+    expect(Media.upload).toMatchObject({
+      bulkUpload: false,
+      disableLocalStorage: true,
+      filesRequiredOnCreate: true,
+      mimeTypes: ['image/*', 'video/*'],
+      pasteURL: false,
+    })
+
+    const declaredNames = Media.fields.map((field) => 'name' in field ? field.name : undefined)
+    expect(declaredNames).toEqual(['alt', 'visibility', 'storageKey'])
+    expect(declaredNames).not.toEqual(expect.arrayContaining([
+      'id', 'filename', 'mimeType', 'filesize', 'width', 'height', 'createdAt', 'updatedAt',
+    ]))
+  })
+
+  it('classifies media without making either class publicly readable', async () => {
+    const visibility = Media.fields.find((field) => 'name' in field && field.name === 'visibility')
+    expect(visibility).toMatchObject({
+      type: 'select',
+      defaultValue: 'private',
+      options: ['private', 'public'],
+      required: true,
+    })
+    expect(await Media.access?.read?.({} as never)).toBe(false)
+  })
+
+  it('requires explicit Indonesian and English alt text fields', () => {
+    const alt = Media.fields.find((field) => 'name' in field && field.name === 'alt')
+    expect(alt).toMatchObject({
+      type: 'group',
+      fields: [
+        { name: 'indonesia', type: 'text', required: true, maxLength: 300 },
+        { name: 'english', type: 'text', required: true, maxLength: 300 },
+      ],
+    })
+  })
+
+  it('denies every collection operation until F04 authorization is implemented', async () => {
+    for (const operation of ['create', 'read', 'update', 'delete'] as const) {
+      expect(await Media.access?.[operation]?.({} as never)).toBe(false)
+    }
+  })
+
+  it.each([
+    'media/hero/photo.webp',
+    'projects/demo/video-01.mp4',
+    'one-file.png',
+  ])('accepts a normalized provider-neutral storage key: %s', (key) => {
+    expect(validateStorageKey(key)).toBe(true)
+  })
+
+  it.each([
+    '/absolute/file.png',
+    '../private/file.png',
+    'media/../private/file.png',
+    'media\\windows\\file.png',
+    ' https://bucket.example.test/file.png ',
+    'media/control\u0000file.png',
+  ])('rejects unsafe storage keys: %s', (key) => {
+    expect(validateStorageKey(key)).toBeTypeOf('string')
+  })
+})
