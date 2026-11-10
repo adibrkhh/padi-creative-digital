@@ -1,6 +1,15 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IN PROGRESS on its independent branch. F03: IMPLEMENTED LOCALLY, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+
+F03 was implemented on `feature/f03-ui-foundation` from merged `main`, without
+including or modifying F02. It provides Japanese Editorial Light tokens,
+Light/Dark/Auto themes, `/id` and `/en` routing, preference-aware root redirect,
+responsive global navigation, locale/theme controls, focus and reduced-motion
+foundations. Automated checks and responsive visual review passed locally; the
+work remains uncommitted and requires Adi's review before commit or push. The
+official logo asset and final licensed typography remain pending, so the header
+uses a text wordmark and system font stack without reconstructing the logo.
 
 Adi accepted F01 on 2026-11-09 (Asia/Jakarta), based on implementation,
 successful F01 checks, GitHub Actions SUCCESS, and independent code review
