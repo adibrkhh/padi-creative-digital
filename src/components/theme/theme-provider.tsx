@@ -67,5 +67,3 @@ export function useTheme() {
   if (!value) throw new Error('useTheme must be used within ThemeProvider')
   return value
 }
-
-export const themeBootScript = `(()=>{try{const k='${storageKey}';const s=localStorage.getItem(k);const p=s==='light'||s==='dark'||s==='auto'?s:'auto';const d=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;document.documentElement.dataset.themePreference=p;document.documentElement.dataset.theme=d}catch{document.documentElement.dataset.themePreference='auto';document.documentElement.dataset.theme='light'}})()`

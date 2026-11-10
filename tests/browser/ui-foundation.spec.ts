@@ -70,3 +70,28 @@ test('reduced motion removes meaningful transition duration', async ({ page }) =
   const duration = await page.locator('body').evaluate((element) => getComputedStyle(element).transitionDuration)
   expect(Number.parseFloat(duration)).toBeLessThanOrEqual(0.00001)
 })
+
+test('theme boot remains warning-free across locale navigation', async ({ page }) => {
+  const issues: string[] = []
+  page.on('console', (message) => {
+    const failedResource = message.text().startsWith('Failed to load resource:')
+    if (message.type() === 'warning' || (message.type() === 'error' && !failedResource)) {
+      issues.push(message.text())
+    }
+  })
+  page.on('response', (response) => {
+    if (response.status() >= 400 && new URL(response.url()).pathname !== '/favicon.ico') {
+      issues.push(`${response.status()} ${response.url()}`)
+    }
+  })
+  page.on('pageerror', (error) => issues.push(error.message))
+  await page.addInitScript(() => localStorage.setItem('padi-theme', 'dark'))
+  await page.goto('/id')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await openMobileMenuIfNeeded(page)
+  await page.getByRole('link', { name: 'en', exact: true }).first().click()
+  await expect(page).toHaveURL(/\/en$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(issues).toEqual([])
+})

@@ -25,7 +25,9 @@ export function Header({ locale }: { locale: Locale }) {
         </Link>
 
         <nav className="desktop-navigation" aria-label={copy.navigation}>
-          <ul>{navigation.map(([label, href]) => <li key={label}><Link href={href}>{label}</Link></li>)}</ul>
+          <ul>{navigation.map(([label, href]) => (
+            <li key={label}><Link href={href} prefetch={href.includes('#') ? undefined : false}>{label}</Link></li>
+          ))}</ul>
         </nav>
 
         <div className="header-controls">
@@ -38,7 +40,7 @@ export function Header({ locale }: { locale: Locale }) {
           <div className="mobile-panel">
             <nav className="mobile-navigation" aria-label={copy.navigation}>
               <ul>{navigation.map(([label, href], index) => (
-                <li key={label}><Link href={href}><span>{label}</span><span aria-hidden="true">0{index + 1}</span></Link></li>
+                <li key={label}><Link href={href} prefetch={href.includes('#') ? undefined : false}><span>{label}</span><span aria-hidden="true">0{index + 1}</span></Link></li>
               ))}</ul>
             </nav>
             <div className="mobile-controls">

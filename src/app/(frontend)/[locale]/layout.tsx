@@ -3,7 +3,7 @@ import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { Header } from '@/components/site/header'
-import { ThemeProvider, themeBootScript } from '@/components/theme/theme-provider'
+import { ThemeProvider } from '@/components/theme/theme-provider'
 import { interfaceCopy } from '@/lib/i18n/content'
 import { isLocale, locales } from '@/lib/i18n/locales'
 import '../globals.css'
@@ -25,7 +25,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 
   return (
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth">
-      <head><Script id="padi-theme-boot" strategy="beforeInteractive">{themeBootScript}</Script></head>
+      <head><Script src="/theme-init.js" strategy="beforeInteractive" /></head>
       <body>
         <ThemeProvider>
           <a className="skip-link" href="#main-content">{copy.skip}</a>
