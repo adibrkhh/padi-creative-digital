@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 async function openMobileMenuIfNeeded(page: import('@playwright/test').Page) {
-  if ((page.viewportSize()?.width ?? 0) < 1024) await page.getByText('Menu', { exact: true }).click()
+  if ((page.viewportSize()?.width ?? 0) < 1152) await page.getByText('Menu', { exact: true }).click()
 }
 
 test('root honors a saved locale cookie and explicit locales have correct document language', async ({ context, page }) => {
@@ -80,8 +80,34 @@ test('desktop header exposes semantic navigation and accessible controls', async
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeAttached()
 })
 
+test('desktop header keeps navigation near the brand and aligns both control groups', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/en')
+
+  const brand = page.getByRole('link', { name: 'PAdi Creative Digital — Home' })
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' }).first()
+  const locale = page.getByRole('group', { name: 'Choose language' }).first()
+  const theme = page.getByRole('group', { name: 'Choose theme' }).first()
+  const [brandBox, navigationBox, localeBox, themeBox] = await Promise.all([
+    brand.boundingBox(),
+    navigation.boundingBox(),
+    locale.boundingBox(),
+    theme.boundingBox(),
+  ])
+
+  expect(brandBox).not.toBeNull()
+  expect(navigationBox).not.toBeNull()
+  expect(localeBox).not.toBeNull()
+  expect(themeBox).not.toBeNull()
+  expect(navigationBox!.x - (brandBox!.x + brandBox!.width)).toBeGreaterThanOrEqual(32)
+  expect(navigationBox!.x - (brandBox!.x + brandBox!.width)).toBeLessThanOrEqual(72)
+  expect(Math.abs(localeBox!.height - themeBox!.height)).toBeLessThanOrEqual(1)
+  expect(themeBox!.x + themeBox!.width).toBeLessThanOrEqual(1440)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
 test('mobile and tablet navigation opens without horizontal overflow', async ({ page }) => {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1024, height: 768 }]) {
     await page.setViewportSize(viewport)
     await page.goto('/id')
     await page.getByText('Menu', { exact: true }).click()

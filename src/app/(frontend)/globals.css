@@ -197,6 +197,7 @@ summary {
 
 .control-group {
   display: inline-flex;
+  min-height: 3.25rem;
   align-items: center;
   gap: 0.15rem;
   padding: 0.18rem;
@@ -205,7 +206,10 @@ summary {
 }
 
 .control-option {
+  display: inline-grid;
   min-width: 2.15rem;
+  min-height: 2.75rem;
+  place-items: center;
   border: 0;
   border-radius: 999px;
   padding: 0.38rem 0.6rem;
@@ -312,11 +316,25 @@ summary {
   margin-top: 2.5rem;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 72rem) {
+  .header-row {
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .brand-wordmark {
+    flex: 0 0 auto;
+  }
+
   .desktop-navigation,
   .header-controls {
     display: flex;
     align-items: center;
+  }
+
+  .desktop-navigation {
+    min-width: 0;
+    margin-left: clamp(2rem, 4vw, 4.5rem);
   }
 
   .desktop-navigation ul {
@@ -333,7 +351,10 @@ summary {
   }
 
   .header-controls {
+    flex: 0 0 auto;
     gap: 0.75rem;
+    margin-left: auto;
+    padding-left: clamp(1.5rem, 3vw, 3rem);
   }
 
   .mobile-menu {
