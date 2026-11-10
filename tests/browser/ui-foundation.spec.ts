@@ -43,6 +43,32 @@ test('theme supports light, dark and system-aware auto with persistence', async 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
 
+test('theme switch is an accessible icon control with comfortable touch targets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/id')
+  await openMobileMenuIfNeeded(page)
+  const group = page.getByRole('group', { name: 'Pilih tema' }).first()
+  const buttons = group.getByRole('button')
+  await expect(buttons).toHaveCount(3)
+  await expect(buttons.nth(0)).toHaveAccessibleName('Terang')
+  await expect(buttons.nth(1)).toHaveAccessibleName('Auto')
+  await expect(buttons.nth(2)).toHaveAccessibleName('Gelap')
+
+  for (const button of await buttons.all()) {
+    const box = await button.boundingBox()
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+
+  await buttons.nth(1).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(buttons.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.keyboard.press('End')
+  await expect(buttons.nth(2)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
 test('desktop header exposes semantic navigation and accessible controls', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/en')

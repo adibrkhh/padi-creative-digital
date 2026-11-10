@@ -227,6 +227,46 @@ summary {
   color: var(--paper);
 }
 
+.theme-control {
+  gap: 0.125rem;
+  padding: 0.1875rem;
+}
+
+.theme-option {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.theme-option:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+
+.theme-option[aria-pressed='true'] {
+  background: var(--ink);
+  box-shadow: inset 0 -0.125rem 0 var(--enso);
+  color: var(--paper);
+}
+
+.theme-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
 .mobile-menu {
   position: relative;
 }
