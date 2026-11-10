@@ -43,7 +43,7 @@ test('theme supports light, dark and system-aware auto with persistence', async 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
 
-test('theme switch is an accessible icon control with comfortable touch targets', async ({ page }) => {
+test('theme switch is an accessible compact icon control', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/id')
   await openMobileMenuIfNeeded(page)
@@ -56,8 +56,8 @@ test('theme switch is an accessible icon control with comfortable touch targets'
 
   for (const button of await buttons.all()) {
     const box = await button.boundingBox()
-    expect(box?.width).toBeGreaterThanOrEqual(44)
-    expect(box?.height).toBeGreaterThanOrEqual(44)
+    expect(box?.width).toBeGreaterThanOrEqual(30)
+    expect(box?.height).toBeGreaterThanOrEqual(30)
   }
 
   await buttons.nth(1).focus()
@@ -80,7 +80,7 @@ test('desktop header exposes semantic navigation and accessible controls', async
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeAttached()
 })
 
-test('desktop header keeps navigation near the brand and aligns both control groups', async ({ page }) => {
+test('desktop header groups navigation and compact controls on the right', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/en')
 
@@ -99,9 +99,11 @@ test('desktop header keeps navigation near the brand and aligns both control gro
   expect(navigationBox).not.toBeNull()
   expect(localeBox).not.toBeNull()
   expect(themeBox).not.toBeNull()
-  expect(navigationBox!.x - (brandBox!.x + brandBox!.width)).toBeGreaterThanOrEqual(32)
-  expect(navigationBox!.x - (brandBox!.x + brandBox!.width)).toBeLessThanOrEqual(72)
+  expect(navigationBox!.x - (brandBox!.x + brandBox!.width)).toBeGreaterThanOrEqual(240)
+  expect(navigationBox!.x).toBeGreaterThan(1440 * 0.4)
   expect(Math.abs(localeBox!.height - themeBox!.height)).toBeLessThanOrEqual(1)
+  expect(localeBox!.height).toBeLessThanOrEqual(38)
+  expect(themeBox!.width).toBeLessThanOrEqual(100)
   expect(themeBox!.x + themeBox!.width).toBeLessThanOrEqual(1440)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
