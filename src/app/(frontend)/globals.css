@@ -347,8 +347,6 @@ summary {
 }
 
 .expertise-services {
-  display: grid;
-  gap: 0.6rem;
   margin: 0 0 1.75rem;
   padding: 0;
   color: var(--ink-soft);
@@ -356,7 +354,12 @@ summary {
   list-style: none;
 }
 
+/* Items flow down each column (newspaper columns), so a wrapped service
+   never stretches its neighbour or leaves a gap; each Enso rule matches its
+   own text. */
 .expertise-services li {
+  break-inside: avoid;
+  margin-bottom: 0.6rem;
   padding-left: 1rem;
   border-left: 1px solid var(--enso);
   line-height: 1.4;
@@ -374,7 +377,7 @@ summary {
   }
 
   .expertise-services {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    columns: 2;
     column-gap: 2rem;
   }
 }

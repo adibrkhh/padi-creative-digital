@@ -31,6 +31,18 @@ are approved, so none are shown (no invented copy).
 - Each panel lists five services and a "Lihat harga / View pricing" link to
   `/{locale}/pricing#{pillar key}`.
 
+## Service list layout fix (Adi's review, 2026-11-24)
+
+Adi noticed the Enso rule beside "Desain Media Sosial" extended below its text.
+Cause: the two-column grid stretched each item to its row's tallest neighbour
+("Materi Kreatif Pemasaran & Kampanye" wraps to two lines at ~1150–1300px).
+The list now uses CSS multi-column flow (`columns: 2`, items `break-inside: avoid`):
+items run down each column with uniform spacing and no row-alignment gaps, and
+each rule matches its own text. Reading order is unchanged (PRD 05 order, down
+the first column then the second). A browser test now requires every item's
+height to equal its rendered line count × line height (±1px); it failed on the
+previous CSS ("Desain Media Sosial: 23.3px off its 1-line text").
+
 ## Hydration and tests
 
 CI run 45428280091 failed once on the tablet project: the test clicked the first
@@ -48,8 +60,8 @@ Node 24.22.1 / npm 11.9.0, Chromium, 2026-11-24:
 - ESLint and TypeScript: passed.
 - Vitest: 25 tests passed (3 new: exact four pillars and twenty English services,
   Indonesian key parity, unique keys).
-- Development browser suite: 69 passed (12 new across desktop, tablet, mobile).
-- Production build and production browser suite: 69 passed.
+- Development browser suite: 72 passed (15 new across desktop, tablet, mobile).
+- Production build and production browser suite: 72 passed.
 - `npm ls --all` and `git diff --check`: passed.
 
 New browser tests: initial closed state, single-open behavior, panel contents,

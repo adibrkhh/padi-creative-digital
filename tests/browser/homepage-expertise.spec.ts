@@ -75,3 +75,24 @@ test('header Expertise link lands on the Expertise section', async ({ page }) =>
   await expect(page).toHaveURL(/\/id#expertise$/)
   await expect(expertise(page).getByRole('heading', { level: 2, name: 'Keahlian Kami' })).toBeInViewport()
 })
+
+test('Expertise service rules are exactly as tall as their own text', async ({ page }) => {
+  await openHomepage(page, 'id')
+  const triggers = expertise(page).getByRole('button')
+  for (let index = 0; index < 4; index += 1) {
+    await triggers.nth(index).click()
+    await expect(triggers.nth(index)).toHaveAttribute('aria-expanded', 'true')
+    const mismatches = await expertise(page).locator('.expertise-panel:not([hidden]) .expertise-services li').evaluateAll((items) =>
+      items.flatMap((item) => {
+        // Expected height = rendered text lines × line height. A stretched grid
+        // item (neighbour wraps to more lines) is taller than that.
+        const range = document.createRange()
+        range.selectNodeContents(item)
+        const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+        const expected = lines * Number.parseFloat(getComputedStyle(item).lineHeight)
+        const difference = item.getBoundingClientRect().height - expected
+        return Math.abs(difference) > 1 ? [`${item.textContent}: ${difference.toFixed(1)}px off its ${lines}-line text`] : []
+      }))
+    expect(mismatches).toEqual([])
+  }
+})
