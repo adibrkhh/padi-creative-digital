@@ -25,12 +25,12 @@ describe('static homepage adapter — How We Work (PRD 08)', () => {
     ])
   })
 
-  it('keeps the Indonesian step titles exactly as approved by Adi (2026-11-24)', async () => {
+  it('keeps the Indonesian step titles exactly as revised at the request of Adi (2026-11-24)', async () => {
     const section = await staticHomepageContent.getProcessSection('id')
     expect(section.steps.map((step) => step.title)).toEqual([
-      'Eksplorasi',
+      'Pengenalan Bisnis',
       'Audit & Strategi',
-      'Kreasi & Eksekusi',
+      'Pengerjaan Proyek',
       'Evaluasi & Penyempurnaan',
       'Serah Terima & Pengembangan',
     ])

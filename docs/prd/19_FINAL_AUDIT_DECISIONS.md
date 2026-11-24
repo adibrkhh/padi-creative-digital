@@ -17,7 +17,7 @@ This file records final decisions agreed after the first 24-document handover pa
 | Homepage build order (2026-11-24) | UI first, CMS later | Typed content contracts + static adapter (approved copy or labeled DEMO/PENDING dev data); Payload adapter swapped in after F02/F04; CMS-dependent sections not DONE until connected |
 | Missing copy (2026-11-24) | Agent completes faithfully | Translations/labels must not deviate from PRD meaning; recorded in the section PRD for Adi's review |
 | DEMO files in Production (2026-11-24) | Allowed to remain unreferenced | DEMO content is never rendered in Production builds; the placeholder SVGs may stay in `public/` |
-| Indonesian copy (2026-11-24) | Agent reviews and corrects ID directly | Most users are Indonesian: ID copy must read naturally (common industry terms such as brand, landing page, company profile allowed); English stays exactly as the PRDs; PRD-fixed ID copy (headline, Hero CTAs) unchanged; revisions recorded in the section PRD |
+| Indonesian copy (2026-11-24) | Agent reviews and corrects ID directly, reading as a prospective client | Most users are Indonesian: ID copy must be easy to understand and use wording common on professional Indonesian websites; read it as a prospective client (common industry terms such as brand, landing page, company profile allowed); English stays exactly as the PRDs; PRD-fixed ID copy (headline, Hero CTAs) unchanged; revisions recorded in the section PRD |
 | Agent workflow | AI-agent-first | GitHub canonical repo, AI agent (Codex or Claude) implements, Codespaces as fallback, Adi reviews locally or via Vercel Preview |
 
 ## Remaining open items — not blockers to foundation coding

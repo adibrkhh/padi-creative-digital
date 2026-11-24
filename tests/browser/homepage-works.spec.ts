@@ -15,8 +15,8 @@ const isMuted = (video: Locator) => video.evaluate((element: HTMLVideoElement) =
 test('Selected Works shows six cards with always-visible title and category', async ({ page }) => {
   await openHomepage(page, 'id')
   const section = works(page)
-  await expect(section.getByRole('heading', { level: 2, name: 'Karya Pilihan' })).toBeVisible()
-  const viewAll = section.getByRole('link', { name: 'Lihat semua karya' })
+  await expect(section.getByRole('heading', { level: 2, name: 'Proyek Pilihan' })).toBeVisible()
+  const viewAll = section.getByRole('link', { name: 'Lihat semua proyek' })
   await expect(viewAll.last()).toBeVisible()
   // Mobile shows only the closing CTA; tablet and desktop also show the header link.
   await expect(viewAll.filter({ visible: true })).toHaveCount((page.viewportSize()?.width ?? 0) < 768 ? 1 : 2)

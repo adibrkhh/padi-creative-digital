@@ -22,6 +22,14 @@ Status: implemented on `feature/h04-studio`; awaiting Adi's review. PRD:
   development/staging show a dashed PENDING slot labeled "Foto asli Adi &
   Poetrie — PENDING"; Production renders no portrait.
 
+## Indonesian copy revision (Adi, 2026-11-24)
+
+At Adi's request all Indonesian copy was reviewed again from a prospective client's
+perspective, using wording common on professional Indonesian websites (e.g. header
+"Portofolio", "Tentang Kami", "Hubungi Kami"; "Pembuatan Website"; "Iklan Meta
+(Facebook & Instagram)"). English unchanged. Revisions recorded in PRDs 02–06 and 08;
+rule in PRD 19. Hero headline and CTAs remain as fixed by PRD 03.
+
 ## Layout
 
 - Desktop: portrait left, story and people right.

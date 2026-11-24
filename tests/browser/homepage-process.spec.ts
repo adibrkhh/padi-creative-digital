@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 const sections = {
-  id: { heading: 'Cara Kami Bekerja', first: 'Eksplorasi', last: 'Serah Terima & Pengembangan' },
+  id: { heading: 'Cara Kami Bekerja', first: 'Pengenalan Bisnis', last: 'Serah Terima & Pengembangan' },
   en: { heading: 'How We Work', first: 'Discover', last: 'Deliver & Grow' },
 } as const
 

@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test'
 test('Studio introduces both founders with roles (id)', async ({ page }) => {
   await page.goto('/id')
   const section = page.locator('section#studio')
-  await expect(section.getByRole('heading', { level: 2, name: 'Tentang Studio' })).toBeVisible()
+  await expect(section.getByRole('heading', { level: 2, name: 'Kenali Studio Kami' })).toBeVisible()
   await expect(section.getByRole('heading', { level: 3, name: 'Adi Barokah' })).toBeVisible()
   await expect(section.getByRole('heading', { level: 3, name: 'Poetrie' })).toBeVisible()
-  await expect(section.getByText('Pendiri & Digital Strategist')).toBeVisible()
+  await expect(section.getByText('Founder & Digital Strategist')).toBeVisible()
   await expect(section.getByText('Mitra Kreatif')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

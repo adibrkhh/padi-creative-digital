@@ -11,7 +11,7 @@ const heroCopy: Record<ContentLocale, Omit<HeroSectionContent, 'media'>> = {
   id: {
     kicker: 'Studio Kreatif Digital',
     heading: 'Ide kreatif. Dampak nyata.',
-    descriptor: 'Kami studio kreatif independen yang memadukan strategi, desain, dan teknologi untuk membantu brand Anda tumbuh di ranah digital.',
+    descriptor: 'Kami adalah studio kreatif independen yang memadukan strategi, desain, dan teknologi untuk membantu bisnis Anda berkembang secara digital.',
     primaryCta: { label: 'Jelajahi Karya', path: '/work' },
     secondaryCta: { label: 'Diskusikan Proyek', path: '/contact' },
     galleryLabel: 'Galeri pilihan',
@@ -50,18 +50,18 @@ const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
   id: {
     kicker: 'Keahlian',
     heading: 'Layanan Kami',
-    pricingLinkLabel: 'Lihat harga',
+    pricingLinkLabel: 'Lihat harga layanan',
     pillars: [
       {
         key: 'digital-marketing-growth',
         title: 'Pemasaran Digital & Pertumbuhan Bisnis',
         summary: 'Strategi, iklan berbayar, dan analisis data untuk menjangkau audiens yang tepat serta mengukur hasilnya.',
         services: [
-          { key: 'meta-ads-management', title: 'Pengelolaan Meta Ads' },
-          { key: 'google-ads-management', title: 'Pengelolaan Google Ads' },
+          { key: 'meta-ads-management', title: 'Pengelolaan Iklan Meta (Facebook & Instagram)' },
+          { key: 'google-ads-management', title: 'Pengelolaan Iklan Google' },
           { key: 'digital-marketing-strategy', title: 'Strategi Pemasaran Digital' },
-          { key: 'campaign-audit-optimization', title: 'Audit & Optimasi Kampanye' },
-          { key: 'performance-analytics-reporting', title: 'Analisis & Laporan Kinerja' },
+          { key: 'campaign-audit-optimization', title: 'Audit & Optimasi Kampanye Iklan' },
+          { key: 'performance-analytics-reporting', title: 'Analisis Data & Laporan Kinerja' },
         ],
       },
       {
@@ -70,7 +70,7 @@ const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
         summary: 'Identitas visual dan materi kreatif yang membuat brand Anda konsisten dan mudah dikenali.',
         services: [
           { key: 'graphic-design', title: 'Desain Grafis' },
-          { key: 'brand-identity-visual-direction', title: 'Identitas Brand & Arah Visual' },
+          { key: 'brand-identity-visual-direction', title: 'Identitas Brand & Konsep Visual' },
           { key: 'social-media-design', title: 'Desain Konten Media Sosial' },
           { key: 'marketing-campaign-creative', title: 'Materi Promosi & Kampanye' },
           { key: 'presentation-company-profile-design', title: 'Desain Presentasi & Company Profile' },
@@ -78,14 +78,14 @@ const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
       },
       {
         key: 'website-development',
-        title: 'Pengembangan Website',
-        summary: 'Website dan landing page yang tertata rapi, mulai dari company profile hingga aplikasi web khusus.',
+        title: 'Pembuatan Website',
+        summary: 'Pembuatan website dan landing page yang rapi dan profesional, mulai dari company profile hingga aplikasi web sesuai kebutuhan.',
         services: [
           { key: 'company-profile-website', title: 'Website Company Profile' },
           { key: 'landing-page-development', title: 'Pembuatan Landing Page' },
-          { key: 'wordpress-development', title: 'Website WordPress' },
+          { key: 'wordpress-development', title: 'Pembuatan Website WordPress' },
           { key: 'website-redesign-optimization', title: 'Desain Ulang & Optimasi Website' },
-          { key: 'custom-website-web-application', title: 'Website & Aplikasi Web Khusus' },
+          { key: 'custom-website-web-application', title: 'Website & Aplikasi Web Sesuai Kebutuhan' },
         ],
       },
       {
@@ -95,8 +95,8 @@ const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
         services: [
           { key: 'social-media-management', title: 'Pengelolaan Media Sosial' },
           { key: 'content-strategy-planning', title: 'Strategi & Perencanaan Konten' },
-          { key: 'content-calendar', title: 'Kalender Konten' },
-          { key: 'short-form-video-editing', title: 'Editing Video Pendek' },
+          { key: 'content-calendar', title: 'Penyusunan Kalender Konten' },
+          { key: 'short-form-video-editing', title: 'Editing Video Pendek untuk Media Sosial' },
           { key: 'content-production-copywriting', title: 'Produksi Konten & Copywriting' },
         ],
       },
@@ -163,12 +163,12 @@ const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
 // translation approved by Adi on 2026-11-24 and recorded in PRD 08.
 const processSection: Record<ContentLocale, ProcessSectionContent> = {
   id: {
-    kicker: 'Proses',
+    kicker: 'Alur Kerja',
     heading: 'Cara Kami Bekerja',
     steps: [
-      { key: 'discover', title: 'Eksplorasi', description: 'Kami memahami bisnis Anda, pihak-pihak yang terlibat, tujuan, serta batasannya.' },
-      { key: 'audit-strategy', title: 'Audit & Strategi', description: 'Kami menganalisis peluang yang ada, lalu menyusun strategi dan pendekatan kerjanya.' },
-      { key: 'create-execute', title: 'Kreasi & Eksekusi', description: 'Kami merancang, membangun, dan menjalankan rencana yang telah Anda setujui.' },
+      { key: 'discover', title: 'Pengenalan Bisnis', description: 'Kami mempelajari bisnis Anda, pihak-pihak yang terlibat, tujuan, serta batasannya.' },
+      { key: 'audit-strategy', title: 'Audit & Strategi', description: 'Kami menganalisis peluang yang ada, lalu menyusun strategi dan rencana kerja yang tepat.' },
+      { key: 'create-execute', title: 'Pengerjaan Proyek', description: 'Kami merancang, membangun, dan menjalankan rencana yang telah Anda setujui.' },
       { key: 'review-refine', title: 'Evaluasi & Penyempurnaan', description: 'Kami mengevaluasi hasilnya dan terus melakukan perbaikan.' },
       { key: 'deliver-grow', title: 'Serah Terima & Pengembangan', description: 'Kami menyerahkan hasil kerja, memastikan semuanya terawat, dan mencari peluang pengembangan berikutnya.' },
     ],
@@ -188,7 +188,7 @@ const processSection: Record<ContentLocale, ProcessSectionContent> = {
 
 // PRD 04 — Selected Works. Section copy added 2026-11-24 (pending Adi's review).
 const selectedWorksCopy: Record<ContentLocale, Omit<SelectedWorksContent, 'projects'>> = {
-  id: { kicker: 'Karya', heading: 'Karya Pilihan', viewAllLabel: 'Lihat semua karya', viewAllPath: '/work', viewProjectLabel: 'Lihat proyek', soundLabel: 'Suara video {title}' },
+  id: { kicker: 'Portofolio', heading: 'Proyek Pilihan', viewAllLabel: 'Lihat semua proyek', viewAllPath: '/work', viewProjectLabel: 'Lihat detail proyek', soundLabel: 'Suara video {title}' },
   en: { kicker: 'Work', heading: 'Selected Works', viewAllLabel: 'View all work', viewAllPath: '/work', viewProjectLabel: 'View project', soundLabel: 'Video sound: {title}' },
 }
 
@@ -219,15 +219,15 @@ function demoProjects(locale: ContentLocale): ProjectCard[] {
 // is presented as Creative Partner only — never as a trained designer.
 const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> = {
   id: {
-    kicker: 'Studio',
-    heading: 'Tentang Studio',
+    kicker: 'Tentang Kami',
+    heading: 'Kenali Studio Kami',
     paragraphs: [
-      'PAdi Creative Digital adalah studio kreatif digital independen. Namanya berasal dari Poetrie dan Adi, dua orang di balik studio ini, tetapi maknanya lebih luas dari sekadar inisial.',
-      'Kami bekerja sebagai studio yang didukung langsung oleh para pendirinya: satu tim yang memadukan strategi, desain, dan teknologi.',
+      'PAdi Creative Digital adalah studio kreatif digital independen. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
+      'Sebagai studio yang dijalankan langsung oleh para pendirinya, kami memadukan strategi, desain, dan teknologi dalam satu tim.',
     ],
     people: [
-      { key: 'adi', name: 'Adi Barokah', role: 'Pendiri & Digital Strategist', description: 'Strategi pemasaran, arahan kreatif, dan kepemimpinan dalam pelaksanaan proyek.' },
-      { key: 'poetrie', name: 'Poetrie', role: 'Mitra Kreatif', description: 'Memberikan perspektif kreatif dan menjadi rekan kolaborasi.' },
+      { key: 'adi', name: 'Adi Barokah', role: 'Founder & Digital Strategist', description: 'Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek.' },
+      { key: 'poetrie', name: 'Poetrie', role: 'Mitra Kreatif', description: 'Menyumbangkan sudut pandang kreatif dan menjadi rekan kolaborasi.' },
     ],
   },
   en: {
