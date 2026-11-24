@@ -10,11 +10,12 @@ Read [START_HERE](../START_HERE.md), [AGENTS](../AGENTS.md), the [task manifest]
 
 ## Verified Git state
 
-- Latest fetched `main`: `84b25f7` (merge of [PR #2](https://github.com/adibrkhh/padi-creative-digital/pull/2), cross-account handover documentation).
+- Latest fetched `main`: `41d27bf` (merge of [PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3), F03 UI foundation, approved by Adi 2026-11-24).
 - [PR #1](https://github.com/adibrkhh/padi-creative-digital/pull/1): MERGED into `main`; source branch `feature/f01-project-foundation`, final head `3ec125705450cf21a51cfa3daaaaeb47c08cb3d5`.
 - Implementation reviewed: `97a90cc`; acceptance recorded: `3ec1257`; merge: `c35fba3`.
 - `feature/f02-database-storage` at `86cad09`, branched from `84b25f7`; draft [PR #4](https://github.com/adibrkhh/padi-creative-digital/pull/4) open for CI verification only, GitHub Actions passed (`foundation` and `postgres-integration`). Not accepted or merged.
-- `feature/f03-ui-foundation`, branched from `84b25f7`; GitHub Actions passed at `5d5dd65` on draft [PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3) (verification only). Header finalization and this status reconciliation are proposed on top of it. Not accepted or merged.
+- F03 merged into `main` via PR #3 (`41d27bf`) after acceptance at `4f5e87f` and recording at `79050f9`; CI and Vercel preview checks passed.
+- `feature/h06-how-we-work`, branched from `41d27bf`: first homepage task (How We Work), awaiting Adi's review.
 - F02 and F03 are independent siblings of `main`; neither contains the other. They merge without conflicts and the combined tree passed local checks.
 - Older README/development reports and PR #1 body still contain pre-acceptance wording. The accepted manifest and verified merge above supersede that historical status. Historical prohibitions in the manifest describe the earlier acceptance update, not a reversal of the observed merge.
 
@@ -24,7 +25,7 @@ Next.js 16.4.5 App Router/Webpack, React 19.3.1, TypeScript 5.7.3 strict, Tailwi
 
 Public UI consumes CMS-independent content contracts through server adapters. CRM business services must remain separate from editorial CMS models. Vercel is the deployment target, not evidence of an existing deployment; draft PRs #3/#4 received no Vercel status.
 
-On `main`, the frontend is still the F01 scaffold and the CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. Unmerged branches add: F03 locale routing, themes and header ([F03 report](development/F03_UI_FOUNDATION.md)); F02 guarded migrations, Media schema and R2 storage contract ([migrations](development/F02_MIGRATIONS.md), [storage](development/F02_STORAGE.md)). R2 provisioning is intentionally postponed and R2 remains mandatory for normal CMS runtime. Authentication, RBAC, CRM and seeds are not implemented. See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
+On `main`, the frontend has F03 bilingual routing, themes and header; the CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. See the [F03 report](development/F03_UI_FOUNDATION.md). The unmerged F02 branch adds guarded migrations, Media schema and R2 storage contract ([migrations](development/F02_MIGRATIONS.md), [storage](development/F02_STORAGE.md)). R2 provisioning is intentionally postponed and R2 remains mandatory for normal CMS runtime. Authentication, RBAC, CRM and seeds are not implemented. See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
 
 ## Phase and task status
 
@@ -32,9 +33,10 @@ On `main`, the frontend is still the F01 scaffold and the CMS is dormant: admin 
 | --- | --- | --- |
 | 1 — Foundation | F01 | ACCEPTED; merged in PR #1 |
 | 1 — Foundation | F02 | IMPLEMENTED; awaiting review (draft PR #4) |
-| 1 — Foundation | F03 | ACCEPTED 2026-11-24 at `4f5e87f`; not merged (draft PR #3) |
+| 1 — Foundation | F03 | ACCEPTED and MERGED 2026-11-24 (PR #3, `41d27bf`) |
 | 1 — Foundation | F04, F05 | Each NOT STARTED |
-| 2 — Homepage | H01, H02, H03, H04, H05, H06, H07, H08, H09 | Each NOT STARTED |
+| 2 — Homepage | H06 | IMPLEMENTED on `feature/h06-how-we-work`; awaiting Adi's review |
+| 2 — Homepage | H01, H02, H03, H04, H05, H07, H08, H09 | Each NOT STARTED |
 | 3 — Dedicated pages | P01, P02, P03, P04 | Each NOT STARTED |
 | 4 — Operations | O01, O02, O03 | Each NOT STARTED |
 | 5 — QA/pre-launch | Q01, Q02, Q03 | Each NOT STARTED |
@@ -65,7 +67,7 @@ Per the master PRD: official domain/business email, contact/social/address/legal
 
 ## Progress and next-agent procedure
 
-Last completed task (2026-11-24): F03 finalization — header contact CTA, alignment fix and status reconciliation. Adi accepted F03 on 2026-11-24 (Asia/Jakarta) at `4f5e87f`, after GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merge into `main` is not yet authorized. A Vercel project is now connected to the repository (Hobby plan; commercial production use will need a plan review before launch). Agreed sequence: verify F01–F03 (done) → finalize F03 (accepted) → homepage development → resume F02/R2 when ready. Open decisions: service pillars (handover brief vs PRD 05), whether a separate "Featured Gallery" section is intended beyond the Hero gallery, and whether homepage CMS sections may be built first with a static DEMO/PENDING content adapter. No merge or deployment authorized.
+Current task (2026-11-24): H06 How We Work plus the homepage content foundation (contracts and static adapter), authorized by Adi. Decisions recorded in PRD 19 and the task manifest: keep PRD 05 pillars; "Featured Gallery" means the Hero gallery; UI-first homepage with a static adapter; agent may complete missing copy faithfully to the PRDs. F03 was accepted and merged earlier the same day. A Vercel project is connected (Hobby plan; commercial production use will need a plan review before launch); merging into `main` now triggers a Vercel production deployment of the noindex site. Next homepage candidates: H03 Expertise, then H01 Hero and H02 Selected Works with DEMO media. No F02 merge or further deployment authorized.
 
 1. Obtain repository access in the new account without putting credentials in chat or Git.
 2. Fetch GitHub and inspect status/log/PRs; preserve any local work. Check the state of draft PRs #3 and #4 before selecting a branch.

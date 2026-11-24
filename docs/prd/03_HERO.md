@@ -2,6 +2,8 @@
 
 **Approved:** Editorial hero; balanced logo and headline; ID `Ide kreatif. Dampak nyata.` / EN `Creative ideas. Real impact.`
 
+Note (2026-11-24): the "Featured Gallery" named in the project handover brief is this Hero visual gallery.
+
 ## Layout
 - Editorial heading and restrained studio descriptor; logo integrated visually without overwhelming the headline.
 - Three independently chosen image or video assets via CMS; desktop gallery composition, mobile swipeable gallery with indicators and accessible previous/next.
