@@ -25,15 +25,23 @@ test('Main article sits beside the supporting column on desktop (en)', async ({ 
   expect(main!.width).toBeGreaterThan(column!.width)
 })
 
-test('Supporting articles are compact rows so the main article leads on desktop (en)', async ({ page }) => {
+for (const width of [1152, 1280, 1440]) test(`Supporting articles fill the column beside the main article with no empty space at ${width}px (en)`, async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1152, 'Columns apply from the desktop breakpoint.')
+  await page.setViewportSize({ width, height: 900 })
   await page.goto('/en')
-  const [main, column] = await Promise.all([
-    page.locator('section#insights .insight-main').boundingBox(),
-    page.locator('section#insights .insights-supporting').boundingBox(),
-  ])
-  expect(column!.height).toBeLessThanOrEqual(main!.height)
-  const supporting = page.locator('section#insights .insight-supporting').first()
-  const [cover, body] = await Promise.all([supporting.locator('.insight-cover').boundingBox(), supporting.locator('.insight-body').boundingBox()])
-  expect(cover!.x + cover!.width).toBeLessThanOrEqual(body!.x)
+  // Measure the main article's content (cover top to excerpt bottom), not its
+  // grid box, which stretches to the row height.
+  const cover = (await page.locator('section#insights .insight-main .insight-cover').boundingBox())!
+  const body = (await page.locator('section#insights .insight-main .insight-body').boundingBox())!
+  const column = (await page.locator('section#insights .insights-supporting').boundingBox())!
+  // Both columns start and end on the same lines.
+  expect(Math.abs(column.y - cover.y)).toBeLessThanOrEqual(1)
+  expect(Math.abs((column.y + column.height) - (body.y + body.height))).toBeLessThanOrEqual(2)
+  // Each supporting article fills its row: no gap below its text.
+  const gaps = await page.locator('section#insights .insights-supporting > div').evaluateAll((rows) => rows.map((row) => {
+    const body = row.querySelector('.insight-body')!.getBoundingClientRect()
+    return Math.round(row.getBoundingClientRect().bottom - body.bottom)
+  }))
+  expect(gaps).toHaveLength(2)
+  for (const gap of gaps) expect(gap).toBeLessThanOrEqual(1)
 })

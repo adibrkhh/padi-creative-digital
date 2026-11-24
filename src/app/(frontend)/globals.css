@@ -1020,17 +1020,25 @@ summary {
 @media (min-width: 72rem) {
   .insights-grid {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
 
   .insights-single {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Supporting articles become compact rows (cover beside text) so the main
-     article stays the visual focus and both columns end close together. */
+  /* The supporting column matches the main article's height and splits it
+     into two equal rows; each supporting article fills its row (cover grows,
+     title below), so neither column leaves empty space. */
   .insights-supporting {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 0;
+  }
+
+  .insights-supporting > div {
+    display: flex;
+    min-height: 0;
   }
 
   .insights-supporting > div + div {
@@ -1040,14 +1048,23 @@ summary {
   }
 
   .insight-supporting {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: 1.5rem;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
   }
 
-  .insight-supporting .insight-body {
-    padding-top: 0;
+  .insight-supporting .insight-cover {
+    flex: 1 1 auto;
+    /* Small floor so the main article, not this column, sets the row height. */
+    min-height: 6rem;
+    aspect-ratio: auto;
+  }
+
+  /* The image must not contribute its intrinsic height: the main article
+     sets the row height and the cover fills what is left. */
+  .insight-supporting .insight-cover-image {
+    position: absolute;
+    inset: 0;
   }
 }
 
