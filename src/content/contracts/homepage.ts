@@ -107,7 +107,29 @@ export interface SelectedWorksContent {
   projects: ProjectCard[]
 }
 
+export interface StudioPerson {
+  key: string
+  name: string
+  role: string
+  description: string
+}
+
+/** Authentic founders' portrait, or a development-only PENDING slot. */
+export type StudioPortrait =
+  | { kind: 'image'; src: string; alt: string; width: number; height: number }
+  | { kind: 'pending'; label: string }
+
+export interface StudioSectionContent {
+  kicker: string
+  heading: string
+  paragraphs: string[]
+  people: StudioPerson[]
+  /** Omitted when no approved portrait exists outside development. */
+  portrait?: StudioPortrait
+}
+
 export interface HomepageContentService {
+  getStudioSection(locale: ContentLocale): Promise<StudioSectionContent>
   getSelectedWorks(locale: ContentLocale): Promise<SelectedWorksContent>
   getHeroSection(locale: ContentLocale): Promise<HeroSectionContent>
   getExpertiseSection(locale: ContentLocale): Promise<ExpertiseSectionContent>

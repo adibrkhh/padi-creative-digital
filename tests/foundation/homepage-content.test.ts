@@ -162,3 +162,35 @@ describe('static homepage adapter — Selected Works (PRD 04)', () => {
     }
   })
 })
+
+describe('static homepage adapter — The Studio (PRD 06)', () => {
+  it('presents both founders with the PRD roles and never as a trained designer', async () => {
+    const [id, en] = await Promise.all([
+      staticHomepageContent.getStudioSection('id'),
+      staticHomepageContent.getStudioSection('en'),
+    ])
+    expect(en.people.map((person) => [person.name, person.role])).toEqual([
+      ['Adi Barokah', 'Founder & Digital Strategist'],
+      ['Poetrie', 'Creative Partner'],
+    ])
+    expect(id.people.map((person) => person.name)).toEqual(['Adi Barokah', 'Poetrie'])
+    for (const section of [id, en]) {
+      const poetrie = section.people.find((person) => person.key === 'poetrie')!
+      expect(`${poetrie.role} ${poetrie.description}`).not.toMatch(/design|desain/i)
+      expect(section.paragraphs.join(' ')).toMatch(/Poetrie/)
+      expect(section.paragraphs.join(' ')).toMatch(/Adi/)
+    }
+  })
+
+  it('shows only a PENDING portrait slot in development and none in Production', async () => {
+    expect((await staticHomepageContent.getStudioSection('en')).portrait).toEqual({ kind: 'pending', label: 'Authentic photo of Adi & Poetrie — PENDING' })
+    const previous = process.env.VERCEL_ENV
+    process.env.VERCEL_ENV = 'production'
+    try {
+      expect((await staticHomepageContent.getStudioSection('id')).portrait).toBeUndefined()
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = previous
+    }
+  })
+})

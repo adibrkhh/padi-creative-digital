@@ -2,7 +2,7 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ProcessSectionContent, ProjectCard, SelectedWorksContent } from '../../contracts/homepage'
+import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
 import { isDemoContentAllowed } from './demo'
 
 // PRD 03 — Hero. Headline and Indonesian CTAs are PRD source; English CTAs were
@@ -214,7 +214,45 @@ function demoProjects(locale: ContentLocale): ProjectCard[] {
   })
 }
 
+// PRD 06 — The Studio. Names, roles and role descriptions follow PRD 06; the
+// introduction paragraphs are drafts (2026-11-24) pending Adi's review. Poetrie
+// is presented as Creative Partner only — never as a trained designer.
+const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> = {
+  id: {
+    kicker: 'Studio',
+    heading: 'Tentang Studio',
+    paragraphs: [
+      'PAdi Creative Digital adalah studio kreatif digital independen. Namanya berasal dari Poetrie dan Adi, dua orang di balik studio ini, tetapi maknanya lebih luas dari sekadar inisial.',
+      'Kami bekerja sebagai studio yang didukung langsung oleh para pendirinya: satu tim yang memadukan strategi, desain, dan teknologi.',
+    ],
+    people: [
+      { key: 'adi', name: 'Adi Barokah', role: 'Pendiri & Digital Strategist', description: 'Strategi pemasaran, arahan kreatif, dan kepemimpinan dalam pelaksanaan proyek.' },
+      { key: 'poetrie', name: 'Poetrie', role: 'Mitra Kreatif', description: 'Memberikan perspektif kreatif dan menjadi rekan kolaborasi.' },
+    ],
+  },
+  en: {
+    kicker: 'Studio',
+    heading: 'The Studio',
+    paragraphs: [
+      'PAdi Creative Digital is an independent creative digital studio. The name comes from Poetrie and Adi, the two people behind it, yet its meaning reaches beyond the initials.',
+      'We work studio-first and founder-backed: one team bringing strategy, design and technology together.',
+    ],
+    people: [
+      { key: 'adi', name: 'Adi Barokah', role: 'Founder & Digital Strategist', description: 'Strategic marketing, creative direction and delivery leadership.' },
+      { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Contributes creative perspective and collaboration.' },
+    ],
+  },
+}
+
 export const staticHomepageContent: HomepageContentService = {
+  async getStudioSection(locale) {
+    // The authentic portrait is not supplied yet (PRD 06): show a labeled
+    // PENDING slot in development/staging only, nothing in Production.
+    const portrait = isDemoContentAllowed()
+      ? { kind: 'pending' as const, label: locale === 'id' ? 'Foto asli Adi & Poetrie — PENDING' : 'Authentic photo of Adi & Poetrie — PENDING' }
+      : undefined
+    return { ...studioCopy[locale], portrait }
+  },
   async getSelectedWorks(locale) {
     return { ...selectedWorksCopy[locale], projects: isDemoContentAllowed() ? demoProjects(locale) : [] }
   },
