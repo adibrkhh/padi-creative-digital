@@ -2,7 +2,7 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — H02 Selected Works and Indonesian copy review
+## H02 Selected Works and Indonesian copy review — UI stage accepted 2026-11-24 (`df43412`, `2b67eff`)
 
 Branch `feature/h02-selected-works`, stacked on H01. Adds Selected Works (PRD 04): six fictional DEMO projects in an asymmetric editorial grid, always-visible title and category, card links to `/work/[slug]`, smart muted video previews (in-view playback, offscreen/hidden-tab pause, single audible preview, reduced-motion posters). Corrects Indonesian copy site-wide for natural reading at Adi's request (English unchanged); recorded in PRDs 02, 03, 04, 05, 08 and 19. Pending Adi's review.
 

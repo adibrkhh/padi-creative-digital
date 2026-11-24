@@ -1,6 +1,7 @@
 # H02 Selected Works
 
-Status: implemented on `feature/h02-selected-works`; awaiting Adi's review.
+Status: UI stage **accepted** by Adi on 2026-11-24 at `2b67eff`, together with the
+Indonesian copy review; PR #8 not merged.
 PRD: `docs/prd/04_SELECTED_WORKS.md`. Stacked on `feature/h01-hero`.
 
 ## Scope
