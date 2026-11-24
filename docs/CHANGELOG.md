@@ -2,7 +2,7 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — H04 The Studio
+## H04 The Studio — UI stage accepted 2026-11-24 (`ac33394` … `767884c`)
 
 Branch `feature/h04-studio`, stacked on H02. Adds The Studio (PRD 06): studio-first introduction (draft copy), Adi Barokah and Poetrie with PRD roles, development-only PENDING portrait slot (no people imagery; omitted in Production). Copy recorded in PRD 06. Also revises Indonesian copy site-wide from a prospective client's perspective (header: Portofolio, Tentang Kami, Hubungi Kami; Hero, Expertise, How We Work, Selected Works, Studio) at Adi's request; English unchanged. Pending Adi's review.
 

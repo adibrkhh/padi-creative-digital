@@ -1,6 +1,7 @@
 # H04 The Studio
 
-Status: implemented on `feature/h04-studio`; awaiting Adi's review. PRD:
+Status: UI stage **accepted** by Adi on 2026-11-24 at `767884c`; PR #9 not merged.
+Poetrie's profession is not shown (Adi's decision); first names only. PRD:
 `docs/prd/06_THE_STUDIO.md`. Stacked on `feature/h02-selected-works`.
 
 ## Scope
