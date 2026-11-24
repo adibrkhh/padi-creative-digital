@@ -70,6 +70,13 @@ describe('static homepage adapter — Our Expertise (PRD 05)', () => {
     id.pillars.forEach((pillar, index) => expect(pillar.title).not.toBe(en.pillars[index].title))
   })
 
+  it('gives every pillar a one-sentence summary in both locales', async () => {
+    for (const locale of ['id', 'en'] as const) {
+      const section = await staticHomepageContent.getExpertiseSection(locale)
+      for (const pillar of section.pillars) expect(pillar.summary).toMatch(/^\S.{20,140}\.$/)
+    }
+  })
+
   it('uses unique service keys', async () => {
     const section = await staticHomepageContent.getExpertiseSection('en')
     const keys = section.pillars.flatMap((pillar) => pillar.services.map((service) => service.key))

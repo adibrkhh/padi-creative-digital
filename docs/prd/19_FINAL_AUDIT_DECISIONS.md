@@ -16,6 +16,7 @@ This file records final decisions agreed after the first 24-document handover pa
 | "Featured Gallery" (2026-11-24) | Hero visual gallery | Refers to PRD 03's three CMS media slots; no additional homepage section |
 | Homepage build order (2026-11-24) | UI first, CMS later | Typed content contracts + static adapter (approved copy or labeled DEMO/PENDING dev data); Payload adapter swapped in after F02/F04; CMS-dependent sections not DONE until connected |
 | Missing copy (2026-11-24) | Agent completes faithfully | Translations/labels must not deviate from PRD meaning; recorded in the section PRD for Adi's review |
+| DEMO files in Production (2026-11-24) | Allowed to remain unreferenced | DEMO content is never rendered in Production builds; the placeholder SVGs may stay in `public/` |
 | Agent workflow | AI-agent-first | GitHub canonical repo, AI agent (Codex or Claude) implements, Codespaces as fallback, Adi reviews locally or via Vercel Preview |
 
 ## Remaining open items — not blockers to foundation coding

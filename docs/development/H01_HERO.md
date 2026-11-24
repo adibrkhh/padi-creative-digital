@@ -1,6 +1,7 @@
 # H01 Hero
 
-Status: implemented on `feature/h01-hero`; awaiting Adi's review. PRD:
+Status: UI stage **accepted** by Adi on 2026-11-24 (descriptor approved); PR #7 not
+merged. PRD:
 `docs/prd/03_HERO.md`. Stacked on `feature/h03-our-expertise` (merge order:
 H06 → H03 → H01, retargeting each PR to `main` after the previous merge).
 
@@ -16,7 +17,7 @@ H06 → H03 → H01, retargeting each PR to `main` after the previous merge).
 
 - Headline and Indonesian CTAs from PRD 03; English CTAs approved by Adi on
   2026-11-24 (`Explore Our Work`, `Discuss a Project`).
-- Descriptor is a draft pending review (recorded in PRD 03).
+- Descriptor approved by Adi on 2026-11-24 (recorded in PRD 03).
 - No logo: the approved source asset is not supplied (PRD 01/03).
 
 ## Media and DEMO safeguards
@@ -29,7 +30,7 @@ H06 → H03 → H01, retargeting each PR to `main` after the previous merge).
   `/demo/` references; a preview build renders all three.
 - Known gap: the SVG files themselves are still in `public/`, so they are
   deployed as unreferenced static files. They contain no real data; moving them
-  out of `public/` can be done if Adi wants Production to carry no DEMO files.
+  out of `public/` was offered; Adi decided on 2026-11-24 they may stay.
 - Video slots are supported by the contract and component (muted, inline, loop,
   poster, no autoplay under reduced motion) but untested with a real video asset.
 

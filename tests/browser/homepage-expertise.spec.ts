@@ -25,6 +25,7 @@ test('Expertise shows four closed pillars and opens only one at a time', async (
   const firstPanel = section.getByRole('region', { name: 'Digital Marketing & Growth' })
   await expect(firstPanel.getByRole('listitem')).toHaveCount(5)
   await expect(firstPanel.getByText('Meta Ads Management')).toBeVisible()
+  await expect(firstPanel.locator('.expertise-summary')).toHaveText('Paid advertising, strategy and analytics to reach the right audience and measure results.')
 
   await triggers.nth(2).click()
   await expect(triggers.nth(0)).toHaveAttribute('aria-expanded', 'false')

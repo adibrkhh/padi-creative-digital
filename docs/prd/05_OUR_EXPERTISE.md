@@ -18,9 +18,9 @@ Section heading EN `Our Expertise` / ID `Keahlian Kami`; kicker EN `Services` / 
 | `website-development` | Website & Pengembangan | Website Company Profile; Pembuatan Landing Page; Pengembangan WordPress; Redesain & Optimasi Website; Website Kustom & Aplikasi Web |
 | `content-social-media` | Konten & Media Sosial | Pengelolaan Media Sosial; Strategi & Perencanaan Konten; Kalender Konten; Editing Video Pendek; Produksi Konten & Copywriting |
 
-Pillar summaries (drafts requested by Adi 2026-11-24, pending review — not displayed yet):
+Pillar summaries (approved by Adi 2026-11-24; shown at the top of each expanded panel):
 
-| Pillar | ID draft | EN draft |
+| Pillar | ID | EN |
 |---|---|---|
 | Digital Marketing & Growth | Iklan berbayar, strategi, dan analitik untuk menjangkau audiens yang tepat dan mengukur hasilnya. | Paid advertising, strategy and analytics to reach the right audience and measure results. |
 | Creative & Branding | Identitas visual dan materi kreatif yang membuat merek Anda mudah dikenali dan konsisten. | Visual identity and creative materials that make your brand recognisable and consistent. |
