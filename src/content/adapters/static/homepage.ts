@@ -5,17 +5,17 @@ import type { ContentLocale } from '../../contracts/content-service'
 import type { HomepageContentService, ProcessSectionContent } from '../../contracts/homepage'
 
 // PRD 08 — How We Work. English is the PRD source; Indonesian is the
-// 2026-11-24 translation recorded in PRD 08 for Adi's review.
+// translation approved by Adi on 2026-11-24 and recorded in PRD 08.
 const processSection: Record<ContentLocale, ProcessSectionContent> = {
   id: {
     kicker: 'Proses',
     heading: 'Cara Kami Bekerja',
     steps: [
-      { key: 'discover', title: 'Eksplorasi', description: 'Memahami bisnis, pemangku kepentingan, tujuan, dan batasan.' },
-      { key: 'audit-strategy', title: 'Audit & Strategi', description: 'Menelaah peluang dan merencanakan pendekatan.' },
-      { key: 'create-execute', title: 'Kreasi & Eksekusi', description: 'Merancang, membangun, dan meluncurkan aktivitas yang telah disetujui.' },
-      { key: 'review-refine', title: 'Tinjau & Sempurnakan', description: 'Mengevaluasi hasil dan melakukan iterasi.' },
-      { key: 'deliver-grow', title: 'Serahkan & Kembangkan', description: 'Serah terima, pemeliharaan, dan menemukan peluang berikutnya.' },
+      { key: 'discover', title: 'Eksplorasi', description: 'Kami memahami bisnis Anda, pihak-pihak yang terlibat, tujuan, serta batasannya.' },
+      { key: 'audit-strategy', title: 'Audit & Strategi', description: 'Kami menelaah peluang yang ada dan merencanakan pendekatannya.' },
+      { key: 'create-execute', title: 'Kreasi & Eksekusi', description: 'Kami merancang, membangun, dan meluncurkan rencana yang telah Anda setujui.' },
+      { key: 'review-refine', title: 'Evaluasi & Penyempurnaan', description: 'Kami mengevaluasi hasilnya dan terus melakukan perbaikan.' },
+      { key: 'deliver-grow', title: 'Serah Terima & Pengembangan', description: 'Kami menyerahkan hasil kerja, merawatnya, dan menemukan peluang berikutnya.' },
     ],
   },
   en: {

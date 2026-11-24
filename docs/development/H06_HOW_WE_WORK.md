@@ -17,8 +17,9 @@ awaiting Adi's review. PRD: `docs/prd/08_HOW_WE_WORK.md`.
 - Interim homepage introduction (headline) is kept until H01 Hero.
 
 Copy: English is the PRD 08 source. Indonesian translations and the section
-heading/kicker were added on 2026-11-24 and recorded in PRD 08 for Adi's review.
-No business claims were added.
+heading/kicker were added on 2026-11-24, then revised at Adi's request for
+clarity (consistent noun titles, "Kami → Anda" voice) and approved by Adi the
+same day; recorded in PRD 08. No business claims were added.
 
 ## Motion and accessibility
 
@@ -44,7 +45,7 @@ passed 45 of 45 repeats.
 Node 24.22.1 / npm 11.9.0, Chromium, 2026-11-24:
 
 - ESLint and TypeScript: passed.
-- Vitest: 21 tests passed (4 new for the static adapter).
+- Vitest: 22 tests passed (5 new for the static adapter).
 - Development browser suite: 57 passed (desktop, tablet, mobile; 15 new).
 - Production build and production browser suite: 57 passed.
 - `npm ls --all` and `git diff --check`: passed.
