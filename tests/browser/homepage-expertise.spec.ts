@@ -1,0 +1,70 @@
+import { expect, test, type Page } from '@playwright/test'
+
+function expertise(page: Page) {
+  return page.locator('section#expertise')
+}
+
+test('Expertise shows four closed pillars and opens only one at a time', async ({ page }) => {
+  await page.goto('/en')
+  const section = expertise(page)
+  await expect(section.getByRole('heading', { level: 2, name: 'Our Expertise' })).toBeVisible()
+  const triggers = section.getByRole('button')
+  await expect(triggers).toHaveCount(4)
+  for (const trigger of await triggers.all()) await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(section.getByRole('region')).toHaveCount(0)
+
+  await triggers.nth(0).click()
+  await expect(triggers.nth(0)).toHaveAttribute('aria-expanded', 'true')
+  const firstPanel = section.getByRole('region', { name: 'Digital Marketing & Growth' })
+  await expect(firstPanel.getByRole('listitem')).toHaveCount(5)
+  await expect(firstPanel.getByText('Meta Ads Management')).toBeVisible()
+
+  await triggers.nth(2).click()
+  await expect(triggers.nth(0)).toHaveAttribute('aria-expanded', 'false')
+  await expect(triggers.nth(2)).toHaveAttribute('aria-expanded', 'true')
+  await expect(section.getByRole('region')).toHaveCount(1)
+
+  await triggers.nth(2).click()
+  await expect(section.getByRole('region')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('Expertise links each pillar to its pricing section', async ({ page }) => {
+  await page.goto('/id')
+  const section = expertise(page)
+  await section.getByRole('button', { name: /Konten & Media Sosial/ }).click()
+  const link = section.getByRole('link', { name: 'Lihat harga' })
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href', '/id/pricing#content-social-media')
+})
+
+test('Expertise accordion is fully keyboard operable', async ({ page }) => {
+  await page.goto('/en')
+  const triggers = expertise(page).getByRole('button')
+  await triggers.nth(0).focus()
+  await page.keyboard.press('Enter')
+  await expect(triggers.nth(0)).toHaveAttribute('aria-expanded', 'true')
+
+  await page.keyboard.press('ArrowDown')
+  await expect(triggers.nth(1)).toBeFocused()
+  await page.keyboard.press(' ')
+  await expect(triggers.nth(1)).toHaveAttribute('aria-expanded', 'true')
+  await expect(triggers.nth(0)).toHaveAttribute('aria-expanded', 'false')
+
+  await page.keyboard.press('End')
+  await expect(triggers.nth(3)).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(triggers.nth(0)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(triggers.nth(3)).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(triggers.nth(0)).toBeFocused()
+})
+
+test('header Expertise link lands on the Expertise section', async ({ page }) => {
+  await page.goto('/id')
+  if ((page.viewportSize()?.width ?? 0) < 1152) await page.getByText('Menu', { exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navigasi utama' }).getByRole('link', { name: 'Keahlian' }).first().click()
+  await expect(page).toHaveURL(/\/id#expertise$/)
+  await expect(expertise(page).getByRole('heading', { level: 2, name: 'Keahlian Kami' })).toBeInViewport()
+})

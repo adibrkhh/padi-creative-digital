@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## Proposed — H03 Our Expertise
+
+Branch `feature/h03-our-expertise`, stacked on the H06 branch. Adds the Expertise accordion (PRD 05): four approved pillars and twenty services, all closed initially, one open at a time, WAI-ARIA accordion keyboard support and per-pillar pricing links. Indonesian names recorded in PRD 05; pricing anchors recorded in PRD 09. Pending Adi's review.
+
 ## H06 How We Work — UI stage accepted 2026-11-24 (`061afcb`, `5b94aed`)
 
 Branch `feature/h06-how-we-work` from `41d27bf`. Adds the homepage content contracts, a static adapter and the How We Work timeline (PRD 08) with Indonesian translations recorded in PRD 08; records Adi's 2026-11-24 decisions (PRD 05 pillars, Featured Gallery = Hero gallery, UI-first homepage, faithful copy completion) in PRD 19, PRD 03 and the task manifest; makes the F03 theme test hydration-safe. Pending Adi's review.
