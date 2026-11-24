@@ -8,7 +8,7 @@
 3. **Website & Development:** Company Profile Website; Landing Page Development; WordPress Development; Website Redesign & Optimization; Custom Website & Web Application.
 4. **Content & Social Media:** Social Media Management; Content Strategy & Planning; Content Calendar; Short-form Video Editing; Content Production & Copywriting.
 
-## Localized copy (added 2026-11-24, pending Adi's review)
+## Localized copy (approved by Adi 2026-11-24)
 Section heading EN `Our Expertise` / ID `Keahlian Kami`; kicker EN `Services` / ID `Layanan`; pricing link EN `View pricing` / ID `Lihat harga`. English names above are the source.
 
 | Pillar (key) | ID pillar | ID subservices |

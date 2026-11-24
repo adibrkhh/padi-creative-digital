@@ -2,7 +2,7 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — H03 Our Expertise
+## H03 Our Expertise — UI stage accepted 2026-11-24 (`0f54119` … `563e943`)
 
 Branch `feature/h03-our-expertise`, stacked on the H06 branch. Adds the Expertise accordion (PRD 05): four approved pillars and twenty services, all closed initially, one open at a time, WAI-ARIA accordion keyboard support and per-pillar pricing links. Indonesian names recorded in PRD 05; pricing anchors recorded in PRD 09. Pending Adi's review.
 
