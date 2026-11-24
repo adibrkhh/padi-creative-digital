@@ -2,7 +2,7 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ClientCategory, ClientEntry, ClientsSectionContent, PricingPreviewContent, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
+import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ArticleTeaser, ClientCategory, ClientEntry, ClientsSectionContent, InsightsPreviewContent, PricingPreviewContent, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
 import { isDemoContentAllowed } from './demo'
 
 // PRD 03 — Hero. Headline and Indonesian CTAs are PRD source; English CTAs were
@@ -337,7 +337,40 @@ const pricingPreview: Record<ContentLocale, PricingPreviewContent> = {
   },
 }
 
+// PRD 10 — Insights preview (one main + two supporting). Copy drafted
+// 2026-11-24 (client-focused Indonesian), pending Adi's review.
+const insightsCopy: Record<ContentLocale, Omit<InsightsPreviewContent, 'articles'>> = {
+  id: { kicker: 'Artikel', heading: 'Artikel Terbaru', viewAllLabel: 'Lihat semua artikel', readLabel: 'Baca artikel' },
+  en: { kicker: 'Insights', heading: 'Latest Insights', viewAllLabel: 'View all insights', readLabel: 'Read article' },
+}
+
+// Three DEMO articles (PRD 19 seed plan). Clearly fictional: no invented
+// authors, dates, advice or results; categories use the PRD 05 pillars.
+const demoArticlePillars = ['digital-marketing-growth', 'creative-branding', 'website-development'] as const
+
+function demoArticles(locale: ContentLocale): ArticleTeaser[] {
+  const pillarTitles = Object.fromEntries(expertiseSection[locale].pillars.map((pillar) => [pillar.key, pillar.title]))
+  return demoArticlePillars.map((pillar, index) => {
+    const number = String(index + 1).padStart(2, '0')
+    const title = locale === 'id' ? `DEMO · Judul Artikel Contoh ${number}` : `DEMO · Sample Article Title ${number}`
+    return {
+      key: `demo-article-${number}`,
+      slug: `demo-article-${number}`,
+      title,
+      excerpt: locale === 'id'
+        ? 'Ringkasan contoh untuk menguji tata letak. Artikel asli akan ditulis dan ditinjau sebelum diterbitkan.'
+        : 'Sample summary to test the layout. Real articles will be written and reviewed before publishing.',
+      category: pillarTitles[pillar],
+      cover: { src: `/demo/article-${number}.svg`, alt: `${title} — ${locale === 'id' ? 'gambar sampul contoh' : 'placeholder cover'}`, width: 1600, height: 1000 },
+      demo: true,
+    }
+  })
+}
+
 export const staticHomepageContent: HomepageContentService = {
+  async getInsightsPreview(locale) {
+    return { ...insightsCopy[locale], articles: isDemoContentAllowed() ? demoArticles(locale) : [] }
+  },
   async getPricingPreview(locale) {
     return pricingPreview[locale]
   },

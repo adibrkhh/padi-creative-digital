@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## Proposed — H08 Insights preview
+
+Branch `feature/h08-insights-preview`, stacked on H07. Adds the Insights preview (PRD 10): one main and two supporting articles in manual order, missing slots collapse, section hidden when empty; three fictional DEMO articles withheld from Production. Copy recorded in PRD 10. Pending Adi's review.
+
 ## H07 Pricing preview — UI stage accepted 2026-11-24 (`bd37340`, `bda7744`)
 
 Branch `feature/h07-pricing-preview`, stacked on H05. Adds the homepage pricing preview (PRD 09): Monthly Retainer and Custom Projects cards, quote-only with no amounts, a tested price formatter for future approved starting prices, quotation CTAs and a full-pricing link. Copy recorded in PRD 09. Pending Adi's review.

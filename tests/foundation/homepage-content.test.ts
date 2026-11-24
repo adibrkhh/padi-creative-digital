@@ -222,3 +222,30 @@ describe('static homepage adapter — Clients & Experience (PRD 07)', () => {
     }
   })
 })
+
+describe('static homepage adapter — Insights preview (PRD 10)', () => {
+  it('features three clearly fictional DEMO articles without dates or authors', async () => {
+    for (const locale of ['id', 'en'] as const) {
+      const section = await staticHomepageContent.getInsightsPreview(locale)
+      expect(section.articles).toHaveLength(3)
+      for (const article of section.articles) {
+        expect(article.demo).toBe(true)
+        expect(article.title).toMatch(/^DEMO · /)
+        expect(article.cover.alt).toMatch(/DEMO/)
+        expect(Object.keys(article)).not.toContain('author')
+        expect(Object.keys(article)).not.toContain('date')
+      }
+    }
+  })
+
+  it('withholds DEMO articles when building for Production', async () => {
+    const previous = process.env.APP_ENV
+    process.env.APP_ENV = 'production'
+    try {
+      expect((await staticHomepageContent.getInsightsPreview('en')).articles).toEqual([])
+    } finally {
+      if (previous === undefined) delete process.env.APP_ENV
+      else process.env.APP_ENV = previous
+    }
+  })
+})

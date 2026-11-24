@@ -191,7 +191,28 @@ export interface PricingPreviewContent {
   cards: PricingPreviewCard[]
 }
 
+/** A published, human-reviewed article teaser (PRD 10). */
+export interface ArticleTeaser {
+  key: string
+  slug: string
+  title: string
+  excerpt: string
+  category: string
+  cover: { src: string; alt: string; width: number; height: number }
+  demo: boolean
+}
+
+export interface InsightsPreviewContent {
+  kicker: string
+  heading: string
+  viewAllLabel: string
+  readLabel: string
+  /** Manually featured order: [main, supporting, supporting]; up to three. */
+  articles: ArticleTeaser[]
+}
+
 export interface HomepageContentService {
+  getInsightsPreview(locale: ContentLocale): Promise<InsightsPreviewContent>
   getPricingPreview(locale: ContentLocale): Promise<PricingPreviewContent>
   getClientsSection(locale: ContentLocale): Promise<ClientsSectionContent>
   getStudioSection(locale: ContentLocale): Promise<StudioSectionContent>

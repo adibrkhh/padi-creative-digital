@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="DEMO placeholder — article 02">
+  <rect width="1600" height="1000" fill="#e9e3d8"/>
+  <circle cx="800" cy="460" r="230" fill="none" stroke="#c92727" stroke-width="10" stroke-dasharray="1150 300"/>
+  <text x="800" y="840" text-anchor="middle" font-family="Georgia, serif" font-size="110" fill="#141414" fill-opacity=".85" letter-spacing="-4">DEMO</text>
+  <text x="800" y="900" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#141414" fill-opacity=".6" letter-spacing="6">ARTICLE 02 · PLACEHOLDER</text>
+</svg>

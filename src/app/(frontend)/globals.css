@@ -944,6 +944,113 @@ summary {
   }
 }
 
+/* Insights preview (PRD 10) */
+.insights-grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.insights-supporting {
+  display: grid;
+  gap: 2rem;
+}
+
+.insight-card {
+  position: relative;
+}
+
+.insight-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.insight-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 600ms ease;
+}
+
+.insight-card:hover .insight-cover-image,
+.insight-card:focus-within .insight-cover-image {
+  scale: 1.03;
+}
+
+.insight-body {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 1rem;
+}
+
+.insight-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.insight-main .insight-title {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
+
+.insight-excerpt {
+  max-width: 36rem;
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+}
+
+.insight-card:has(.work-link:focus-visible) {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.5rem;
+}
+
+@media (hover: hover) {
+  .insight-card:hover .work-cue,
+  .insight-card:focus-within .work-cue {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (min-width: 72rem) {
+  .insights-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .insights-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Supporting articles become compact rows (cover beside text) so the main
+     article stays the visual focus and both columns end close together. */
+  .insights-supporting {
+    gap: 0;
+  }
+
+  .insights-supporting > div + div {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .insight-supporting {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .insight-supporting .insight-body {
+    padding-top: 0;
+  }
+}
+
 /* Our Expertise (PRD 05) */
 .expertise-grid {
   display: grid;
