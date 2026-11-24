@@ -1,8 +1,8 @@
 # F03 UI Foundation
 
-Status: implemented and pushed on `feature/f03-ui-foundation`; draft
-[PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3) is open against
-`main` for verification only. Awaiting Adi's acceptance; merge is not authorized.
+Status: **ACCEPTED** by Adi on 2026-11-24 at `4f5e87f` on `feature/f03-ui-foundation`;
+draft [PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3) is open against
+`main`. Merge is not yet authorized.
 
 ## Scope
 

@@ -2,9 +2,13 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — F03 header finalization and status reconciliation
+## F03 acceptance (2026-11-24)
 
-Builds on `feature/f03-ui-foundation` (`5d5dd65`). Adds the single prominent header contact CTA required by PRD 02, fixes a 1.3px vertical misalignment of desktop navigation labels, adds CTA and alignment browser tests, and reconciles F02/F03 status in the task manifest, handover, F03 report and START_HERE with verified GitHub state. Records Adi's 2026-11-24 decision to switch from iPad-first to MacBook-first review in AGENTS.md, START_HERE, PRDs 00/16/18/19, the acceptance matrix and task manifest. Pending Adi's acceptance.
+Adi accepted F03 on 2026-11-24 (Asia/Jakarta) at `4f5e87f`, after GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merge into `main` is not yet authorized.
+
+## F03 header finalization and status reconciliation — `6ac7f2d`, `4f5e87f`
+
+Builds on `feature/f03-ui-foundation` (`5d5dd65`). Adds the single prominent header contact CTA required by PRD 02, fixes a 1.3px vertical misalignment of desktop navigation labels, adds CTA and alignment browser tests, and reconciles F02/F03 status in the task manifest, handover, F03 report and START_HERE with verified GitHub state. Records Adi's 2026-11-24 decision to switch from iPad-first to MacBook-first review in AGENTS.md, START_HERE, PRDs 00/16/18/19, the acceptance matrix and task manifest.
 
 ## Verification — draft PRs #3 and #4 (2026-11-24)
 

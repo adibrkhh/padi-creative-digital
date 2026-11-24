@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: IMPLEMENTED, AWAITING ACCEPTANCE (draft PR #3). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED, NOT MERGED (draft PR #3). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -21,8 +21,8 @@ Status verified 2026-11-24 against GitHub:
   alignment was finalized and verified on 2026-11-24 (see
   `docs/development/F03_UI_FOUNDATION.md`). The official logo asset and final
   licensed typography remain pending, so the header uses a text wordmark and system
-  font stack without reconstructing the logo. Acceptance requires Adi's review on
-  MacBook (local run or Vercel preview).
+  font stack without reconstructing the logo. Adi accepted F03 on 2026-11-24 (Asia/Jakarta) at `4f5e87f`, after
+  GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merge into `main` is not yet authorized.
 - F02 and F03 merge without conflicts; the combined tree passed local checks.
   Merge order and merging remain Adi's decision.
 

@@ -32,7 +32,7 @@ On `main`, the frontend is still the F01 scaffold and the CMS is dormant: admin 
 | --- | --- | --- |
 | 1 — Foundation | F01 | ACCEPTED; merged in PR #1 |
 | 1 — Foundation | F02 | IMPLEMENTED; awaiting review (draft PR #4) |
-| 1 — Foundation | F03 | IMPLEMENTED; header finalized; awaiting Adi's MacBook review and acceptance (draft PR #3) |
+| 1 — Foundation | F03 | ACCEPTED 2026-11-24 at `4f5e87f`; not merged (draft PR #3) |
 | 1 — Foundation | F04, F05 | Each NOT STARTED |
 | 2 — Homepage | H01, H02, H03, H04, H05, H06, H07, H08, H09 | Each NOT STARTED |
 | 3 — Dedicated pages | P01, P02, P03, P04 | Each NOT STARTED |
@@ -65,7 +65,7 @@ Per the master PRD: official domain/business email, contact/social/address/legal
 
 ## Progress and next-agent procedure
 
-Current task (2026-11-24): F03 finalization authorized by Adi — header contact CTA, alignment fix and status reconciliation in this document, the task manifest, CHANGELOG, START_HERE and the F03 report. Agreed sequence: verify F01–F03 (done) → finalize F03 → homepage development → resume F02/R2 when ready. Open decisions: service pillars (handover brief vs PRD 05), whether a separate "Featured Gallery" section is intended beyond the Hero gallery, and whether homepage CMS sections may be built first with a static DEMO/PENDING content adapter. No merge or deployment authorized.
+Last completed task (2026-11-24): F03 finalization — header contact CTA, alignment fix and status reconciliation. Adi accepted F03 on 2026-11-24 (Asia/Jakarta) at `4f5e87f`, after GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merge into `main` is not yet authorized. A Vercel project is now connected to the repository (Hobby plan; commercial production use will need a plan review before launch). Agreed sequence: verify F01–F03 (done) → finalize F03 (accepted) → homepage development → resume F02/R2 when ready. Open decisions: service pillars (handover brief vs PRD 05), whether a separate "Featured Gallery" section is intended beyond the Hero gallery, and whether homepage CMS sections may be built first with a static DEMO/PENDING content adapter. No merge or deployment authorized.
 
 1. Obtain repository access in the new account without putting credentials in chat or Git.
 2. Fetch GitHub and inspect status/log/PRs; preserve any local work. Check the state of draft PRs #3 and #4 before selecting a branch.
