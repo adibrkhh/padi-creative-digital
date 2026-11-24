@@ -15,7 +15,7 @@
 5. Report files, tests, unresolved issues and visual preview; wait for acceptance.
 6. Update task manifest and approved decisions once accepted.
 
-**iPad acceptance:** For public UI tasks provide a browser-openable preview URL and short review instructions suitable for Safari on iPad; no mandatory local desktop step.
+**MacBook acceptance (updated 2026-11-24, replaces iPad acceptance):** For public UI tasks provide short review instructions for Adi's MacBook — the branch to pull and commands to run locally, and a Vercel preview URL when available. Check responsive layouts at desktop, tablet and phone widths; Safari on macOS is the primary manual browser.
 
 ## Definition of done
 - Feature matches its section PRD and is functional (not mock-only except explicitly agreed).

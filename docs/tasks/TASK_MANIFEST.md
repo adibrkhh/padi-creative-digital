@@ -1,15 +1,36 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: IN PROGRESS on its independent branch. F03: IMPLEMENTED LOCALLY, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: IMPLEMENTED, AWAITING ACCEPTANCE (draft PR #3). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
-F03 was implemented on `feature/f03-ui-foundation` from merged `main`, without
-including or modifying F02. It provides Japanese Editorial Light tokens,
-Light/Dark/Auto themes, `/id` and `/en` routing, preference-aware root redirect,
-responsive global navigation, locale/theme controls, focus and reduced-motion
-foundations. Automated checks and responsive visual review passed locally; the
-work remains uncommitted and requires Adi's review before commit or push. The
-official logo asset and final licensed typography remain pending, so the header
-uses a text wordmark and system font stack without reconstructing the logo.
+Status verified 2026-11-24 against GitHub:
+
+- **F02** — `feature/f02-database-storage` at `86cad09`, branched from `main`
+  `84b25f7`, independent of F03. Draft
+  [PR #4](https://github.com/adibrkhh/padi-creative-digital/pull/4) is open for
+  verification only; GitHub Actions `foundation` and `postgres-integration` jobs
+  passed. Cloudflare R2 provisioning is intentionally postponed; R2 remains
+  mandatory for normal CMS runtime. Managed PostgreSQL (Neon) setup is reported by
+  Adi but not evidenced in repository records.
+- **F03** — `feature/f03-ui-foundation`, branched from `main` `84b25f7`,
+  independent of F02. Draft
+  [PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3) is open for
+  verification only; GitHub Actions passed at `5d5dd65`. It provides Japanese
+  Editorial Light tokens, Light/Dark/Auto themes, `/id` and `/en` routing,
+  preference-aware root redirect, responsive global navigation with one prominent
+  contact CTA, locale/theme controls, focus and reduced-motion foundations. Header
+  alignment was finalized and verified on 2026-11-24 (see
+  `docs/development/F03_UI_FOUNDATION.md`). The official logo asset and final
+  licensed typography remain pending, so the header uses a text wordmark and system
+  font stack without reconstructing the logo. Acceptance requires Adi's review on
+  MacBook (local run or Vercel preview).
+- F02 and F03 merge without conflicts; the combined tree passed local checks.
+  Merge order and merging remain Adi's decision.
+
+Open decision recorded 2026-11-24: the handover brief lists service pillars
+(“Digital Growth & Meta Ads; Creative Design & Branding; Website & Landing Page
+Development; Technology, Automation & Future Solutions”) that differ from the
+approved PRD 05 pillars. PRD 05 remains authoritative until Adi decides; H03 is
+blocked on this decision.
 
 Adi accepted F01 on 2026-11-09 (Asia/Jakarta), based on implementation,
 successful F01 checks, GitHub Actions SUCCESS, and independent code review
@@ -67,7 +88,7 @@ F02 remain unauthorized; each subsequent task requires separate approval.
 ## Execution constraints
 - Validate F05 persistence before implementing P02/P04 forms. The frontend may be styled earlier, but forms may not be marked done until real integration tests pass.
 - For F02 seeds, create *clearly fictional* DEMO content only in Development/Staging; real founder/client attribution remains PENDING until approved.
-- iPad review links are part of acceptance for user-facing tasks; lack of a browser preview is a reported blocker, not a silent pass.
+- MacBook review (local run of the pushed branch or Vercel preview) is part of acceptance for user-facing tasks; review not yet performed is a reported gap, not a silent pass. (Changed from iPad review on 2026-11-24.)
 - Follow `ACCEPTANCE_MATRIX.md` for minimum test scenarios, then implement additional task-specific tests as needed.
 
 ### Task update template

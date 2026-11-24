@@ -1,6 +1,6 @@
 # Cross-Account AI Agent Handover
 
-Verified: 2026-11-09 (Asia/Jakarta). This is a snapshot; recheck GitHub before continuing.
+Verified: 2026-11-24 (status sections updated; F01 history verified 2026-11-09). This is a snapshot; recheck GitHub before continuing.
 
 ## Project and authority
 
@@ -10,26 +10,30 @@ Read [START_HERE](../START_HERE.md), [AGENTS](../AGENTS.md), the [task manifest]
 
 ## Verified Git state
 
-- Latest fetched `main`: `c35fba379697f1b7974a2e72292091d8e0938493`.
+- Latest fetched `main`: `84b25f7` (merge of [PR #2](https://github.com/adibrkhh/padi-creative-digital/pull/2), cross-account handover documentation).
 - [PR #1](https://github.com/adibrkhh/padi-creative-digital/pull/1): MERGED into `main`; source branch `feature/f01-project-foundation`, final head `3ec125705450cf21a51cfa3daaaaeb47c08cb3d5`.
 - Implementation reviewed: `97a90cc`; acceptance recorded: `3ec1257`; merge: `c35fba3`.
-- Current documentation task: `docs/cross-account-handover`, based on that main commit; implementation is documentation-only, awaiting PR review/acceptance. Find its final commit and PR on GitHub; this snapshot does not claim its own future merge.
+- `feature/f02-database-storage` at `86cad09`, branched from `84b25f7`; draft [PR #4](https://github.com/adibrkhh/padi-creative-digital/pull/4) open for CI verification only, GitHub Actions passed (`foundation` and `postgres-integration`). Not accepted or merged.
+- `feature/f03-ui-foundation`, branched from `84b25f7`; GitHub Actions passed at `5d5dd65` on draft [PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3) (verification only). Header finalization and this status reconciliation are proposed on top of it. Not accepted or merged.
+- F02 and F03 are independent siblings of `main`; neither contains the other. They merge without conflicts and the combined tree passed local checks.
 - Older README/development reports and PR #1 body still contain pre-acceptance wording. The accepted manifest and verified merge above supersede that historical status. Historical prohibitions in the manifest describe the earlier acceptance update, not a reversal of the observed merge.
 
 ## Architecture and installed baseline
 
 Next.js 16.4.5 App Router/Webpack, React 19.3.1, TypeScript 5.7.3 strict, Tailwind 4.3.5, Payload 3.93.0 with PostgreSQL adapter; Node 24.22.1/npm 11.9.0. Exact versions are in [package.json](../package.json) and its lockfile.
 
-Public UI consumes CMS-independent content contracts through server adapters. CRM business services must remain separate from editorial CMS models. PostgreSQL and external object storage are planned; no operational database/storage integration exists yet. Vercel is the deployment target, not evidence of an existing deployment.
+Public UI consumes CMS-independent content contracts through server adapters. CRM business services must remain separate from editorial CMS models. Vercel is the deployment target, not evidence of an existing deployment; draft PRs #3/#4 received no Vercel status.
 
-Active frontend is a neutral scaffold. CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. Locale routing, themes, authentication, RBAC, CRM, migrations and seeds are not implemented. See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
+On `main`, the frontend is still the F01 scaffold and the CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. Unmerged branches add: F03 locale routing, themes and header ([F03 report](development/F03_UI_FOUNDATION.md)); F02 guarded migrations, Media schema and R2 storage contract ([migrations](development/F02_MIGRATIONS.md), [storage](development/F02_STORAGE.md)). R2 provisioning is intentionally postponed and R2 remains mandatory for normal CMS runtime. Authentication, RBAC, CRM and seeds are not implemented. See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
 
 ## Phase and task status
 
 | Phase | Tasks | Verified status |
 | --- | --- | --- |
 | 1 — Foundation | F01 | ACCEPTED; merged in PR #1 |
-| 1 — Foundation | F02, F03, F04, F05 | Each NOT STARTED |
+| 1 — Foundation | F02 | IMPLEMENTED; awaiting review (draft PR #4) |
+| 1 — Foundation | F03 | IMPLEMENTED; header finalized; awaiting Adi's MacBook review and acceptance (draft PR #3) |
+| 1 — Foundation | F04, F05 | Each NOT STARTED |
 | 2 — Homepage | H01, H02, H03, H04, H05, H06, H07, H08, H09 | Each NOT STARTED |
 | 3 — Dedicated pages | P01, P02, P03, P04 | Each NOT STARTED |
 | 4 — Operations | O01, O02, O03 | Each NOT STARTED |
@@ -43,14 +47,13 @@ Phase 1 is partially complete; phases 2–5 have not started. Deliverables and d
 
 The accepted manifest records successful installation, lint, TypeScript, 11 unit/boundary tests, 9 Chromium development tests, dependency tree validation, production build with CMS variables absent and PostgreSQL tripwire active, 9 production smoke tests and diff checks. Independent review of `97a90cc` returned APPROVE and reproduced these checks. CMS/PostgreSQL runtime and Safari iPad remain unverified.
 
-This documentation task checks Markdown structure, local links and `git diff --check`; application tests are not rerun for prose-only changes. Final check results and commit/PR are reported in the documentation PR.
+2026-11-24, GitHub Actions: draft PR #3 (F03 at `5d5dd65`) and draft PR #4 (F02 at `86cad09`) both passed, including F02's PostgreSQL 17 migration lifecycle job. Local re-run on Node 24.22.1/npm 11.9.0: F01, F02, F03 and the combined F02+F03 tree each passed install, lint, typecheck, unit tests (11/86/17/92), development and production browser suites and `npm ls --all`. After header finalization, F03 passed 17 unit and 42 browser tests in development and production. Adi's manual MacBook review and Vercel preview remain pending. Workflow changed on 2026-11-24 from iPad-first to MacBook-first (AGENTS.md rule 12, PRD 18/19); historical F01 setup/report documents still describe the earlier iPad workflow.
 
 ## Unresolved risks and prerequisites
 
 Before F02 activates database/CMS tooling:
 
-- Fix Payload CLI compatibility: config imports an environment reader marked `server-only`, which fails under the CLI loader.
-- Tighten environment validation for whitespace secrets, application origin and database URLs; add positive/negative cases.
+- Payload CLI compatibility and stricter environment validation are implemented on the F02 branch (`src/lib/env/payload.ts`, `tests/foundation/env.test.ts`); they still need Adi's review of PR #4.
 - Re-evaluate dependency security and tooling support. Recorded audit: production 5 moderate/6 low; all dependencies 13 moderate/6 low, no high/critical. These are historical results, not a new audit. ESLint 9 is unsupported. The [temporary exception](development/F01_SECURITY_EXCEPTION.md) is F01-only.
 - Verify actual separation of staging/production databases, storage and secrets, restricted staging access and DEMO-only seed safeguards; `APP_ENV` alone does not prove isolation.
 
@@ -62,10 +65,10 @@ Per the master PRD: official domain/business email, contact/social/address/legal
 
 ## Progress and next-agent procedure
 
-Current task: cross-account handover documentation, authorized by Adi; four files (this document, CHANGELOG, AGENTS and START_HERE). No F02 work or deployment authorized. Merge requires Adi's approval.
+Current task (2026-11-24): F03 finalization authorized by Adi — header contact CTA, alignment fix and status reconciliation in this document, the task manifest, CHANGELOG, START_HERE and the F03 report. Agreed sequence: verify F01–F03 (done) → finalize F03 → homepage development → resume F02/R2 when ready. Open decisions: service pillars (handover brief vs PRD 05), whether a separate "Featured Gallery" section is intended beyond the Hero gallery, and whether homepage CMS sections may be built first with a static DEMO/PENDING content adapter. No merge or deployment authorized.
 
 1. Obtain repository access in the new account without putting credentials in chat or Git.
-2. Fetch GitHub and inspect status/log/PRs; preserve any local work. Verify whether this documentation PR has merged before selecting a branch.
+2. Fetch GitHub and inspect status/log/PRs; preserve any local work. Check the state of draft PRs #3 and #4 before selecting a branch.
 3. Read the mandatory entry documents and relevant PRDs; reconcile snapshot differences against GitHub and Adi's latest instructions.
 4. Report F02 prerequisites and propose scope/files/tests. Wait for explicit F02 authorization before implementation.
 5. For every authorized task, record progress, evidence, risks and approval state. Update this snapshot and the manifest as applicable.
