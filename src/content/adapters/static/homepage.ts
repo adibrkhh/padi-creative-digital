@@ -295,7 +295,7 @@ const pricingPreview: Record<ContentLocale, PricingPreviewContent> = {
         key: 'monthly-retainer',
         title: 'Layanan Bulanan (Retainer)',
         summary: 'Dukungan rutin setiap bulan untuk satu layanan atau gabungan beberapa layanan, dengan cakupan kerja yang jelas.',
-        items: ['Pengelolaan Media Sosial', 'Desain Kreatif', 'Pemasaran Digital & Iklan', 'Dukungan Digital Terpadu (gabungan sesuai kebutuhan)'],
+        items: ['Pengelolaan Media Sosial', 'Desain Kreatif', 'Pemasaran Digital & Iklan', 'Paket Kombinasi Layanan (pilih sesuai kebutuhan)'],
         price: { type: 'quote_only' },
         ctaLabel: 'Minta penawaran',
       },
