@@ -7,7 +7,7 @@ test('Studio introduces both founders with roles (id)', async ({ page }) => {
   await expect(section.getByRole('heading', { level: 3, name: 'Adi Barokah' })).toBeVisible()
   await expect(section.getByRole('heading', { level: 3, name: 'Poetrie' })).toBeVisible()
   await expect(section.getByText('Founder & Digital Strategist')).toBeVisible()
-  await expect(section.getByText('Mitra Kreatif')).toBeVisible()
+  await expect(section.getByText('Creative Partner')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 

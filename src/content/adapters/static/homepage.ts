@@ -227,7 +227,7 @@ const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> 
     ],
     people: [
       { key: 'adi', name: 'Adi Barokah', role: 'Founder & Digital Strategist', description: 'Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek.' },
-      { key: 'poetrie', name: 'Poetrie', role: 'Mitra Kreatif', description: 'Menyumbangkan sudut pandang kreatif dan menjadi rekan kolaborasi.' },
+      { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Menyumbangkan sudut pandang kreatif dan menjadi rekan kolaborasi.' },
     ],
   },
   en: {
