@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { ExpertiseSectionContent, ServicePillarKey } from '@/content/contracts/homepage'
 
 // PRD 05: four accordion rows, all closed initially, at most one expanded.
@@ -9,6 +9,13 @@ import type { ExpertiseSectionContent, ServicePillarKey } from '@/content/contra
 export function ExpertiseSection({ content, locale }: { content: ExpertiseSectionContent; locale: string }) {
   const [openKey, setOpenKey] = useState<ServicePillarKey | null>(null)
   const baseId = useId()
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // Marks the accordion as interactive once React has hydrated it; clicks that
+  // land on the server-rendered buttons before hydration are not handled.
+  useEffect(() => {
+    sectionRef.current?.setAttribute('data-hydrated', '')
+  }, [])
 
   function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const last = content.pillars.length - 1
@@ -19,7 +26,7 @@ export function ExpertiseSection({ content, locale }: { content: ExpertiseSectio
   }
 
   return (
-    <section className="home-section expertise-section" id="expertise" aria-labelledby="expertise-heading">
+    <section className="home-section expertise-section" id="expertise" aria-labelledby="expertise-heading" ref={sectionRef}>
       <div className="site-container expertise-grid">
         <header className="section-heading">
           <p className="editorial-kicker">{content.kicker}</p>

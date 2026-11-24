@@ -31,6 +31,16 @@ are approved, so none are shown (no invented copy).
 - Each panel lists five services and a "Lihat harga / View pricing" link to
   `/{locale}/pricing#{pillar key}`.
 
+## Hydration and tests
+
+CI run 45428280091 failed once on the tablet project: the test clicked the first
+pillar immediately after navigation, before React hydrated the client component,
+so the click was lost and `aria-expanded` stayed `false`. Reproduced locally by
+delaying JavaScript chunks by 3s (immediate click: `false`; click after
+hydration: `true`). The section now sets `data-hydrated` once interactive, and the
+Expertise browser tests wait for it before interacting. Behavioral assertions are
+unchanged; the Expertise spec then passed 60 of 60 repeated runs.
+
 ## Verification
 
 Node 24.22.1 / npm 11.9.0, Chromium, 2026-11-24:

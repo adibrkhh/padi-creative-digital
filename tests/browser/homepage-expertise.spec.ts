@@ -4,8 +4,15 @@ function expertise(page: Page) {
   return page.locator('section#expertise')
 }
 
+// Interact only after React hydrates the accordion: a click on the
+// server-rendered button before that is dropped (seen on slower CI runners).
+async function openHomepage(page: Page, locale: 'id' | 'en') {
+  await page.goto(`/${locale}`)
+  await expect(expertise(page)).toHaveAttribute('data-hydrated', '')
+}
+
 test('Expertise shows four closed pillars and opens only one at a time', async ({ page }) => {
-  await page.goto('/en')
+  await openHomepage(page, 'en')
   const section = expertise(page)
   await expect(section.getByRole('heading', { level: 2, name: 'Our Expertise' })).toBeVisible()
   const triggers = section.getByRole('button')
@@ -30,7 +37,7 @@ test('Expertise shows four closed pillars and opens only one at a time', async (
 })
 
 test('Expertise links each pillar to its pricing section', async ({ page }) => {
-  await page.goto('/id')
+  await openHomepage(page, 'id')
   const section = expertise(page)
   await section.getByRole('button', { name: /Konten & Media Sosial/ }).click()
   const link = section.getByRole('link', { name: 'Lihat harga' })
@@ -39,7 +46,7 @@ test('Expertise links each pillar to its pricing section', async ({ page }) => {
 })
 
 test('Expertise accordion is fully keyboard operable', async ({ page }) => {
-  await page.goto('/en')
+  await openHomepage(page, 'en')
   const triggers = expertise(page).getByRole('button')
   await triggers.nth(0).focus()
   await page.keyboard.press('Enter')
