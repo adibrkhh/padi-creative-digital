@@ -1,6 +1,6 @@
 # H07 Pricing preview
 
-Status: implemented on `feature/h07-pricing-preview`; awaiting Adi's review.
+Status: UI stage **accepted** by Adi on 2026-11-24 at `bda7744`; PR #11 not merged.
 PRD: `docs/prd/09_PRICING.md`. Stacked on `feature/h05-clients`.
 
 ## Scope

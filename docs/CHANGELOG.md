@@ -2,7 +2,7 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — H07 Pricing preview
+## H07 Pricing preview — UI stage accepted 2026-11-24 (`bd37340`, `bda7744`)
 
 Branch `feature/h07-pricing-preview`, stacked on H05. Adds the homepage pricing preview (PRD 09): Monthly Retainer and Custom Projects cards, quote-only with no amounts, a tested price formatter for future approved starting prices, quotation CTAs and a full-pricing link. Copy recorded in PRD 09. Pending Adi's review.
 
