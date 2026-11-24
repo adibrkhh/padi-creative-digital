@@ -1,10 +1,10 @@
 # START HERE — PAdi Creative Digital
 
-Status: **F01 ACCEPTED and merged; F02 has not started.** The application is a dormant-CMS scaffold, not a completed public website.
+Status (2026-11-24): **F01 ACCEPTED and merged. F03 ACCEPTED (not merged, draft PR #3). F02 implemented, awaiting review (draft PR #4).** F02 and F03 are independent branches; neither is merged. The application has a bilingual UI foundation and a dormant CMS; it is not a completed public website.
 
 Start with the [current handover](docs/HANDOVER.md), [change history](docs/CHANGELOG.md) and [task manifest](docs/tasks/TASK_MANIFEST.md).
 
-**Preferred workflow:** Adi works from an iPad. Codex handles repository changes and automated tests. GitHub is the durable source of truth, Codespaces is an optional browser-based terminal, and Vercel preview URLs are the review surface.
+**Preferred workflow (updated 2026-11-24):** Adi works from a MacBook (no longer iPad-first). AI agents handle repository changes and automated tests. GitHub is the durable source of truth. Review surface: the pushed branch run locally on the Mac (`npm run dev`, http://localhost:3000) or a Vercel preview URL when connected; Codespaces is an optional fallback.
 
 ## Instructions for Codex / AI coding agents
 1. Read `AGENTS.md`, `docs/HANDOVER.md`, `docs/tasks/TASK_MANIFEST.md`, `docs/prd/00_MASTER_PRD.md`, `docs/prd/16_TECH_ARCHITECTURE.md`, and `docs/prd/18_DEVELOPMENT_ROADMAP.md` before making changes.
@@ -15,7 +15,7 @@ Start with the [current handover](docs/HANDOVER.md), [change history](docs/CHANG
 6. Present result, changed files, test output, known gaps; **wait for Adi's approval** before moving on.
 7. `PENDING` means obtain a decision or use clearly labeled non-public placeholders; never invent client names, pricing, achievements or credentials.
 8. Use `/id/...` and `/en/...` for public pages. The root redirects according to saved preference, falling back to `/id`. Preserve equivalent page when changing locale.
-9. Never ask Adi to run a mandatory Mac-only command. Explain any service configuration requiring browser access on iPad in one step at a time.
+9. Adi may run local commands on the MacBook; give exact commands one step at a time, and explain any service configuration in the browser one step at a time.
 
 ## Suggested first prompt
 > Read START_HERE.md, AGENTS.md, docs/HANDOVER.md and docs/tasks/TASK_MANIFEST.md. Verify the latest GitHub branch, commits and PR state. Report current status and outstanding F02 prerequisites; await explicit authorization before implementation.

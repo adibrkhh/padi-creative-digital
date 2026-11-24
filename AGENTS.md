@@ -11,7 +11,7 @@
 9. Run available lint, typecheck, unit/integration, responsive and relevant end-to-end tests. If a check cannot run, clearly state why; do not claim it passed.
 10. Do not deploy to production, purchase domains or services, or send external notifications without explicit approval.
 11. Track decisions in PRDs and task status in `docs/tasks/TASK_MANIFEST.md`; never silently treat open decisions as approved.
-12. Work **Codex-First, iPad-first**: use GitHub as source of truth; do not require an always-on local Mac. Provide a browser-openable Vercel preview when a user-facing task is ready for review. Use Codespaces as cloud debugging fallback.
+12. Work **MacBook-first** (Adi's decision, 2026-11-24, superseding the earlier iPad-first workflow): use GitHub as source of truth; Adi reviews user-facing work on a MacBook, either by running the pushed branch locally (`npm run dev`) or through a Vercel preview when available. Local commands on the Mac are acceptable but must be explained step by step. Use Codespaces as cloud debugging fallback.
 13. Enforce configurable permissions in BOTH Payload and custom operational endpoints. Adi's protected Super Admin recovery access must not be removable through ordinary role edits.
 14. Demo seed content is development/staging-only, visibly labeled DEMO, and must never be deployed or copied into Production by default.
 

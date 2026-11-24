@@ -6,7 +6,7 @@
 - Managed PostgreSQL; separate object storage for photos/videos; transactional email provider to be selected; future AI-assisted translation provider.
 - GitHub source control, Vercel deployment target.
 - Development, Staging, Production with environment-specific secrets and separate production/staging data.
-- Codex-First development from iPad: GitHub repository as source of truth, optional GitHub Codespaces cloud terminal, Vercel Preview browser URL for each reviewable UI section.
+- AI-agent-first development, reviewed by Adi on a MacBook (changed from iPad on 2026-11-24): GitHub repository as source of truth, local run of the pushed branch or Vercel Preview URL for each reviewable UI section, optional GitHub Codespaces fallback.
 
 ## Component boundaries
 `public-ui` → `content-service interfaces` → `Payload adapter` → PostgreSQL.

@@ -11,8 +11,8 @@ This file records final decisions agreed after the first 24-document handover pa
 | Staging | Isolated and restricted | Distinct PostgreSQL/media/secrets; protection; DEMO data only; no production PII |
 | Content samples | Development Seed Data | 3 demo hero media, 6 demo projects, approved services, demo logos, 3 demo articles, 10 fake leads; no fictional prices; all visibly DEMO |
 | Editorial workflow | CMS Draft Preview | Authorized preview before publication, preview never indexed and AI translations require human approval |
-| Device | iPad-first | No mandatory local Mac. Cloud workspace, browser review, instructions usable from iPad |
-| Agent workflow | Codex-First | GitHub canonical repo, Codex implements, Codespaces as fallback, Vercel Preview reviewed by Adi |
+| Device | MacBook-first (changed 2026-11-24; was iPad-first) | Adi reviews on a MacBook; local `npm run dev` or Vercel preview; step-by-step commands allowed |
+| Agent workflow | AI-agent-first | GitHub canonical repo, AI agent (Codex or Claude) implements, Codespaces as fallback, Adi reviews locally or via Vercel Preview |
 
 ## Remaining open items — not blockers to foundation coding
 - Brand artwork and authentic founders' photo must be supplied for accurate production presentation. No generative replacement.

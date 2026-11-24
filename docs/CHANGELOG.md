@@ -2,9 +2,29 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — Cross-account handover documentation
+## F03 acceptance (2026-11-24)
 
-Branch `docs/cross-account-handover`, based on `c35fba3`: adds the [handover snapshot](HANDOVER.md), this changelog, cross-account agent rules and updated entry instructions. Documentation only; pending PR review and merge approval.
+Adi accepted F03 on 2026-11-24 (Asia/Jakarta) at `4f5e87f`, after GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merge into `main` is not yet authorized.
+
+## F03 header finalization and status reconciliation — `6ac7f2d`, `4f5e87f`
+
+Builds on `feature/f03-ui-foundation` (`5d5dd65`). Adds the single prominent header contact CTA required by PRD 02, fixes a 1.3px vertical misalignment of desktop navigation labels, adds CTA and alignment browser tests, and reconciles F02/F03 status in the task manifest, handover, F03 report and START_HERE with verified GitHub state. Records Adi's 2026-11-24 decision to switch from iPad-first to MacBook-first review in AGENTS.md, START_HERE, PRDs 00/16/18/19, the acceptance matrix and task manifest.
+
+## Verification — draft PRs #3 and #4 (2026-11-24)
+
+Opened draft [PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3) (F03) and [PR #4](https://github.com/adibrkhh/padi-creative-digital/pull/4) (F02) against `main` for CI verification only; both passed GitHub Actions. Not approved for merge.
+
+## F03 UI foundation — `0d38cc7` … `5d5dd65`
+
+Bilingual `/id` and `/en` routing, Light/Dark/Auto theme system with anti-flash bootstrap, icon-only theme switcher, responsive header and accessibility foundations, followed by theme-bootstrap, locale-navigation and header-layout fixes. Branched from `main` `84b25f7`; independent of F02.
+
+## F02 database and storage foundation — `961b219`, `86cad09`
+
+Guarded Payload/PostgreSQL migration wrapper, initial Media migration, vendor-neutral object storage contract with R2 adapter, tightened environment validation, PostgreSQL integration test and CI job; R2 setup skipped only during guarded migrations. Branched from `main` `84b25f7`; independent of F03.
+
+## Cross-account handover documentation — merged in `84b25f7`
+
+Branch `docs/cross-account-handover`, based on `c35fba3`: adds the [handover snapshot](HANDOVER.md), this changelog, cross-account agent rules and updated entry instructions. Documentation only; merged via [PR #2](https://github.com/adibrkhh/padi-creative-digital/pull/2).
 
 ## F01 merge — `c35fba3`
 
