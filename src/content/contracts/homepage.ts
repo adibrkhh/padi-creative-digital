@@ -164,7 +164,35 @@ export interface ClientsSectionContent {
   testimonials: Testimonial[]
 }
 
+/** PRD 09 price modes: a starting-from amount only when approved, else quote-only. */
+export type PackagePrice =
+  | { type: 'quote_only' }
+  | { type: 'starting_from'; amount: number; currency: 'IDR'; period?: 'month' }
+
+export interface PricingPreviewCard {
+  key: 'monthly-retainer' | 'custom-projects'
+  title: string
+  summary: string
+  /** Retainer service types or example project types (from PRD 05/09). */
+  items: string[]
+  price: PackagePrice
+  ctaLabel: string
+}
+
+export interface PricingPreviewContent {
+  kicker: string
+  heading: string
+  /** Shown for quote-only prices. */
+  quoteOnlyLabel: string
+  /** Template for approved starting prices, with `{price}`. */
+  startingFromLabel: string
+  perMonthLabel: string
+  viewAllLabel: string
+  cards: PricingPreviewCard[]
+}
+
 export interface HomepageContentService {
+  getPricingPreview(locale: ContentLocale): Promise<PricingPreviewContent>
   getClientsSection(locale: ContentLocale): Promise<ClientsSectionContent>
   getStudioSection(locale: ContentLocale): Promise<StudioSectionContent>
   getSelectedWorks(locale: ContentLocale): Promise<SelectedWorksContent>

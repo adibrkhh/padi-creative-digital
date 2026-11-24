@@ -2,7 +2,7 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ClientCategory, ClientEntry, ClientsSectionContent, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
+import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ClientCategory, ClientEntry, ClientsSectionContent, PricingPreviewContent, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
 import { isDemoContentAllowed } from './demo'
 
 // PRD 03 — Hero. Headline and Indonesian CTAs are PRD source; English CTAs were
@@ -279,7 +279,68 @@ function demoClients(): ClientEntry[] {
   })
 }
 
+// PRD 09 — Pricing preview: Monthly Retainer + Custom Projects. No prices are
+// approved, so both are quote-only; never show a fictional amount. Copy drafted
+// 2026-11-24 (client-focused Indonesian), pending Adi's review.
+const pricingPreview: Record<ContentLocale, PricingPreviewContent> = {
+  id: {
+    kicker: 'Harga',
+    heading: 'Pilihan Kerja Sama',
+    quoteOnlyLabel: 'Harga berdasarkan penawaran',
+    startingFromLabel: 'Mulai dari {price}',
+    perMonthLabel: '/bulan',
+    viewAllLabel: 'Lihat semua harga',
+    cards: [
+      {
+        key: 'monthly-retainer',
+        title: 'Layanan Bulanan (Retainer)',
+        summary: 'Dukungan rutin setiap bulan untuk satu layanan atau gabungan beberapa layanan, dengan cakupan kerja yang jelas.',
+        items: ['Pengelolaan Media Sosial', 'Desain Kreatif', 'Pemasaran Digital & Iklan', 'Dukungan Digital Terpadu (gabungan sesuai kebutuhan)'],
+        price: { type: 'quote_only' },
+        ctaLabel: 'Minta penawaran',
+      },
+      {
+        key: 'custom-projects',
+        title: 'Proyek Sesuai Kebutuhan',
+        summary: 'Proyek satu kali seperti website, identitas brand, atau kampanye, dengan cakupan dan harga yang disesuaikan dengan kebutuhan Anda.',
+        items: ['Website & landing page', 'Identitas brand', 'Kampanye & materi promosi', 'Aplikasi web sesuai kebutuhan'],
+        price: { type: 'quote_only' },
+        ctaLabel: 'Diskusikan proyek Anda',
+      },
+    ],
+  },
+  en: {
+    kicker: 'Pricing',
+    heading: 'Ways to Work Together',
+    quoteOnlyLabel: 'Price on request',
+    startingFromLabel: 'Starting from {price}',
+    perMonthLabel: '/month',
+    viewAllLabel: 'View full pricing',
+    cards: [
+      {
+        key: 'monthly-retainer',
+        title: 'Monthly Retainer',
+        summary: 'Ongoing monthly support for one service or a combination, with a clearly defined scope.',
+        items: ['Social Media Management', 'Creative Design', 'Digital Marketing & Ads', 'Integrated Digital Support (custom combination)'],
+        price: { type: 'quote_only' },
+        ctaLabel: 'Request a quotation',
+      },
+      {
+        key: 'custom-projects',
+        title: 'Custom Projects',
+        summary: 'One-off projects such as websites, brand identities or campaigns, scoped and quoted to your needs.',
+        items: ['Websites & landing pages', 'Brand identity', 'Campaigns & promotional materials', 'Custom web applications'],
+        price: { type: 'quote_only' },
+        ctaLabel: 'Discuss your project',
+      },
+    ],
+  },
+}
+
 export const staticHomepageContent: HomepageContentService = {
+  async getPricingPreview(locale) {
+    return pricingPreview[locale]
+  },
   async getClientsSection(locale) {
     // No testimonials are approved yet, so none are supplied (PRD 07).
     return { ...clientsCopy[locale], clients: isDemoContentAllowed() ? demoClients() : [], testimonials: [] }
