@@ -99,6 +99,8 @@ export interface SelectedWorksContent {
   viewAllLabel: string
   /** Locale-relative path of the full Work page. */
   viewAllPath: string
+  /** Hover/focus cue on each card, e.g. "View project". */
+  viewProjectLabel: string
   /** Accessible name template for the per-video sound toggle, `{title}`. */
   soundLabel: string
   /** Zero to six featured projects; the section is omitted when empty. */

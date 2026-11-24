@@ -17,11 +17,31 @@ PRD: `docs/prd/04_SELECTED_WORKS.md`. Stacked on `feature/h01-hero`.
 
 ## Card and grid
 
-- Minimal editorial card: visual, always-visible title and category, optional
-  year (none for DEMO), hover zoom and arrow. The title link covers the card;
-  the sound toggle is a separate control above it.
-- Asymmetric grid: 12 columns on desktop (7/4/5/6 spans, two 4:5 media), two
-  offset columns on tablet, one column on mobile.
+- Minimal editorial card: visual, always-visible category and title, optional
+  year (none for DEMO), hover zoom, cue and arrow. The title link covers the
+  card; the sound toggle is a separate control above it.
+- Grid: see the layout revision below.
+
+## Visitor-focused layout revision (Adi's review, 2026-11-24)
+
+Adi asked whether the uneven placement was intentional and to improve it from a
+prospective client's point of view. The first grid mixed three variations
+(7/4/5/6 spans, an indented card and offset even cards), which read as random
+zig-zag with uneven gaps and cropped 4:3 posters inside 4:5 frames ("MO").
+
+Revised:
+- Desktop rows alternate wide|narrow and narrow|wide (7/5, 5/7 of 12 columns).
+  Narrow media use 14:15 so both cards in a row share the same image height; a
+  browser test requires row tops within 1px and heights within 4px.
+- Tablet: two equal columns, no offsets. Mobile: one column.
+- Category (service pillar) above the title with an editorial index (01–06), so
+  visitors first see what kind of work it is.
+- "Lihat proyek / View project" cue revealed on hover/focus (always visible on
+  touch screens) plus the arrow.
+- Closing "Lihat semua karya / View all work" button after the grid; the header
+  link shows from tablet up.
+- DEMO poster labels centred so any crop keeps them legible (Hero media 02/03
+  updated the same way); poster 06 given contrast against the page.
 
 ## Smart video preview
 

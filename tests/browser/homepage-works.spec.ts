@@ -16,7 +16,11 @@ test('Selected Works shows six cards with always-visible title and category', as
   await openHomepage(page, 'id')
   const section = works(page)
   await expect(section.getByRole('heading', { level: 2, name: 'Karya Pilihan' })).toBeVisible()
-  await expect(section.getByRole('link', { name: 'Lihat semua karya' })).toHaveAttribute('href', '/id/work')
+  const viewAll = section.getByRole('link', { name: 'Lihat semua karya' })
+  await expect(viewAll.last()).toBeVisible()
+  // Mobile shows only the closing CTA; tablet and desktop also show the header link.
+  await expect(viewAll.filter({ visible: true })).toHaveCount((page.viewportSize()?.width ?? 0) < 768 ? 1 : 2)
+  for (const link of await viewAll.all()) await expect(link).toHaveAttribute('href', '/id/work')
   const cards = section.locator('.work-card')
   await expect(cards).toHaveCount(6)
   for (const card of await cards.all()) {
@@ -27,6 +31,26 @@ test('Selected Works shows six cards with always-visible title and category', as
   }
   await expect(section.getByRole('link', { name: 'DEMO · Proyek Contoh 03' })).toHaveAttribute('href', '/id/work/demo-project-03')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('Desktop rows alternate wide and narrow cards with aligned media', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1152, 'The asymmetric rhythm applies from the desktop breakpoint.')
+  await openHomepage(page, 'en')
+  const rows = await works(page).locator('.work-media').evaluateAll((media) => {
+    const boxes = media.map((element) => element.getBoundingClientRect())
+    const pairs = []
+    for (let index = 0; index + 1 < boxes.length; index += 2) pairs.push([boxes[index], boxes[index + 1]])
+    return pairs.map(([left, right]) => ({
+      topGap: Math.abs(left.top - right.top),
+      heightGap: Math.abs(left.height - right.height),
+      leftWider: left.width > right.width,
+    }))
+  })
+  expect(rows.map((row) => row.leftWider)).toEqual([true, false, true])
+  for (const row of rows) {
+    expect(row.topGap).toBeLessThanOrEqual(1)
+    expect(row.heightGap).toBeLessThanOrEqual(4)
+  }
 })
 
 test('Smart video preview plays muted only while in view and pauses offscreen or in a hidden tab', async ({ page }) => {

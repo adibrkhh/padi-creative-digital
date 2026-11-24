@@ -8,7 +8,9 @@
 - CTA to dedicated `/work` page.
 
 ## Localized copy (2026-11-24)
-Heading EN `Selected Works` / ID `Karya Pilihan`; kicker EN `Work` / ID `Karya`; link EN `View all work` / ID `Lihat semua karya`. Development/staging show six clearly fictional DEMO projects (`DEMO · Sample Project 01–06` / `DEMO · Proyek Contoh 01–06`) categorized by the PRD 05 pillars, two with labeled DEMO preview videos; withheld from Production builds.
+Heading EN `Selected Works` / ID `Karya Pilihan`; kicker EN `Work` / ID `Karya`; link EN `View all work` / ID `Lihat semua karya`. Development/staging show six clearly fictional DEMO projects (`DEMO · Sample Project 01–06` / `DEMO · Proyek Contoh 01–06`) categorized by the PRD 05 pillars, two with labeled DEMO preview videos; withheld from Production builds. Card cue EN `View project` / ID `Lihat proyek`.
+
+Layout (revised 2026-11-24 at Adi's request, visitor-focused): desktop rows alternate wide|narrow and narrow|wide with equal image heights per row; category above title; closing "view all" button after the grid.
 
 ## Listing & detail
 - `/work` content listing with category navigation and graceful empty state.

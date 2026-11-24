@@ -17,14 +17,14 @@ export function SelectedWorksSection({ content, locale }: { content: SelectedWor
             <p className="editorial-kicker">{content.kicker}</p>
             <h2 className="section-title" id="works-heading">{content.heading}</h2>
           </div>
-          <Link className="editorial-link" href={`/${locale}${content.viewAllPath}`} prefetch={false}>
+          <Link className="editorial-link works-header-link" href={`/${locale}${content.viewAllPath}`} prefetch={false}>
             <span className="header-cta-label">{content.viewAllLabel}</span>
             <span className="header-cta-arrow" aria-hidden="true">→</span>
           </Link>
         </header>
 
         <ul className="works-grid">
-          {content.projects.map((project) => (
+          {content.projects.map((project, index) => (
             <li className="work-card" key={project.key} data-project={project.slug}>
               <div className="work-media">
                 {project.video ? (
@@ -50,18 +50,23 @@ export function SelectedWorksSection({ content, locale }: { content: SelectedWor
                 {project.demo ? <span className="demo-badge">DEMO</span> : null}
               </div>
               <div className="work-meta">
-                <h3 className="work-title">
-                  <Link className="work-link" href={`/${locale}/work/${project.slug}`} prefetch={false}>{project.title}</Link>
-                </h3>
                 <p className="work-category">
+                  <span className="work-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   {project.category}
                   {project.year ? <span className="work-year"> · {project.year}</span> : null}
                 </p>
-                <span className="work-arrow" aria-hidden="true">→</span>
+                <h3 className="work-title">
+                  <Link className="work-link" href={`/${locale}/work/${project.slug}`} prefetch={false}>{project.title}</Link>
+                </h3>
+                <span className="work-cue" aria-hidden="true">{content.viewProjectLabel} <span className="work-arrow">→</span></span>
               </div>
             </li>
           ))}
         </ul>
+
+        <div className="works-footer">
+          <Link className="hero-cta" href={`/${locale}${content.viewAllPath}`} prefetch={false}>{content.viewAllLabel}</Link>
+        </div>
       </div>
     </section>
   )
