@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## Proposed — H01 Hero
+
+Branch `feature/h01-hero`, stacked on the H03 branch. Replaces the interim homepage introduction with the Hero (PRD 03): approved headline, draft descriptor, dual CTA (English labels approved 2026-11-24), desktop three-media composition and mobile/tablet swipe carousel with indicators and previous/next controls. Three labeled DEMO placeholder SVGs are withheld from Production builds. Records Hero copy in PRD 03 and draft pillar summaries in PRD 05. Pending Adi's review.
+
 ## H03 Our Expertise — UI stage accepted 2026-11-24 (`0f54119` … `563e943`)
 
 Branch `feature/h03-our-expertise`, stacked on the H06 branch. Adds the Expertise accordion (PRD 05): four approved pillars and twenty services, all closed initially, one open at a time, WAI-ARIA accordion keyboard support and per-pillar pricing links. Indonesian names recorded in PRD 05; pricing anchors recorded in PRD 09. Pending Adi's review.

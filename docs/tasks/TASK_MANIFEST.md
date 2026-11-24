@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, not merged). H01: IN PROGRESS. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, not merged). H01: IMPLEMENTED, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -36,6 +36,10 @@ Status verified 2026-11-24 against GitHub:
   names in PRD 05 and the service-list layout fix. Pricing links target anchors
   that P02 must provide (PRD 09). Pillar summaries: Adi asked for drafts (pending).
   DONE once copy is CMS-editable and P02 provides the anchors.
+- **H01** — Hero, on `feature/h01-hero`, stacked on the H03 branch. See
+  `docs/development/H01_HERO.md`. Uses three labeled DEMO media withheld from
+  Production builds. Awaiting Adi's review (descriptor copy is a draft). DONE needs
+  CMS media slots (F02/F04), the approved logo and `/work` + `/contact` pages.
 
 Decisions by Adi on 2026-11-24 (recorded in PRD 19):
 - Service pillars: **keep PRD 05** (Digital Marketing & Growth; Creative &

@@ -16,9 +16,6 @@ export const interfaceCopy = {
     pricing: 'Harga',
     insights: 'Wawasan',
     contact: 'Kontak',
-    kicker: 'Creative Digital Studio',
-    title: 'Ide kreatif. Dampak nyata.',
-    note: 'PAdi Creative Digital',
   },
   en: {
     skip: 'Skip to main content',
@@ -35,8 +32,5 @@ export const interfaceCopy = {
     pricing: 'Pricing',
     insights: 'Insights',
     contact: 'Contact',
-    kicker: 'Creative Digital Studio',
-    title: 'Creative ideas. Real impact.',
-    note: 'PAdi Creative Digital',
   },
 } as const satisfies Record<Locale, Record<string, string>>

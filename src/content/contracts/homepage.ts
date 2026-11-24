@@ -41,7 +41,44 @@ export interface ExpertiseSectionContent {
   pillars: ServicePillar[]
 }
 
+/** One of the three CMS-chosen Hero media slots (PRD 03). */
+export interface HeroMedia {
+  key: string
+  type: 'image' | 'video'
+  src: string
+  /** Required, localized alternative text (PRD 03 validation rule). */
+  alt: string
+  width: number
+  height: number
+  /** Poster image for video slots. */
+  poster?: string
+  /** True for development/staging DEMO placeholders (AGENTS rule 14). */
+  demo: boolean
+}
+
+export interface HeroCta {
+  label: string
+  /** Locale-relative path, e.g. `/work`; the UI prefixes the locale. */
+  path: string
+}
+
+export interface HeroSectionContent {
+  kicker: string
+  heading: string
+  descriptor: string
+  primaryCta: HeroCta
+  secondaryCta: HeroCta
+  /** Zero to three slots; the gallery is omitted when empty. */
+  media: HeroMedia[]
+  galleryLabel: string
+  previousLabel: string
+  nextLabel: string
+  /** Template for slide names, with `{current}` and `{total}`. */
+  slideLabel: string
+}
+
 export interface HomepageContentService {
+  getHeroSection(locale: ContentLocale): Promise<HeroSectionContent>
   getExpertiseSection(locale: ContentLocale): Promise<ExpertiseSectionContent>
   getProcessSection(locale: ContentLocale): Promise<ProcessSectionContent>
 }

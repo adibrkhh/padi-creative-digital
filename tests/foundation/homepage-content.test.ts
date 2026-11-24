@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { isDemoContentAllowed } from '../../src/content/adapters/static/demo'
 import { staticHomepageContent } from '../../src/content/adapters/static/homepage'
 import { processStepKeys, servicePillarKeys } from '../../src/content/contracts/homepage'
 
@@ -73,5 +74,51 @@ describe('static homepage adapter — Our Expertise (PRD 05)', () => {
     const section = await staticHomepageContent.getExpertiseSection('en')
     const keys = section.pillars.flatMap((pillar) => pillar.services.map((service) => service.key))
     expect(new Set(keys).size).toBe(keys.length)
+  })
+})
+
+describe('static homepage adapter — Hero (PRD 03)', () => {
+  it('uses the approved headline and CTA labels and paths', async () => {
+    const [id, en] = await Promise.all([
+      staticHomepageContent.getHeroSection('id'),
+      staticHomepageContent.getHeroSection('en'),
+    ])
+    expect(id.heading).toBe('Ide kreatif. Dampak nyata.')
+    expect(en.heading).toBe('Creative ideas. Real impact.')
+    expect([id.primaryCta, id.secondaryCta]).toEqual([{ label: 'Jelajahi Karya', path: '/work' }, { label: 'Diskusikan Proyek', path: '/contact' }])
+    expect([en.primaryCta, en.secondaryCta]).toEqual([{ label: 'Explore Our Work', path: '/work' }, { label: 'Discuss a Project', path: '/contact' }])
+  })
+
+  it('provides three labeled DEMO media with alt text outside Production', async () => {
+    const hero = await staticHomepageContent.getHeroSection('en')
+    expect(hero.media).toHaveLength(3)
+    for (const media of hero.media) {
+      expect(media.demo).toBe(true)
+      expect(media.alt).toMatch(/DEMO/)
+      expect(media.src).toMatch(/^\/demo\//)
+    }
+  })
+})
+
+describe('DEMO content gate (AGENTS rule 14)', () => {
+  it.each([
+    [{}, true],
+    [{ VERCEL_ENV: 'preview' }, true],
+    [{ APP_ENV: 'staging' }, true],
+    [{ VERCEL_ENV: 'production' }, false],
+    [{ APP_ENV: 'production' }, false],
+  ])('allows DEMO content for %o: %s', (environment, expected) => {
+    expect(isDemoContentAllowed(environment)).toBe(expected)
+  })
+
+  it('withholds Hero DEMO media when building for Production', async () => {
+    const previous = process.env.VERCEL_ENV
+    process.env.VERCEL_ENV = 'production'
+    try {
+      expect((await staticHomepageContent.getHeroSection('id')).media).toEqual([])
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = previous
+    }
   })
 })

@@ -37,7 +37,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header; the CMS is
 | 1 — Foundation | F04, F05 | Each NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, not merged); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, stacked on H06, not merged) |
-| 2 — Homepage | H01, H02, H04, H05, H07, H08, H09 | Each NOT STARTED |
+| 2 — Homepage | H01 | IMPLEMENTED on `feature/h01-hero` (stacked on H03); awaiting Adi's review |
+| 2 — Homepage | H02, H04, H05, H07, H08, H09 | Each NOT STARTED |
 | 3 — Dedicated pages | P01, P02, P03, P04 | Each NOT STARTED |
 | 4 — Operations | O01, O02, O03 | Each NOT STARTED |
 | 5 — QA/pre-launch | Q01, Q02, Q03 | Each NOT STARTED |
