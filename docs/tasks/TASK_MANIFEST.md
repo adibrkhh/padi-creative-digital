@@ -34,7 +34,7 @@ Status verified 2026-11-24 against GitHub:
   (it reuses the H06 content foundation). See `docs/development/H03_OUR_EXPERTISE.md`.
   Adi accepted the UI stage on 2026-11-24 at `563e943`, including the Indonesian
   names in PRD 05 and the service-list layout fix. Pricing links target anchors
-  that P02 must provide (PRD 09). Pillar summaries: Adi asked for drafts (pending).
+  that P02 must provide (PRD 09). Pillar summaries approved by Adi on 2026-11-24 and shown.
   DONE once copy is CMS-editable and P02 provides the anchors.
 
 Decisions by Adi on 2026-11-24 (recorded in PRD 19):

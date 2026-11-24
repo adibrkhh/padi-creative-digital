@@ -30,6 +30,8 @@ export interface ServiceItem {
 export interface ServicePillar {
   key: ServicePillarKey
   title: string
+  /** One-sentence localized summary shown when the pillar is expanded. */
+  summary: string
   services: ServiceItem[]
 }
 

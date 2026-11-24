@@ -56,6 +56,7 @@ export function ExpertiseSection({ content, locale }: { content: ExpertiseSectio
                   </button>
                 </h3>
                 <div className="expertise-panel" id={panelId} role="region" aria-labelledby={triggerId} hidden={!open}>
+                  <p className="expertise-summary">{pillar.summary}</p>
                   <ul className="expertise-services">
                     {pillar.services.map((service) => <li key={service.key}>{service.title}</li>)}
                   </ul>

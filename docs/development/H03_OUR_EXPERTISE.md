@@ -1,7 +1,7 @@
 # H03 Our Expertise
 
 Status: UI stage **accepted** by Adi on 2026-11-24 at `563e943` on
-`feature/h03-our-expertise`; PR #6 not merged. Pillar summaries pending drafts.
+`feature/h03-our-expertise`; PR #6 not merged. Pillar summaries approved and added the same day.
 PRD: `docs/prd/05_OUR_EXPERTISE.md`. The branch is stacked on
 `feature/h06-how-we-work` because it extends the H06 homepage content foundation;
 it should be merged after H06 (or retargeted to `main` once H06 is merged).
@@ -17,8 +17,8 @@ it should be merged after H06 (or retargeted to `main` once H06 is merged).
 
 Copy: pillar and service names in English are exactly PRD 05. Indonesian names,
 the heading/kicker and the pricing link label were added on 2026-11-24 and recorded
-in PRD 05 for Adi's review. PRD 05 also mentions localized pillar *summaries*; none
-are approved, so none are shown (no invented copy).
+in PRD 05. One-sentence pillar summaries were drafted at Adi's request, approved
+on 2026-11-24 and are shown at the top of each expanded panel.
 
 ## Interaction and accessibility
 
