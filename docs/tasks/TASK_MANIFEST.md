@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: IMPLEMENTED, AWAITING ACCEPTANCE. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: IN PROGRESS. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -26,7 +26,10 @@ Status verified 2026-11-24 against GitHub:
 - F02 and F03 merge without conflicts; the combined tree passed local checks.
   F02 merge remains Adi's decision.
 - **H06** — How We Work, on `feature/h06-how-we-work` from `main` `41d27bf`. First
-  homepage task; see `docs/development/H06_HOW_WE_WORK.md`. Awaiting Adi's review.
+  homepage task; see `docs/development/H06_HOW_WE_WORK.md`. Adi accepted the UI stage
+  on 2026-11-24 at `5b94aed` (including the revised Indonesian copy). Per the
+  UI-first decision, H06 is DONE only after its copy is editable through the CMS.
+  Merge of [PR #5](https://github.com/adibrkhh/padi-creative-digital/pull/5) awaits Adi's approval.
 
 Decisions by Adi on 2026-11-24 (recorded in PRD 19):
 - Service pillars: **keep PRD 05** (Digital Marketing & Growth; Creative &

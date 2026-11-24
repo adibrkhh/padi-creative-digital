@@ -1,7 +1,8 @@
 # H06 How We Work
 
-Status: implemented on `feature/h06-how-we-work` (branched from `main` `41d27bf`);
-awaiting Adi's review. PRD: `docs/prd/08_HOW_WE_WORK.md`.
+Status: UI stage **accepted** by Adi on 2026-11-24 at `5b94aed` on
+`feature/h06-how-we-work` (branched from `main` `41d27bf`); PR #5 not merged.
+DONE once the copy is CMS-editable. PRD: `docs/prd/08_HOW_WE_WORK.md`.
 
 ## Scope
 
