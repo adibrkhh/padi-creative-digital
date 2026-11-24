@@ -170,10 +170,10 @@ describe('static homepage adapter — The Studio (PRD 06)', () => {
       staticHomepageContent.getStudioSection('en'),
     ])
     expect(en.people.map((person) => [person.name, person.role])).toEqual([
-      ['Adi Barokah', 'Founder & Digital Strategist'],
+      ['Adi', 'Founder & Digital Strategist'],
       ['Poetrie', 'Creative Partner'],
     ])
-    expect(id.people.map((person) => person.name)).toEqual(['Adi Barokah', 'Poetrie'])
+    expect(id.people.map((person) => person.name)).toEqual(['Adi', 'Poetrie'])
     for (const section of [id, en]) {
       const poetrie = section.people.find((person) => person.key === 'poetrie')!
       expect(`${poetrie.role} ${poetrie.description}`).not.toMatch(/design|desain/i)

@@ -4,7 +4,7 @@ test('Studio introduces both founders with roles (id)', async ({ page }) => {
   await page.goto('/id')
   const section = page.locator('section#studio')
   await expect(section.getByRole('heading', { level: 2, name: 'Kenali Studio Kami' })).toBeVisible()
-  await expect(section.getByRole('heading', { level: 3, name: 'Adi Barokah' })).toBeVisible()
+  await expect(section.getByRole('heading', { level: 3, name: 'Adi', exact: true })).toBeVisible()
   await expect(section.getByRole('heading', { level: 3, name: 'Poetrie' })).toBeVisible()
   await expect(section.getByText('Founder & Digital Strategist')).toBeVisible()
   await expect(section.getByText('Creative Partner')).toBeVisible()

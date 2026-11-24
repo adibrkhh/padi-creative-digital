@@ -226,7 +226,7 @@ const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> 
       'Sebagai studio yang dijalankan langsung oleh para pendirinya, kami memadukan strategi, desain, dan teknologi dalam satu tim.',
     ],
     people: [
-      { key: 'adi', name: 'Adi Barokah', role: 'Founder & Digital Strategist', description: 'Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek.' },
+      { key: 'adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek.' },
       { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Menyumbangkan sudut pandang kreatif dan menjadi rekan kolaborasi.' },
     ],
   },
@@ -238,7 +238,7 @@ const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> 
       'We work studio-first and founder-backed: one team bringing strategy, design and technology together.',
     ],
     people: [
-      { key: 'adi', name: 'Adi Barokah', role: 'Founder & Digital Strategist', description: 'Strategic marketing, creative direction and delivery leadership.' },
+      { key: 'adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Strategic marketing, creative direction and delivery leadership.' },
       { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Contributes creative perspective and collaboration.' },
     ],
   },
