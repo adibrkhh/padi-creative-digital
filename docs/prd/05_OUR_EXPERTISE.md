@@ -8,23 +8,23 @@
 3. **Website & Development:** Company Profile Website; Landing Page Development; WordPress Development; Website Redesign & Optimization; Custom Website & Web Application.
 4. **Content & Social Media:** Social Media Management; Content Strategy & Planning; Content Calendar; Short-form Video Editing; Content Production & Copywriting.
 
-## Localized copy (approved by Adi 2026-11-24)
-Section heading EN `Our Expertise` / ID `Keahlian Kami`; kicker EN `Services` / ID `Layanan`; pricing link EN `View pricing` / ID `Lihat harga`. English names above are the source.
+## Localized copy (approved 2026-11-24; Indonesian revised the same day for natural reading)
+Section heading EN `Our Expertise` / ID `Layanan Kami`; kicker EN `Services` / ID `Keahlian`; pricing link EN `View pricing` / ID `Lihat harga`. English names above are the source and unchanged.
 
 | Pillar (key) | ID pillar | ID subservices |
 |---|---|---|
-| `digital-marketing-growth` | Pemasaran Digital & Pertumbuhan | Pengelolaan Meta Ads; Pengelolaan Google Ads; Strategi Pemasaran Digital; Audit & Optimasi Kampanye; Analitik & Laporan Performa |
-| `creative-branding` | Kreatif & Branding | Desain Grafis; Identitas Merek & Arahan Visual; Desain Media Sosial; Materi Kreatif Pemasaran & Kampanye; Desain Presentasi & Company Profile |
-| `website-development` | Website & Pengembangan | Website Company Profile; Pembuatan Landing Page; Pengembangan WordPress; Redesain & Optimasi Website; Website Kustom & Aplikasi Web |
+| `digital-marketing-growth` | Pemasaran Digital & Pertumbuhan Bisnis | Pengelolaan Meta Ads; Pengelolaan Google Ads; Strategi Pemasaran Digital; Audit & Optimasi Kampanye; Analisis & Laporan Kinerja |
+| `creative-branding` | Desain Kreatif & Branding | Desain Grafis; Identitas Brand & Arah Visual; Desain Konten Media Sosial; Materi Promosi & Kampanye; Desain Presentasi & Company Profile |
+| `website-development` | Pengembangan Website | Website Company Profile; Pembuatan Landing Page; Website WordPress; Desain Ulang & Optimasi Website; Website & Aplikasi Web Khusus |
 | `content-social-media` | Konten & Media Sosial | Pengelolaan Media Sosial; Strategi & Perencanaan Konten; Kalender Konten; Editing Video Pendek; Produksi Konten & Copywriting |
 
-Pillar summaries (approved by Adi 2026-11-24; shown at the top of each expanded panel):
+Pillar summaries (approved 2026-11-24; shown at the top of each expanded panel):
 
 | Pillar | ID | EN |
 |---|---|---|
-| Digital Marketing & Growth | Iklan berbayar, strategi, dan analitik untuk menjangkau audiens yang tepat dan mengukur hasilnya. | Paid advertising, strategy and analytics to reach the right audience and measure results. |
-| Creative & Branding | Identitas visual dan materi kreatif yang membuat merek Anda mudah dikenali dan konsisten. | Visual identity and creative materials that make your brand recognisable and consistent. |
-| Website & Development | Website dan landing page yang dirancang dengan rapi, dari company profile hingga aplikasi web kustom. | Well-crafted websites and landing pages, from company profiles to custom web applications. |
+| Digital Marketing & Growth | Strategi, iklan berbayar, dan analisis data untuk menjangkau audiens yang tepat serta mengukur hasilnya. | Paid advertising, strategy and analytics to reach the right audience and measure results. |
+| Creative & Branding | Identitas visual dan materi kreatif yang membuat brand Anda konsisten dan mudah dikenali. | Visual identity and creative materials that make your brand recognisable and consistent. |
+| Website & Development | Website dan landing page yang tertata rapi, mulai dari company profile hingga aplikasi web khusus. | Well-crafted websites and landing pages, from company profiles to custom web applications. |
 | Content & Social Media | Perencanaan, produksi, dan pengelolaan konten agar media sosial Anda tetap aktif dan relevan. | Planning, producing and managing content that keeps your social media active and relevant. |
 
 Pricing navigation: each pillar links to `/{locale}/pricing#{pillar key}`. The Pricing page (P02) must expose these four anchors so the links land on the relevant section.

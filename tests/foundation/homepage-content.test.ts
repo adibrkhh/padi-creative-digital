@@ -129,3 +129,36 @@ describe('DEMO content gate (AGENTS rule 14)', () => {
     }
   })
 })
+
+describe('static homepage adapter — Selected Works (PRD 04)', () => {
+  it('provides six fictional DEMO projects with approved pillar categories', async () => {
+    const [id, en] = await Promise.all([
+      staticHomepageContent.getSelectedWorks('id'),
+      staticHomepageContent.getSelectedWorks('en'),
+    ])
+    const enPillars = (await staticHomepageContent.getExpertiseSection('en')).pillars.map((pillar) => pillar.title)
+    for (const works of [id, en]) {
+      expect(works.projects).toHaveLength(6)
+      for (const project of works.projects) {
+        expect(project.demo).toBe(true)
+        expect(project.title).toMatch(/^DEMO · /)
+        expect(project.poster.alt).toMatch(/DEMO/)
+        expect(project.year).toBeUndefined()
+      }
+    }
+    for (const project of en.projects) expect(enPillars).toContain(project.category)
+    expect(en.projects.filter((project) => project.video).map((project) => project.slug)).toEqual(['demo-project-01', 'demo-project-04'])
+    expect(id.projects.map((project) => project.slug)).toEqual(en.projects.map((project) => project.slug))
+  })
+
+  it('withholds DEMO projects when building for Production', async () => {
+    const previous = process.env.APP_ENV
+    process.env.APP_ENV = 'production'
+    try {
+      expect((await staticHomepageContent.getSelectedWorks('en')).projects).toEqual([])
+    } finally {
+      if (previous === undefined) delete process.env.APP_ENV
+      else process.env.APP_ENV = previous
+    }
+  })
+})

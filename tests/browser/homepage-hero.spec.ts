@@ -49,7 +49,7 @@ test('Hero gallery shows three labeled DEMO media with alt text', async ({ page 
 test('Hero gallery is swipeable with indicators and previous/next controls on smaller screens', async ({ page }) => {
   test.skip(desktop(page), 'Desktop shows all media in a composition without carousel controls.')
   await openHomepage(page, 'id')
-  const gallery = page.getByRole('region', { name: 'Galeri sorotan' })
+  const gallery = page.getByRole('region', { name: 'Galeri pilihan' })
   const indicators = gallery.locator('.hero-indicator')
   const previous = gallery.getByRole('button', { name: 'Media sebelumnya' })
   const next = gallery.getByRole('button', { name: 'Media berikutnya' })

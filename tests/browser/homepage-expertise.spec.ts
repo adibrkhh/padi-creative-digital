@@ -72,9 +72,9 @@ test('Expertise accordion is fully keyboard operable', async ({ page }) => {
 test('header Expertise link lands on the Expertise section', async ({ page }) => {
   await page.goto('/id')
   if ((page.viewportSize()?.width ?? 0) < 1152) await page.getByText('Menu', { exact: true }).click()
-  await page.getByRole('navigation', { name: 'Navigasi utama' }).getByRole('link', { name: 'Keahlian' }).first().click()
+  await page.getByRole('navigation', { name: 'Navigasi utama' }).getByRole('link', { name: 'Layanan' }).first().click()
   await expect(page).toHaveURL(/\/id#expertise$/)
-  await expect(expertise(page).getByRole('heading', { level: 2, name: 'Keahlian Kami' })).toBeInViewport()
+  await expect(expertise(page).getByRole('heading', { level: 2, name: 'Layanan Kami' })).toBeInViewport()
 })
 
 test('Expertise service rules are exactly as tall as their own text', async ({ page }) => {

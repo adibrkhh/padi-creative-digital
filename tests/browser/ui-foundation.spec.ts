@@ -47,7 +47,7 @@ test('theme supports light, dark and system-aware auto with persistence', async 
   await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'light')
 
   await openMobileMenuIfNeeded(page)
-  await chooseTheme(page, 'Auto', 'auto')
+  await chooseTheme(page, 'Otomatis', 'auto')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -61,7 +61,7 @@ test('theme switch is an accessible compact icon control', async ({ page }) => {
   const buttons = group.getByRole('button')
   await expect(buttons).toHaveCount(3)
   await expect(buttons.nth(0)).toHaveAccessibleName('Terang')
-  await expect(buttons.nth(1)).toHaveAccessibleName('Auto')
+  await expect(buttons.nth(1)).toHaveAccessibleName('Otomatis')
   await expect(buttons.nth(2)).toHaveAccessibleName('Gelap')
 
   for (const button of await buttons.all()) {
