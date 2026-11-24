@@ -2,7 +2,7 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — H05 Clients & Experience
+## H05 Clients & Experience — UI stage accepted 2026-11-24 (`37c338f`)
 
 Branch `feature/h05-clients`, stacked on H04. Adds Clients & Experience (PRD 07): filterable DEMO logo grid with three attribution categories (in-place filtering, `aria-pressed`, announced result count, keyboard operable), category label on every logo, no testimonials until approved; DEMO logos withheld from Production. Pending Adi's review.
 

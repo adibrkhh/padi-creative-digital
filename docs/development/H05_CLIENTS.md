@@ -1,6 +1,6 @@
 # H05 Clients & Experience
 
-Status: implemented on `feature/h05-clients`; awaiting Adi's review. PRD:
+Status: UI stage **accepted** by Adi on 2026-11-24 at `37c338f`; PR #10 not merged. PRD:
 `docs/prd/07_CLIENTS_EXPERIENCE.md`. Stacked on `feature/h04-studio`.
 
 ## Scope

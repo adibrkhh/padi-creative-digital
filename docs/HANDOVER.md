@@ -40,7 +40,7 @@ On `main`, the frontend has F03 bilingual routing, themes and header; the CMS is
 | 2 — Homepage | H01 | UI stage ACCEPTED 2026-11-24 (PR #7, stacked on H03, not merged) |
 | 2 — Homepage | H02 | UI stage ACCEPTED 2026-11-24 at `2b67eff` (PR #8, stacked on H01, not merged) |
 | 2 — Homepage | H04 | UI stage ACCEPTED 2026-11-24 at `767884c` (PR #9, stacked on H02, not merged) |
-| 2 — Homepage | H05 | IMPLEMENTED on `feature/h05-clients` (stacked on H04); awaiting Adi's review |
+| 2 — Homepage | H05 | UI stage ACCEPTED 2026-11-24 at `37c338f` (PR #10, stacked on H04, not merged) |
 | 2 — Homepage | H07, H08, H09 | Each NOT STARTED |
 | 3 — Dedicated pages | P01, P02, P03, P04 | Each NOT STARTED |
 | 4 — Operations | O01, O02, O03 | Each NOT STARTED |
