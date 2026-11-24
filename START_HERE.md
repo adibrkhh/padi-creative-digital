@@ -1,6 +1,6 @@
 # START HERE — PAdi Creative Digital
 
-Status (2026-11-24): **F01 and F03 ACCEPTED and merged. F02 implemented, awaiting review (draft PR #4). H06 How We Work UI stage accepted (PR #5, not merged). H03 Our Expertise UI stage accepted (PR #6, not merged). H01 Hero UI stage accepted (PR #7, not merged). H02 Selected Works UI stage accepted (PR #8, not merged). H04 Studio UI stage accepted (PR #9, not merged).** The application has a bilingual UI foundation and a dormant CMS; it is not a completed public website.
+Status (2026-11-24): **F01 and F03 ACCEPTED and merged. F02 implemented, awaiting review (draft PR #4). H06 How We Work UI stage accepted (PR #5, not merged). H03 Our Expertise UI stage accepted (PR #6, not merged). H01 Hero UI stage accepted (PR #7, not merged). H02 Selected Works UI stage accepted (PR #8, not merged). H04 Studio UI stage accepted (PR #9, not merged). H05 Clients implemented, awaiting review.** The application has a bilingual UI foundation and a dormant CMS; it is not a completed public website.
 
 Start with the [current handover](docs/HANDOVER.md), [change history](docs/CHANGELOG.md) and [task manifest](docs/tasks/TASK_MANIFEST.md).
 

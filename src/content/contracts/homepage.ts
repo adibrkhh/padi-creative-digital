@@ -128,7 +128,44 @@ export interface StudioSectionContent {
   portrait?: StudioPortrait
 }
 
+/** PRD 07 attribution categories; never mix founder experience with studio work. */
+export const clientCategories = ['studio-client', 'founder-experience', 'creative-collaboration'] as const
+export type ClientCategory = (typeof clientCategories)[number]
+
+export interface ClientEntry {
+  key: string
+  name: string
+  category: ClientCategory
+  logo: { src: string; width: number; height: number }
+  demo: boolean
+}
+
+/** Only approved, permission-documented quotes may be supplied (PRD 07). */
+export interface Testimonial {
+  key: string
+  quote: string
+  speaker: string
+  attribution: string
+}
+
+export interface ClientsSectionContent {
+  kicker: string
+  heading: string
+  intro: string
+  filterLabel: string
+  allLabel: string
+  categoryLabels: Record<ClientCategory, string>
+  /** Template for the live result count, with `{count}`. */
+  resultLabel: string
+  emptyLabel: string
+  /** The section is omitted when there are no entries. */
+  clients: ClientEntry[]
+  /** Optional block; omitted entirely when empty. */
+  testimonials: Testimonial[]
+}
+
 export interface HomepageContentService {
+  getClientsSection(locale: ContentLocale): Promise<ClientsSectionContent>
   getStudioSection(locale: ContentLocale): Promise<StudioSectionContent>
   getSelectedWorks(locale: ContentLocale): Promise<SelectedWorksContent>
   getHeroSection(locale: ContentLocale): Promise<HeroSectionContent>
