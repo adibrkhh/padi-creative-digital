@@ -7,13 +7,14 @@ import { ThemeSwitcher } from '../theme/theme-switcher'
 export function Header({ locale }: { locale: Locale }) {
   const copy = interfaceCopy[locale]
   const home = `/${locale}`
+  const contactHref = `${home}/contact`
   const navigation = [
     [copy.work, `${home}/work`],
     [copy.expertise, `${home}#expertise`],
     [copy.studio, `${home}#studio`],
     [copy.pricing, `${home}/pricing`],
     [copy.insights, `${home}/insights`],
-    [copy.contact, `${home}/contact`],
+    [copy.contact, contactHref],
   ] as const
   const themeLabels = { auto: copy.auto, light: copy.light, dark: copy.dark }
 
@@ -25,10 +26,21 @@ export function Header({ locale }: { locale: Locale }) {
         </Link>
 
         <nav className="desktop-navigation" aria-label={copy.navigation}>
-          <ul>{navigation.map(([label, href]) => (
+          <ul>{navigation.map(([label, href]) => href === contactHref ? (
+            // PRD 02: the single prominent contact CTA closes the desktop navigation.
+            <li key={label} className="header-cta-item">
+              <Link className="header-cta" href={href} prefetch={false}>
+                <span className="header-cta-label">{label}</span><span className="header-cta-arrow" aria-hidden="true">→</span>
+              </Link>
+            </li>
+          ) : (
             <li key={label}><Link href={href} prefetch={href.includes('#') ? undefined : false}>{label}</Link></li>
           ))}</ul>
         </nav>
+
+        <Link className="header-cta mobile-header-cta" href={contactHref} prefetch={false}>
+          <span className="header-cta-label">{copy.contact}</span><span className="header-cta-arrow" aria-hidden="true">→</span>
+        </Link>
 
         <div className="header-controls">
           <LocaleSwitcher locale={locale} label={copy.language} />

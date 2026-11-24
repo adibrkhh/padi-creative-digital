@@ -195,6 +195,49 @@ summary {
   color: var(--enso-strong);
 }
 
+.header-cta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 160ms ease;
+}
+
+.header-cta-label {
+  text-decoration: underline;
+  text-decoration-color: var(--enso);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  transition: text-decoration-color 160ms ease;
+}
+
+.header-cta:hover {
+  color: var(--enso-strong);
+}
+
+.header-cta:hover .header-cta-label {
+  text-decoration-color: var(--enso-strong);
+}
+
+.header-cta-arrow {
+  display: inline-block;
+  color: var(--enso-strong);
+  text-decoration: none;
+  transition: translate 160ms ease;
+}
+
+.header-cta:hover .header-cta-arrow {
+  translate: 0.2em 0;
+}
+
+.mobile-header-cta {
+  margin-left: auto;
+}
+
 .control-group {
   display: inline-flex;
   align-items: center;
@@ -343,11 +386,33 @@ summary {
     gap: clamp(1rem, 2vw, 2.25rem);
   }
 
+  /* Center each label on its own line box; inheriting the 16px body strut
+     pushed the 12px uppercase labels below the controls' optical center. */
+  .desktop-navigation li {
+    display: flex;
+    align-items: center;
+  }
+
   .desktop-navigation a {
     font-size: 0.76rem;
     font-weight: 650;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  .desktop-navigation a.header-cta {
+    font-weight: 700;
+  }
+
+  .header-cta-item {
+    display: flex;
+    align-items: center;
+    padding-left: clamp(1rem, 2vw, 2.25rem);
+    border-left: 1px solid var(--rule);
+  }
+
+  .mobile-header-cta {
+    display: none;
   }
 
   .header-controls {

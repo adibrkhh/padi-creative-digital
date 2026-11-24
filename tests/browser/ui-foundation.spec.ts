@@ -108,6 +108,48 @@ test('desktop header groups navigation and compact controls on the right', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
+test('header shows exactly one prominent contact CTA at every breakpoint', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1152, 800], [820, 1180], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    for (const [locale, label] of [['id', 'Kontak'], ['en', 'Contact']] as const) {
+      await page.goto(`/${locale}`)
+      const visibleCta = page.locator('.header-cta:visible')
+      await expect(visibleCta).toHaveCount(1)
+      await expect(visibleCta).toHaveAccessibleName(label)
+      await expect(visibleCta).toHaveAttribute('href', `/${locale}/contact`)
+    }
+  }
+})
+
+test('desktop header text and controls share one optical center line', async ({ page }) => {
+  for (const width of [1440, 1152]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/en')
+    const centers = await page.evaluate(() => {
+      const textCenter = (element: Element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const box = range.getBoundingClientRect()
+        return box.top + box.height / 2
+      }
+      const boxCenter = (element: Element) => {
+        const box = element.getBoundingClientRect()
+        return box.top + box.height / 2
+      }
+      const navigation = document.querySelector('.desktop-navigation')!
+      return {
+        links: [...navigation.querySelectorAll('li > a:not(.header-cta)')].map(textCenter),
+        cta: textCenter(navigation.querySelector('.header-cta-label')!),
+        controls: [...document.querySelectorAll('.header-controls .control-group')].map(boxCenter),
+      }
+    })
+    const reference = centers.controls[0]
+    for (const center of [...centers.links, centers.cta, ...centers.controls]) {
+      expect(Math.abs(center - reference)).toBeLessThanOrEqual(1)
+    }
+  }
+})
+
 test('mobile and tablet navigation opens without horizontal overflow', async ({ page }) => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1024, height: 768 }]) {
     await page.setViewportSize(viewport)
