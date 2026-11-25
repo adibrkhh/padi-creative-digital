@@ -79,7 +79,36 @@ export interface HeroSectionContent {
   slideLabel: string
 }
 
+/** A featured project card (PRD 04), already in the CMS featured order. */
+export interface ProjectCard {
+  key: string
+  slug: string
+  title: string
+  category: string
+  /** Optional; shown only when supplied. */
+  year?: string
+  poster: { src: string; alt: string; width: number; height: number }
+  /** Optional muted preview video; the poster is the fallback. */
+  video?: { src: string; type: string }
+  demo: boolean
+}
+
+export interface SelectedWorksContent {
+  kicker: string
+  heading: string
+  viewAllLabel: string
+  /** Locale-relative path of the full Work page. */
+  viewAllPath: string
+  /** Hover/focus cue on each card, e.g. "View project". */
+  viewProjectLabel: string
+  /** Accessible name template for the per-video sound toggle, `{title}`. */
+  soundLabel: string
+  /** Zero to six featured projects; the section is omitted when empty. */
+  projects: ProjectCard[]
+}
+
 export interface HomepageContentService {
+  getSelectedWorks(locale: ContentLocale): Promise<SelectedWorksContent>
   getHeroSection(locale: ContentLocale): Promise<HeroSectionContent>
   getExpertiseSection(locale: ContentLocale): Promise<ExpertiseSectionContent>
   getProcessSection(locale: ContentLocale): Promise<ProcessSectionContent>

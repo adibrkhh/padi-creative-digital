@@ -2,19 +2,19 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ProcessSectionContent } from '../../contracts/homepage'
+import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ProcessSectionContent, ProjectCard, SelectedWorksContent } from '../../contracts/homepage'
 import { isDemoContentAllowed } from './demo'
 
 // PRD 03 — Hero. Headline and Indonesian CTAs are PRD source; English CTAs were
 // approved by Adi on 2026-11-24. The descriptor is a draft pending Adi's review.
 const heroCopy: Record<ContentLocale, Omit<HeroSectionContent, 'media'>> = {
   id: {
-    kicker: 'Creative Digital Studio',
+    kicker: 'Studio Kreatif Digital',
     heading: 'Ide kreatif. Dampak nyata.',
-    descriptor: 'Studio kreatif digital independen untuk strategi, desain, dan pertumbuhan digital.',
+    descriptor: 'Kami studio kreatif independen yang memadukan strategi, desain, dan teknologi untuk membantu brand Anda tumbuh di ranah digital.',
     primaryCta: { label: 'Jelajahi Karya', path: '/work' },
     secondaryCta: { label: 'Diskusikan Proyek', path: '/contact' },
-    galleryLabel: 'Galeri sorotan',
+    galleryLabel: 'Galeri pilihan',
     previousLabel: 'Media sebelumnya',
     nextLabel: 'Media berikutnya',
     slideLabel: 'Media {current} dari {total}',
@@ -35,7 +35,7 @@ const heroCopy: Record<ContentLocale, Omit<HeroSectionContent, 'media'>> = {
 // Three DEMO placeholders (PRD 19 seed plan: 3 demo hero media). Local SVGs,
 // visibly labeled DEMO; replaced by CMS media slots after F02/F04.
 function demoHeroMedia(locale: ContentLocale): HeroMedia[] {
-  const alt = locale === 'id' ? 'Placeholder DEMO — media hero' : 'DEMO placeholder — hero media'
+  const alt = locale === 'id' ? 'Gambar contoh DEMO — media utama' : 'DEMO placeholder — hero media'
   return [
     { key: 'demo-hero-01', type: 'image', src: '/demo/hero-01.svg', alt: `${alt} 01`, width: 1200, height: 1500, demo: true },
     { key: 'demo-hero-02', type: 'image', src: '/demo/hero-02.svg', alt: `${alt} 02`, width: 1600, height: 1200, demo: true },
@@ -48,44 +48,44 @@ function demoHeroMedia(locale: ContentLocale): HeroMedia[] {
 // and are recorded in PRD 05.
 const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
   id: {
-    kicker: 'Layanan',
-    heading: 'Keahlian Kami',
+    kicker: 'Keahlian',
+    heading: 'Layanan Kami',
     pricingLinkLabel: 'Lihat harga',
     pillars: [
       {
         key: 'digital-marketing-growth',
-        title: 'Pemasaran Digital & Pertumbuhan',
-        summary: 'Iklan berbayar, strategi, dan analitik untuk menjangkau audiens yang tepat dan mengukur hasilnya.',
+        title: 'Pemasaran Digital & Pertumbuhan Bisnis',
+        summary: 'Strategi, iklan berbayar, dan analisis data untuk menjangkau audiens yang tepat serta mengukur hasilnya.',
         services: [
           { key: 'meta-ads-management', title: 'Pengelolaan Meta Ads' },
           { key: 'google-ads-management', title: 'Pengelolaan Google Ads' },
           { key: 'digital-marketing-strategy', title: 'Strategi Pemasaran Digital' },
           { key: 'campaign-audit-optimization', title: 'Audit & Optimasi Kampanye' },
-          { key: 'performance-analytics-reporting', title: 'Analitik & Laporan Performa' },
+          { key: 'performance-analytics-reporting', title: 'Analisis & Laporan Kinerja' },
         ],
       },
       {
         key: 'creative-branding',
-        title: 'Kreatif & Branding',
-        summary: 'Identitas visual dan materi kreatif yang membuat merek Anda mudah dikenali dan konsisten.',
+        title: 'Desain Kreatif & Branding',
+        summary: 'Identitas visual dan materi kreatif yang membuat brand Anda konsisten dan mudah dikenali.',
         services: [
           { key: 'graphic-design', title: 'Desain Grafis' },
-          { key: 'brand-identity-visual-direction', title: 'Identitas Merek & Arahan Visual' },
-          { key: 'social-media-design', title: 'Desain Media Sosial' },
-          { key: 'marketing-campaign-creative', title: 'Materi Kreatif Pemasaran & Kampanye' },
+          { key: 'brand-identity-visual-direction', title: 'Identitas Brand & Arah Visual' },
+          { key: 'social-media-design', title: 'Desain Konten Media Sosial' },
+          { key: 'marketing-campaign-creative', title: 'Materi Promosi & Kampanye' },
           { key: 'presentation-company-profile-design', title: 'Desain Presentasi & Company Profile' },
         ],
       },
       {
         key: 'website-development',
-        title: 'Website & Pengembangan',
-        summary: 'Website dan landing page yang dirancang dengan rapi, dari company profile hingga aplikasi web kustom.',
+        title: 'Pengembangan Website',
+        summary: 'Website dan landing page yang tertata rapi, mulai dari company profile hingga aplikasi web khusus.',
         services: [
           { key: 'company-profile-website', title: 'Website Company Profile' },
           { key: 'landing-page-development', title: 'Pembuatan Landing Page' },
-          { key: 'wordpress-development', title: 'Pengembangan WordPress' },
-          { key: 'website-redesign-optimization', title: 'Redesain & Optimasi Website' },
-          { key: 'custom-website-web-application', title: 'Website Kustom & Aplikasi Web' },
+          { key: 'wordpress-development', title: 'Website WordPress' },
+          { key: 'website-redesign-optimization', title: 'Desain Ulang & Optimasi Website' },
+          { key: 'custom-website-web-application', title: 'Website & Aplikasi Web Khusus' },
         ],
       },
       {
@@ -167,10 +167,10 @@ const processSection: Record<ContentLocale, ProcessSectionContent> = {
     heading: 'Cara Kami Bekerja',
     steps: [
       { key: 'discover', title: 'Eksplorasi', description: 'Kami memahami bisnis Anda, pihak-pihak yang terlibat, tujuan, serta batasannya.' },
-      { key: 'audit-strategy', title: 'Audit & Strategi', description: 'Kami menelaah peluang yang ada dan merencanakan pendekatannya.' },
-      { key: 'create-execute', title: 'Kreasi & Eksekusi', description: 'Kami merancang, membangun, dan meluncurkan rencana yang telah Anda setujui.' },
+      { key: 'audit-strategy', title: 'Audit & Strategi', description: 'Kami menganalisis peluang yang ada, lalu menyusun strategi dan pendekatan kerjanya.' },
+      { key: 'create-execute', title: 'Kreasi & Eksekusi', description: 'Kami merancang, membangun, dan menjalankan rencana yang telah Anda setujui.' },
       { key: 'review-refine', title: 'Evaluasi & Penyempurnaan', description: 'Kami mengevaluasi hasilnya dan terus melakukan perbaikan.' },
-      { key: 'deliver-grow', title: 'Serah Terima & Pengembangan', description: 'Kami menyerahkan hasil kerja, merawatnya, dan menemukan peluang berikutnya.' },
+      { key: 'deliver-grow', title: 'Serah Terima & Pengembangan', description: 'Kami menyerahkan hasil kerja, memastikan semuanya terawat, dan mencari peluang pengembangan berikutnya.' },
     ],
   },
   en: {
@@ -186,7 +186,38 @@ const processSection: Record<ContentLocale, ProcessSectionContent> = {
   },
 }
 
+// PRD 04 — Selected Works. Section copy added 2026-11-24 (pending Adi's review).
+const selectedWorksCopy: Record<ContentLocale, Omit<SelectedWorksContent, 'projects'>> = {
+  id: { kicker: 'Karya', heading: 'Karya Pilihan', viewAllLabel: 'Lihat semua karya', viewAllPath: '/work', viewProjectLabel: 'Lihat proyek', soundLabel: 'Suara video {title}' },
+  en: { kicker: 'Work', heading: 'Selected Works', viewAllLabel: 'View all work', viewAllPath: '/work', viewProjectLabel: 'View project', soundLabel: 'Video sound: {title}' },
+}
+
+// Six clearly fictional DEMO projects (PRD 19 seed plan) in a manual featured
+// order. Categories use the approved PRD 05 pillars; no clients, years or
+// results are invented. Two carry DEMO preview videos for the smart preview.
+const demoProjectPillars = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media', 'creative-branding', 'website-development'] as const
+
+function demoProjects(locale: ContentLocale): ProjectCard[] {
+  const pillarTitles = Object.fromEntries(expertiseSection[locale].pillars.map((pillar) => [pillar.key, pillar.title]))
+  return demoProjectPillars.map((pillar, index) => {
+    const number = String(index + 1).padStart(2, '0')
+    const title = locale === 'id' ? `DEMO · Proyek Contoh ${number}` : `DEMO · Sample Project ${number}`
+    return {
+      key: `demo-work-${number}`,
+      slug: `demo-project-${number}`,
+      title,
+      category: pillarTitles[pillar],
+      poster: { src: `/demo/work-${number}.svg`, alt: `${title} — ${locale === 'id' ? 'gambar contoh' : 'placeholder image'}`, width: 1600, height: 1200 },
+      video: number === '01' || number === '04' ? { src: `/demo/work-${number}.webm`, type: 'video/webm' } : undefined,
+      demo: true,
+    }
+  })
+}
+
 export const staticHomepageContent: HomepageContentService = {
+  async getSelectedWorks(locale) {
+    return { ...selectedWorksCopy[locale], projects: isDemoContentAllowed() ? demoProjects(locale) : [] }
+  },
   async getHeroSection(locale) {
     return { ...heroCopy[locale], media: isDemoContentAllowed() ? demoHeroMedia(locale) : [] }
   },

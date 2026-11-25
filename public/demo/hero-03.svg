@@ -3,6 +3,6 @@
   <path d="M0 860 C 360 700, 620 980, 980 820 S 1460 640, 1600 720 V1200 H0 Z" fill="#141414" fill-opacity=".1"/>
   <path d="M0 940 C 380 800, 660 1040, 1020 900 S 1480 760, 1600 820" fill="none" stroke="#141414" stroke-opacity=".35" stroke-width="3"/>
   <rect x="1180" y="160" width="260" height="260" fill="none" stroke="#c92727" stroke-width="8"/>
-  <text x="120" y="1080" font-family="Georgia, serif" font-size="120" fill="#141414" fill-opacity=".85" letter-spacing="-4">DEMO</text>
-  <text x="1480" y="1080" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#141414" fill-opacity=".6" letter-spacing="6">MEDIA 03 · PLACEHOLDER</text>
+  <text x="800" y="1010" text-anchor="middle" font-family="Georgia, serif" font-size="120" fill="#141414" fill-opacity=".85" letter-spacing="-4">DEMO</text>
+  <text x="800" y="1070" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#141414" fill-opacity=".6" letter-spacing="6">MEDIA 03 · PLACEHOLDER</text>
 </svg>

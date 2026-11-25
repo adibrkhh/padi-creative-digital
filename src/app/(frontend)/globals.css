@@ -396,6 +396,221 @@ summary {
   }
 }
 
+/* Selected Works (PRD 04) */
+.works-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.works-grid {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4rem) clamp(1.25rem, 3vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-card {
+  position: relative;
+}
+
+.work-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.video-preview {
+  height: 100%;
+}
+
+.work-media-asset {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 600ms ease;
+}
+
+.work-card:hover .work-media-asset,
+.work-card:focus-within .work-media-asset {
+  scale: 1.03;
+}
+
+.work-meta {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 1rem;
+}
+
+.work-category {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.work-index {
+  color: var(--enso-strong);
+  font-family: var(--font-editorial);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.work-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.work-link {
+  text-decoration: none;
+}
+
+/* The title link covers the whole card. */
+.work-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.work-link:focus-visible {
+  outline: none;
+}
+
+.work-card:has(.work-link:focus-visible) {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.5rem;
+}
+
+/* "View project" cue: always visible on touch screens, revealed on hover/focus
+   where a pointer can hover. */
+.work-cue {
+  color: var(--enso-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.work-arrow {
+  display: inline-block;
+  transition: translate 200ms ease;
+}
+
+@media (hover: hover) {
+  .work-cue {
+    opacity: 0;
+    translate: -0.25rem 0;
+    transition: opacity 200ms ease, translate 200ms ease;
+  }
+
+  .work-card:hover .work-cue,
+  .work-card:focus-within .work-cue {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .work-card:hover .work-arrow {
+    translate: 0.25rem 0;
+  }
+}
+
+/* Mobile relies on the closing CTA; the header link returns from tablet up. */
+.works-header .works-header-link {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .works-header .works-header-link {
+    display: inline-flex;
+  }
+}
+
+.works-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+/* Sits above the card link so it is a separate control. */
+.sound-toggle {
+  position: absolute;
+  z-index: 2;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, #141414 72%, transparent);
+  color: #f4f0e8;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.sound-toggle[aria-pressed="true"] {
+  background: var(--enso);
+  color: #fff;
+}
+
+@media (min-width: 48rem) {
+  .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop: a calm asymmetric rhythm — rows alternate wide|narrow and
+   narrow|wide. Narrow media use a taller ratio so both cards in a row share
+   the same image height (7 vs 5 of 12 columns at 4:3 ≈ 14:15). */
+@media (min-width: 72rem) {
+  .works-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .work-card:nth-child(4n + 1),
+  .work-card:nth-child(4n + 4) {
+    grid-column: span 7;
+  }
+
+  .work-card:nth-child(4n + 2),
+  .work-card:nth-child(4n + 3) {
+    grid-column: span 5;
+  }
+
+  .work-card:nth-child(4n + 2) .work-media,
+  .work-card:nth-child(4n + 3) .work-media {
+    aspect-ratio: 14 / 15;
+  }
+
+  /* An odd final card stays wide instead of leaving a narrow orphan. */
+  .work-card:last-child:nth-child(odd) {
+    grid-column: span 7;
+  }
+
+  .work-card:last-child:nth-child(odd) .work-media {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 /* Our Expertise (PRD 05) */
 .expertise-grid {
   display: grid;
