@@ -1,0 +1,312 @@
+# Panduan menghubungkan F02: Neon (PostgreSQL 17) dan Cloudflare R2
+
+Untuk: Adi. Ditulis 2026-11-25 dalam Bahasa Indonesia sesuai permintaan Adi.
+Akun Neon dan Cloudflare sudah dibuat Adi sebelum handover. Panduan ini hanya
+untuk menghubungkan dan menyiapkan, langkah demi langkah.
+
+> **Aturan utama:** password, token, `PAYLOAD_SECRET` dan connection string
+> **tidak pernah dikirim lewat chat** dan tidak pernah ditulis di Git. Simpan di
+> password manager, lalu tempel langsung ke GitHub atau Neon (AGENTS rule 10
+> dan 20). Agent tidak perlu melihat nilainya.
+
+## Daftar isi
+
+0. Gambaran singkat dan istilah
+1. Membuat password dan `PAYLOAD_SECRET` di Terminal
+2. Membuat role `padi_runtime` di Neon SQL Editor
+3. Menyiapkan dua connection string dari Neon
+4. Menyimpan semuanya di GitHub Environment `development`
+5. Menjalankan migrasi lewat GitHub Actions
+6. Jika ada error
+7. Checklist
+
+---
+
+## 0. Gambaran singkat dan istilah
+
+**Apa yang sedang kita lakukan?** Kode F02 sudah ada di `main`, tetapi belum
+tersambung ke database sungguhan. Kita akan:
+
+1. menyiapkan database Development di Neon,
+2. memberi GitHub "kunci" untuk masuk ke database itu (lewat secret),
+3. menekan satu tombol di GitHub yang membuat tabel-tabel awal (migrasi).
+
+Situs publik **tidak berubah** dan CMS tetap nonaktif. Ini hanya menyiapkan
+database Development.
+
+**Status saat ini (dicek agent lewat API Neon):**
+
+| Hal | Status |
+|---|---|
+| Project lama `padi-creative-digital-dev` | PostgreSQL 18, tidak dipakai (F02 butuh versi 17) |
+| Project baru **`padi-development`** | Dibuat agent: PostgreSQL 17, Singapore, paket Free |
+| Database | `padi` |
+| Role `padi_migrator` | Sudah ada, pemilik database (untuk migrasi) |
+| Role `padi_runtime` | **Belum ada**, Anda buat di Langkah 2 |
+| Staging dan Production | Belum dibuat (nanti, terpisah) |
+| Cloudflare R2 | Dilanjutkan setelah Neon selesai |
+
+**Istilah yang dipakai:**
+
+- **Role** = akun pengguna di dalam database. Kita memakai dua role:
+  - `padi_migrator`: boleh membuat dan mengubah tabel. Hanya dipakai saat
+    migrasi.
+  - `padi_runtime`: dipakai aplikasi sehari-hari. Hanya boleh membaca dan
+    menulis data, **tidak boleh** mengubah struktur tabel. Ini membatasi
+    kerusakan bila aplikasi suatu saat diserang.
+- **Connection string** = satu baris alamat lengkap untuk masuk ke database,
+  berisi nama role, password, alamat server dan nama database. Contoh bentuknya
+  (nilai palsu):
+
+  ```text
+  postgresql://padi_migrator:Pw4Contoh@ep-contoh-123.ap-southeast-1.aws.neon.tech/padi?sslmode=require&channel_binding=require
+               └── role ───┘ └password┘ └──────────── alamat server ────────────┘ └db┘ └──── pengaturan keamanan ────┘
+  ```
+
+- **Pooled vs direct:** Neon memberi dua alamat server untuk database yang sama.
+  - **Pooled** (alamat mengandung `-pooler`): untuk aplikasi, karena bisa
+    melayani banyak koneksi sekaligus.
+  - **Direct** (tanpa `-pooler`): untuk migrasi, karena migrasi butuh koneksi
+    langsung.
+- **`PAYLOAD_SECRET`** = kunci acak buatan Anda sendiri (bukan dari Neon atau
+  Cloudflare). Payload CMS memakainya untuk mengamankan login dan data
+  terenkripsi.
+- **GitHub Environment** = "brankas" di GitHub tempat menyimpan secret untuk
+  satu environment (di sini: `development`). Isinya tersembunyi dan tidak bisa
+  dibaca ulang, bahkan oleh Anda, setelah disimpan.
+
+---
+
+## 1. Membuat password dan `PAYLOAD_SECRET` di Terminal
+
+Kita butuh **dua** nilai acak. Keduanya dibuat di MacBook tanpa instalasi apa
+pun.
+
+1. Tekan **Cmd + Spasi**, ketik **Terminal**, tekan **Enter**.
+2. Ketik perintah ini lalu tekan Enter:
+
+   ```bash
+   openssl rand -hex 24
+   ```
+
+   Muncul satu baris berisi 48 huruf/angka. Ini **password `padi_runtime`**.
+   Salin dan simpan di password manager dengan nama
+   **"Neon padi_runtime (development)"**.
+3. Ketik perintah ini lalu tekan Enter:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+   Muncul satu baris berisi 64 huruf/angka. Ini **`PAYLOAD_SECRET`**. Simpan
+   dengan nama **"PAYLOAD_SECRET (development)"**.
+
+Catatan:
+
+- Setiap kali perintah dijalankan, hasilnya berbeda. Itu normal.
+- Hasil `-hex` hanya berisi huruf a–f dan angka, sehingga aman dipakai di dalam
+  connection string tanpa perlu diubah.
+- **Jangan mengganti `PAYLOAD_SECRET` setelah dipakai**: semua login CMS di
+  environment itu akan menjadi tidak berlaku.
+- Staging dan Production nanti memakai nilai yang **berbeda** (buat baru).
+
+---
+
+## 2. Membuat role `padi_runtime` di Neon SQL Editor
+
+1. Buka [console.neon.tech](https://console.neon.tech) dan masuk.
+2. Di daftar project, klik **padi-development**. Jangan pilih project lama
+   `padi-creative-digital-dev`.
+3. Di menu kiri, klik **SQL Editor**.
+4. Di bagian atas editor ada pilihan **branch**, **database** dan **role**.
+   Pastikan:
+   - branch: **main**
+   - database: **padi** (bukan `neondb` atau `postgres`)
+   - role: **padi_migrator**
+5. Hapus isi editor, lalu tempel blok di bawah ini. **Ganti hanya
+   `PASSWORD_DARI_LANGKAH_1`** dengan password `padi_runtime` dari Langkah 1.
+   Tanda kutip tunggal `'...'` di sekeliling password harus tetap ada.
+
+   ```sql
+   -- Membuat role aplikasi yang terbatas (bisa login, tanpa hak admin)
+   CREATE ROLE padi_runtime LOGIN PASSWORD 'PASSWORD_DARI_LANGKAH_1';
+
+   -- Boleh tersambung ke database padi
+   GRANT CONNECT ON DATABASE padi TO padi_runtime;
+
+   -- Boleh melihat isi skema public (tetapi tidak membuat tabel)
+   GRANT USAGE ON SCHEMA public TO padi_runtime;
+
+   -- Tabel yang nanti dibuat padi_migrator otomatis bisa dibaca/ditulis
+   ALTER DEFAULT PRIVILEGES FOR ROLE padi_migrator IN SCHEMA public
+     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO padi_runtime;
+
+   -- Begitu juga penomoran otomatis (sequence)
+   ALTER DEFAULT PRIVILEGES FOR ROLE padi_migrator IN SCHEMA public
+     GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO padi_runtime;
+   ```
+
+6. Klik **Run**. Hasil yang benar: setiap baris menunjukkan sukses, tanpa tulisan
+   merah.
+7. (Opsional) Password ikut tersimpan di riwayat query SQL Editor akun Anda.
+   Riwayat itu hanya bisa dilihat oleh akun Anda; hapus entrinya bila ingin.
+
+Kenapa tidak lewat menu **Roles** di dashboard? Role yang dibuat dari dashboard
+atau API Neon otomatis mendapat hak admin (`neon_superuser`). Role aplikasi harus
+terbatas, jadi dibuat lewat SQL.
+
+---
+
+## 3. Menyiapkan dua connection string dari Neon
+
+Kita butuh dua baris: satu untuk migrasi, satu untuk aplikasi.
+
+### 3a. `DATABASE_MIGRATION_URL` (role `padi_migrator`, direct)
+
+1. Kembali ke halaman utama project **padi-development** (klik nama project di
+   kiri atas, atau **Dashboard**).
+2. Klik tombol **Connect**. Muncul jendela **Connection details**.
+3. Atur pilihan di jendela itu:
+   - Branch: **main**
+   - Database: **padi**
+   - Role: **padi_migrator**
+   - **Connection pooling: OFF** (matikan sakelarnya)
+4. Pastikan format yang ditampilkan adalah **connection string** (biasanya
+   pilihan bernama "Connection string" atau `psql`, bukan contoh kode bahasa
+   pemrograman). Jika password tertutup bintang, klik **Show password**.
+5. Salin barisnya. Periksa:
+   - diawali `postgresql://padi_migrator:`
+   - alamat server **tidak** mengandung `-pooler`
+   - diakhiri `/padi?sslmode=require...`
+6. Simpan di password manager dengan nama **"DATABASE_MIGRATION_URL
+   (development)"**.
+
+### 3b. `DATABASE_URL` (role `padi_runtime`, pooled)
+
+Jendela Connect Neon belum tentu menampilkan role yang dibuat lewat SQL, jadi
+baris ini kita susun dari baris pooled milik `padi_migrator`:
+
+1. Di jendela **Connect** yang sama, nyalakan **Connection pooling: ON**.
+2. Salin barisnya. Sekarang alamat server **mengandung `-pooler`**.
+3. Tempel di catatan sementara (misalnya Notes), lalu ubah bagian depannya:
+
+   ```text
+   Sebelum: postgresql://padi_migrator:<password migrator>@ep-…-pooler.…/padi?sslmode=require&channel_binding=require
+   Sesudah: postgresql://padi_runtime:<password dari Langkah 1>@ep-…-pooler.…/padi?sslmode=require&channel_binding=require
+   ```
+
+   Yang diganti hanya **nama role** (`padi_migrator` → `padi_runtime`) dan
+   **password** (diganti password `padi_runtime` dari Langkah 1). Bagian lain
+   (alamat, `/padi`, `?sslmode=…`) **tidak diubah**.
+4. Simpan hasilnya di password manager dengan nama **"DATABASE_URL
+   (development)"**, lalu hapus catatan sementara tadi.
+
+Ringkasan dua baris yang harus Anda punya:
+
+| Nama | Role | Alamat | Untuk |
+|---|---|---|---|
+| `DATABASE_MIGRATION_URL` | `padi_migrator` | **tanpa** `-pooler` | migrasi |
+| `DATABASE_URL` | `padi_runtime` | **dengan** `-pooler` | aplikasi |
+
+Keduanya harus mengarah ke database **`padi`** dan memuat `sslmode=require`.
+Pemeriksaan otomatis F02 menolak jika database berbeda.
+
+---
+
+## 4. Menyimpan semuanya di GitHub Environment `development`
+
+1. Buka repository **adibrkhh/padi-creative-digital** di GitHub.
+2. Klik tab **Settings**. Tab ini hanya terlihat oleh pemilik repo.
+3. Di menu kiri, klik **Environments** → **New environment**.
+4. Name: ketik `development` (huruf kecil semua, persis) → **Configure
+   environment**.
+5. (Opsional, disarankan) Di **Deployment branches and tags**, pilih **Selected
+   branches and tags** → **Add deployment branch or tag rule** → isi `main`.
+   Dengan begitu secret ini hanya bisa dipakai oleh workflow dari `main`.
+6. Gulir ke **Environment secrets** → **Add environment secret**, lalu tambahkan
+   tiga secret satu per satu:
+
+   | Name (persis) | Value |
+   |---|---|
+   | `DATABASE_URL` | dari Langkah 3b |
+   | `DATABASE_MIGRATION_URL` | dari Langkah 3a |
+   | `PAYLOAD_SECRET` | dari Langkah 1 (`openssl rand -hex 32`) |
+
+   Untuk setiap secret: isi **Name**, tempel **Value**, klik **Add secret**.
+   Pastikan tidak ada spasi atau baris kosong di awal/akhir nilai.
+7. Gulir ke **Environment variables** → **Add environment variable**:
+
+   | Name | Value |
+   |---|---|
+   | `APP_URL` | `http://localhost:3000` |
+
+   Ini bukan rahasia; hanya alamat untuk Development.
+8. Hasil akhir halaman environment `development`: **3 secret** dan **1
+   variable**.
+
+---
+
+## 5. Menjalankan migrasi lewat GitHub Actions
+
+> Tombol **Run workflow** baru muncul setelah file workflow
+> `.github/workflows/db-migrate.yml` masuk ke `main`. Agent akan memberi tahu
+> setelah PR-nya di-merge. Langkah 1–4 boleh dikerjakan lebih dulu.
+
+1. Di repository GitHub, klik tab **Actions**.
+2. Di menu kiri, klik **Database migration**.
+3. Klik **Run workflow** (kanan). Pilih:
+   - Branch: **main**
+   - target: **development**
+   - command: **status**
+
+   Klik tombol hijau **Run workflow**.
+4. Tunggu 1–2 menit hingga muncul tanda hijau ✓. Hasil yang diharapkan: koneksi
+   berhasil, migrasi `20261108_213308_initial_media` tercatat **belum
+   diterapkan**.
+5. Ulangi **Run workflow** dengan command: **migrate**. Ini membuat 9 tabel awal
+   F02 (`media`, `users`, `users_sessions` dan tabel internal Payload). Tidak
+   ada akun login yang dibuat.
+6. Ulangi sekali lagi dengan command: **status**. Sekarang migrasi tercatat
+   **sudah diterapkan**.
+7. Beri tahu agent setelah selesai. Agent membaca log Actions (log tidak memuat
+   password) dan menyiapkan satu blok SQL kecil terakhir yang mencabut hak tulis
+   `padi_runtime` pada tabel `users` dan `users_sessions`, sama seperti test CI
+   F02.
+
+---
+
+## 6. Jika ada error
+
+| Pesan / gejala | Kemungkinan penyebab | Solusi |
+|---|---|---|
+| SQL: `role "padi_runtime" already exists` | Blok SQL sudah pernah dijalankan | Abaikan baris `CREATE ROLE`; jalankan sisa baris saja |
+| SQL: `permission denied` | Role di SQL Editor bukan `padi_migrator` atau database bukan `padi` | Ubah pilihan di atas editor, jalankan ulang |
+| Actions: workflow **Database migration** tidak ada | File workflow belum masuk `main` | Tunggu kabar dari agent |
+| Actions: tombol Run menunggu "approval" | Environment diberi aturan reviewer | Setujui di halaman run tersebut |
+| Actions: `both database URL variables are required` | Nama secret salah ketik atau dibuat di environment lain | Cek nama persis di Langkah 4 dan environment `development` |
+| Actions: `password authentication failed` | Password di connection string salah | Buat ulang baris di Langkah 3, simpan ulang secret |
+| Actions: `--target must explicitly match APP_ENV` | Salah pilih target | Pilih target **development** |
+| Actions: kesalahan lain | — | Kirim ke agent **nama langkah yang gagal dan pesan error-nya saja**, jangan kirim connection string |
+
+---
+
+## 7. Checklist
+
+- [ ] Password `padi_runtime` dan `PAYLOAD_SECRET` dibuat dan disimpan (Langkah 1)
+- [ ] Blok SQL berhasil dijalankan di `padi-development` / `padi` /
+      `padi_migrator` (Langkah 2)
+- [ ] `DATABASE_MIGRATION_URL` (direct, `padi_migrator`) tersimpan (Langkah 3a)
+- [ ] `DATABASE_URL` (pooled, `padi_runtime`) tersimpan (Langkah 3b)
+- [ ] GitHub Environment `development`: 3 secret + `APP_URL` (Langkah 4)
+- [ ] Workflow: status → migrate → status berhasil (Langkah 5)
+- [ ] Kabari agent (tanpa mengirim nilai rahasia)
+
+## Setelah Development berhasil
+
+- Project lama `padi-creative-digital-dev` (PostgreSQL 18) bisa dihapus setelah
+  Anda pastikan tidak ada data penting di dalamnya.
+- Staging dan Production: project Neon terpisah dengan langkah yang sama.
+  Production butuh persetujuan terpisah dan pertimbangan paket berbayar untuk
+  backup yang lebih panjang.
+- Cloudflare R2: dilanjutkan setelah Neon selesai. Token API baca R2 perlu dibuat
+  ulang, karena token sebelumnya ditolak sebagai "Invalid access token".

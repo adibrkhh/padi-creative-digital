@@ -2,6 +2,14 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## Proposed — F02 connection (Neon Development)
+
+Branch `feature/f02-connect-neon`. Adds a manual `Database migration` workflow (development/staging only, GitHub Environment secrets, status or migrate) and an Indonesian connection guide. A Neon PostgreSQL 17 Development project was created for Adi via the API (existing project runs PostgreSQL 18). Pending Adi's setup steps and review.
+
+## F02 merge — 2026-11-25 (`76efd1f`)
+
+Merged PR #4 into `main` with Adi's approval after updating the branch with current `main`; CI `foundation` and `postgres-integration` (PostgreSQL 17) passed. CMS remains dormant; no service or credential is configured by the merge.
+
 ## Homepage merge — 2026-11-25 (`6688152` … `507466c`)
 
 With Adi's approval, merged the stacked homepage PRs into `main` in order, each as a merge commit: #5 H06 (`6688152`), #6 H03 (`9c56289`), #7 H01 (`d8390ef`), #8 H02 (`687ae8b`), #9 H04 (`ecdb708`), #10 H05 (`4d30833`), #11 H07 (`c7ae2be`), #12 H08 (`12e91f9`), #13 H09 (`507466c`). The resulting tree equals the tested H09 head `9a25c4a`. Production on `*.vercel.app` deploys from `main` and withholds all DEMO/PENDING content. CMS connection and dedicated pages remain open.

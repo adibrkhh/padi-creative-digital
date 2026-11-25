@@ -1,0 +1,52 @@
+# Manual, controlled Payload/PostgreSQL migrations (F02_MIGRATIONS.md: run
+# once from a controlled job, never in each Vercel build). Credentials come
+# only from the GitHub Environment named by `target`; none are logged.
+# Production is intentionally not offered until separately authorized.
+name: Database migration
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment to run against
+        type: choice
+        required: true
+        options: [development, staging]
+      command:
+        description: status only reads; migrate applies pending migrations
+        type: choice
+        required: true
+        default: status
+        options: [status, migrate]
+permissions:
+  contents: read
+concurrency:
+  group: db-migrate-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Payload migration (${{ inputs.command }} on ${{ inputs.target }})
+        env:
+          APP_ENV: ${{ inputs.target }}
+          APP_URL: ${{ vars.APP_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          TARGET: ${{ inputs.target }}
+          COMMAND: ${{ inputs.command }}
+          NEXT_TELEMETRY_DISABLED: '1'
+          PAYLOAD_TELEMETRY_DISABLED: '1'
+        run: |
+          case "$COMMAND" in
+            status) npm run db:migrate:status -- --target="$TARGET" ;;
+            migrate) npm run db:migrate -- --target="$TARGET" ;;
+            *) echo "Unknown command" && exit 1 ;;
+          esac
