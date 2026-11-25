@@ -260,6 +260,12 @@ Following Adi's reference screenshot of a common admin dashboard:
   inputs, buttons, tables, notices, dialogs and menus; pill badges; the current
   page in the sidebar is a filled pill with a small accent marker.
 
+- One typeface and type scale (Adi): the serif headings, stat numbers and
+  brand now use the studio sans font; tokens `--studio-fs-h1` (1.75rem, 700),
+  `-h2` (1.05rem, 600), `-h3`, `-body`, `-small`, `-label` (0.7rem uppercase,
+  0.1em) and `-stat`; buttons in sentence case. Verified: every page renders
+  a single font family with the same h1/h2/label sizes.
+
 Verified in the browser: menus open/close as described, collapse persists
 after reload, sign-out from the menu, phone menu behaviour, password frames
 measure identically (same top, height and width), no horizontal overflow at

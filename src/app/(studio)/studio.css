@@ -11,7 +11,16 @@
   --studio-ok: #2f6b3a;
   --studio-warn: #8a5a00;
   --studio-focus: #175f8f;
-  --studio-serif: Georgia, "Times New Roman", serif;
+  /* One typeface and one type scale for the whole studio (A02, Adi). */
+  --studio-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --studio-serif: var(--studio-font);
+  --studio-fs-h1: 1.75rem;
+  --studio-fs-h2: 1.05rem;
+  --studio-fs-h3: 0.95rem;
+  --studio-fs-body: 0.9rem;
+  --studio-fs-small: 0.8rem;
+  --studio-fs-label: 0.7rem;
+  --studio-fs-stat: 1.6rem;
   --studio-radius-lg: 0.875rem;
   --studio-radius: 0.6rem;
   --studio-radius-sm: 0.45rem;
@@ -61,8 +70,8 @@
   margin: 0;
   background: var(--studio-paper);
   color: var(--studio-ink);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 0.95rem;
+  font-family: var(--studio-font);
+  font-size: var(--studio-fs-body);
   line-height: 1.5;
 }
 
@@ -1421,4 +1430,97 @@ html.theme-animating * {
 
 .studio-dialog {
   overflow: hidden;
+}
+
+/* ---------- Typography scale (Adi, 2026-11-25: one font, consistent sizes) ----------
+   h1 page title · h2 card/section title · h3 sub-title · body · small (hints,
+   secondary text) · label (uppercase kicker, nav groups, table heads). */
+.studio-body h1,
+.studio-page-header h1,
+.studio-login h1 {
+  margin: 0.35rem 0;
+  font-family: var(--studio-font);
+  font-size: var(--studio-fs-h1);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.studio-body h2,
+.studio-card-title,
+.studio-role-summary .studio-card-title {
+  font-family: var(--studio-font);
+  font-size: var(--studio-fs-h2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.studio-body h3 {
+  font-size: var(--studio-fs-h3);
+  font-weight: 600;
+}
+
+.studio-muted,
+.studio-hint,
+.studio-table,
+.studio-nav-label,
+.studio-profile-menu a,
+.studio-profile-logout,
+.studio-collapse,
+.studio-field {
+  font-size: var(--studio-fs-small);
+}
+
+.studio-nav a,
+.studio-profile-menu a,
+.studio-profile-logout {
+  font-size: var(--studio-fs-body);
+}
+
+.studio-nav-label {
+  font-size: inherit;
+}
+
+.studio-kicker,
+.studio-nav-heading,
+.studio-table th,
+.studio-access-list dt,
+.studio-permission-groups legend,
+.studio-accounts td:not(:first-child)::before,
+.studio-audit td[data-label]::before {
+  font-size: var(--studio-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.studio-stat-value {
+  font-family: var(--studio-font);
+  font-size: var(--studio-fs-stat);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.studio-brand-mark {
+  font-family: var(--studio-font);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.studio-brand-label {
+  font-size: var(--studio-fs-label);
+  letter-spacing: 0.1em;
+}
+
+.studio-button {
+  font-size: var(--studio-fs-small);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.studio-badge {
+  font-size: 0.72rem;
 }
