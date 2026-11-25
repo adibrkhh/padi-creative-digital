@@ -459,3 +459,81 @@ Akun terkunci 15 menit setelah 5 kali salah password. Untuk reset:
 
 Semua pesan penolakan diakhiri `No credential values were logged.` — nilai
 rahasia memang tidak pernah dicetak.
+
+## Aktivasi CMS di Vercel Preview (A01) — panduan lengkap
+
+Tujuan: di link **Preview** Vercel, Anda bisa membuka `/studio/login`, masuk
+dengan akun pemilik, lalu mengatur peran dan izin. **Production tidak
+disentuh**: tanpa variabel di bawah, `/studio` tetap 404.
+
+Syarat: PR A01 sudah di-merge (atau Anda menguji di preview PR A01), dan akun
+pemilik sudah dibuat (bootstrap selesai).
+
+### Langkah 1 — Sesuaikan hak `padi_runtime` di Neon (wajib, sekali)
+
+Login butuh izin menulis sesi. Neon → project **padi-development** → **SQL
+Editor** → database **padi**, role **padi_migrator** → jalankan:
+
+```sql
+REVOKE DELETE, TRUNCATE ON users FROM padi_runtime;
+GRANT SELECT, INSERT, UPDATE ON users TO padi_runtime;
+REVOKE TRUNCATE ON users_sessions FROM padi_runtime;
+GRANT SELECT, INSERT, UPDATE, DELETE ON users_sessions TO padi_runtime;
+```
+
+Hasil harus sukses tanpa error. Role aplikasi tetap tidak bisa menghapus akun.
+
+### Langkah 2 — Isi Environment Variables di Vercel (khusus Preview)
+
+1. Buka [vercel.com](https://vercel.com) → project **padi-creative-digital**
+   → **Settings** → **Environment Variables**.
+2. Untuk **setiap** variabel di tabel: klik **Add New** (atau **Add
+   Environment Variable**), isi **Key** dan **Value**, lalu pada bagian
+   **Environments** **centang hanya "Preview"** (hilangkan centang Production
+   dan Development). Aktifkan **Sensitive** untuk nilai rahasia. Klik **Save**.
+
+| Key | Value | Rahasia? |
+|---|---|---|
+| `CMS_ENABLED` | `1` | tidak |
+| `APP_ENV` | `development` | tidak |
+| `DATABASE_URL` | connection string **pooled** `padi_runtime` (sama dengan secret GitHub `DATABASE_URL`) | ya |
+| `PAYLOAD_SECRET` | sama dengan `PAYLOAD_SECRET` development | ya |
+| `R2_ENVIRONMENT` | `development` | tidak |
+| `R2_BUCKET` | `padi-media-development` | tidak |
+| `R2_ENDPOINT` | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` | tidak |
+| `R2_ACCESS_KEY_ID` | Access Key ID token `padi-r2-development` | ya |
+| `R2_SECRET_ACCESS_KEY` | Secret Access Key token `padi-r2-development` | ya |
+
+Jangan isi `APP_URL` — alamat preview dipakai otomatis. Jangan isi apa pun
+untuk **Production**.
+
+### Langkah 3 — Lindungi link Preview (disarankan, gratis)
+
+**Settings** → **Deployment Protection** → **Vercel Authentication** →
+pastikan aktif untuk **Preview** (Standard Protection). Link preview lalu hanya
+bisa dibuka setelah login ke akun Vercel Anda, sehingga orang asing tidak bisa
+mencoba halaman login.
+
+### Langkah 4 — Buat ulang preview
+
+Variabel baru hanya berlaku untuk deployment **baru**:
+**Deployments** → pilih deployment preview terbaru dari branch PR →
+menu **⋯** → **Redeploy**. Tunggu status **Ready**.
+
+### Langkah 5 — Coba login
+
+1. Buka `https://<link-preview>/studio/login` (link preview ada di komentar
+   Vercel pada PR).
+2. Masuk dengan email dan password akun pemilik.
+3. Hasil: halaman **Halo, Adi** dengan peran `super-admin`, lalu tombol
+   **Kelola akses** untuk mengatur peran, izin, akun dan melihat audit log.
+4. **Keluar** mengakhiri sesi di server.
+
+### Jika ada masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| `/studio/login` 404 | `CMS_ENABLED` belum ada atau preview belum di-redeploy | Cek Langkah 2 dan 4 |
+| Halaman error 500 | Ada variabel yang kosong/salah ketik | Cek nama dan nilai Langkah 2 (kirim ke agent nama variabel saja) |
+| "Email atau password salah" terus | Password salah, akun terkunci 15 menit, atau Langkah 1 belum dijalankan | Tunggu 15 menit / jalankan Langkah 1 / `recover` lewat workflow Account owner |
+| Diminta login Vercel | Deployment Protection aktif (benar) | Login dengan akun Vercel Anda |

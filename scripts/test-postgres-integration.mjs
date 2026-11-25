@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import pg from 'pg'
 
 const { Client } = pg
@@ -64,8 +65,13 @@ async function scalar(client, text) {
   return result.rows[0][Object.keys(result.rows[0])[0]]
 }
 
+// Mirrors scripts/sql/runtime-auth-privileges.sql: login may write users and
+// sessions, but the runtime role can never delete or truncate accounts.
 async function restrictAuthWrites() {
-  await admin.query(`REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON users, users_sessions FROM ${runtimeRole}`)
+  const sql = readFileSync(new URL('./sql/runtime-auth-privileges.sql', import.meta.url), 'utf8')
+    .split('\n').filter((line) => !line.startsWith('--')).join('\n')
+    .replaceAll(':runtime_role', runtimeRole)
+  await admin.query(sql)
 }
 
 try {
@@ -195,7 +201,8 @@ try {
     await runtime.query("INSERT INTO media (alt_indonesia, alt_english, filename) VALUES ('uji', 'test', 'ci-test.webp')")
     await runtime.query('ROLLBACK')
     for (const statement of [
-      "INSERT INTO users (email) VALUES ('forbidden@example.invalid')",
+      'DELETE FROM users',
+      'TRUNCATE users',
       'CREATE TABLE forbidden_runtime_ddl (id integer)',
       'TRUNCATE media',
     ]) {
