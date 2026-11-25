@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## H07 Pricing preview — UI stage accepted 2026-11-24 (`bd37340`, `bda7744`)
+
+Branch `feature/h07-pricing-preview`, stacked on H05. Adds the homepage pricing preview (PRD 09): Monthly Retainer and Custom Projects cards, quote-only with no amounts, a tested price formatter for future approved starting prices, quotation CTAs and a full-pricing link. Copy recorded in PRD 09. Pending Adi's review.
+
 ## H05 Clients & Experience — UI stage accepted 2026-11-24 (`37c338f`)
 
 Branch `feature/h05-clients`, stacked on H04. Adds Clients & Experience (PRD 07): filterable DEMO logo grid with three attribution categories (in-place filtering, `aria-pressed`, announced result count, keyboard operable), category label on every logo, no testimonials until approved; DEMO logos withheld from Production. Pending Adi's review.

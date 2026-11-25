@@ -11,6 +11,9 @@ Starting-from prices for standardized services **only when explicitly configured
 
 Anchors (2026-11-24): `/pricing` must provide section anchors `#digital-marketing-growth`, `#creative-branding`, `#website-development` and `#content-social-media`, targeted by the homepage Expertise links (PRD 05).
 
+## Homepage preview copy (approved by Adi 2026-11-24)
+Heading EN `Ways to Work Together` / ID `Pilihan Kerja Sama`; kicker EN `Pricing` / ID `Harga`. Cards: `Monthly Retainer` / `Layanan Bulanan (Retainer)` listing the four retainer types (ID labels: Pengelolaan Media Sosial, Desain Kreatif, Pemasaran Digital & Iklan, Paket Kombinasi Layanan (pilih sesuai kebutuhan) — the last replaces "Dukungan Digital Terpadu" for clarity, 2026-11-24); `Custom Projects` / `Proyek Sesuai Kebutuhan` listing example project types drawn from PRD 05 (websites & landing pages, brand identity, campaigns & promotional materials, custom web applications). Both quote-only until prices are approved: EN `Price on request` / ID `Harga berdasarkan penawaran`; approved prices will render as `Starting from Rp…` / `Mulai dari Rp…` (whole rupiah, optional `/month`). Card CTAs link to `/{locale}/pricing?package={monthly-retainer|custom-projects}#quotation`; P02 must read `package` and expose `#quotation`.
+
 ## Interaction
 Pricing Cards + Expandable Details; short included summary always visible; inclusions, exclusions, duration/terms, add-ons within expandable panel. CTA either choose package into quotation form or request tailored estimate. No fabricated prices.
 
