@@ -1,6 +1,6 @@
 # H08 Insights preview
 
-Status: implemented on `feature/h08-insights-preview`; awaiting Adi's review.
+Status: UI stage **accepted** by Adi on 2026-11-25 at `bdbd9fc`; PR #12 not merged.
 PRD: `docs/prd/10_INSIGHTS.md`. Stacked on `feature/h07-pricing-preview`.
 
 ## Scope

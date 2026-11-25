@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, not merged). H01: ACCEPTED FOR UI STAGE (PR #7, not merged). H02: ACCEPTED FOR UI STAGE (PR #8, not merged). H04: ACCEPTED FOR UI STAGE (PR #9, not merged). H05: ACCEPTED FOR UI STAGE (PR #10, not merged). H07: ACCEPTED FOR UI STAGE (PR #11, not merged). H08: IMPLEMENTED, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, not merged). H01: ACCEPTED FOR UI STAGE (PR #7, not merged). H02: ACCEPTED FOR UI STAGE (PR #8, not merged). H04: ACCEPTED FOR UI STAGE (PR #9, not merged). H05: ACCEPTED FOR UI STAGE (PR #10, not merged). H07: ACCEPTED FOR UI STAGE (PR #11, not merged). H08: ACCEPTED FOR UI STAGE (PR #12, not merged). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -66,7 +66,9 @@ Status verified 2026-11-24 against GitHub:
 - **H08** — Insights preview, on `feature/h08-insights-preview`, stacked on the H07
   branch. See `docs/development/H08_INSIGHTS_PREVIEW.md`. Four DEMO articles
   (main + three supporting, Adi's 2026-11-25 layout decision), hidden in Production.
-  Awaiting Adi's review.
+  Adi accepted the UI stage and copy on 2026-11-25 at `bdbd9fc` (incl. the
+  Indonesian copy review of Hero, Studio and How We Work). DONE needs CMS articles
+  with translation review (F02/F04) and `/insights` pages (P03).
 
 Decisions by Adi on 2026-11-24 (recorded in PRD 19):
 - Service pillars: **keep PRD 05** (Digital Marketing & Growth; Creative &
