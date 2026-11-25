@@ -2,7 +2,7 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ArticleTeaser, ClientCategory, ClientEntry, ClientsSectionContent, InsightsPreviewContent, PricingPreviewContent, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
+import type { ContactCtaContent, ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ArticleTeaser, ClientCategory, ClientEntry, ClientsSectionContent, InsightsPreviewContent, PricingPreviewContent, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
 import { isDemoContentAllowed } from './demo'
 
 // PRD 03 — Hero. Headline and Indonesian CTAs are PRD source; English CTAs were
@@ -368,7 +368,31 @@ function demoArticles(locale: ContentLocale): ArticleTeaser[] {
   })
 }
 
+// PRD 11 — Contact CTA. Heading is PRD source; the rest drafted 2026-11-25
+// (client-focused Indonesian), pending Adi's review. No WhatsApp number,
+// email or response time is approved yet, so none is supplied.
+const contactCtaCopy: Record<ContentLocale, Omit<ContactCtaContent, 'pendingNote'> & { pendingNote: string }> = {
+  id: {
+    kicker: 'Hubungi Kami',
+    heading: 'Punya ide? Mari wujudkan bersama.',
+    body: 'Ceritakan kebutuhan bisnis Anda. Kami akan membalas dan membantu menentukan langkah yang paling tepat.',
+    primaryCta: { label: 'Diskusikan Proyek', path: '/contact' },
+    pendingNote: 'Tombol WhatsApp akan tampil setelah nomor resmi disetujui — PENDING',
+  },
+  en: {
+    kicker: 'Contact',
+    heading: "Have an idea? Let's make it real.",
+    body: "Tell us what your business needs. We'll get back to you and help you choose the right next step.",
+    primaryCta: { label: 'Discuss a Project', path: '/contact' },
+    pendingNote: 'The WhatsApp button appears once the official number is approved — PENDING',
+  },
+}
+
 export const staticHomepageContent: HomepageContentService = {
+  async getContactCta(locale) {
+    const { pendingNote, ...copy } = contactCtaCopy[locale]
+    return isDemoContentAllowed() ? { ...copy, pendingNote } : copy
+  },
   async getInsightsPreview(locale) {
     return { ...insightsCopy[locale], articles: isDemoContentAllowed() ? demoArticles(locale) : [] }
   },

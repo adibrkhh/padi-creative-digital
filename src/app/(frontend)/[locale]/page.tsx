@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { ClientsSection } from '@/components/home/clients-section'
+import { ContactCtaSection } from '@/components/home/contact-cta-section'
 import { ExpertiseSection } from '@/components/home/expertise-section'
 import { HeroSection } from '@/components/home/hero-section'
 import { InsightsPreviewSection } from '@/components/home/insights-preview-section'
@@ -13,7 +14,7 @@ import { isLocale } from '@/lib/i18n/locales'
 export default async function LocaleHomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [hero, works, expertise, studio, clients, process, pricing, insights] = await Promise.all([
+  const [hero, works, expertise, studio, clients, process, pricing, insights, contact] = await Promise.all([
     homepageContent.getHeroSection(locale),
     homepageContent.getSelectedWorks(locale),
     homepageContent.getExpertiseSection(locale),
@@ -22,11 +23,13 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
     homepageContent.getProcessSection(locale),
     homepageContent.getPricingPreview(locale),
     homepageContent.getInsightsPreview(locale),
+    homepageContent.getContactCta(locale),
   ])
 
   return (
     <main id="main-content">
-      {/* PRD 00 order: Hero, Selected Works, Expertise, Studio, Clients, Process, … */}
+      {/* PRD 00 order: Hero, Selected Works, Expertise, Studio, Clients, Process,
+          Pricing, Insights, Contact CTA; the Footer is site-wide (layout). */}
       <HeroSection content={hero} locale={locale} />
       <SelectedWorksSection content={works} locale={locale} />
       <ExpertiseSection content={expertise} locale={locale} />
@@ -35,6 +38,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
       <ProcessSection content={process} />
       <PricingPreviewSection content={pricing} locale={locale} />
       <InsightsPreviewSection content={insights} locale={locale} />
+      <ContactCtaSection content={contact} locale={locale} />
     </main>
   )
 }

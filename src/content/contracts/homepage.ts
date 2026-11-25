@@ -211,7 +211,21 @@ export interface InsightsPreviewContent {
   articles: ArticleTeaser[]
 }
 
+/** Homepage Contact CTA (PRD 11). */
+export interface ContactCtaContent {
+  kicker: string
+  heading: string
+  body: string
+  /** Locale-relative path of the dedicated contact page. */
+  primaryCta: HeroCta
+  /** Present only when an approved WhatsApp number is configured (PRD 11). */
+  whatsapp?: { label: string; href: string }
+  /** Development/staging-only note naming contact methods still PENDING. */
+  pendingNote?: string
+}
+
 export interface HomepageContentService {
+  getContactCta(locale: ContentLocale): Promise<ContactCtaContent>
   getInsightsPreview(locale: ContentLocale): Promise<InsightsPreviewContent>
   getPricingPreview(locale: ContentLocale): Promise<PricingPreviewContent>
   getClientsSection(locale: ContentLocale): Promise<ClientsSectionContent>
