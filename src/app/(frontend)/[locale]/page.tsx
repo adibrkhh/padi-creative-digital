@@ -3,16 +3,18 @@ import { ExpertiseSection } from '@/components/home/expertise-section'
 import { HeroSection } from '@/components/home/hero-section'
 import { ProcessSection } from '@/components/home/process-section'
 import { SelectedWorksSection } from '@/components/home/selected-works-section'
+import { StudioSection } from '@/components/home/studio-section'
 import { homepageContent } from '@/content/homepage'
 import { isLocale } from '@/lib/i18n/locales'
 
 export default async function LocaleHomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [hero, works, expertise, process] = await Promise.all([
+  const [hero, works, expertise, studio, process] = await Promise.all([
     homepageContent.getHeroSection(locale),
     homepageContent.getSelectedWorks(locale),
     homepageContent.getExpertiseSection(locale),
+    homepageContent.getStudioSection(locale),
     homepageContent.getProcessSection(locale),
   ])
 
@@ -22,6 +24,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
       <HeroSection content={hero} locale={locale} />
       <SelectedWorksSection content={works} locale={locale} />
       <ExpertiseSection content={expertise} locale={locale} />
+      <StudioSection content={studio} />
       <ProcessSection content={process} />
     </main>
   )

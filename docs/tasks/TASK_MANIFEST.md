@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, not merged). H01: ACCEPTED FOR UI STAGE (PR #7, not merged). H02: ACCEPTED FOR UI STAGE (PR #8, not merged). H04: IN PROGRESS. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, not merged). H01: ACCEPTED FOR UI STAGE (PR #7, not merged). H02: ACCEPTED FOR UI STAGE (PR #8, not merged). H04: ACCEPTED FOR UI STAGE (PR #9, not merged). H05: IN PROGRESS. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -48,6 +48,12 @@ Status verified 2026-11-24 against GitHub:
   2026-11-24 request to correct Indonesian copy site-wide (PRD 19). Adi accepted the
   UI stage (visitor-focused layout revision) and the Indonesian copy on 2026-11-24 at
   `2b67eff`. DONE needs CMS-managed projects (F02/F04) and `/work` pages (P01).
+- **H04** — The Studio, on `feature/h04-studio`, stacked on the H02 branch. See
+  `docs/development/H04_STUDIO.md`. Intro copy drafted (PRD 06); authentic portrait
+  PENDING (development-only placeholder). Adi accepted the UI stage on 2026-11-24 at
+  `767884c`, including the client-focused Indonesian copy, "Creative Partner" and
+  first names only. Decision: Poetrie's medical profession is not shown. DONE needs
+  the authentic portrait and CMS editing.
 
 Decisions by Adi on 2026-11-24 (recorded in PRD 19):
 - Service pillars: **keep PRD 05** (Digital Marketing & Growth; Creative &

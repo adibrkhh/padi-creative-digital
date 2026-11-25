@@ -41,7 +41,7 @@ test('Expertise links each pillar to its pricing section', async ({ page }) => {
   await openHomepage(page, 'id')
   const section = expertise(page)
   await section.getByRole('button', { name: /Konten & Media Sosial/ }).click()
-  const link = section.getByRole('link', { name: 'Lihat harga' })
+  const link = section.getByRole('link', { name: 'Lihat harga layanan' })
   await expect(link).toBeVisible()
   await expect(link).toHaveAttribute('href', '/id/pricing#content-social-media')
 })

@@ -25,12 +25,12 @@ describe('static homepage adapter — How We Work (PRD 08)', () => {
     ])
   })
 
-  it('keeps the Indonesian step titles exactly as approved by Adi (2026-11-24)', async () => {
+  it('keeps the Indonesian step titles exactly as revised at the request of Adi (2026-11-24)', async () => {
     const section = await staticHomepageContent.getProcessSection('id')
     expect(section.steps.map((step) => step.title)).toEqual([
-      'Eksplorasi',
+      'Pengenalan Bisnis',
       'Audit & Strategi',
-      'Kreasi & Eksekusi',
+      'Pengerjaan Proyek',
       'Evaluasi & Penyempurnaan',
       'Serah Terima & Pengembangan',
     ])
@@ -159,6 +159,38 @@ describe('static homepage adapter — Selected Works (PRD 04)', () => {
     } finally {
       if (previous === undefined) delete process.env.APP_ENV
       else process.env.APP_ENV = previous
+    }
+  })
+})
+
+describe('static homepage adapter — The Studio (PRD 06)', () => {
+  it('presents both founders with the PRD roles and never as a trained designer', async () => {
+    const [id, en] = await Promise.all([
+      staticHomepageContent.getStudioSection('id'),
+      staticHomepageContent.getStudioSection('en'),
+    ])
+    expect(en.people.map((person) => [person.name, person.role])).toEqual([
+      ['Adi', 'Founder & Digital Strategist'],
+      ['Poetrie', 'Creative Partner'],
+    ])
+    expect(id.people.map((person) => person.name)).toEqual(['Adi', 'Poetrie'])
+    for (const section of [id, en]) {
+      const poetrie = section.people.find((person) => person.key === 'poetrie')!
+      expect(`${poetrie.role} ${poetrie.description}`).not.toMatch(/design|desain/i)
+      expect(section.paragraphs.join(' ')).toMatch(/Poetrie/)
+      expect(section.paragraphs.join(' ')).toMatch(/Adi/)
+    }
+  })
+
+  it('shows only a PENDING portrait slot in development and none in Production', async () => {
+    expect((await staticHomepageContent.getStudioSection('en')).portrait).toEqual({ kind: 'pending', label: 'Authentic photo of Adi & Poetrie — PENDING' })
+    const previous = process.env.VERCEL_ENV
+    process.env.VERCEL_ENV = 'production'
+    try {
+      expect((await staticHomepageContent.getStudioSection('id')).portrait).toBeUndefined()
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = previous
     }
   })
 })

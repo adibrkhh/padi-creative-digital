@@ -121,7 +121,7 @@ test('desktop header groups navigation and compact controls on the right', async
 test('header shows exactly one prominent contact CTA at every breakpoint', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [1152, 800], [820, 1180], [390, 844]]) {
     await page.setViewportSize({ width, height })
-    for (const [locale, label] of [['id', 'Kontak'], ['en', 'Contact']] as const) {
+    for (const [locale, label] of [['id', 'Hubungi Kami'], ['en', 'Contact']] as const) {
       await page.goto(`/${locale}`)
       const visibleCta = page.locator('.header-cta:visible')
       await expect(visibleCta).toHaveCount(1)

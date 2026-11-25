@@ -8,14 +8,14 @@
 4. **Review & Refine** — evaluate results and iterate.
 5. **Deliver & Grow** — handoff, maintain and identify next opportunities.
 
-## Localized copy (approved by Adi 2026-11-24; Indonesian descriptions 2, 3 and 5 refined the same day)
-Section heading EN `How We Work` / ID `Cara Kami Bekerja`; kicker EN `Process` / ID `Proses`.
+## Localized copy (approved by Adi 2026-11-24; Indonesian refined twice the same day, latest client-focused)
+Section heading EN `How We Work` / ID `Cara Kami Bekerja`; kicker EN `Process` / ID `Alur Kerja`.
 
 | # | EN (PRD source) | ID |
 |---|---|---|
-| 1 | Discover — Understand the business, stakeholders, goals and constraints. | Eksplorasi — Kami memahami bisnis Anda, pihak-pihak yang terlibat, tujuan, serta batasannya. |
-| 2 | Audit & Strategy — Examine opportunities and plan the approach. | Audit & Strategi — Kami menganalisis peluang yang ada, lalu menyusun strategi dan pendekatan kerjanya. |
-| 3 | Create & Execute — Design, build and launch approved activities. | Kreasi & Eksekusi — Kami merancang, membangun, dan menjalankan rencana yang telah Anda setujui. |
+| 1 | Discover — Understand the business, stakeholders, goals and constraints. | Pengenalan Bisnis — Kami mempelajari bisnis Anda, pihak-pihak yang terlibat, tujuan, serta batasannya. |
+| 2 | Audit & Strategy — Examine opportunities and plan the approach. | Audit & Strategi — Kami menganalisis peluang yang ada, lalu menyusun strategi dan rencana kerja yang tepat. |
+| 3 | Create & Execute — Design, build and launch approved activities. | Pengerjaan Proyek — Kami merancang, membangun, dan menjalankan rencana yang telah Anda setujui. |
 | 4 | Review & Refine — Evaluate results and iterate. | Evaluasi & Penyempurnaan — Kami mengevaluasi hasilnya dan terus melakukan perbaikan. |
 | 5 | Deliver & Grow — Handoff, maintain and identify next opportunities. | Serah Terima & Pengembangan — Kami menyerahkan hasil kerja, memastikan semuanya terawat, dan mencari peluang pengembangan berikutnya. |
 
