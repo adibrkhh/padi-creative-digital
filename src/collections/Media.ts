@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { allow } from '../server/access/payload-access'
 import { storageVisibilities } from '../storage/object-storage'
 
 export function validateStorageKey(value: null | string | undefined) {
@@ -15,15 +16,15 @@ export function validateStorageKey(value: null | string | undefined) {
   return unsafe ? 'Storage key must be a relative, normalized object key.' : true
 }
 
-const denyUntilAuthorization = () => false
-
 export const Media: CollectionConfig = {
   slug: 'media',
+  // F04c: stored effective permissions (F04a); public delivery of approved
+  // media is decided at CMS activation, so anonymous reads stay denied.
   access: {
-    create: denyUntilAuthorization,
-    delete: denyUntilAuthorization,
-    read: denyUntilAuthorization,
-    update: denyUntilAuthorization,
+    create: allow('content.write'),
+    delete: allow('content.publish'),
+    read: allow('content.read'),
+    update: allow('content.write'),
   },
   admin: {
     useAsTitle: 'filename',

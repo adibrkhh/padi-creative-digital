@@ -1,6 +1,8 @@
 # F04b Authentication (Payload local auth)
 
-Status: implemented on `feature/f04b-auth`; awaiting Adi's review.
+Status: merged 2026-11-25 as `941c9f9` (PR #18) and applied to Development
+(migration `20261125_100000_users_auth`, batch 3). Integration tests now run
+as `npm run test:integration:payload` (renamed in F04c).
 PRDs: 14, 15, 17, 19. Plan and F04a: `docs/development/F04A_ACCESS_CORE.md`.
 
 Scope adjusted with Adi (2026-11-25): the login page and CMS activation move to

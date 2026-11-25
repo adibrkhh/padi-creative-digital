@@ -25,10 +25,12 @@ describe('Users authentication settings (F04b, PRD 14/17)', () => {
     expect(authCookies('development')).toEqual({ secure: false, sameSite: 'Strict' })
   })
 
-  it('keeps account management closed until F04c/F04d', () => {
+  it('denies account management to anonymous requests and keeps admin closed', async () => {
     const access = Users.access!
-    for (const operation of ['admin', 'create', 'delete', 'update', 'unlock'] as const) {
-      expect((access[operation] as () => unknown)()).toBe(false)
+    const anonymous = { req: { user: null } } as never
+    expect((access.admin as () => unknown)()).toBe(false)
+    for (const operation of ['create', 'delete', 'update', 'unlock', 'read'] as const) {
+      expect(await (access[operation] as (args: unknown) => unknown)(anonymous)).toBe(false)
     }
     expect(readOwnAccount({ req: { user: null } } as never)).toBe(false)
     expect(readOwnAccount({ req: { user: { id: 7 } } } as never)).toEqual({ id: { equals: 7 } })

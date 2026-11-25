@@ -2,9 +2,13 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — F04b authentication
+## Proposed — F04c enforcement
 
-Branch `feature/f04b-auth`. Explicit Payload `Users` auth collection (local strategy, salted hashes, server-side sessions, 2-hour expiry, lock for 15 minutes after 5 failed attempts, secure same-site cookies outside development, no API keys, account management closed), migration `20261125_100000_users_auth` (optional `users.name`), server resolver from session to F04a permissions with an extra unexpired-session check, and a PostgreSQL auth integration test in CI. Login page and CMS activation deferred to the activation stage (Adi, 2026-11-25). Pending Adi's review.
+Branch `feature/f04c-enforcement`. Payload access for Users (own record, or all with `users.manage`) and Media (`content.read|write|publish`) now comes from stored effective permissions via `src/server/access/payload-access.ts` (per-request cache, live-session check for HTTP sessions); a `beforeDelete` guard blocks deleting the protected owner or the last active Super Admin; `authorizeRequest`/`deniedResponse` guard custom endpoints (401/403). Integration tests cover PRD 14 negative access through the Payload API, the endpoint guard, database-driven permission changes and suspension. Admin workspace stays closed. Pending Adi's review.
+
+## F04b authentication — merged 2026-11-25 (`941c9f9`, PR #18)
+
+Branch `feature/f04b-auth`. Explicit Payload `Users` auth collection (local strategy, salted hashes, server-side sessions, 2-hour expiry, lock for 15 minutes after 5 failed attempts, secure same-site cookies outside development, no API keys, account management closed), migration `20261125_100000_users_auth` (optional `users.name`), server resolver from session to F04a permissions with an extra unexpired-session check, and a PostgreSQL auth integration test in CI. Login page and CMS activation deferred to the activation stage (Adi, 2026-11-25). Applied to Development (migration workflow runs #9–#11).
 
 ## F04a access core — merged 2026-11-25 (`22273f1`, PR #17)
 
