@@ -14,6 +14,7 @@ const messages: Record<string, { tone: 'ok' | 'error'; text: string }> = {
   'unknown-role': { tone: 'error', text: 'Peran tidak dikenal.' },
   'not-found': { tone: 'error', text: 'Data tidak ditemukan.' },
   'invalid-input': { tone: 'error', text: 'Isian belum valid. Periksa kembali formulirnya.' },
+  'role-taken': { tone: 'error', text: 'Nama peran ini sudah dipakai. Pilih nama lain.' },
   'email-taken': { tone: 'error', text: 'Email ini sudah dipakai akun lain.' },
   'weak-password': { tone: 'error', text: 'Password minimal 12 karakter dan kedua isian harus sama.' },
   'wrong-password': { tone: 'error', text: 'Password saat ini salah, atau akun sedang terkunci.' },

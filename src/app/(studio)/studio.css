@@ -354,20 +354,34 @@
   border-color: var(--studio-ink);
 }
 
-.studio-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+.studio-access-list {
+  display: grid;
+  gap: 0.6rem;
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.studio-chips li {
-  padding: 0.15rem 0.5rem;
-  border: 1px solid var(--studio-rule);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+.studio-access-list > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.studio-access-list dt {
   font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--studio-soft);
+}
+
+.studio-access-list dd {
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .studio-access-list > div {
+    grid-template-columns: 10rem 1fr;
+    gap: 1rem;
+  }
 }
 
 .studio-badge {
@@ -462,6 +476,38 @@
   gap: 0.45rem;
   align-items: baseline;
   font-size: 0.85rem;
+}
+
+.studio-permission-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0 1.5rem;
+}
+
+.studio-permission-groups .studio-permissions {
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+.studio-permission-groups legend {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--studio-soft);
+}
+
+.studio-generator {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.studio-secret {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--studio-rule);
+  user-select: all;
+  overflow-wrap: anywhere;
 }
 
 .studio-permissions.compact {
@@ -589,4 +635,37 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+.studio-role-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+}
+
+strong + .studio-badge,
+.studio-card-title + .studio-badge {
+  margin-left: 0.5rem;
+}
+
+.studio-role-summary {
+  list-style: none;
+}
+
+.studio-role-summary::-webkit-details-marker {
+  display: none;
+}
+
+.studio-role-summary::before {
+  content: "▸";
+  color: var(--studio-soft);
+}
+
+details[open] > .studio-role-summary::before {
+  content: "▾";
+}
+
+.studio-grid > .studio-disclosure {
+  margin-bottom: 0;
 }

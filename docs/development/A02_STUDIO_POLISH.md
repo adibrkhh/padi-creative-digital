@@ -36,9 +36,28 @@ No new migration and no new environment variable.
 - Components in `src/components/studio/`: `ConfirmButton`, `StatusBanner`
   (fixed message keys; no user text is echoed), `StudioNav`.
 
+## Owner-experience pass (Adi, 2026-11-25: "improvisasi saja")
+
+After the first Preview, reviewed as the owner and simplified:
+
+- Permissions show Indonesian labels grouped by area (Konten, Harga, Leads
+  (CRM), Administrasi) instead of technical keys
+  (`src/components/studio/permission-catalog.ts`; a unit test keeps the groups
+  in sync with the catalog). Beranda shows role names and grouped access.
+- Roles are collapsed cards with a summary (accounts, number of permissions).
+- New role: only a name; the key is derived from it, and a duplicate name is
+  refused with a clear message (`role-taken`). Checked after sign-in and
+  `roles.manage`.
+- New account: **Buat password acak** fills both fields in the browser and
+  shows the password once to save in the password manager; the default role is
+  now Viewer (least access).
+- Accounts table: "Anda" badge, "Tanpa nama", overrides renamed
+  "Pengecualian izin" with labels.
+- Audit log: role names, "akun yang sudah dihapus", "Sistem (GitHub workflow)".
+
 ## Verification (2026-11-25, Node 24.22.1)
 
-- Lint, typecheck: passed. Vitest: 157 passed.
+- Lint, typecheck: passed. Vitest: 159 passed (after the owner-experience pass).
 - Payload integration (local PostgreSQL 16; CI runs 17): 26 passed, including
   the new account-creation helpers (escalation rejected, audit written).
 - Production build with `CMS_ENABLED=1` and a local database, Playwright:
@@ -47,6 +66,11 @@ No new migration and no new environment variable.
   password is rejected; after the change the old password fails and the new one
   works; desktop sidebar and collapsed phone menu (390px) without horizontal
   overflow.
+- Owner-experience pass (fresh local PostgreSQL 16, migrations + owner
+  bootstrap through the repository scripts): role created by name only;
+  duplicate name refused (`role-taken`); generated password fills both fields
+  and the new account can sign in with it; saving a collapsed role's
+  permissions works on desktop and 390px; audit shows names.
 
 ## Trying it on the Preview
 

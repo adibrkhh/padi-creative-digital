@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { can, effectivePermissions } from '@/domain/access'
+import { permissionGroups, permissionLabel } from '@/components/studio/permission-catalog'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 
@@ -11,7 +12,10 @@ export default async function StudioHomePage() {
   const subject = await requireSubject(payload)
   const db = accessPool(payload)
   const { rows } = await db.query<{ name: string | null }>('SELECT name FROM users WHERE id = $1', [subject.userId])
-  const permissions = [...effectivePermissions(subject)].sort()
+  const permissions = new Set<string>(effectivePermissions(subject))
+  const roleNames = subject.roles.length
+    ? (await db.query<{ name: string }>('SELECT name FROM access_roles WHERE key = ANY($1) ORDER BY protected DESC, name', [subject.roles.map((role) => role.key)])).rows.map((row) => row.name)
+    : []
   const counts = can(subject, 'users.manage')
     ? (await db.query<{ accounts: number; active: number; roles: number }>(
         `SELECT (SELECT count(*)::int FROM users) AS accounts,
@@ -39,13 +43,23 @@ export default async function StudioHomePage() {
       <section className="studio-card studio-grid" aria-labelledby="me-heading">
         <h2 id="me-heading" className="studio-card-title">Akses Anda</h2>
         <p>
-          Peran: <strong>{subject.roles.map((role) => role.key).join(', ') || 'belum ada'}</strong>
+          Peran: <strong>{roleNames.join(', ') || 'belum ada'}</strong>
           {subject.protectedOwner ? <span className="studio-badge">pemilik · dilindungi</span> : null}
           {!subject.active ? <span className="studio-badge is-warning">nonaktif</span> : null}
         </p>
-        <ul className="studio-chips" aria-label="Izin efektif">
-          {permissions.length ? permissions.map((permission) => <li key={permission}>{permission}</li>) : <li>tidak ada izin</li>}
-        </ul>
+        {permissions.size ? (
+          <dl className="studio-access-list">
+            {permissionGroups.map((group) => {
+              const granted = group.permissions.filter((permission) => permissions.has(permission))
+              return granted.length ? (
+                <div key={group.title}>
+                  <dt>{group.title}</dt>
+                  <dd>{granted.map(permissionLabel).join(' · ')}</dd>
+                </div>
+              ) : null
+            })}
+          </dl>
+        ) : <p className="studio-muted">Belum ada izin. Hubungi pemilik studio.</p>}
       </section>
 
       <section className="studio-quick" aria-label="Pintasan">

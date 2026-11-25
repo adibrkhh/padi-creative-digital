@@ -1,4 +1,6 @@
-import { can, permissionKeys } from '@/domain/access'
+import { can } from '@/domain/access'
+import { groupedPermissions, permissionLabel } from '@/components/studio/permission-catalog'
+import { PasswordGenerator } from '@/components/studio/password-generator'
 import { ConfirmButton } from '@/components/studio/confirm-button'
 import { StatusBanner } from '@/components/studio/status-banner'
 import { accessPool } from '@/server/access/payload-access'
@@ -18,7 +20,7 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
       <header className="studio-page-header">
         <p className="studio-kicker">Akun</p>
         <h1>Akses ditolak</h1>
-        <p>Akun Anda tidak memiliki izin <code>users.manage</code>.</p>
+        <p>Akun Anda tidak memiliki izin <strong>Kelola akun</strong>.</p>
       </header>
     )
   }
@@ -50,10 +52,11 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
             <label className="studio-field">Password awal (min. 12 karakter)<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required /></label>
             <label className="studio-field">Ulangi password<input name="confirm" type="password" autoComplete="new-password" minLength={12} maxLength={128} required /></label>
           </div>
+          <PasswordGenerator fields={['password', 'confirm']} />
           <fieldset className="studio-permissions">
-            <legend className="studio-muted">Peran</legend>
+            <legend>Peran</legend>
             {roles.map((role) => (
-              <label key={role.key}><input type="checkbox" name="roles" value={role.key} defaultChecked={role.key === 'admin'} />{role.name}</label>
+              <label key={role.key}><input type="checkbox" name="roles" value={role.key} defaultChecked={role.key === 'viewer'} />{role.name}</label>
             ))}
           </fieldset>
           <p className="studio-muted">Bagikan password awal lewat jalur aman (bukan chat grup), lalu minta pemilik akun menggantinya di menu Profil.</p>
@@ -70,10 +73,11 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
               return (
                 <tr key={user.id}>
                   <td>
-                    <strong>{user.name || '—'}</strong>
+                    <strong>{user.name || 'Tanpa nama'}</strong>
+                    {user.id === actor.userId ? <span className="studio-badge">Anda</span> : null}
                     <div className="studio-muted">{user.email}</div>
                     {user.access.overrides.length ? (
-                      <div className="studio-muted">Aturan khusus: {user.access.overrides.map((override) => `${override.permission} (${override.effect === 'allow' ? 'izinkan' : 'larang'})`).join(', ')}</div>
+                      <div className="studio-muted">Aturan khusus: {user.access.overrides.map((override) => `${permissionLabel(override.permission)} (${override.effect === 'allow' ? 'diizinkan' : 'dilarang'})`).join(', ')}</div>
                     ) : null}
                   </td>
                   <td>
@@ -109,16 +113,17 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
                           )}
                         </form>
                         <details>
-                          <summary className="studio-muted">Aturan izin khusus</summary>
+                          <summary className="studio-muted">Pengecualian izin</summary>
                           <form action={setOverrideAction} className="studio-stack">
                             <input type="hidden" name="user" value={user.id} />
-                            <select name="permission" defaultValue={permissionKeys[0]} aria-label="Izin">
-                              {permissionKeys.map((permission) => <option key={permission} value={permission}>{permission}</option>)}
+                            <p className="studio-muted">Pengecualian untuk akun ini saja, di luar perannya.</p>
+                            <select name="permission" defaultValue={groupedPermissions[0]} aria-label="Izin">
+                              {groupedPermissions.map((permission) => <option key={permission} value={permission}>{permissionLabel(permission)}</option>)}
                             </select>
                             <select name="effect" defaultValue="allow" aria-label="Aturan">
-                              <option value="allow">izinkan</option>
-                              <option value="deny">larang</option>
-                              <option value="remove">hapus aturan</option>
+                              <option value="allow">Izinkan</option>
+                              <option value="deny">Larang</option>
+                              <option value="remove">Hapus pengecualian</option>
                             </select>
                             <button className="studio-button secondary small" type="submit">Terapkan</button>
                           </form>

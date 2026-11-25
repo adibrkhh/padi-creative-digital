@@ -2,9 +2,10 @@
 
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { permissionKeys, type OverrideEffect } from '@/domain/access'
+import { can, permissionKeys, type OverrideEffect } from '@/domain/access'
 import { createAccessAdmin, type AccessAdminPool, type AdminResult } from '@/server/access/admin-service'
 import { accessPool } from '@/server/access/payload-access'
+import { roleKeyFromName } from '@/components/studio/permission-catalog'
 import {
   clearSessionCookie,
   requireCmsEnabled,
@@ -74,8 +75,16 @@ export async function setRolePermissionsAction(formData: FormData) {
 }
 
 export async function createRoleAction(formData: FormData) {
-  const key = String(formData.get('key') ?? '').trim()
-  const name = String(formData.get('name') ?? '').trim()
+  const name = String(formData.get('name') ?? '').trim().slice(0, 60)
+  if (!name) redirect('/studio/akses?status=invalid-input')
+  // The role key is derived from the name, so the owner only types a name.
+  const key = roleKeyFromName(name)
+  requireCmsEnabled()
+  const payload = await studioPayload()
+  // Sign-in and permission first; createRole re-checks inside its transaction.
+  if (!can(await requireSubject(payload), 'roles.manage')) redirect('/studio/akses?status=forbidden')
+  const taken = await accessPool(payload).query('SELECT 1 FROM access_roles WHERE key = $1 OR lower(name) = lower($2)', [key, name])
+  if (taken.rows.length) redirect('/studio/akses?status=role-taken')
   await administer('/studio/akses', (admin, actor) => admin.createRole(actor, { key, name, permissions: selectedPermissions(formData) }))
 }
 
