@@ -1,0 +1,47 @@
+# Manual owner bootstrap/recovery (F04d; AGENTS rule 13; PRD 14/19). Uses
+# only the GitHub Environment named by `target`; values are never logged.
+# The schema-owning DATABASE_MIGRATION_URL is used because the runtime role
+# cannot write the auth tables. Production is not offered here.
+name: Account owner
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment
+        type: choice
+        required: true
+        options: [development, staging]
+      action:
+        description: bootstrap creates the owner once; recover resets password, unlocks and ends sessions
+        type: choice
+        required: true
+        options: [bootstrap, recover]
+permissions:
+  contents: read
+concurrency:
+  group: access-owner-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Owner ${{ inputs.action }} on ${{ inputs.target }}
+        env:
+          APP_ENV: ${{ inputs.target }}
+          APP_URL: ${{ vars.APP_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+          ACTION: ${{ inputs.action }}
+          TARGET: ${{ inputs.target }}
+          NEXT_TELEMETRY_DISABLED: '1'
+          PAYLOAD_TELEMETRY_DISABLED: '1'
+        run: npm run --silent access:owner -- "$ACTION" "$TARGET"

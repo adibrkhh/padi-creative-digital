@@ -61,3 +61,12 @@ describe('access subject source', () => {
     expect(can(subject, 'content.write')).toBe(false)
   })
 })
+
+describe('owner maintenance mode (F04d)', () => {
+  it('is enabled only by the explicit maintenance flag', async () => {
+    const { isAccessMaintenanceMode } = await import('../../src/lib/env/payload')
+    expect(isAccessMaintenanceMode({ PADI_ACCESS_MAINTENANCE: '1' })).toBe(true)
+    expect(isAccessMaintenanceMode({})).toBe(false)
+    expect(isAccessMaintenanceMode({ PADI_ACCESS_MAINTENANCE: 'true' })).toBe(false)
+  })
+})

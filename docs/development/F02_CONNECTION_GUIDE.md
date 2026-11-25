@@ -339,3 +339,123 @@ Read, Account Settings: Read):
 - Nilai `R2_*` belum dimasukkan ke GitHub/Vercel. Migrasi database tidak
   membutuhkan R2; nilai dimasukkan pada tugas aktivasi CMS (setelah F04),
   bersama uji unggah/unduh nyata di Development.
+
+## Akun pemilik (F04d) — panduan lengkap
+
+### Gambaran singkat
+
+**Akun pemilik** adalah akun login Super Admin milik Adi. Akun ini dilindungi:
+tidak bisa dihapus, dinonaktifkan, atau diturunkan perannya oleh siapa pun,
+termasuk lewat database. Akun dibuat **satu kali** lewat workflow GitHub
+**Account owner**, tanpa mengirim apa pun lewat chat.
+
+Yang terjadi saat workflow berjalan:
+
+1. GitHub membaca email dan password dari *secret* di environment
+   `development` (tidak pernah ditampilkan di log).
+2. Payload membuat akun dengan password yang di-hash (password asli tidak
+   disimpan).
+3. Akun ditandai sebagai pemilik dan diberi peran **Super Admin**.
+4. Kejadian ini dicatat di audit log (`owner.bootstrapped`).
+
+> Catatan: halaman login belum ada (dibuat di tahap aktivasi CMS). Akun ini
+> disiapkan lebih dulu supaya siap dipakai saat aktivasi.
+
+### Syarat sebelum mulai
+
+- PR F04d (`Account owner` workflow) sudah di-merge ke `main`. Agent akan
+  memberi tahu.
+- Environment `development` di GitHub sudah berisi `DATABASE_MIGRATION_URL`,
+  `PAYLOAD_SECRET` dan variabel `APP_URL` (sudah dibuat di Langkah 4 di atas).
+- Migrasi database sudah **Yes** semua (sudah selesai).
+
+### Langkah A — Siapkan password login
+
+1. Buka **Terminal** di MacBook (Cmd + Spasi → ketik "Terminal" → Enter).
+2. Jalankan:
+   ```bash
+   openssl rand -base64 24
+   ```
+3. Muncul satu baris acak (32 karakter, campuran huruf, angka, `+`, `/`).
+   Itulah password login Anda.
+4. Simpan di password manager dengan nama **"Login PAdi (development)"**,
+   bersama email yang akan dipakai login.
+
+Syarat password: 12–128 karakter. Hasil perintah di atas sudah memenuhi.
+Boleh juga memakai password buatan password manager Anda.
+
+### Langkah B — Tambahkan 2 secret di GitHub
+
+1. Buka repository **adibrkhh/padi-creative-digital** di GitHub.
+2. Klik tab **Settings** → menu kiri **Environments** → klik **development**.
+3. Di bagian **Environment secrets**, klik **Add environment secret**:
+   - **Name**: `OWNER_EMAIL` → **Value**: email login Anda (contoh bentuk:
+     `nama@domain.com`) → **Add secret**.
+4. Klik **Add environment secret** lagi:
+   - **Name**: `OWNER_PASSWORD` → **Value**: password dari Langkah A →
+     **Add secret**.
+5. Pastikan sekarang environment `development` berisi secret:
+   `DATABASE_URL`, `DATABASE_MIGRATION_URL`, `PAYLOAD_SECRET`,
+   `OWNER_EMAIL`, `OWNER_PASSWORD`, dan variable `APP_URL`.
+
+Penting: tulis nama secret persis (huruf besar, garis bawah). Jangan ada spasi
+di awal/akhir nilai.
+
+### Langkah C — Jalankan workflow "Account owner" (bootstrap)
+
+1. GitHub → tab **Actions**.
+2. Menu kiri → klik **Account owner** (muat ulang halaman bila belum terlihat).
+3. Klik **Run workflow** (kanan), isi:
+   - Use workflow from: **Branch: main**
+   - Environment: **development**
+   - action: **bootstrap**
+4. Klik tombol hijau **Run workflow**. Tunggu 1–2 menit sampai ✓.
+5. (Opsional) Klik run tersebut → **owner** → buka langkah
+   **"Owner bootstrap on development"**. Baris terakhir harus berbunyi:
+   `Owner account is ready on development.`
+
+Jalankan **sekali saja**. Bila dijalankan lagi, workflow akan gagal dengan
+pesan `an owner already exists; use recover` — itu normal dan tidak mengubah
+apa pun.
+
+### Langkah D — Bersihkan password dari GitHub (disarankan)
+
+1. GitHub → **Settings → Environments → development**.
+2. Di baris `OWNER_PASSWORD`, klik ikon tempat sampah → konfirmasi.
+3. `OWNER_EMAIL` boleh tetap ada (dipakai untuk pemulihan).
+
+Password Anda tetap tersimpan aman: di password manager (asli) dan di database
+(hanya hash).
+
+### Langkah E — Kabari agent
+
+Cukup tulis "bootstrap selesai". Agent akan memeriksa log workflow dan
+memastikan akun pemilik tercatat, tanpa melihat email atau password Anda.
+
+### Jika lupa password atau akun terkunci (recover)
+
+Akun terkunci 15 menit setelah 5 kali salah password. Untuk reset:
+
+1. Buat password baru (Langkah A).
+2. Tambahkan lagi secret `OWNER_PASSWORD` dengan password baru (Langkah B,
+   poin 4). Pastikan `OWNER_EMAIL` masih sama dengan email akun pemilik.
+3. Jalankan **Account owner** dengan action **recover**.
+4. Hasil: password diganti, kunci dibuka, semua sesi login lama berakhir, peran
+   Super Admin dipulihkan. Baris terakhir log:
+   `Owner account recovered on development: password reset, unlocked, all sessions ended.`
+5. Hapus lagi `OWNER_PASSWORD` (Langkah D).
+
+### Jika ada error
+
+| Pesan di log | Penyebab | Solusi |
+|---|---|---|
+| `an owner already exists; use recover` | Bootstrap sudah pernah berhasil | Tidak perlu apa-apa; pakai **recover** bila ingin ganti password |
+| `no owner exists yet; use bootstrap` | Recover dijalankan sebelum bootstrap | Jalankan **bootstrap** dulu |
+| `OWNER_EMAIL is missing or invalid` | Secret belum dibuat / salah ketik nama / format email salah | Periksa Langkah B |
+| `OWNER_PASSWORD must be 12-128 characters` | Secret password kosong atau terlalu pendek | Buat ulang password (Langkah A) dan simpan ulang |
+| `OWNER_EMAIL does not match the protected owner` | Email berbeda dengan akun pemilik saat recover | Isi `OWNER_EMAIL` dengan email yang dipakai saat bootstrap |
+| `must explicitly match APP_ENV` | Salah pilih environment | Pilih **development** |
+| Lainnya | — | Kirim ke agent nama langkah + pesan error saja, **jangan** kirim email/password |
+
+Semua pesan penolakan diakhiri `No credential values were logged.` — nilai
+rahasia memang tidak pernah dicetak.

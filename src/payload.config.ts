@@ -4,14 +4,14 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig } from 'payload'
 import { Media } from './collections/Media'
 import { Users } from './collections/Users'
-import { getPayloadEnvironment, isOfficialMigrationMode } from './lib/env/payload'
+import { getPayloadEnvironment, isAccessMaintenanceMode, isOfficialMigrationMode } from './lib/env/payload'
 import { getObjectStorageEnvironment } from './lib/env/storage'
 import { createR2StoragePlugin } from './storage/r2'
 
 const directory = path.dirname(fileURLToPath(import.meta.url))
 const env = getPayloadEnvironment()
 const migrationMode = isOfficialMigrationMode()
-const plugins = migrationMode
+const plugins = migrationMode || isAccessMaintenanceMode()
   ? []
   : [createR2StoragePlugin(getObjectStorageEnvironment())]
 

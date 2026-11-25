@@ -1,6 +1,6 @@
 # F04c Enforcement (permissions on every access path)
 
-Status: implemented on `feature/f04c-enforcement`; awaiting Adi's review.
+Status: merged 2026-11-25 as `dd984a0` (PR #19). No migration.
 PRDs: 14, 12, 17. Earlier stages: `F04A_ACCESS_CORE.md`, `F04B_AUTH.md`.
 
 ## What F04c adds
