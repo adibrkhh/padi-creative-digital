@@ -250,3 +250,30 @@ describe('static homepage adapter — Insights preview (PRD 10)', () => {
     }
   })
 })
+
+describe('static homepage adapter — Contact CTA (PRD 11)', () => {
+  it('uses the PRD heading and links to the contact page without an unapproved WhatsApp number', async () => {
+    const [id, en] = await Promise.all([
+      staticHomepageContent.getContactCta('id'),
+      staticHomepageContent.getContactCta('en'),
+    ])
+    expect(id.heading).toBe('Punya ide? Mari wujudkan bersama.')
+    expect(en.heading).toBe("Have an idea? Let's make it real.")
+    for (const cta of [id, en]) {
+      expect(cta.primaryCta.path).toBe('/contact')
+      expect(cta.whatsapp).toBeUndefined()
+      expect(cta.pendingNote).toMatch(/PENDING/)
+    }
+  })
+
+  it('withholds the PENDING note when building for Production', async () => {
+    const previous = process.env.VERCEL_ENV
+    process.env.VERCEL_ENV = 'production'
+    try {
+      expect((await staticHomepageContent.getContactCta('id')).pendingNote).toBeUndefined()
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = previous
+    }
+  })
+})

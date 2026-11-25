@@ -1070,6 +1070,159 @@ summary {
   }
 }
 
+/* Contact CTA (PRD 11) */
+.contact-cta {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.contact-cta-title {
+  max-width: 14ch;
+  margin: 1.1rem 0 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.75rem, 7.5vw, 6.5rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.contact-cta-body {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+}
+
+.contact-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 2.25rem;
+}
+
+/* Development/staging-only PENDING notes (never rendered in Production). */
+.pending-note,
+.footer-pending {
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.pending-note {
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem 0 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+/* Complete Studio Footer (PRD 11) */
+.site-footer {
+  padding-block: clamp(3.5rem, 7vw, 6rem) 2rem;
+  border-top: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
+.footer-top {
+  display: grid;
+  gap: 3rem;
+}
+
+.footer-description {
+  max-width: 24rem;
+  margin: 1rem 0 0;
+  color: var(--ink-soft);
+}
+
+.footer-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.5rem;
+}
+
+.footer-heading {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.footer-columns ul,
+.footer-legal {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-columns a,
+.footer-legal a {
+  color: var(--ink);
+  text-decoration: none;
+  text-underline-offset: 0.25em;
+}
+
+.footer-columns a:hover,
+.footer-legal a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--enso);
+}
+
+.footer-method-label {
+  color: var(--muted);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.footer-copyright {
+  margin: 0;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.footer-top-link {
+  margin-left: auto;
+  color: var(--ink);
+}
+
+@media (min-width: 48rem) {
+  .footer-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 72rem) {
+  /* Heading left, supporting copy and actions right, aligned on the baseline. */
+  .contact-cta {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: end;
+  }
+
+  .footer-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 4rem;
+  }
+}
+
 /* Our Expertise (PRD 05) */
 .expertise-grid {
   display: grid;

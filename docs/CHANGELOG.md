@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## H09 Contact CTA and footer — UI stage accepted 2026-11-25 (`97339ce`)
+
+Branch `feature/h09-contact-footer`, stacked on H08. Adds the homepage Contact CTA (PRD 11 heading, link to `/contact`, WhatsApp only when an approved number exists) and the site-wide Complete Studio Footer (brand description, navigation, service shortcuts, contact, social, legal links, copyright year, Back to top). No unapproved contact details or social accounts; PENDING text in development/staging only. Copy recorded in PRD 11.
+
 ## H08 Insights preview — UI stage accepted 2026-11-25 (`2efcbe4`, `bdbd9fc`)
 
 Branch `feature/h08-insights-preview`, stacked on H07. Adds the Insights preview (PRD 10): one main and three supporting articles in manual order (Adi changed two to three on 2026-11-25), main cover beside its text and three cards below, fixed cover ratios; missing slots collapse, section hidden when empty; four fictional DEMO articles withheld from Production. Copy and layout recorded in PRDs 10 and 19. Also revises Indonesian Hero descriptor, Studio intro (drops the literal "independen") and two How We Work steps after a client-perspective review (PRDs 03, 06, 08); English unchanged.

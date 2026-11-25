@@ -94,7 +94,7 @@ test('desktop header groups navigation and compact controls on the right', async
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/en')
 
-  const brand = page.getByRole('link', { name: 'PAdi Creative Digital — Home' })
+  const brand = page.getByRole('banner').getByRole('link', { name: 'PAdi Creative Digital — Home' })
   const navigation = page.getByRole('navigation', { name: 'Main navigation' }).first()
   const locale = page.getByRole('group', { name: 'Choose language' }).first()
   const theme = page.getByRole('group', { name: 'Choose theme' }).first()
