@@ -398,15 +398,6 @@
   background: var(--studio-sunken);
 }
 
-.studio-profile-theme {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.65rem;
-  border-bottom: 1px solid var(--studio-rule);
-  font-size: 0.88rem;
-}
 
 .studio-profile-menu form {
   padding-top: 0.35rem;
@@ -1084,52 +1075,6 @@ a.studio-button {
   padding-top: 1rem;
   border-top: 1px solid var(--studio-rule);
 }
-
-/* ---------- Theme switcher (shared component) ---------- */
-.control-group {
-  display: inline-flex;
-  padding: 0.125rem;
-  border: 1px solid var(--studio-rule);
-  border-radius: 999px;
-}
-
-.theme-option {
-  display: inline-grid;
-  width: 1.875rem;
-  height: 1.875rem;
-  place-items: center;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--studio-soft);
-  cursor: pointer;
-}
-
-.theme-option:hover {
-  color: var(--studio-ink);
-}
-
-.theme-option[aria-pressed="true"] {
-  background: var(--studio-ink);
-  color: var(--studio-paper);
-}
-
-.theme-option:focus-visible {
-  outline: 2px solid var(--studio-focus);
-  outline-offset: 2px;
-}
-
-.theme-icon {
-  width: 0.875rem;
-  height: 0.875rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
-
 
 /* ---------- Loading skeleton ---------- */
 .studio-loading {

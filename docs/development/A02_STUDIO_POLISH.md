@@ -241,8 +241,8 @@ Following Adi's reference screenshot of a common admin dashboard:
 
 - **Top bar** with a quick light/dark toggle and an **account menu** (avatar
   initials, name): name, email and role; Profil saya, Ganti password (jumps to
-  the form), Lihat website (new tab), Tema (terang / ikuti perangkat / gelap),
-  Keluar (red). Closes on outside click, Escape or choosing an item.
+  the form), Lihat website (new tab), Keluar (red). The theme has a single
+  control, the top-bar toggle (Adi: no duplicate theme settings). Closes on outside click, Escape or choosing an item.
 - **Sidebar** grouped with icons: Beranda; *Akses & keamanan* (Akun, Peran &
   izin, Audit log); *Akun saya* (Profil saya). Bottom: workspace card
   "PAdi Creative Digital" with the environment (e.g. "Preview · data

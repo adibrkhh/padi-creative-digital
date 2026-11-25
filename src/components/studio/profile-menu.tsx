@@ -3,10 +3,10 @@
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState } from 'react'
 import { StudioIcon } from './icons'
-import { StudioThemeSwitcher } from './studio-theme-switcher'
 
 // Account menu in the top bar (A02), like common admin apps: who is signed in,
-// shortcuts to the profile and password, the public site, theme, sign out.
+// shortcuts to the profile and password, the public site, sign out. The
+// theme has one control only: the toggle in the top bar.
 export function ProfileMenu({ name, email, role, logout }: {
   name: string
   email: string
@@ -62,10 +62,6 @@ export function ProfileMenu({ name, email, role, logout }: {
             <li><Link href="/studio/profil#ganti-password"><StudioIcon name="key" />Ganti password</Link></li>
             <li><a href="/" target="_blank" rel="noreferrer"><StudioIcon name="external" />Lihat website</a></li>
           </ul>
-          <div className="studio-profile-theme">
-            <span>Tema</span>
-            <StudioThemeSwitcher />
-          </div>
           <form action={logout}>
             <button type="submit" className="studio-profile-logout"><StudioIcon name="logout" />Keluar</button>
           </form>
