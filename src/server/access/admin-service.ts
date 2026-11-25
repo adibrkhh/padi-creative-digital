@@ -105,6 +105,50 @@ export function createAccessAdmin(pool: AccessAdminPool) {
   }
 
   return {
+    /**
+     * Pre-check before creating a Payload account (A02): the actor manages
+     * users and may assign every requested role (no privilege escalation).
+     */
+    async checkNewAccountRoles(actor: AccessSubject, roleKeys: readonly string[]): Promise<AdminResult> {
+      const db = await pool.connect()
+      try {
+        require(actor, 'users.manage')
+        const all = await roles(db)
+        const requested = all.filter((role) => roleKeys.includes(role.key))
+        if (requested.length !== new Set(roleKeys).size) throw new Rejected('unknown-role')
+        for (const role of requested) requireHolds(actor, rolePermissions(role))
+        return ok
+      } catch (error) {
+        if (error instanceof Rejected) return fail(error.reason)
+        throw error
+      } finally {
+        db.release()
+      }
+    },
+
+    /** Activates a freshly created Payload account with its roles (A02). */
+    async registerAccount(actor: AccessSubject, userId: number, roleKeys: readonly string[]): Promise<AdminResult> {
+      return transaction(async (db) => {
+        require(actor, 'users.manage')
+        await lockAccount(db, userId)
+        const all = await roles(db)
+        const requested = all.filter((role) => roleKeys.includes(role.key))
+        if (requested.length !== new Set(roleKeys).size) throw new Rejected('unknown-role')
+        for (const role of requested) requireHolds(actor, rolePermissions(role))
+        for (const role of requested) {
+          await db.query('INSERT INTO access_user_roles (user_id, role_id, assigned_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [userId, role.id, actor.userId])
+        }
+        await audit(db, actor, 'user.created', 'user', String(userId), { roles: requested.map((role) => role.key).sort() })
+      })
+    },
+
+    /** Records a self-service password change (A02); no secrets are stored. */
+    async recordPasswordChange(actor: AccessSubject): Promise<AdminResult> {
+      return transaction(async (db) => {
+        await audit(db, actor, 'user.password-changed', 'user', String(actor.userId), {})
+      })
+    },
+
     async createRole(actor: AccessSubject, input: { key: string; name: string; permissions: readonly string[] }): Promise<AdminResult> {
       return transaction(async (db) => {
         require(actor, 'roles.manage')

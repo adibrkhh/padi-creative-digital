@@ -10,7 +10,7 @@ export default async function StudioLoginPage({ searchParams }: { searchParams: 
   const params = await searchParams
 
   return (
-    <main className="studio-shell" id="main-content">
+    <main className="studio-shell studio-login" id="main-content">
       <p className="studio-kicker">PAdi Studio</p>
       <h1>Masuk</h1>
       {params.error ? (
