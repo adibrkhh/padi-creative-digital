@@ -102,6 +102,15 @@ describe('C01 content panel guard', () => {
     expect(adapter).not.toMatch(/^import (?!type ).*(@payload-config|from 'payload')/m)
   })
 
+  it('keeps the generated import map in sync with the panel components (run `payload generate:importmap`)', () => {
+    const importMap = readFileSync('src/app/(payload)/studio/konten/importMap.ts', 'utf8')
+    const config = readFileSync('src/payload.config.ts', 'utf8')
+    const referenced = [...config.matchAll(/'(@\/components\/content-panel\/[^']+#[A-Za-z]+)'/g)].map((match) => match[1])
+    expect(referenced.length).toBeGreaterThanOrEqual(4)
+    // CollectionCards fills the dashboard; without it the panel home is blank.
+    for (const key of [...referenced, '@payloadcms/next/rsc#CollectionCards']) expect(importMap, key).toContain(`"${key}"`)
+  })
+
   it('blocks Payload account endpoints so accounts change only in the studio', () => {
     expect(readFileSync('src/app/(payload)/api/[...slug]/route.ts', 'utf8')).toMatch(/login\|forgot-password\|reset-password\|first-register\|unlock/)
   })

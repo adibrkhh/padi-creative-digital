@@ -20,3 +20,6 @@ export function BackToStudio() {
     </Link>
   )
 }
+
+/** Panel sign-out: ends the studio session (same as Keluar in the studio). */
+export { ContentPanelLogout } from './logout'

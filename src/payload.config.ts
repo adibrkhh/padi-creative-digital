@@ -29,6 +29,7 @@ export default buildConfig({
     user: Users.slug,
     theme: 'all',
     avatar: 'default', // No Gravatar: no third-party requests from the panel.
+    dateFormat: 'd MMM yyyy, HH.mm',
     meta: { titleSuffix: ' · Konten PAdi Studio', robots: 'noindex, nofollow' },
     components: {
       graphics: {
@@ -36,11 +37,17 @@ export default buildConfig({
         Icon: '@/components/content-panel/brand#ContentPanelIcon',
       },
       afterNavLinks: ['@/components/content-panel/brand#BackToStudio'],
+      logout: { Button: '@/components/content-panel/brand#ContentPanelLogout' },
     },
   },
   routes: { admin: '/studio/konten', api: '/api' },
   // Indonesian interface for Adi and Poetrie; content itself stays bilingual (localization).
-  i18n: { supportedLanguages: { id }, fallbackLanguage: 'id' },
+  i18n: {
+    supportedLanguages: { id },
+    fallbackLanguage: 'id',
+    // Clearer wording for editors: the switch picks the language of the content.
+    translations: { id: { general: { locale: 'Bahasa konten', locales: 'Bahasa konten', localeToPublish: 'Bahasa yang diterbitkan' } } },
+  },
   localization: {
     locales: [
       { code: 'id', label: 'Indonesia' },

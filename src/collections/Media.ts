@@ -31,9 +31,10 @@ export const Media: CollectionConfig = {
   },
   labels: { singular: { id: 'Media', en: 'Media' }, plural: { id: 'Media', en: 'Media' } },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'filename',
     group: { id: 'Konten website', en: 'Website content' },
-    defaultColumns: ['filename', 'visibility', 'mimeType', 'updatedAt'],
+    defaultColumns: ['filename', 'visibility', 'updatedAt'],
   },
   fields: [
     {
@@ -51,7 +52,7 @@ export const Media: CollectionConfig = {
       type: 'select',
       defaultValue: 'public',
       admin: { description: { id: 'Publik: boleh tampil di website. Privat: hanya untuk tim.', en: 'Public: may appear on the website. Private: team only.' } },
-      options: [...storageVisibilities],
+      options: storageVisibilities.map((value) => ({ value, label: value === 'public' ? { id: 'Publik', en: 'Public' } : { id: 'Privat', en: 'Private' } })),
       required: true,
     },
     {
@@ -60,6 +61,7 @@ export const Media: CollectionConfig = {
       admin: {
         description: 'Provider-neutral object key. It must remain inside the active environment prefix.',
         readOnly: true,
+        hidden: true, // Technical; editors never need it (C01).
       },
       index: true,
       maxLength: 1024,

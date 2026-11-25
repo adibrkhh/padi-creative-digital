@@ -56,7 +56,7 @@ C04 draft preview and Development-only DEMO seed.
 
 ## Verification (2026-11-25, Node 24.22.1, local PostgreSQL 16; CI runs 17)
 
-- Lint, typecheck; Vitest 168 passed (new: CMS mapping, panel/API guard
+- Lint, typecheck; Vitest 169 passed (new: CMS mapping, panel/API guard
   boundaries; updated: Users and Media access).
 - PostgreSQL migration integration: passed (apply, no-op, status, rollback,
   re-apply; 26 tables, 31 foreign keys).
@@ -74,6 +74,24 @@ C04 draft preview and Development-only DEMO seed.
   7; `npm ls --all`, `git diff --check`: passed.
 - Not verifiable here: real uploads to R2 (no R2 network access from this
   environment) — to be checked by Adi on the Preview.
+
+## Panel polish after Adi's first Preview test (2026-11-25)
+
+Adi uploaded the logo on the Preview (upload to R2 works) and found screens
+blank or untidy. Fixed:
+
+- **Blank dashboard**: the import map was hand-written and missed Payload's
+  `CollectionCards` (dashboard) and `S3ClientUploadHandler`; it is now
+  generated with `payload generate:importmap`, and a test fails if the map
+  misses a panel component or the dashboard cards.
+- **Sign-out**: Payload's logout only redirected to the studio without ending
+  the session; it is replaced by a button that runs the studio sign-out.
+- Locale switch labelled **Bahasa konten**; media visibility **Publik /
+  Privat**; technical *Storage Key*, *MIME Type* column and the **API** tab
+  hidden; dates as `25 Nov 2026, 14.58`.
+- Known: Payload's navigation starts collapsed until ☰ is pressed once (it then
+  remembers the choice); some built-in Indonesian sentences come from Payload's
+  own translation.
 
 ## Before trying the Preview (Adi)
 

@@ -49,3 +49,19 @@
 .padi-panel-back:hover {
   text-decoration: underline;
 }
+
+.padi-panel-logout {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--theme-elevation-800);
+  cursor: pointer;
+}
+
+.padi-panel-logout:hover {
+  color: var(--theme-text);
+}

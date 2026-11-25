@@ -26,7 +26,7 @@ const cta = (name: string, label: { id: string; en: string }): Field => ({
 export const Hero: GlobalConfig = {
   slug: 'hero',
   label: { id: 'Hero beranda', en: 'Homepage hero' },
-  admin: { group: { id: 'Konten website', en: 'Website content' } },
+  admin: { group: { id: 'Konten website', en: 'Website content' }, hideAPIURL: true },
   versions: { drafts: true, max: 25 },
   access: {
     // Only content readers read the hero directly (a global cannot filter out

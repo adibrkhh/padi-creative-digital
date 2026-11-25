@@ -10,6 +10,7 @@ export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: { id: 'Karya', en: 'Project' }, plural: { id: 'Karya', en: 'Projects' } },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'featured', 'order', '_status'],
     group: { id: 'Konten website', en: 'Website content' },

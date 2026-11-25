@@ -25,7 +25,7 @@ describe('minimal Media collection', () => {
     expect(visibility).toMatchObject({
       type: 'select',
       defaultValue: 'public',
-      options: ['private', 'public'],
+      options: [{ value: 'private', label: { id: 'Privat', en: 'Private' } }, { value: 'public', label: { id: 'Publik', en: 'Public' } }],
       required: true,
     })
     expect(await Media.access?.read?.({ req: { user: null } } as never)).toEqual({ visibility: { equals: 'public' } })
