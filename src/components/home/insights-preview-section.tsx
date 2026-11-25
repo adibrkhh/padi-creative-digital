@@ -2,10 +2,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ArticleTeaser, InsightsPreviewContent } from '@/content/contracts/homepage'
 
-// PRD 10: one main and up to two supporting featured articles in manual order;
-// missing slots collapse and the section is omitted when there are none.
+// PRD 10: one main and up to three supporting featured articles in manual
+// order (Adi, 2026-11-25); missing slots collapse and the section is omitted
+// when there are none.
 export function InsightsPreviewSection({ content, locale }: { content: InsightsPreviewContent; locale: string }) {
-  const [main, ...supporting] = content.articles.slice(0, 3)
+  const [main, ...supporting] = content.articles.slice(0, 4)
   if (!main) return null
 
   const card = (article: ArticleTeaser, variant: 'main' | 'supporting') => (
@@ -17,7 +18,7 @@ export function InsightsPreviewSection({ content, locale }: { content: InsightsP
           alt={article.cover.alt}
           width={article.cover.width}
           height={article.cover.height}
-          sizes={variant === 'main' ? '(min-width: 72rem) 55vw, 100vw' : '(min-width: 72rem) 20vw, 100vw'}
+          sizes={variant === 'main' ? '(min-width: 48rem) 55vw, 100vw' : '(min-width: 48rem) 33vw, 100vw'}
           unoptimized={article.cover.src.endsWith('.svg')}
         />
         {article.demo ? <span className="demo-badge">DEMO</span> : null}
@@ -27,7 +28,7 @@ export function InsightsPreviewSection({ content, locale }: { content: InsightsP
         <h3 className="insight-title">
           <Link className="work-link" href={`/${locale}/insights/${article.slug}`} prefetch={false}>{article.title}</Link>
         </h3>
-        {variant === 'main' ? <p className="insight-excerpt">{article.excerpt}</p> : null}
+        <p className="insight-excerpt">{article.excerpt}</p>
         <span className="work-cue" aria-hidden="true">{content.readLabel} <span className="work-arrow">→</span></span>
       </div>
     </article>
@@ -47,7 +48,7 @@ export function InsightsPreviewSection({ content, locale }: { content: InsightsP
           </Link>
         </header>
 
-        <div className={`insights-grid${supporting.length === 0 ? ' insights-single' : ''}`}>
+        <div className="insights-grid">
           {card(main, 'main')}
           {supporting.length > 0 ? (
             <div className="insights-supporting">

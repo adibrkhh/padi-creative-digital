@@ -207,7 +207,7 @@ export interface InsightsPreviewContent {
   heading: string
   viewAllLabel: string
   readLabel: string
-  /** Manually featured order: [main, supporting, supporting]; up to three. */
+  /** Manually featured order: [main, supporting ×3]; up to four (Adi, 2026-11-25). */
   articles: ArticleTeaser[]
 }
 

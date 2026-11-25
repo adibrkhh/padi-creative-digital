@@ -64,8 +64,9 @@ Status verified 2026-11-24 against GitHub:
   2026-11-24 at `bda7744` (incl. "Paket Kombinasi Layanan"). DONE needs approved
   prices, `/pricing` with quotation (P02/F05) and CMS packages.
 - **H08** — Insights preview, on `feature/h08-insights-preview`, stacked on the H07
-  branch. See `docs/development/H08_INSIGHTS_PREVIEW.md`. Three DEMO articles
-  (main + two supporting), hidden in Production. Awaiting Adi's review.
+  branch. See `docs/development/H08_INSIGHTS_PREVIEW.md`. Four DEMO articles
+  (main + three supporting, Adi's 2026-11-25 layout decision), hidden in Production.
+  Awaiting Adi's review.
 
 Decisions by Adi on 2026-11-24 (recorded in PRD 19):
 - Service pillars: **keep PRD 05** (Digital Marketing & Growth; Creative &

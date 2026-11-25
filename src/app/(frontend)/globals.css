@@ -950,9 +950,11 @@ summary {
   gap: clamp(2.5rem, 5vw, 3.5rem);
 }
 
+/* Every cover has a fixed ratio, so crops are predictable and no column has
+   to stretch to match another (Adi's 2026-11-25 layout decision). */
 .insights-supporting {
   display: grid;
-  gap: 2rem;
+  gap: 2.5rem;
 }
 
 .insight-card {
@@ -982,13 +984,14 @@ summary {
 .insight-body {
   display: grid;
   gap: 0.4rem;
+  align-content: start;
   padding-top: 1rem;
 }
 
 .insight-title {
   margin: 0;
   font-family: var(--font-editorial);
-  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-size: clamp(1.3rem, 2vw, 1.5rem);
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -1004,6 +1007,10 @@ summary {
   color: var(--ink-soft);
 }
 
+.insight-supporting .insight-excerpt {
+  font-size: 0.95rem;
+}
+
 .insight-card:has(.work-link:focus-visible) {
   outline: 0.1875rem solid var(--focus);
   outline-offset: 0.5rem;
@@ -1017,54 +1024,49 @@ summary {
   }
 }
 
-@media (min-width: 72rem) {
-  .insights-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .insights-single {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The supporting column matches the main article's height and splits it
-     into two equal rows; each supporting article fills its row (cover grows,
-     title below), so neither column leaves empty space. */
-  .insights-supporting {
+@media (min-width: 48rem) {
+  /* Main article: cover (4:3) beside its text. */
+  .insight-main {
     display: grid;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 0;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
   }
 
-  .insights-supporting > div {
+  .insight-main .insight-cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* The text spans the cover's full height: category, title and excerpt
+     at the top, the read cue on the bottom edge (Adi, 2026-11-25). */
+  .insight-main .insight-body {
     display: flex;
-    min-height: 0;
-  }
-
-  .insights-supporting > div + div {
-    margin-top: 2rem;
-    padding-top: 2rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block: 1.25rem 0;
     border-top: 1px solid var(--rule);
   }
 
-  .insight-supporting {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+  .insight-main .insight-title {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.1;
   }
 
-  .insight-supporting .insight-cover {
-    flex: 1 1 auto;
-    /* Small floor so the main article, not this column, sets the row height. */
-    min-height: 6rem;
-    aspect-ratio: auto;
+  .insight-main .insight-excerpt {
+    font-size: 1.05rem;
   }
 
-  /* The image must not contribute its intrinsic height: the main article
-     sets the row height and the cover fills what is left. */
-  .insight-supporting .insight-cover-image {
-    position: absolute;
-    inset: 0;
+  .insight-main .work-cue {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Up to three supporting cards in one row; fewer keep the same width. */
+  .insights-supporting {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2rem);
   }
 }
 

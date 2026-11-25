@@ -224,10 +224,11 @@ describe('static homepage adapter — Clients & Experience (PRD 07)', () => {
 })
 
 describe('static homepage adapter — Insights preview (PRD 10)', () => {
-  it('features three clearly fictional DEMO articles without dates or authors', async () => {
+  it('features four clearly fictional DEMO articles, one per pillar, without dates or authors', async () => {
     for (const locale of ['id', 'en'] as const) {
       const section = await staticHomepageContent.getInsightsPreview(locale)
-      expect(section.articles).toHaveLength(3)
+      expect(section.articles).toHaveLength(4)
+      expect(new Set(section.articles.map((article) => article.category)).size).toBe(4)
       for (const article of section.articles) {
         expect(article.demo).toBe(true)
         expect(article.title).toMatch(/^DEMO · /)
