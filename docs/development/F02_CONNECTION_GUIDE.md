@@ -34,17 +34,19 @@ tersambung ke database sungguhan. Kita akan:
 Situs publik **tidak berubah** dan CMS tetap nonaktif. Ini hanya menyiapkan
 database Development.
 
-**Status saat ini (dicek agent lewat API Neon):**
+**Status per 2026-11-25 (selesai untuk Development):**
 
 | Hal | Status |
 |---|---|
-| Project lama `padi-creative-digital-dev` | PostgreSQL 18, tidak dipakai (F02 butuh versi 17) |
-| Project baru **`padi-development`** | Dibuat agent: PostgreSQL 17, Singapore, paket Free |
+| Project lama `padi-creative-digital-dev` | PostgreSQL 18, tidak dipakai (F02 butuh versi 17); boleh dihapus Adi |
+| Project **`padi-development`** | PostgreSQL 17, Singapore, paket Free (dibuat agent lewat API) |
 | Database | `padi` |
-| Role `padi_migrator` | Sudah ada, pemilik database (untuk migrasi) |
-| Role `padi_runtime` | **Belum ada**, Anda buat di Langkah 2 |
-| Staging dan Production | Belum dibuat (nanti, terpisah) |
-| Cloudflare R2 | Dilanjutkan setelah Neon selesai |
+| Role `padi_migrator` | Pemilik database, khusus migrasi |
+| Role `padi_runtime` | Dibuat Adi lewat SQL; dicek: boleh tulis `media` (true), tidak boleh tulis `users` (false), tidak boleh buat tabel (false) |
+| GitHub Environment `development` | `DATABASE_URL`, `DATABASE_MIGRATION_URL`, `PAYLOAD_SECRET`, variabel `APP_URL` |
+| Migrasi `20261108_213308_initial_media` | Diterapkan lewat workflow (run #2); status run #3: Ran = Yes, batch 1; 9 tabel |
+| Cloudflare R2 | Aktif; 3 bucket privat (lihat Bagian R2 di bawah) |
+| Staging dan Production database | Belum dibuat (nanti, terpisah) |
 
 **Istilah yang dipakai:**
 
@@ -310,3 +312,24 @@ Pemeriksaan otomatis F02 menolak jika database berbeda.
   backup yang lebih panjang.
 - Cloudflare R2: dilanjutkan setelah Neon selesai. Token API baca R2 perlu dibuat
   ulang, karena token sebelumnya ditolak sebagai "Invalid access token".
+
+## Bagian R2 — status per 2026-11-25
+
+Dicek agent lewat API Cloudflare dengan token baca 7 hari (Workers R2 Storage:
+Read, Account Settings: Read):
+
+| Bucket | Lokasi | Storage class | r2.dev | Custom domain | CORS |
+|---|---|---|---|---|---|
+| `padi-media-development` | APAC | Standard | nonaktif | tidak ada | tidak ada |
+| `padi-media-staging` | APAC | Standard | nonaktif | tidak ada | tidak ada |
+| `padi-media-production` | APAC | Standard | nonaktif | tidak ada | tidak ada |
+
+- Adi mengaktifkan R2 (metode pembayaran terpasang; tanpa biaya tetap, hanya di
+  atas kuota gratis bulanan).
+- Adi membuat 3 Account API token R2 (Object Read & Write, masing-masing hanya
+  untuk satu bucket) dan menyimpannya di password manager. Token baca agent
+  tidak punya izin melihat daftar token, jadi bagian ini dilaporkan Adi dan belum
+  diverifikasi agent.
+- Nilai `R2_*` belum dimasukkan ke GitHub/Vercel. Migrasi database tidak
+  membutuhkan R2; nilai dimasukkan pada tugas aktivasi CMS (setelah F04),
+  bersama uji unggah/unduh nyata di Development.
