@@ -89,6 +89,12 @@ try {
   await restrictAuthWrites()
 
   const expectedTables = [
+    'access_accounts',
+    'access_audit_events',
+    'access_role_permissions',
+    'access_roles',
+    'access_user_overrides',
+    'access_user_roles',
     'media',
     'payload_kv',
     'payload_locked_documents',
@@ -113,7 +119,7 @@ try {
     throw new Error('Both Media alt columns must exist and be required.')
   }
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Payload users table must remain empty.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '1') throw new Error('Expected one applied migration.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '2') throw new Error('Expected two applied migrations.')
   if (await scalar(admin, "SELECT enum_range(NULL::enum_media_visibility)::text") !== '{private,public}') {
     throw new Error('Unexpected Media visibility enum.')
   }
@@ -127,12 +133,58 @@ try {
   const uniqueFilename = await scalar(admin, "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'media_filename_idx'")
   if (!String(uniqueFilename).includes('UNIQUE INDEX')) throw new Error('Media filename index must be unique.')
   const foreignKeys = Number(await scalar(admin, "SELECT count(*) FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace"))
-  if (foreignKeys !== 6) throw new Error(`Expected six Payload foreign keys, received ${foreignKeys}.`)
+  if (foreignKeys !== 15) throw new Error(`Expected 15 foreign keys (6 Payload, 9 access), received ${foreignKeys}.`)
+
+  // F04a access-control schema: default roles, owner protection, append-only audit.
+  const roles = (await admin.query('SELECT r.key, r.protected, count(p.permission)::int AS permissions FROM access_roles r LEFT JOIN access_role_permissions p ON p.role_id = r.id GROUP BY r.id ORDER BY r.key')).rows
+  const expectedRoles = [
+    { key: 'admin', protected: false, permissions: 6 },
+    { key: 'editor', protected: false, permissions: 2 },
+    { key: 'super-admin', protected: true, permissions: 11 },
+    { key: 'viewer', protected: false, permissions: 1 },
+  ]
+  if (JSON.stringify(roles) !== JSON.stringify(expectedRoles)) throw new Error(`Unexpected default roles: ${JSON.stringify(roles)}`)
+  if (await scalar(admin, 'SELECT count(*) FROM access_accounts') !== '0') throw new Error('Access migration must not create accounts.')
+
+  async function expectRefused(client, statement, label) {
+    await client.query('SAVEPOINT refused')
+    try {
+      await client.query(statement)
+    } catch (error) {
+      await client.query('ROLLBACK TO SAVEPOINT refused')
+      if (error?.code === 'P0001') return
+      throw error
+    }
+    throw new Error(`Database invariant not enforced: ${label}`)
+  }
+
+  await admin.query('BEGIN')
+  try {
+    const ownerId = await scalar(admin, "INSERT INTO users (email) VALUES ('owner@example.invalid') RETURNING id")
+    await admin.query('INSERT INTO access_accounts (user_id, protected_owner) VALUES ($1, true)', [ownerId])
+    await admin.query("INSERT INTO access_user_roles (user_id, role_id) SELECT $1, id FROM access_roles WHERE key = 'super-admin'", [ownerId])
+    await expectRefused(admin, `UPDATE access_accounts SET active = false WHERE user_id = ${Number(ownerId)}`, 'suspend owner')
+    await expectRefused(admin, `UPDATE access_accounts SET protected_owner = false WHERE user_id = ${Number(ownerId)}`, 'unprotect owner')
+    await expectRefused(admin, `DELETE FROM access_user_roles WHERE user_id = ${Number(ownerId)}`, 'demote owner')
+    await expectRefused(admin, `DELETE FROM users WHERE id = ${Number(ownerId)}`, 'delete owner')
+    await expectRefused(admin, "DELETE FROM access_roles WHERE key = 'super-admin'", 'delete protected role')
+    await expectRefused(admin, "UPDATE access_roles SET protected = false WHERE key = 'super-admin'", 'unprotect role')
+    await admin.query("INSERT INTO access_audit_events (action, target_type, target_id) VALUES ('role.created', 'role', 'probe')")
+    await expectRefused(admin, 'UPDATE access_audit_events SET action = $$tampered$$', 'edit audit event')
+    await expectRefused(admin, 'DELETE FROM access_audit_events', 'delete audit event')
+    await expectRefused(admin, 'TRUNCATE access_audit_events', 'truncate audit events')
+    const secondId = await scalar(admin, "INSERT INTO users (email) VALUES ('second@example.invalid') RETURNING id")
+    await expectRefused(admin, `INSERT INTO access_accounts (user_id, protected_owner) VALUES (${Number(secondId)}, true)`, 'second owner').catch((error) => {
+      if (error?.code !== '23505') throw error
+    })
+  } finally {
+    await admin.query('ROLLBACK')
+  }
 
   runMigration('migrate')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '1') throw new Error('Second apply was not a no-op.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '2') throw new Error('Second apply was not a no-op.')
   const status = runMigration('migrate:status')
-  if (!status.includes('initial_media') || !status.includes('Yes')) throw new Error('Migration status did not report the initial migration as applied.')
+  if (!status.includes('initial_media') || !status.includes('access_control') || !status.includes('Yes')) throw new Error('Migration status did not report both migrations as applied.')
 
   const runtime = new Client({ connectionString: connectionUrl(runtimeRole, runtimePassword) })
   await runtime.connect()
@@ -165,9 +217,9 @@ try {
   runMigration('migrate')
   await restrictAuthWrites()
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Re-apply created a user.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '1') throw new Error('Re-apply did not record one migration.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '2') throw new Error('Re-apply did not record both migrations.')
 
-  console.log('PostgreSQL 17 integration migration checks passed: apply, no-op, status, rollback, re-apply, schema and least-privilege runtime role.')
+  console.log('PostgreSQL 17 integration migration checks passed: apply, no-op, status, rollback, re-apply, schema, access-control invariants and least-privilege runtime role.')
 } finally {
   await admin.end().catch(() => {})
 }

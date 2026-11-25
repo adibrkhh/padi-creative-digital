@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## Proposed — F04a access core
+
+Branch `feature/f04a-access-core`. CMS-independent access domain in `src/domain/access` (permission catalog, default roles per PRD 14/19, effective permissions with allow/deny overrides, default deny, owner and last-Super-Admin guards, session-recheck rule, audit vocabulary) and migration `20261125_090000_access_control` (six access tables, default roles, database triggers protecting the owner and protected roles, append-only audit). No accounts, UI or CMS activation. Records the cost principle and authentication decisions in PRD 19. Pending Adi's review.
+
 ## Proposed — F02 connection (Neon Development)
 
 Branch `feature/f02-connect-neon`. Adds a manual `Database migration` workflow (development/staging only, GitHub Environment secrets, status or migrate) and an Indonesian connection guide. A Neon PostgreSQL 17 Development project was created for Adi via the API (existing project runs PostgreSQL 18). Pending Adi's setup steps and review.

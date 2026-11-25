@@ -34,7 +34,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 1 — Foundation | F01 | ACCEPTED; merged in PR #1 |
 | 1 — Foundation | F02 | MERGED 2026-11-25 as `76efd1f` (PR #4); CMS dormant; Neon/R2 connection in progress (`feature/f02-connect-neon`) |
 | 1 — Foundation | F03 | ACCEPTED and MERGED 2026-11-24 (PR #3, `41d27bf`) |
-| 1 — Foundation | F04, F05 | Each NOT STARTED |
+| 1 — Foundation | F04 | F04a access core IMPLEMENTED on `feature/f04a-access-core`; awaiting Adi's review (F04b–F04d not started) |
+| 1 — Foundation | F05 | NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |
 | 2 — Homepage | H01 | UI stage ACCEPTED 2026-11-24 (PR #7, merged to `main` 2026-11-25 as `d8390ef`) |

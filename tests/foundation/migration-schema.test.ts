@@ -34,3 +34,28 @@ describe('initial F02 PostgreSQL migration', () => {
     expect(migration).not.toMatch(/INSERT INTO "?users"?/i)
   })
 })
+
+describe('F04a access-control migration', () => {
+  const access = readFileSync('src/migrations/20261125_090000_access_control.ts', 'utf8')
+
+  it('adds only the access-domain tables', () => {
+    const tables = [...access.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]).sort()
+    expect(tables).toEqual([
+      'access_accounts',
+      'access_audit_events',
+      'access_role_permissions',
+      'access_roles',
+      'access_user_overrides',
+      'access_user_roles',
+    ])
+  })
+
+  it('is registered after the initial migration and reverses every object', () => {
+    const index = readFileSync('src/migrations/index.ts', 'utf8')
+    expect(index.indexOf('20261108_213308_initial_media')).toBeLessThan(index.indexOf('20261125_090000_access_control'))
+    for (const table of ['access_audit_events', 'access_user_overrides', 'access_user_roles', 'access_accounts', 'access_role_permissions', 'access_roles']) {
+      expect(access).toContain(`DROP TABLE "${table}" CASCADE`)
+    }
+    expect(access).toContain('DROP TYPE "public"."enum_access_override_effect"')
+  })
+})
