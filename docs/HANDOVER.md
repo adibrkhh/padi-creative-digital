@@ -32,7 +32,7 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | Phase | Tasks | Verified status |
 | --- | --- | --- |
 | 1 — Foundation | F01 | ACCEPTED; merged in PR #1 |
-| 1 — Foundation | F02 | IMPLEMENTED; awaiting review (draft PR #4) |
+| 1 — Foundation | F02 | MERGED 2026-11-25 as `76efd1f` (PR #4); CMS dormant; Neon/R2 connection in progress (`feature/f02-connect-neon`) |
 | 1 — Foundation | F03 | ACCEPTED and MERGED 2026-11-24 (PR #3, `41d27bf`) |
 | 1 — Foundation | F04, F05 | Each NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
@@ -74,7 +74,7 @@ Per the master PRD: official domain/business email, contact/social/address/legal
 
 ## Progress and next-agent procedure
 
-Current task (2026-11-25): homepage complete at UI stage and merged to `main` (PRs #5–#13). Next, authorized by Adi: review draft PR #4 (F02 database and R2 storage), which is based on an older `main` (`84b25f7`) and must be updated before review; summarize the decisions Adi must make (vendors, any paid services) before continuing F02. A Vercel project is connected (Hobby plan; commercial production use will need a plan review before launch); merging into `main` triggers a Vercel production deployment of the noindex site. No F02 merge, paid service activation or new deployment beyond `main` is authorized.
+Current task (2026-11-25): connect F02 to the services Adi already created. Neon check (read via API): the existing project `padi-creative-digital-dev` runs PostgreSQL 18, so with Adi's approval a new project `padi-development` (PostgreSQL 17, Singapore, database `padi` owned by `padi_migrator`) was created via the Neon API; the least-privilege runtime role is created by Adi in SQL (see `docs/development/F02_CONNECTION_GUIDE.md`). Migrations run only through the manual `Database migration` GitHub workflow with GitHub Environment secrets (development/staging; production not offered). Cloudflare R2 follows after Neon: the read token supplied was rejected and must be recreated. Credentials live only in Adi's accounts, GitHub Environment secrets and the session's proxy-injected network secrets (environment `padi-creative-digital`), never in Git or chat. CMS stays dormant; no Production database or paid service is authorized.
 
 1. Obtain repository access in the new account without putting credentials in chat or Git.
 2. Fetch GitHub and inspect status/log/PRs; preserve any local work. Check the state of draft PRs #3 and #4 before selecting a branch.
