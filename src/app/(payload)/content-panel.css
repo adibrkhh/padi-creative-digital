@@ -1,12 +1,239 @@
-/* PAdi branding for the Payload content panel (C01): same accent, typeface
-   and soft corners as the studio. */
+/* PAdi Studio look for the Payload content panel (C01, Adi 2026-11-25:
+   "samakan tampilan"). The studio stylesheet provides the shell (sidebar,
+   top bar actions, cards); this file maps Payload's own palette, type and
+   layout onto the studio so both read as one app. */
 :root {
-  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --style-radius-s: 0.45rem;
-  --style-radius-m: 0.6rem;
-  --style-radius-l: 0.875rem;
+  --font-body: var(--studio-font);
+  --style-radius-s: var(--studio-radius-sm);
+  --style-radius-m: var(--studio-radius);
+  --style-radius-l: var(--studio-radius-lg);
+  /* Payload's neutral scale, re-tinted to the studio's warm paper and ink. */
+  --color-base-0: #fdfbf6;
+  --color-base-50: #f5f2eb;
+  --color-base-100: #ece7dd;
+  --color-base-150: #ddd8cf;
+  --color-base-200: #cec9c0;
+  --color-base-250: #bfbbb2;
+  --color-base-300: #b0aca4;
+  --color-base-350: #a29d96;
+  --color-base-400: #938e87;
+  --color-base-450: #847f79;
+  --color-base-500: #75716b;
+  --color-base-550: #66625c;
+  --color-base-600: #57534e;
+  --color-base-650: #4b4743;
+  --color-base-700: #3f3c38;
+  --color-base-750: #32302d;
+  --color-base-800: #262522;
+  --color-base-850: #1a1917;
+  --color-base-900: #121211;
+  --color-base-950: #0d0d0c;
+  --color-base-1000: #070706;
 }
 
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --theme-bg: var(--studio-paper);
+  --theme-text: var(--studio-ink);
+  --theme-input-bg: var(--studio-raised);
+  --theme-border-color: var(--studio-rule);
+}
+
+body {
+  font-family: var(--studio-font);
+}
+
+/* ---------- Shell: studio sidebar + Payload's content column ---------- */
+.template-default {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.template-default__nav-toggler-wrapper {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .template-default {
+    grid-template-columns: 15rem minmax(0, 1fr) !important;
+  }
+
+  :root[data-studio-sidebar="collapsed"] .template-default {
+    grid-template-columns: 4.25rem minmax(0, 1fr) !important;
+  }
+
+  .app-header__mobile-nav-toggler,
+  .template-default__nav-overlay {
+    display: none !important;
+  }
+}
+
+/* Phones and tablets: Payload's menu button opens the studio sidebar as a drawer. */
+@media (max-width: 59.99rem) {
+  .padi-panel-sidebar.is-open {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 1.5rem;
+    width: min(17rem, 85vw);
+    padding: 1.25rem 1rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--studio-rule);
+    background: var(--studio-raised);
+    box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.18);
+  }
+
+  .padi-panel-sidebar .studio-collapse {
+    display: none;
+  }
+
+  .padi-panel-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    border: 0;
+    background: rgba(10, 10, 10, 0.35);
+    cursor: pointer;
+  }
+}
+
+.padi-panel-backdrop {
+  display: none;
+}
+
+@media (max-width: 59.99rem) {
+  .padi-panel-backdrop {
+    display: block;
+  }
+}
+
+/* ---------- Top bar ---------- */
+.app-header {
+  border-bottom: 1px solid var(--studio-rule);
+}
+
+.app-header__bg {
+  background: color-mix(in srgb, var(--studio-raised) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* The studio account menu replaces Payload's account link. */
+.app-header__account {
+  display: none !important;
+}
+
+.padi-panel-actions {
+  flex: none;
+  order: 1;
+  margin-left: 0;
+}
+
+/* Language switch in the bar's flow, at the far right (Payload floats it
+   over the place of its own account link, which is replaced here). */
+.app-header {
+  display: flex;
+  align-items: center;
+}
+
+.app-header__content {
+  min-width: 0;
+  padding-right: 0.5rem;
+}
+
+.app-header__localizer-spacing {
+  display: none !important;
+}
+
+.app-header__localizer.localizer {
+  position: static;
+  flex: none;
+  margin-right: var(--gutter-h);
+  transform: none;
+}
+
+/* ---------- Type: one scale with the studio ---------- */
+.list-header__title,
+.doc-header__title,
+.global-edit__title {
+  font-family: var(--studio-font);
+  font-size: var(--studio-fs-h1) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.15 !important;
+}
+
+/* ---------- Content overview (dashboard) ---------- */
+.padi-panel-page {
+  width: 100%;
+  max-width: 72rem;
+  padding: 1.5rem 1.25rem 4rem;
+  font-size: var(--studio-fs-body);
+}
+
+@media (min-width: 60rem) {
+  .padi-panel-page {
+    padding: 2.25rem 3rem 5rem;
+  }
+}
+
+.padi-panel-page .studio-page-header h1 {
+  font-size: var(--studio-fs-h1);
+  font-weight: 600;
+}
+
+.padi-panel-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--studio-sp-4);
+}
+
+.padi-panel-card {
+  display: grid;
+  gap: var(--studio-sp-3);
+  align-content: start;
+}
+
+.padi-panel-card p {
+  margin: 0;
+}
+
+.padi-panel-card-head {
+  display: flex;
+  gap: var(--studio-sp-2);
+  align-items: center;
+}
+
+.padi-panel-card-head .studio-card-title {
+  margin: 0;
+}
+
+.padi-panel-card-head .studio-badge {
+  margin-left: auto;
+}
+
+.padi-panel-figures {
+  display: flex;
+  gap: var(--studio-sp-5);
+  margin: 0;
+}
+
+.padi-panel-figures dt {
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.padi-panel-figures dd {
+  margin: var(--studio-sp-1) 0 0;
+  font-size: var(--studio-fs-stat);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- Breadcrumb marks ---------- */
 .padi-panel-logo {
   display: inline-flex;
   gap: 0.4rem;
@@ -20,7 +247,7 @@
 }
 
 .padi-panel-logo span {
-  color: #a91f1f;
+  color: var(--studio-accent);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -33,39 +260,7 @@
   height: 1.75rem;
   place-items: center;
   border-radius: 999px;
-  background: var(--theme-text);
-  color: var(--theme-bg);
+  background: var(--studio-ink);
+  color: var(--studio-paper);
   font-weight: 800;
-}
-
-.padi-panel-back {
-  display: block;
-  margin-top: 1rem;
-  color: var(--theme-elevation-800);
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-
-.padi-panel-back:hover {
-  text-decoration: underline;
-}
-
-.padi-panel-logout {
-  display: inline-grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--theme-elevation-800);
-  cursor: pointer;
-}
-
-.padi-panel-logout:hover {
-  color: var(--theme-text);
-}
-
-.padi-panel-help {
-  margin-top: 0.5rem;
 }

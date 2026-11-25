@@ -36,8 +36,10 @@ export default buildConfig({
         Logo: '@/components/content-panel/brand#ContentPanelLogo',
         Icon: '@/components/content-panel/brand#ContentPanelIcon',
       },
-      afterNavLinks: ['@/components/content-panel/brand#BackToStudio'],
-      logout: { Button: '@/components/content-panel/brand#ContentPanelLogout' },
+      // The studio shell (sidebar, theme, account menu) replaces Payload's
+      // navigation, and a studio-style overview replaces its dashboard.
+      Nav: '@/components/content-panel/shell#ContentPanelNav',
+      views: { dashboard: { Component: '@/components/content-panel/dashboard#ContentDashboard' } },
     },
   },
   routes: { admin: '/studio/konten', api: '/api' },

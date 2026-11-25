@@ -103,7 +103,7 @@ export const guideSections: GuideSection[] = [
       'Gambar tidak tampil di website? Pastikan Visibilitas media = Publik dan Karya sudah dipublikasikan (bukan draf).',
       'Karya tidak muncul di beranda? Centang "Unggulan di beranda"; beranda menampilkan maksimal 6 karya sesuai Urutan.',
       'Tombol Publikasikan ditolak? Akun Anda belum punya izin Terbitkan & hapus konten — simpan sebagai draf dan minta admin menerbitkan.',
-      'Tekan ☰ di kiri atas panel untuk membuka menu panel; "← Kembali ke studio" dan "? Panduan konten" ada di bawah menu itu.',
+      'Panel konten memakai menu samping yang sama dengan studio. Ringkasan konten menampilkan jumlah karya terbit dan draf, status Hero, dan jumlah media.',
     ],
   },
   {

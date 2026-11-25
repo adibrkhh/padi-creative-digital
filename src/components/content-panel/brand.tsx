@@ -1,6 +1,4 @@
-import Link from 'next/link'
-
-// Content panel branding (C01): PAdi marks and a way back to the studio.
+// Content panel branding (C01): PAdi marks in Payload's breadcrumb and loader.
 export function ContentPanelLogo() {
   return (
     <span className="padi-panel-logo">
@@ -12,19 +10,3 @@ export function ContentPanelLogo() {
 export function ContentPanelIcon() {
   return <span className="padi-panel-icon" aria-hidden="true">P</span>
 }
-
-export function BackToStudio() {
-  return (
-    <>
-      <Link className="padi-panel-back" href="/studio">
-        ← Kembali ke studio
-      </Link>
-      <Link className="padi-panel-back padi-panel-help" href="/studio/panduan#konten">
-        ? Panduan konten
-      </Link>
-    </>
-  )
-}
-
-/** Panel sign-out: ends the studio session (same as Keluar in the studio). */
-export { ContentPanelLogout } from './logout'

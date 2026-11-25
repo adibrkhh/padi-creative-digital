@@ -89,9 +89,29 @@ blank or untidy. Fixed:
 - Locale switch labelled **Bahasa konten**; media visibility **Publik /
   Privat**; technical *Storage Key*, *MIME Type* column and the **API** tab
   hidden; dates as `25 Nov 2026, 14.58`.
-- Known: Payload's navigation starts collapsed until ☰ is pressed once (it then
-  remembers the choice); some built-in Indonesian sentences come from Payload's
-  own translation.
+- Some built-in Indonesian sentences come from Payload's own translation.
+
+## One look with the studio (Adi 2026-11-25, option 1)
+
+The panel keeps Payload's editing features but uses the studio shell itself:
+
+- **Sidebar**: Payload's navigation is replaced (`admin.components.Nav` →
+  `components/content-panel/shell#ContentPanelNav`) by the studio sidebar,
+  built from the same `studioNavItems()` (`src/server/studio/shell.ts`) as
+  the studio. Group **Konten website**: Ringkasan konten, Hero beranda, Karya,
+  Media. Always visible on desktop (collapsible, shared with the studio);
+  a drawer behind Payload's ☰ on phones/tablets. This also removes Payload's
+  "menu hidden until ☰" behaviour at widths up to 1440 px.
+- **Top bar**: the studio theme toggle and account menu join Payload's bar;
+  breadcrumbs and *Bahasa konten* stay. Payload's account link is hidden.
+- **Theme**: one shared choice (`padi-theme`); the studio also writes
+  Payload's `payload-theme` cookie so the panel's first paint matches.
+- **Overview**: `views.dashboard` → `content-panel/dashboard#ContentDashboard`,
+  studio-style cards with Hero status, published/draft/featured Karya and
+  Media counts; create links only with *Tulis & ubah konten*.
+- **Palette/type**: `content-panel.css` re-tints Payload's neutral scale to
+  the studio paper/ink and uses the studio type scale; `studio.css` is
+  loaded in the panel layout for the shared components.
 
 ## Panduan (in-app guide, Adi 2026-11-25)
 
@@ -100,9 +120,9 @@ apps (Shopify/Google Workspace style): searchable, with a table of contents,
 one section per menu (purpose, required permission, numbered steps, tips),
 common questions and a glossary.
 
-- Reachable from the sidebar (group **Bantuan**), the profile menu, a
-  "Cara pakai halaman ini" link under every studio page title (opens the
-  matching section), and "? Panduan konten" in the content panel menu.
+- Reachable from the sidebar (group **Bantuan**), the profile menu, and a
+  "Cara pakai halaman ini" link under every studio page title and on the
+  content overview (opens the matching section).
 - Content lives in `src/components/studio/guide-content.ts`; keep it in step
   when a menu changes. Any signed-in account can read it (no permission).
 

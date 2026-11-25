@@ -1,4 +1,5 @@
 import '@payloadcms/next/css'
+import '../(studio)/studio.css'
 import './content-panel.css'
 import type { ReactNode } from 'react'
 import { isCmsEnabled } from '@/lib/env/cms-switch'
