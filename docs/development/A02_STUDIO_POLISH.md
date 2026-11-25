@@ -266,10 +266,30 @@ Following Adi's reference screenshot of a common admin dashboard:
   0.1em) and `-stat`; buttons in sentence case. Verified: every page renders
   a single font family with the same h1/h2/label sizes.
 
+- Spacing rhythm (Adi): a 4/8px scale (`--studio-sp-1`…`-6`): 4px label↔value,
+  8px title↔description and field label↔input, 12px within a group, 16px
+  between fields and cards, 24px card padding and header↔content, 32px page
+  top; browser default paragraph margins reset; body line-height 1.5, small
+  1.45, headings 1.2–1.35. Warning badges (nonaktif, terkunci) use the alert red.
+
 Verified in the browser: menus open/close as described, collapse persists
 after reload, sign-out from the menu, phone menu behaviour, password frames
 measure identically (same top, height and width), no horizontal overflow at
 390px, access-level matrix and forged requests unchanged.
+
+## Final review (2026-11-25)
+
+End-to-end script covering everything discussed since the start of A02
+(38/38 passed, local build, PostgreSQL 16, test accounts only): sign-in theme,
+messages, Caps Lock, lock after 5 failures; sidebar groups, account menu
+without theme, animated theme toggle that persists; live password rules and
+strength, mismatch blocked; account creation → detail page; save disabled
+until a change; leave/switch/save-other guards with Kembali / Simpan / Buang;
+password reset; suspend (user forced out) and reactivate; role by name,
+duplicate refused, accordion, unsaved badge, delete dialog; audit details and
+filter; name change in the header; same password refused; aligned password
+boxes; sign-out; no overflow at 390px; phone menu; no page errors. The
+8-level access matrix and forged requests were re-run with the same results.
 
 ## Verification (2026-11-25, Node 24.22.1)
 

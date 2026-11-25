@@ -21,6 +21,13 @@
   --studio-fs-small: 0.8rem;
   --studio-fs-label: 0.7rem;
   --studio-fs-stat: 1.6rem;
+  /* Spacing scale (4/8px): related items close, separate sections further apart. */
+  --studio-sp-1: 0.25rem;
+  --studio-sp-2: 0.5rem;
+  --studio-sp-3: 0.75rem;
+  --studio-sp-4: 1rem;
+  --studio-sp-5: 1.5rem;
+  --studio-sp-6: 2rem;
   --studio-radius-lg: 0.875rem;
   --studio-radius: 0.6rem;
   --studio-radius-sm: 0.45rem;
@@ -1523,4 +1530,197 @@ html.theme-animating * {
 
 .studio-badge {
   font-size: 0.72rem;
+}
+
+/* ---------- Spacing rhythm (Adi, 2026-11-25) ----------
+   4px: label ↔ its value · 8px: title ↔ description, field label ↔ input ·
+   12px: items in a group · 16px: fields, cards in a list · 24px: card padding,
+   page header ↔ content · 32px: page sections. Text line-heights: body 1.5,
+   small 1.45, headings 1.2–1.35. Browser default paragraph margins are reset so
+   only these gaps apply. */
+.studio-main p,
+.studio-main dl,
+.studio-main dd,
+.studio-main ul,
+.studio-dialog p {
+  margin: 0;
+}
+
+.studio-muted,
+.studio-hint {
+  line-height: 1.45;
+}
+
+.studio-page-header {
+  display: grid;
+  gap: var(--studio-sp-2);
+  margin-bottom: var(--studio-sp-5);
+}
+
+.studio-page-header .studio-kicker + h1 {
+  margin-top: calc(var(--studio-sp-1) * -1);
+}
+
+.studio-page-header h1,
+.studio-login h1 {
+  margin: 0;
+}
+
+.studio-grid,
+.studio-stats,
+.studio-quick {
+  gap: var(--studio-sp-4);
+}
+
+.studio-stats {
+  margin-bottom: var(--studio-sp-4);
+}
+
+.studio-quick {
+  margin-top: var(--studio-sp-4);
+}
+
+.studio-card {
+  padding: var(--studio-sp-5);
+}
+
+.studio-card.studio-grid,
+.studio-card > .studio-form,
+.studio-card.studio-form {
+  gap: var(--studio-sp-4);
+}
+
+.studio-card > .studio-card-title + * {
+  margin-top: var(--studio-sp-3);
+}
+
+.studio-card.studio-grid > .studio-card-title + *,
+.studio-card.studio-form > .studio-card-title + * {
+  margin-top: 0;
+}
+
+.studio-stat {
+  gap: var(--studio-sp-1);
+  padding: var(--studio-sp-4) var(--studio-sp-5);
+}
+
+.studio-quick-link {
+  padding: var(--studio-sp-4) var(--studio-sp-5);
+}
+
+.studio-disclosure {
+  margin-bottom: var(--studio-sp-4);
+}
+
+.studio-disclosure[open] > summary {
+  margin-bottom: var(--studio-sp-4);
+}
+
+.studio-form,
+.studio-form-row {
+  gap: var(--studio-sp-4);
+}
+
+.studio-field {
+  gap: var(--studio-sp-2);
+}
+
+.studio-field > .studio-field {
+  gap: var(--studio-sp-2);
+}
+
+.studio-permissions {
+  gap: var(--studio-sp-2) var(--studio-sp-4);
+  margin: 0;
+}
+
+.studio-permission-groups {
+  gap: var(--studio-sp-4) var(--studio-sp-5);
+}
+
+.studio-permissions legend {
+  margin-bottom: var(--studio-sp-2);
+}
+
+.studio-row {
+  gap: var(--studio-sp-3);
+  margin-top: var(--studio-sp-4);
+}
+
+.studio-stack {
+  gap: var(--studio-sp-2);
+}
+
+.studio-access-list {
+  gap: var(--studio-sp-3);
+}
+
+.studio-notice {
+  margin: 0 0 var(--studio-sp-4);
+  padding: var(--studio-sp-3) var(--studio-sp-4);
+}
+
+.studio-table th,
+.studio-table td {
+  padding: var(--studio-sp-3) var(--studio-sp-4);
+}
+
+.studio-nav-wrap {
+  gap: var(--studio-sp-5);
+}
+
+.studio-nav {
+  gap: var(--studio-sp-1);
+}
+
+.studio-nav a {
+  gap: var(--studio-sp-3);
+  padding: var(--studio-sp-2) var(--studio-sp-3);
+}
+
+.studio-nav-heading {
+  margin-bottom: var(--studio-sp-2);
+}
+
+.studio-filter {
+  gap: var(--studio-sp-3);
+  margin-bottom: var(--studio-sp-4);
+}
+
+.studio-dialog-body {
+  gap: var(--studio-sp-3);
+  padding: var(--studio-sp-5);
+}
+
+.studio-dialog-actions {
+  gap: var(--studio-sp-2);
+  margin-top: var(--studio-sp-2);
+}
+
+@media (max-width: 47.99rem) {
+  .studio-card {
+    padding: var(--studio-sp-4);
+  }
+}
+
+@media (min-width: 60rem) {
+  .studio-main {
+    padding-top: var(--studio-sp-6);
+  }
+}
+
+/* A form's own gap already separates its action row. */
+.studio-form > .studio-row {
+  margin-top: 0;
+}
+
+.studio-main .studio-back {
+  margin-bottom: var(--studio-sp-4);
+  font-size: var(--studio-fs-small);
+}
+
+/* Warning states use the same red as other alerts (Adi). */
+.studio-badge.is-warning {
+  border-color: var(--studio-accent);
+  color: var(--studio-accent);
 }

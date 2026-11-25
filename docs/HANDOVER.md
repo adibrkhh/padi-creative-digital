@@ -36,7 +36,7 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 1 — Foundation | F03 | ACCEPTED and MERGED 2026-11-24 (PR #3, `41d27bf`) |
 | 1 — Foundation | F04 | F04a MERGED 2026-11-25 as `22273f1` (PR #17) and applied to Development (batch 2); F04b MERGED as `941c9f9` (PR #18) and applied to Development (batch 3); F04c MERGED as `dd984a0` (PR #19); F04d MERGED as `ad58cd8` (PR #20); owner bootstrapped on Development (Account owner run #1) |
 | 1 — Foundation | A01 | CMS activation on Vercel Preview MERGED 2026-11-25 as `88469b4` (PR #21); Adi signed in on the Preview |
-| 1 — Foundation | A02 | Studio polish (layout, accounts, audit log, profile/password change) IMPLEMENTED on `feature/a02-studio-polish`; awaiting review |
+| 1 — Foundation | A02 | Studio polish (shell with account menu, accounts and detail page, roles, audit details, theme, password policy, security fixes) IMPLEMENTED on `feature/a02-studio-polish`, draft PR #22, CI green; awaiting Adi's merge approval |
 | 1 — Foundation | F05 | NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |

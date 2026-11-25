@@ -58,7 +58,7 @@ export default async function StudioAccountPage({ params, searchParams }: {
 
   return (
     <>
-      <p><Link className="studio-link" href="/studio/akun">← Semua akun</Link></p>
+      <p className="studio-back"><Link className="studio-link" href="/studio/akun">← Semua akun</Link></p>
       <header className="studio-page-header">
         <p className="studio-kicker">Kelola akun</p>
         <h1>{account.name || 'Tanpa nama'}</h1>
