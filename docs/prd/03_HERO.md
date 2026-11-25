@@ -10,6 +10,13 @@ Note (2026-11-24): the "Featured Gallery" named in the project handover brief is
 - Dual CTA: `Jelajahi Karya` → `/work`; `Diskusikan Proyek` → contact section or contact page. EN equivalents required.
 - Minimal Editorial Motion: short reveal, gallery hover and no intrusive autoplay with sound.
 
+## Localized copy (2026-11-24)
+- Headline and Indonesian CTAs: PRD source above.
+- English CTAs approved by Adi on 2026-11-24: `Explore Our Work` → `/work`; `Discuss a Project` → `/contact`.
+- Studio descriptor (approved by Adi 2026-11-24): ID `Studio kreatif digital independen untuk strategi, desain, dan pertumbuhan digital.` / EN `An independent creative digital studio for strategy, design and digital growth.` Kicker `Creative Digital Studio` (both locales).
+- The approved logo is not supplied; the Hero renders no logo until the source asset exists (no reconstruction).
+- Development/staging use three labeled DEMO placeholder media (PRD 19 seed plan); they are withheld from Production builds (`VERCEL_ENV=production` or `APP_ENV=production`). Adi decided (2026-11-24) the placeholder files may remain in `public/`.
+
 ## CMS fields
 Localized heading/subheading/CTA labels; media slots 1–3 (reference, type, alt text/poster, focal crop, ordering), publish controls. Validate media type and required alt text.
 

@@ -1,0 +1,140 @@
+'use client'
+
+import Image from 'next/image'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import type { HeroMedia } from '@/content/contracts/homepage'
+
+interface HeroGalleryProps {
+  media: HeroMedia[]
+  label: string
+  previousLabel: string
+  nextLabel: string
+  slideLabel: string
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+// PRD 03: desktop editorial composition; on smaller screens a swipeable
+// carousel (native scroll-snap) with indicators and previous/next buttons.
+// Carousel controls are hidden on desktop, where all three media are visible.
+export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel }: HeroGalleryProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLUListElement>(null)
+  const [active, setActive] = useState(0)
+  const [reducedMotion, setReducedMotion] = useState(true)
+
+  useEffect(() => {
+    rootRef.current?.setAttribute('data-hydrated', '')
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  // Slide positions are measured from the first slide, so track padding and
+  // scroll-padding do not skew them.
+  function slideOffsets(track: HTMLUListElement) {
+    const slides = [...track.children] as HTMLElement[]
+    return slides.map((slide) => slide.offsetLeft - slides[0].offsetLeft)
+  }
+
+  // Keep the indicator in sync with touch swipes and scrolling. At the end of
+  // the track the last slide cannot reach the start edge, so the maximum
+  // scroll position always means the last slide.
+  const syncActive = useCallback(() => {
+    const track = trackRef.current
+    if (!track) return
+    const offsets = slideOffsets(track)
+    if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) {
+      setActive(offsets.length - 1)
+      return
+    }
+    let nearest = 0
+    offsets.forEach((offset, index) => {
+      if (Math.abs(offset - track.scrollLeft) < Math.abs(offsets[nearest] - track.scrollLeft)) nearest = index
+    })
+    setActive(nearest)
+  }, [])
+
+  function goTo(index: number) {
+    const track = trackRef.current
+    if (!track || index < 0 || index >= media.length) return
+    track.scrollTo({ left: slideOffsets(track)[index], behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    setActive(index)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'ArrowRight') goTo(Math.min(active + 1, media.length - 1))
+    else if (event.key === 'ArrowLeft') goTo(Math.max(active - 1, 0))
+    else return
+    event.preventDefault()
+  }
+
+  const name = (index: number) => slideLabel.replace('{current}', String(index + 1)).replace('{total}', String(media.length))
+
+  return (
+    <div className="hero-gallery" ref={rootRef} role="region" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
+      <ul className="hero-track" ref={trackRef} onScroll={syncActive}>
+        {media.map((item, index) => (
+          <li className="hero-slide" key={item.key} role="group" aria-roledescription="slide" aria-label={name(index)} data-slide={index}>
+            {item.type === 'video' ? (
+              <video
+                className="hero-media"
+                src={item.src}
+                poster={item.poster}
+                aria-label={item.alt}
+                width={item.width}
+                height={item.height}
+                muted
+                playsInline
+                loop
+                preload="metadata"
+                autoPlay={!reducedMotion}
+              />
+            ) : (
+              <Image
+                className="hero-media"
+                src={item.src}
+                alt={item.alt}
+                width={item.width}
+                height={item.height}
+                sizes="(min-width: 72rem) 40vw, 86vw"
+                // Hero media sit at or near the fold: load eagerly, preload the first.
+                loading="eager"
+                preload={index === 0}
+                unoptimized={item.src.endsWith('.svg')}
+              />
+            )}
+            {item.demo ? <span className="demo-badge">DEMO</span> : null}
+          </li>
+        ))}
+      </ul>
+
+      {media.length > 1 ? (
+        <div className="hero-controls">
+          <button className="hero-arrow" type="button" aria-label={previousLabel} onClick={() => goTo(active - 1)} disabled={active === 0}>
+            <span aria-hidden="true">←</span>
+          </button>
+          <div className="hero-indicators">
+            {media.map((item, index) => (
+              <button
+                className="hero-indicator"
+                type="button"
+                key={item.key}
+                aria-label={name(index)}
+                aria-current={active === index ? 'true' : undefined}
+                onClick={() => goTo(index)}
+              />
+            ))}
+          </div>
+          <button className="hero-arrow" type="button" aria-label={nextLabel} onClick={() => goTo(active + 1)} disabled={active === media.length - 1}>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
+}

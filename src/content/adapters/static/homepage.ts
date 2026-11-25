@@ -2,7 +2,46 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { ExpertiseSectionContent, HomepageContentService, ProcessSectionContent } from '../../contracts/homepage'
+import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ProcessSectionContent } from '../../contracts/homepage'
+import { isDemoContentAllowed } from './demo'
+
+// PRD 03 — Hero. Headline and Indonesian CTAs are PRD source; English CTAs were
+// approved by Adi on 2026-11-24. The descriptor is a draft pending Adi's review.
+const heroCopy: Record<ContentLocale, Omit<HeroSectionContent, 'media'>> = {
+  id: {
+    kicker: 'Creative Digital Studio',
+    heading: 'Ide kreatif. Dampak nyata.',
+    descriptor: 'Studio kreatif digital independen untuk strategi, desain, dan pertumbuhan digital.',
+    primaryCta: { label: 'Jelajahi Karya', path: '/work' },
+    secondaryCta: { label: 'Diskusikan Proyek', path: '/contact' },
+    galleryLabel: 'Galeri sorotan',
+    previousLabel: 'Media sebelumnya',
+    nextLabel: 'Media berikutnya',
+    slideLabel: 'Media {current} dari {total}',
+  },
+  en: {
+    kicker: 'Creative Digital Studio',
+    heading: 'Creative ideas. Real impact.',
+    descriptor: 'An independent creative digital studio for strategy, design and digital growth.',
+    primaryCta: { label: 'Explore Our Work', path: '/work' },
+    secondaryCta: { label: 'Discuss a Project', path: '/contact' },
+    galleryLabel: 'Featured gallery',
+    previousLabel: 'Previous media',
+    nextLabel: 'Next media',
+    slideLabel: 'Media {current} of {total}',
+  },
+}
+
+// Three DEMO placeholders (PRD 19 seed plan: 3 demo hero media). Local SVGs,
+// visibly labeled DEMO; replaced by CMS media slots after F02/F04.
+function demoHeroMedia(locale: ContentLocale): HeroMedia[] {
+  const alt = locale === 'id' ? 'Placeholder DEMO — media hero' : 'DEMO placeholder — hero media'
+  return [
+    { key: 'demo-hero-01', type: 'image', src: '/demo/hero-01.svg', alt: `${alt} 01`, width: 1200, height: 1500, demo: true },
+    { key: 'demo-hero-02', type: 'image', src: '/demo/hero-02.svg', alt: `${alt} 02`, width: 1600, height: 1200, demo: true },
+    { key: 'demo-hero-03', type: 'image', src: '/demo/hero-03.svg', alt: `${alt} 03`, width: 1600, height: 1200, demo: true },
+  ]
+}
 
 // PRD 05 — Our Expertise. English pillar and service names are the PRD source;
 // Indonesian names and pillar summaries were approved by Adi on 2026-11-24
@@ -148,6 +187,9 @@ const processSection: Record<ContentLocale, ProcessSectionContent> = {
 }
 
 export const staticHomepageContent: HomepageContentService = {
+  async getHeroSection(locale) {
+    return { ...heroCopy[locale], media: isDemoContentAllowed() ? demoHeroMedia(locale) : [] }
+  },
   async getExpertiseSection(locale) {
     return expertiseSection[locale]
   },

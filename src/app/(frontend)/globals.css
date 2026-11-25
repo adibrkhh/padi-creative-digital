@@ -113,36 +113,174 @@ summary {
   text-transform: uppercase;
 }
 
-.foundation-main {
-  min-height: calc(100svh - 5rem);
-  display: grid;
-  align-items: center;
-  padding-block: var(--section-space);
+/* Hero (PRD 03) */
+.hero {
+  padding-block: clamp(3.5rem, 8vw, 7rem) clamp(4rem, 9vw, 8rem);
 }
 
-.foundation-grid {
+.hero-grid {
   display: grid;
-  gap: clamp(3rem, 8vw, 8rem);
+  gap: clamp(2rem, 5vw, 3.5rem);
 }
 
-.foundation-title {
+.hero-title {
   max-width: 12ch;
   margin: 1.25rem 0 0;
   font-family: var(--font-editorial);
-  font-size: clamp(3.25rem, 11vw, 9rem);
+  font-size: clamp(3.25rem, 10vw, 8.5rem);
   font-weight: 400;
   letter-spacing: -0.055em;
   line-height: 0.88;
 }
 
-.foundation-note {
-  align-self: end;
-  max-width: 32rem;
+.hero-descriptor {
+  max-width: 30rem;
   margin: 0;
   padding-top: 1.25rem;
   border-top: 1px solid var(--rule);
   color: var(--ink-soft);
-  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 2rem;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.4rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 160ms ease;
+}
+
+.hero-cta:hover {
+  background: var(--enso-strong);
+}
+
+/* Gallery: swipeable carousel below the desktop breakpoint. */
+.hero-gallery {
+  min-width: 0;
+}
+
+.hero-track {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0 calc(var(--page-gutter) * -1);
+  padding: 0 var(--page-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--page-gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.hero-track::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-slide {
+  position: relative;
+  flex: 0 0 86%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  scroll-snap-align: start;
+}
+
+.hero-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 600ms ease;
+}
+
+.hero-slide:hover .hero-media {
+  scale: 1.02;
+}
+
+.demo-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--enso);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.hero-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.hero-arrow {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.hero-arrow:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.hero-indicators {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* 24px hit area around a small visual dot. */
+.hero-indicator {
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-indicator::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--rule);
+  translate: -50% -50%;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.hero-indicator[aria-current="true"]::after {
+  width: 1.25rem;
+  border-radius: 999px;
+  background: var(--enso);
 }
 
 /* Homepage sections */
@@ -242,6 +380,11 @@ summary {
 }
 
 @media (min-width: 48rem) {
+  /* Tablet: smaller slides so a 4:5 media fits the screen with a peek. */
+  .hero-slide {
+    flex-basis: 58%;
+  }
+
   .process-step {
     grid-template-columns: 4.5rem minmax(0, 1fr);
     gap: 1.5rem;
@@ -674,8 +817,48 @@ summary {
     display: none;
   }
 
-  .foundation-grid {
-    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 0.65fr);
+  .hero-grid {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    align-items: end;
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .hero-heading-block {
+    grid-column: 1 / -1;
+  }
+
+  .hero-copy {
+    align-self: start;
+  }
+
+  /* Desktop composition: one tall media beside two stacked media; all three
+     visible, so carousel controls are not needed. */
+  .hero-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .hero-slide {
+    aspect-ratio: 4 / 3;
+  }
+
+  .hero-slide:first-child {
+    grid-row: 1 / span 2;
+    aspect-ratio: auto;
+  }
+
+  .hero-slide:only-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero-controls {
+    display: none;
   }
 
   .process-grid,
