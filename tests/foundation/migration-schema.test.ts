@@ -59,3 +59,16 @@ describe('F04a access-control migration', () => {
     expect(access).toContain('DROP TYPE "public"."enum_access_override_effect"')
   })
 })
+
+describe('F04b users migration', () => {
+  const users = readFileSync('src/migrations/20261125_100000_users_auth.ts', 'utf8')
+
+  it('only adds the optional users.name column and never touches plugin-owned Media columns', () => {
+    expect(users).toMatch(/ALTER TABLE "users" ADD COLUMN "name" varchar;/)
+    expect(users).toMatch(/ALTER TABLE "users" DROP COLUMN "name";/)
+    expect(users).not.toMatch(/ALTER TABLE "media"/)
+    const snapshot = JSON.parse(readFileSync('src/migrations/20261125_100000_users_auth.json', 'utf8'))
+    const media = Object.entries(snapshot.tables).find(([name]) => name.endsWith('.media'))![1] as { columns: Record<string, unknown> }
+    expect(Object.keys(media.columns)).toEqual(expect.arrayContaining(['prefix', '_objectkey']))
+  })
+})
