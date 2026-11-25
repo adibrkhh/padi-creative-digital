@@ -1,6 +1,7 @@
 # F04d Access administration and owner recovery
 
-Status: implemented on `feature/f04d-access-admin`; awaiting Adi's review.
+Status: merged 2026-11-25 as `ad58cd8` (PR #20); owner bootstrapped on
+Development (Account owner run #1).
 PRDs: 14, 12, 19; AGENTS rule 13. Earlier stages: F04a, F04b, F04c reports.
 
 ## What F04d adds

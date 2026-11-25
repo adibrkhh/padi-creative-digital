@@ -27,3 +27,10 @@ test('disabled admin returns 404 without bootstrapping Payload', async ({ reques
     expect(response.status()).toBe(404)
   }
 })
+
+test('studio workspace does not exist without the activation switch (A01)', async ({ request }) => {
+  for (const route of ['/studio', '/studio/login', '/studio/akses']) {
+    const response = await request.get(route)
+    expect(response.status()).toBe(404)
+  }
+})

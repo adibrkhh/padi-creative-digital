@@ -2,9 +2,13 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — F04d access administration
+## Proposed — A01 CMS activation on Preview
 
-Branch `feature/f04d-access-admin`. `src/server/access/admin-service.ts`: transactional role create/update/delete, user role assignment, allow/deny overrides, suspension and audit listing, authorized by stored permissions, F04a guards and a no-privilege-escalation rule, each change recorded in the append-only audit trail. `npm run access:owner` + manual `Account owner` workflow: one-time owner bootstrap and owner recovery (password reset, unlock, end sessions). Users deletion also refuses accounts that performed audited changes. Integration tests: 22 (auth, enforcement, administration, owner). Pending Adi's review.
+Branch `feature/a01-cms-activation`. `/studio` login, home and access editor (role permissions, roles, user roles, suspension, per-user rules, audit) behind `CMS_ENABLED=1`, never in Production; secure session cookie and server-side logout; Preview origin fallback; lazy Payload config import. Fixes runtime auth privileges so login works with the least-privilege role (`scripts/sql/runtime-auth-privileges.sql`), with a runtime-role integration test. Pending Adi's review.
+
+## F04d access administration — merged 2026-11-25 (`ad58cd8`, PR #20)
+
+Branch `feature/f04d-access-admin`. `src/server/access/admin-service.ts`: transactional role create/update/delete, user role assignment, allow/deny overrides, suspension and audit listing, authorized by stored permissions, F04a guards and a no-privilege-escalation rule, each change recorded in the append-only audit trail. `npm run access:owner` + manual `Account owner` workflow: one-time owner bootstrap and owner recovery (password reset, unlock, end sessions). Users deletion also refuses accounts that performed audited changes. Integration tests: 22 (auth, enforcement, administration, owner). Owner bootstrapped on Development.
 
 ## F04c enforcement — merged 2026-11-25 (`dd984a0`, PR #19)
 

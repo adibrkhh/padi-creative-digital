@@ -27,7 +27,7 @@ export function getPayloadEnvironment() {
   assertPayloadCliAccess()
   return parseCmsEnvironment({
     APP_ENV: process.env.APP_ENV,
-    APP_URL: process.env.APP_URL,
+    APP_URL: resolveAppUrl(),
     DATABASE_URL: process.env.DATABASE_URL,
     PAYLOAD_SECRET: process.env.PAYLOAD_SECRET,
   })
@@ -40,4 +40,17 @@ export function getPayloadEnvironment() {
  */
 export function isAccessMaintenanceMode(environment: Record<string, string | undefined> = process.env) {
   return environment.PADI_ACCESS_MAINTENANCE === '1'
+}
+
+/**
+ * APP_URL, or on Vercel Preview the deployment's own branch URL (A01), so a
+ * preview never needs a hand-maintained origin. Production must set APP_URL.
+ */
+export function resolveAppUrl(environment: Record<string, string | undefined> = process.env) {
+  if (environment.APP_URL) return environment.APP_URL
+  if (environment.VERCEL_ENV === 'preview') {
+    const host = environment.VERCEL_BRANCH_URL || environment.VERCEL_URL
+    if (host) return `https://${host}`
+  }
+  return undefined
 }
