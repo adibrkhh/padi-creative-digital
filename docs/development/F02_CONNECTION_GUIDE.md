@@ -250,6 +250,12 @@ Pemeriksaan otomatis F02 menolak jika database berbeda.
 
 ## 5. Menjalankan migrasi lewat GitHub Actions
 
+> **Jalankan satu per satu.** Tunggu tanda ✓ sebelum menekan **Run workflow**
+> berikutnya. Workflow ini sengaja tidak pernah berjalan bersamaan untuk satu
+> database; GitHub hanya menyimpan satu run yang menunggu, sehingga run kedua
+> yang menunggu **dibatalkan** (tanda seru/abu-abu) saat run ketiga ditekan.
+> Run yang dibatalkan tidak mengubah apa pun; cukup jalankan ulang.
+
 > Tombol **Run workflow** baru muncul setelah file workflow
 > `.github/workflows/db-migrate.yml` masuk ke `main`. Agent akan memberi tahu
 > setelah PR-nya di-merge. Langkah 1–4 boleh dikerjakan lebih dulu.
