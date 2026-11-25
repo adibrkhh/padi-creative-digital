@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { can, effectivePermissions } from '@/domain/access'
+import { can, effectivePermissions, permissionKeys } from '@/domain/access'
 import { groupedPermissions, permissionLabel } from '@/components/studio/permission-catalog'
 import { PasswordGenerator } from '@/components/studio/password-generator'
 import { PasswordInput } from '@/components/studio/password-input'
@@ -28,8 +28,16 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
   }
 
   const db = accessPool(payload)
-  const roles = (await db.query<{ key: string; name: string }>('SELECT key, name FROM access_roles ORDER BY protected DESC, key')).rows
-  const held = effectivePermissions(actor)
+  const roles = (await db.query<{ key: string; name: string; permissions: string[] }>(
+    `SELECT r.key, r.name,
+            CASE WHEN r.protected THEN $1::text[] ELSE coalesce(array_remove(array_agg(p.permission), NULL), '{}') END AS permissions
+       FROM access_roles r LEFT JOIN access_role_permissions p ON p.role_id = r.id
+      GROUP BY r.id ORDER BY r.protected DESC, r.key`,
+    [[...permissionKeys]],
+  )).rows
+  const held: ReadonlySet<string> = effectivePermissions(actor)
+  // A role can be given only by someone holding all of its permissions (server rule).
+  const assignable = (role: { permissions: string[] }) => role.permissions.every((permission) => held.has(permission))
   const roleNames = (keys: string[]) => roles.filter((role) => keys.includes(role.key)).map((role) => role.name).join(', ')
   const users = await Promise.all(
     (await db.query<{ id: number; email: string; name: string | null; locked: boolean }>('SELECT id, email, name, coalesce(lock_until > now(), false) AS locked FROM users ORDER BY id')).rows
@@ -60,9 +68,13 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
           <fieldset className="studio-permissions">
             <legend>Peran</legend>
             {roles.map((role) => (
-              <label key={role.key}><input type="checkbox" name="roles" value={role.key} defaultChecked={role.key === 'viewer'} />{role.name}</label>
+              <label key={role.key}>
+                <input type="checkbox" name="roles" value={role.key} defaultChecked={role.key === 'viewer' && assignable(role)} disabled={!assignable(role)} />
+                {role.name}
+              </label>
             ))}
           </fieldset>
+          {roles.some((role) => !assignable(role)) ? <p className="studio-muted">Peran dengan izin yang tidak Anda miliki tampil nonaktif.</p> : null}
           <p className="studio-muted">Bagikan password awal lewat jalur aman (bukan chat grup), lalu minta pemilik akun menggantinya di menu Profil saya.</p>
           <SubmitButton pendingLabel="Membuat akun…">Buat akun</SubmitButton>
         </form>
@@ -100,7 +112,7 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
                           <legend className="studio-sr-only">Peran {user.email}</legend>
                           {roles.map((role) => (
                             <label key={role.key}>
-                              <input type="checkbox" name="roles" value={role.key} defaultChecked={user.access.roles.some((assigned) => assigned.key === role.key)} />
+                              <input type="checkbox" name="roles" value={role.key} defaultChecked={user.access.roles.some((assigned) => assigned.key === role.key)} disabled={!assignable(role)} />
                               {role.name}
                             </label>
                           ))}

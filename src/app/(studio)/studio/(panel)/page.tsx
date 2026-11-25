@@ -62,6 +62,10 @@ export default async function StudioHomePage() {
         ) : <p className="studio-muted">Belum ada izin. Hubungi pemilik studio.</p>}
       </section>
 
+      {!can(subject, 'users.manage') && !can(subject, 'roles.manage') && !can(subject, 'audit.read') ? (
+        <p className="studio-card studio-muted">Saat ini studio baru berisi pengaturan akun. Menu untuk mengelola konten akan muncul di sini setelah tersedia.</p>
+      ) : null}
+
       <section className="studio-quick" aria-label="Pintasan">
         {can(subject, 'users.manage') ? <Link className="studio-quick-link" href="/studio/akun">Kelola akun<span aria-hidden="true">→</span></Link> : null}
         {can(subject, 'roles.manage') ? <Link className="studio-quick-link" href="/studio/akses">Atur peran & izin<span aria-hidden="true">→</span></Link> : null}

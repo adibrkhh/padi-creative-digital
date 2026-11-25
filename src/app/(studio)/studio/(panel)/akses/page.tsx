@@ -1,4 +1,4 @@
-import { can, permissionKeys } from '@/domain/access'
+import { can, effectivePermissions, permissionKeys } from '@/domain/access'
 import { permissionGroups, permissionLabels } from '@/components/studio/permission-catalog'
 import { SubmitButton } from '@/components/studio/submit-button'
 import { StatusBanner } from '@/components/studio/status-banner'
@@ -8,7 +8,7 @@ import { createRoleAction, deleteRoleAction, setRolePermissionsAction } from '..
 
 export const dynamic = 'force-dynamic'
 
-function PermissionBoxes({ selected, disabled }: { selected: readonly string[]; disabled?: boolean }) {
+function PermissionBoxes({ selected, disabled, grantable }: { selected: readonly string[]; disabled?: boolean; grantable?: ReadonlySet<string> }) {
   return (
     <div className="studio-permission-groups">
       {permissionGroups.map((group) => (
@@ -16,7 +16,12 @@ function PermissionBoxes({ selected, disabled }: { selected: readonly string[]; 
           <legend>{group.title}</legend>
           {group.permissions.map((permission) => (
             <label key={permission}>
-              <input type="checkbox" name={`perm:${permission}`} defaultChecked={selected.includes(permission)} />
+              <input
+                type="checkbox"
+                name={`perm:${permission}`}
+                defaultChecked={selected.includes(permission)}
+                disabled={grantable ? !grantable.has(permission) : undefined}
+              />
               {permissionLabels[permission]}
             </label>
           ))}
@@ -49,6 +54,12 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
       GROUP BY r.id ORDER BY r.protected DESC, r.key`,
   )).rows
 
+  // Same rules as the server (admin-service): hold every permission of the role, and not be a member of it.
+  const held: ReadonlySet<string> = effectivePermissions(actor)
+  const actorRoles = new Set(actor.roles.map((role) => role.key))
+  const editable = (role: { key: string; protected: boolean; permissions: string[] | null }) =>
+    !role.protected && !actorRoles.has(role.key) && (role.permissions ?? []).every((permission) => held.has(permission))
+
   return (
     <>
       <header className="studio-page-header">
@@ -64,7 +75,8 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
           <label className="studio-field">Nama peran
             <input name="name" type="text" maxLength={60} placeholder="mis. Penulis" required />
           </label>
-          <PermissionBoxes selected={[]} />
+          <PermissionBoxes selected={[]} grantable={held} />
+          {held.size < permissionKeys.length ? <p className="studio-muted">Izin yang tidak Anda miliki tidak bisa diberikan, jadi tampil nonaktif.</p> : null}
           <SubmitButton pendingLabel="Membuat peran…">Buat peran</SubmitButton>
         </form>
       </details>
@@ -77,13 +89,17 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
               <span className="studio-muted">
                 {role.members} akun · {role.protected ? 'semua izin' : `${(role.permissions ?? []).length} izin`}
               </span>
-              {role.protected ? <span className="studio-badge">dilindungi</span> : null}
+              {role.protected ? <span className="studio-badge">dilindungi</span> : !editable(role) ? <span className="studio-badge">hanya lihat</span> : null}
             </summary>
             <form action={setRolePermissionsAction}>
               <input type="hidden" name="role" value={role.key} />
-              <PermissionBoxes selected={role.protected ? permissionKeys : (role.permissions ?? [])} disabled={role.protected} />
+              <PermissionBoxes selected={role.protected ? permissionKeys : (role.permissions ?? [])} disabled={!editable(role)} grantable={held} />
               {role.protected ? (
                 <p className="studio-muted">Super Admin selalu memiliki semua izin dan tidak bisa diubah atau dihapus.</p>
+              ) : actorRoles.has(role.key) ? (
+                <p className="studio-muted">Anda memiliki peran ini, jadi perubahannya harus dilakukan oleh Super Admin lain.</p>
+              ) : !editable(role) ? (
+                <p className="studio-muted">Peran ini memiliki izin yang tidak Anda miliki, jadi hanya bisa dilihat.</p>
               ) : (
                 <div className="studio-row">
                   <SubmitButton>Simpan izin</SubmitButton>

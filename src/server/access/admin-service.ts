@@ -79,6 +79,15 @@ export function createAccessAdmin(pool: AccessAdminPool) {
     requireHolds(actor, [...effectivePermissions({ ...target, active: true })])
   }
 
+  /**
+   * A02: a role is edited or deleted only by someone holding every permission
+   * it grants, and never by a member of that role (no self-change).
+   */
+  const requireEditableRole = (actor: AccessSubject, role: RoleRow) => {
+    if (actor.roles.some((held) => held.key === role.key)) throw new Rejected('self-change')
+    requireHolds(actor, role.permissions)
+  }
+
   const rolePermissions = (role: RoleRow): readonly string[] => (role.protected ? permissionKeys : role.permissions)
 
   async function roles(db: SqlQueryable): Promise<RoleRow[]> {
@@ -217,6 +226,7 @@ export function createAccessAdmin(pool: AccessAdminPool) {
         const role = (await roles(db)).find((candidate) => candidate.key === roleKey)
         if (!role) throw new Rejected('not-found')
         guard(checkRolePermissionsChange(role, permissions))
+        requireEditableRole(actor, role)
         const before = new Set(role.permissions)
         const next = new Set(permissions)
         requireHolds(actor, [...next].filter((permission) => !before.has(permission)))
@@ -233,6 +243,7 @@ export function createAccessAdmin(pool: AccessAdminPool) {
         const role = (await roles(db)).find((candidate) => candidate.key === roleKey)
         if (!role) throw new Rejected('not-found')
         guard(checkRoleDeletion(role))
+        requireEditableRole(actor, role)
         const inUse = await db.query('SELECT 1 FROM access_user_roles WHERE role_id = $1 LIMIT 1', [role.id])
         if (inUse.rows.length) throw new Rejected('role-in-use')
         await db.query('DELETE FROM access_roles WHERE id = $1', [role.id])

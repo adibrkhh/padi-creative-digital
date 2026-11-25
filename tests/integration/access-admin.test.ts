@@ -224,4 +224,23 @@ describe('access administration service (F04d)', () => {
     const audit = await db.query("SELECT actor_user_id FROM access_audit_events WHERE action = 'user.password-reset' AND target_id = $1", [String(weaker)])
     expect(audit.rows).toEqual([{ actor_user_id: managerId }])
   })
+
+  it('lets a role manager edit only roles within their own access, never their own role (A02)', async () => {
+    const owner = await load(ownerId)
+    const key = `f04d-rm-${suffix}`
+    expect(await admin.createRole(owner, { key, name: 'Pengelola Peran', permissions: ['roles.manage', 'content.read'] })).toEqual({ ok: true })
+    const managerId = await makeUser('viewer')
+    expect(await admin.setUserRoles(owner, managerId, ['viewer', key])).toEqual({ ok: true })
+    const manager = await load(managerId)
+    expect(await admin.setRolePermissions(manager, 'admin', ['content.read'])).toEqual({ ok: false, reason: 'privilege-escalation' })
+    expect(await admin.deleteRole(manager, 'admin')).toEqual({ ok: false, reason: 'privilege-escalation' })
+    expect(await admin.setRolePermissions(manager, key, ['roles.manage'])).toEqual({ ok: false, reason: 'self-change' })
+    expect(await admin.setRolePermissions(manager, 'viewer', ['content.read', 'content.write'])).toEqual({ ok: false, reason: 'self-change' })
+    expect(await admin.setRolePermissions(manager, 'editor', ['content.read'])).toEqual({ ok: false, reason: 'privilege-escalation' })
+    const own = `f04d-rm2-${suffix}`
+    expect(await admin.createRole(manager, { key: own, name: 'Pembaca', permissions: ['content.read'] })).toEqual({ ok: true })
+    expect(await admin.setRolePermissions(manager, own, ['content.read', 'roles.manage'])).toEqual({ ok: true })
+    expect(await admin.setRolePermissions(manager, own, ['content.read', 'crm.read'])).toEqual({ ok: false, reason: 'privilege-escalation' })
+    expect(await admin.deleteRole(manager, own)).toEqual({ ok: true })
+  })
 })

@@ -87,11 +87,47 @@ Common patterns added (kept small):
 - Login page explains forgotten passwords (ask a Super Admin; owner uses the
   GitHub workflow).
 
+## Access-level review (Adi, 2026-11-25: "log in di setiap user")
+
+Signed in as every access level and recorded what each sees and can do
+(local build, PostgreSQL 16, test accounts only):
+
+| Account | Menu | Akun page | Peran & izin | Audit log |
+|---|---|---|---|---|
+| Owner (Super Admin, protected) | all 5 | manages everyone except own row ("Dilindungi") | edits every role except Super Admin | yes |
+| Second Super Admin | all 5 | manages everyone except owner and self | same as owner | yes |
+| Admin (default) | Beranda, Profil | Akses ditolak | Akses ditolak | Akses ditolak |
+| Editor, Viewer | Beranda, Profil | Akses ditolak | Akses ditolak | Akses ditolak |
+| Account manager (custom: users.manage + content.read) | Beranda, Akun, Profil | sees the list; manages only Viewer accounts; higher ones show "Akses akun ini lebih tinggi dari Anda"; can assign only Viewer/own-level roles | Akses ditolak | Akses ditolak |
+| Role manager (custom: roles.manage + content.read) | Beranda, Peran & izin, Profil | Akses ditolak | edits only Viewer; others "hanya lihat"; can grant only its own 2 permissions | Akses ditolak |
+| Auditor (custom: audit.read + content.read) | Beranda, Audit log, Profil | Akses ditolak | Akses ditolak | yes |
+
+Every account: Payload admin `/admin` 404 and Payload REST `/api/users` closed
+(`CMS_NOT_AVAILABLE`). Forged attempts (re-enabling disabled checkboxes or
+adding a submit button in the browser) were refused by the server
+(`privilege-escalation`).
+
+Fixed in this pass:
+
+- A role manager could edit or delete roles with permissions it does not hold
+  (for example remove permissions from Admin) and edit its own role. Roles are
+  now editable only by someone holding all their permissions and not holding
+  the role (`requireEditableRole`, `self-change`); integration test added.
+- Roles and permissions an account cannot give are shown disabled, and roles it
+  cannot edit are marked "hanya lihat" with the reason.
+- Accounts without admin menus see a neutral note that content menus will
+  appear once available.
+
+Decision note for Adi: an account manager sees the whole account list
+(including higher accounts, read-only), as in common admin tools, so it can
+avoid duplicates and see who to contact; it cannot change them. Default roles
+Admin/Editor/Viewer cannot see other accounts at all.
+
 ## Verification (2026-11-25, Node 24.22.1)
 
 - Lint, typecheck: passed. Vitest: 159 passed (after the owner-experience pass).
-- Payload integration (local PostgreSQL 16; CI runs 17): 27 passed, including
-  the account-creation helpers and the review pass (self-change, more powerful
+- Payload integration (local PostgreSQL 16; CI runs 17): 28 passed, including
+  the account-creation helpers, role-manager scope and the review pass (self-change, more powerful
   accounts, password reset with audit). PostgreSQL migration integration:
   passed.
 - Production build + browser: 146 passed, 7 skipped; production smoke 146
