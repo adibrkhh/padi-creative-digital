@@ -4,6 +4,16 @@ async function openMobileMenuIfNeeded(page: import('@playwright/test').Page) {
   if ((page.viewportSize()?.width ?? 0) < 1152) await page.getByText('Menu', { exact: true }).click()
 }
 
+// A click that lands before React hydrates the switcher is dropped by the
+// browser, so retry the click until the preference is applied. The assertion
+// itself is unchanged.
+async function chooseTheme(page: import('@playwright/test').Page, label: string, preference: string) {
+  await expect(async () => {
+    await page.getByRole('button', { name: label, exact: true }).first().click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme-preference', preference, { timeout: 1000 })
+  }).toPass({ timeout: 10_000 })
+}
+
 test('root honors a saved locale cookie and explicit locales have correct document language', async ({ context, page }) => {
   await context.addCookies([{ name: 'padi-locale', value: 'en', domain: '127.0.0.1', path: '/' }])
   await page.goto('/')
@@ -31,13 +41,13 @@ test('theme supports light, dark and system-aware auto with persistence', async 
   await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'auto')
 
   await openMobileMenuIfNeeded(page)
-  await page.getByRole('button', { name: 'Terang', exact: true }).first().click()
+  await chooseTheme(page, 'Terang', 'light')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'light')
 
   await openMobileMenuIfNeeded(page)
-  await page.getByRole('button', { name: 'Auto', exact: true }).first().click()
+  await chooseTheme(page, 'Auto', 'auto')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')

@@ -12,6 +12,10 @@ This file records final decisions agreed after the first 24-document handover pa
 | Content samples | Development Seed Data | 3 demo hero media, 6 demo projects, approved services, demo logos, 3 demo articles, 10 fake leads; no fictional prices; all visibly DEMO |
 | Editorial workflow | CMS Draft Preview | Authorized preview before publication, preview never indexed and AI translations require human approval |
 | Device | MacBook-first (changed 2026-11-24; was iPad-first) | Adi reviews on a MacBook; local `npm run dev` or Vercel preview; step-by-step commands allowed |
+| Service pillars (2026-11-24) | Keep PRD 05 | Four pillars and twenty subservices exactly as PRD 05; handover-brief variant rejected |
+| "Featured Gallery" (2026-11-24) | Hero visual gallery | Refers to PRD 03's three CMS media slots; no additional homepage section |
+| Homepage build order (2026-11-24) | UI first, CMS later | Typed content contracts + static adapter (approved copy or labeled DEMO/PENDING dev data); Payload adapter swapped in after F02/F04; CMS-dependent sections not DONE until connected |
+| Missing copy (2026-11-24) | Agent completes faithfully | Translations/labels must not deviate from PRD meaning; recorded in the section PRD for Adi's review |
 | Agent workflow | AI-agent-first | GitHub canonical repo, AI agent (Codex or Claude) implements, Codespaces as fallback, Adi reviews locally or via Vercel Preview |
 
 ## Remaining open items — not blockers to foundation coding

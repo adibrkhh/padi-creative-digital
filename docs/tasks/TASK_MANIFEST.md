@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED, NOT MERGED (draft PR #3). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, not merged; CMS connection pending). H03: IN PROGRESS. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -22,15 +22,27 @@ Status verified 2026-11-24 against GitHub:
   `docs/development/F03_UI_FOUNDATION.md`). The official logo asset and final
   licensed typography remain pending, so the header uses a text wordmark and system
   font stack without reconstructing the logo. Adi accepted F03 on 2026-11-24 (Asia/Jakarta) at `4f5e87f`, after
-  GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merge into `main` is not yet authorized.
+  GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merged into `main` as `41d27bf` on 2026-11-24 with Adi's approval.
 - F02 and F03 merge without conflicts; the combined tree passed local checks.
-  Merge order and merging remain Adi's decision.
+  F02 merge remains Adi's decision.
+- **H06** — How We Work, on `feature/h06-how-we-work` from `main` `41d27bf`. First
+  homepage task; see `docs/development/H06_HOW_WE_WORK.md`. Adi accepted the UI stage
+  on 2026-11-24 at `5b94aed` (including the revised Indonesian copy). Per the
+  UI-first decision, H06 is DONE only after its copy is editable through the CMS.
+  Merge of [PR #5](https://github.com/adibrkhh/padi-creative-digital/pull/5) awaits Adi's approval.
 
-Open decision recorded 2026-11-24: the handover brief lists service pillars
-(“Digital Growth & Meta Ads; Creative Design & Branding; Website & Landing Page
-Development; Technology, Automation & Future Solutions”) that differ from the
-approved PRD 05 pillars. PRD 05 remains authoritative until Adi decides; H03 is
-blocked on this decision.
+Decisions by Adi on 2026-11-24 (recorded in PRD 19):
+- Service pillars: **keep PRD 05** (Digital Marketing & Growth; Creative &
+  Branding; Website & Development; Content & Social Media). The differing pillar
+  list in the handover brief is superseded. H03 is unblocked.
+- "Featured Gallery" in the handover brief means the Hero visual gallery (PRD 03,
+  three CMS media slots); no new homepage section.
+- Homepage sections are built UI-first behind CMS-independent contracts with a
+  static adapter (approved copy, or clearly labeled DEMO/PENDING data in
+  development only); the Payload adapter replaces it after F02/F04. A section
+  that requires CMS data is not marked DONE until that adapter is connected.
+- Missing ID/EN copy may be completed by the agent when faithful to the PRDs; such
+  translations are recorded in the relevant PRD for Adi's review.
 
 Adi accepted F01 on 2026-11-09 (Asia/Jakarta), based on implementation,
 successful F01 checks, GitHub Actions SUCCESS, and independent code review

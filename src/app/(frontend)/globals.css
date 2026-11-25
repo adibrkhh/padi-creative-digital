@@ -145,6 +145,114 @@ summary {
   font-size: clamp(1rem, 1.5vw, 1.18rem);
 }
 
+/* Homepage sections */
+.home-section {
+  padding-block: var(--section-space);
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 5rem;
+}
+
+.section-title {
+  max-width: 11ch;
+  margin: 1.1rem 0 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.process-grid {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4rem);
+}
+
+.process-timeline {
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--rule);
+  list-style: none;
+}
+
+.process-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1.75rem 0 1.75rem clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.process-step + .process-step {
+  border-top: 1px solid var(--rule);
+}
+
+/* Enso-red marker on the timeline rule, aligned with each step number. */
+.process-step::before {
+  content: "";
+  position: absolute;
+  top: calc(1.75rem + 0.55em);
+  left: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--enso);
+}
+
+.process-index {
+  color: var(--enso-strong);
+  font-family: var(--font-editorial);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.process-step-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.process-step-description {
+  max-width: 34rem;
+  margin: 0.65rem 0 0;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+}
+
+/* Restrained reveal (PRD 08). Text is never hidden: it starts partially
+   visible, needs no JavaScript, and is skipped for reduced motion or when
+   scroll-driven animations are unsupported. */
+@keyframes process-reveal {
+  from {
+    opacity: 0.35;
+    translate: 0 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .process-step {
+      animation: process-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@media (min-width: 48rem) {
+  .process-step {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: 2.25rem;
+  }
+
+  .process-step::before {
+    top: calc(2.25rem + 0.55em);
+  }
+}
+
 .site-header {
   position: sticky;
   z-index: 50;
@@ -427,6 +535,17 @@ summary {
 
   .foundation-grid {
     grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 0.65fr);
+  }
+
+  .process-grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(3rem, 8vw, 8rem);
+  }
+
+  .process-grid .section-heading {
+    position: sticky;
+    top: 8rem;
+    align-self: start;
   }
 }
 
