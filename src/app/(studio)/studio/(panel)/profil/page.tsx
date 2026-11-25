@@ -35,7 +35,7 @@ export default async function StudioProfilePage({ searchParams }: { searchParams
           </ChangeForm>
         </section>
 
-        <form className="studio-card studio-form" action={changePasswordAction}>
+        <form id="ganti-password" className="studio-card studio-form" action={changePasswordAction}>
           <h2 className="studio-card-title">Ganti password</h2>
           <PasswordInput label="Password saat ini" name="current" autoComplete="current-password" />
           <PasswordPair email={account?.email} />

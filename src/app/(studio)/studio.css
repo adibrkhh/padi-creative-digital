@@ -73,19 +73,22 @@
   min-height: 100vh;
 }
 
-.studio-sidebar {
-  display: grid;
-  gap: 1rem;
-  align-content: start;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--studio-rule);
-  background: var(--studio-raised);
+.studio-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
 }
 
 .studio-brand {
-  display: flex;
+  display: inline-flex;
   gap: 0.5rem;
   align-items: baseline;
+  text-decoration: none;
 }
 
 .studio-brand-mark {
@@ -103,78 +106,39 @@
   text-transform: uppercase;
 }
 
-.studio-menu > summary {
-  display: inline-flex;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--studio-rule);
-  cursor: pointer;
-  font-size: 0.8rem;
+/* Sidebar (desktop only) */
+.studio-sidebar {
+  display: none;
+}
+
+.studio-nav-wrap {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.studio-nav-heading {
+  margin: 0 0 0.35rem;
+  padding: 0 0.75rem;
+  color: var(--studio-soft);
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  list-style: none;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.studio-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.studio-desktop-nav {
-  display: none;
-}
-
-/* Phones: brand and menu button on one row, account details tucked away. */
-@media (max-width: 59.99rem) {
-  .studio-sidebar {
-    position: relative;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
-  .studio-brand {
-    min-height: 2.25rem;
-    align-items: center;
-  }
-
-  .studio-menu {
-    justify-self: end;
-  }
-
-  /* Open: the list takes its own row; the button stays top-right. */
-  .studio-menu[open] {
-    grid-column: 1 / -1;
-    justify-self: stretch;
-  }
-
-  .studio-menu[open] > summary {
-    position: absolute;
-    top: 1rem;
-    right: 1.25rem;
-  }
-
-  .studio-account {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding-top: 0.75rem;
-  }
-
-  .studio-account-tools {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-  }
 }
 
 .studio-nav {
   display: grid;
   gap: 0.15rem;
-  margin: 0.75rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .studio-nav a {
-  display: block;
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
   padding: 0.55rem 0.75rem;
   border-left: 2px solid transparent;
   color: var(--studio-soft);
@@ -193,23 +157,263 @@
   font-weight: 600;
 }
 
-.studio-account {
+.studio-sidebar-footer {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.5rem;
   padding-top: 1rem;
   border-top: 1px solid var(--studio-rule);
 }
 
-.studio-account p {
-  margin: 0;
+.studio-workspace {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-width: 0;
 }
 
-.studio-account-name {
+.studio-workspace-mark {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--studio-ink);
+  color: var(--studio-paper);
+  font-family: var(--studio-serif);
+  font-weight: 700;
+}
+
+.studio-workspace-text {
+  display: grid;
+  min-width: 0;
+  font-size: 0.8rem;
+}
+
+.studio-workspace-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-workspace-text > span {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--studio-soft);
+  font-size: 0.72rem;
+}
+
+.studio-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--studio-ok);
+}
+
+.studio-collapse {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--studio-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.studio-collapse:hover {
+  color: var(--studio-ink);
+}
+
+/* Column: top bar + page */
+.studio-column {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+
+.studio-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.75rem;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--studio-rule);
+  background: color-mix(in srgb, var(--studio-raised) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.studio-topbar-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+.studio-icon-button,
+.studio-menu > summary {
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--studio-rule);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--studio-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.studio-icon-button:hover,
+.studio-menu > summary:hover {
+  background: var(--studio-sunken);
+}
+
+.studio-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.studio-menu {
+  position: relative;
+}
+
+.studio-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 30;
+  width: min(18rem, calc(100vw - 2.5rem));
+  padding: 0.75rem;
+  border: 1px solid var(--studio-rule);
+  border-radius: 0.6rem;
+  background: var(--studio-raised);
+  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.18);
+}
+
+/* Account menu */
+.studio-profile {
+  position: relative;
+}
+
+.studio-profile-trigger {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 16rem;
+  height: 2.25rem;
+  padding: 0 0.6rem 0 0.25rem;
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--studio-ink);
+  font: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.studio-account-email {
-  overflow-wrap: anywhere;
+.studio-profile-trigger:hover {
+  background: var(--studio-sunken);
+}
+
+.studio-profile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-avatar {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--studio-ink);
+  color: var(--studio-paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.studio-profile-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  width: min(17rem, calc(100vw - 2.5rem));
+  padding: 0.4rem;
+  border: 1px solid var(--studio-rule);
+  border-radius: 0.6rem;
+  background: var(--studio-raised);
+  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.18);
+}
+
+.studio-profile-head {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  padding: 0.6rem 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--studio-rule);
+}
+
+.studio-profile-head .studio-badge {
+  margin: 0.25rem 0 0;
+}
+
+.studio-profile-menu ul {
+  display: grid;
+  margin: 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  border-bottom: 1px solid var(--studio-rule);
+}
+
+.studio-profile-menu a,
+.studio-profile-logout {
+  display: flex;
+  width: 100%;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--studio-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.studio-profile-menu a:hover,
+.studio-profile-logout:hover {
+  background: var(--studio-sunken);
+}
+
+.studio-profile-theme {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--studio-rule);
+  font-size: 0.88rem;
+}
+
+.studio-profile-menu form {
+  padding-top: 0.35rem;
+}
+
+.studio-profile-logout {
+  color: var(--studio-accent);
 }
 
 .studio-main {
@@ -218,31 +422,75 @@
   padding: 1.5rem 1.25rem 4rem;
 }
 
+@media (max-width: 30rem) {
+  .studio-profile-name {
+    display: none;
+  }
+
+  .studio-profile-trigger {
+    padding-right: 0.4rem;
+  }
+}
+
 @media (min-width: 60rem) {
   .studio-app {
     grid-template-columns: 15rem minmax(0, 1fr);
   }
 
+  :root[data-studio-sidebar="collapsed"] .studio-app {
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+  }
+
   .studio-sidebar {
     position: sticky;
     top: 0;
-    height: 100vh;
+    display: grid;
     grid-template-rows: auto 1fr auto;
-    padding: 1.5rem 1.25rem;
+    gap: 1.5rem;
+    height: 100vh;
+    padding: 1.25rem 1rem;
+    overflow-y: auto;
     border-right: 1px solid var(--studio-rule);
-    border-bottom: 0;
+    background: var(--studio-raised);
   }
 
-  .studio-menu {
+  .studio-menu,
+  .studio-topbar-brand {
     display: none;
   }
 
-  .studio-desktop-nav {
-    display: block;
+  .studio-topbar {
+    padding: 0.6rem 3rem;
   }
 
   .studio-main {
-    padding: 2.5rem 3rem 5rem;
+    padding: 2.25rem 3rem 5rem;
+  }
+
+  /* Collapsed: icons only; labels stay available as tooltips. */
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar {
+    padding: 1.25rem 0.6rem;
+  }
+
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar .studio-nav-label,
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar .studio-nav-heading,
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar .studio-brand-label,
+  :root[data-studio-sidebar="collapsed"] .studio-workspace-text {
+    display: none;
+  }
+
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar .studio-brand {
+    justify-content: center;
+  }
+
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar .studio-brand-mark {
+    font-size: 1rem;
+  }
+
+  :root[data-studio-sidebar="collapsed"] .studio-nav a,
+  :root[data-studio-sidebar="collapsed"] .studio-collapse,
+  :root[data-studio-sidebar="collapsed"] .studio-workspace {
+    justify-content: center;
   }
 }
 
@@ -449,6 +697,7 @@
 .studio-form-row {
   display: grid;
   gap: 0.9rem;
+  align-items: start;
 }
 
 @media (min-width: 40rem) {
@@ -461,6 +710,7 @@
 .studio-field {
   display: grid;
   gap: 0.3rem;
+  align-content: start;
   font-size: 0.88rem;
 }
 
@@ -879,12 +1129,6 @@ a.studio-button {
   stroke-width: 1.7;
 }
 
-.studio-account-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
 
 
 /* ---------- Loading skeleton ---------- */
@@ -955,7 +1199,7 @@ div.studio-notice p {
 }
 
 .studio-unsaved {
-  color: var(--studio-warn);
+  color: var(--studio-accent);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -963,8 +1207,8 @@ div.studio-notice p {
 details[data-unsaved] > summary::after {
   content: "Belum disimpan";
   padding: 0.1rem 0.45rem;
-  border: 1px solid var(--studio-warn);
-  color: var(--studio-warn);
+  border: 1px solid var(--studio-accent);
+  color: var(--studio-accent);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -1064,7 +1308,7 @@ details[data-unsaved] > summary::after {
 }
 
 .studio-hint.is-warning {
-  color: var(--studio-warn);
+  color: var(--studio-accent);
 }
 
 /* ---------- Password strength ---------- */
@@ -1107,4 +1351,46 @@ html.theme-animating * {
   html.theme-animating * {
     transition: none !important;
   }
+}
+
+/* Password field: input and show/hide button share one frame and one focus
+   ring, so both columns of a form look identical while typing. */
+.studio-password {
+  border: 1px solid var(--studio-rule);
+  background: var(--studio-paper);
+}
+
+.studio-password:focus-within {
+  outline: 3px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+.studio-body .studio-password input[type="password"],
+.studio-body .studio-password input[type="text"] {
+  border: 0;
+  outline: none;
+}
+
+.studio-password-toggle {
+  border: 0;
+  border-left: 1px solid var(--studio-rule);
+}
+
+.studio-password-toggle:focus-visible {
+  outline: none;
+  background: var(--studio-sunken);
+  text-decoration: underline;
+}
+
+.studio-collapse-when-closed,
+:root[data-studio-sidebar="collapsed"] .studio-collapse-when-open {
+  display: none;
+}
+
+:root[data-studio-sidebar="collapsed"] .studio-collapse-when-closed {
+  display: inline-flex;
+}
+
+.studio-collapse-when-open {
+  display: inline-flex;
 }

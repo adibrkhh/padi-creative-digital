@@ -235,6 +235,32 @@ strength levels for sample passwords; account created and signed in with a
 6-character password; same-password refused; change then old password
 refused and new accepted; Caps Lock hint (synthetic key events).
 
+## Top bar, account menu and sidebar (Adi, 2026-11-25)
+
+Following Adi's reference screenshot of a common admin dashboard:
+
+- **Top bar** with a quick light/dark toggle and an **account menu** (avatar
+  initials, name): name, email and role; Profil saya, Ganti password (jumps to
+  the form), Lihat website (new tab), Tema (terang / ikuti perangkat / gelap),
+  Keluar (red). Closes on outside click, Escape or choosing an item.
+- **Sidebar** grouped with icons: Beranda; *Akses & keamanan* (Akun, Peran &
+  izin, Audit log); *Akun saya* (Profil saya). Bottom: workspace card
+  "PAdi Creative Digital" with the environment (e.g. "Preview · data
+  Development", same label as Beranda) and **Ciutkan menu** (icons only,
+  remembered per browser, restored before paint).
+- **Phones**: menu button, brand and the same top-bar actions; the menu closes
+  after choosing a page, on a tap outside or with Escape.
+- Fixes from Adi's review: unsaved-change alerts ("Belum disimpan", "Ada
+  perubahan yang belum disimpan.") and the Caps Lock hint are red; the two
+  new-password boxes now line up exactly (fields no longer stretch to the
+  taller column, and the input and show/hide button share one frame and one
+  focus ring).
+
+Verified in the browser: menus open/close as described, collapse persists
+after reload, sign-out from the menu, phone menu behaviour, password frames
+measure identically (same top, height and width), no horizontal overflow at
+390px, access-level matrix and forged requests unchanged.
+
 ## Verification (2026-11-25, Node 24.22.1)
 
 - Lint, typecheck: passed. Vitest: 162 passed (latest pass, incl. password policy).

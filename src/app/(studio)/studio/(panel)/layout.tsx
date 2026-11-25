@@ -1,60 +1,72 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { can } from '@/domain/access'
-import { StudioNav, type StudioNavItem } from '@/components/studio/studio-nav'
-import { StudioThemeSwitcher } from '@/components/studio/studio-theme-switcher'
 import { ConfirmHost } from '@/components/studio/confirm-dialog'
-import { ThemeProvider } from '@/components/theme/theme-provider'
+import { MobileMenu } from '@/components/studio/mobile-menu'
+import { ProfileMenu } from '@/components/studio/profile-menu'
+import { SidebarFooter } from '@/components/studio/sidebar-footer'
+import { StudioNav, type StudioNavItem } from '@/components/studio/studio-nav'
+import { ThemeQuickToggle } from '@/components/studio/theme-quick-toggle'
 import { UnsavedChangesGuard } from '@/components/studio/unsaved-changes'
+import { ThemeProvider } from '@/components/theme/theme-provider'
 import { accessPool } from '@/server/access/payload-access'
-import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
+import { requireCmsEnabled, requireSubject, studioEnvironmentLabel, studioPayload } from '@/server/studio/runtime'
 import { logoutAction } from '../actions'
 
-// A02 studio shell: sidebar on desktop, compact menu on phones. Navigation is
-// filtered by permission for clarity; every page and action re-checks access.
+// A02 studio shell, modelled on common admin apps: grouped sidebar with icons
+// (collapsible) on desktop, a top bar with the account menu, and a compact
+// menu on phones. Navigation is filtered by permission for clarity; every page
+// and action re-checks access on the server.
 export default async function StudioPanelLayout({ children }: { children: ReactNode }) {
   requireCmsEnabled()
   const payload = await studioPayload()
   const subject = await requireSubject(payload)
-  const { rows } = await accessPool(payload).query<{ email: string; name: string | null }>('SELECT email, name FROM users WHERE id = $1', [subject.userId])
+  const db = accessPool(payload)
+  const { rows } = await db.query<{ email: string; name: string | null }>('SELECT email, name FROM users WHERE id = $1', [subject.userId])
   const account = rows[0]
+  const roleNames = subject.roles.length
+    ? (await db.query<{ name: string }>('SELECT name FROM access_roles WHERE key = ANY($1) ORDER BY protected DESC, name', [subject.roles.map((role) => role.key)])).rows.map((row) => row.name)
+    : []
+  const environment = studioEnvironmentLabel()
 
-  const items: StudioNavItem[] = [{ href: '/studio', label: 'Beranda' }]
-  if (can(subject, 'roles.manage')) items.push({ href: '/studio/akses', label: 'Peran & izin' })
-  if (can(subject, 'users.manage')) items.push({ href: '/studio/akun', label: 'Akun' })
-  if (can(subject, 'audit.read')) items.push({ href: '/studio/audit', label: 'Audit log' })
-  items.push({ href: '/studio/profil', label: 'Profil saya' })
+  const items: StudioNavItem[] = [{ href: '/studio', label: 'Beranda', icon: 'home' }]
+  if (can(subject, 'users.manage')) items.push({ href: '/studio/akun', label: 'Akun', icon: 'users', group: 'Akses & keamanan' })
+  if (can(subject, 'roles.manage')) items.push({ href: '/studio/akses', label: 'Peran & izin', icon: 'roles', group: 'Akses & keamanan' })
+  if (can(subject, 'audit.read')) items.push({ href: '/studio/audit', label: 'Audit log', icon: 'audit', group: 'Akses & keamanan' })
+  items.push({ href: '/studio/profil', label: 'Profil saya', icon: 'user', group: 'Akun saya' })
 
+  const name = account?.name || account?.email || 'Akun'
   return (
     <ThemeProvider>
-    <div className="studio-app">
-      <aside className="studio-sidebar">
-        <div className="studio-brand">
-          <span className="studio-brand-mark">PAdi</span>
-          <span className="studio-brand-label">Studio</span>
-        </div>
-        {/* Phones: collapsed menu. Desktop: always-visible sidebar navigation. */}
-        <details className="studio-menu">
-          <summary>Menu</summary>
-          <StudioNav items={items} label="Navigasi studio (ponsel)" />
-        </details>
-        <div className="studio-desktop-nav">
+      <div className="studio-app">
+        <aside className="studio-sidebar" aria-label="Menu studio">
+          <Link className="studio-brand" href="/studio" title="Beranda studio">
+            <span className="studio-brand-mark">PAdi</span>
+            <span className="studio-brand-label">Studio</span>
+          </Link>
           <StudioNav items={items} label="Navigasi studio" />
+          <SidebarFooter environment={environment} />
+        </aside>
+        <div className="studio-column">
+          <header className="studio-topbar">
+            {/* Phones: brand and a compact menu; desktop shows the sidebar. */}
+            <MobileMenu>
+              <StudioNav items={items} label="Navigasi studio (ponsel)" />
+            </MobileMenu>
+            <Link className="studio-brand studio-topbar-brand" href="/studio">
+              <span className="studio-brand-mark">PAdi</span>
+              <span className="studio-brand-label">Studio</span>
+            </Link>
+            <div className="studio-topbar-actions">
+              <ThemeQuickToggle />
+              <ProfileMenu name={name} email={account?.email ?? ''} role={roleNames.join(', ') || 'Tanpa peran'} logout={logoutAction} />
+            </div>
+          </header>
+          <main className="studio-main" id="main-content">{children}</main>
         </div>
-        <div className="studio-account">
-          <p className="studio-account-name">{account?.name || 'Akun'}</p>
-          <p className="studio-muted studio-account-email">{account?.email}</p>
-          <div className="studio-account-tools">
-            <StudioThemeSwitcher />
-            <form action={logoutAction}>
-              <button className="studio-button secondary small" type="submit">Keluar</button>
-            </form>
-          </div>
-        </div>
-      </aside>
-      <main className="studio-main" id="main-content">{children}</main>
-      <ConfirmHost />
-      <UnsavedChangesGuard />
-    </div>
+        <ConfirmHost />
+        <UnsavedChangesGuard />
+      </div>
     </ThemeProvider>
   )
 }

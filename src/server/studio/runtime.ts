@@ -59,3 +59,10 @@ export async function setSessionCookie(token: string, expiresAtSeconds: number |
 export async function clearSessionCookie() {
   ;(await cookies()).delete(sessionCookieName)
 }
+
+/** Where this studio runs, e.g. "Preview · data Development" (shown, never secret). */
+export function studioEnvironmentLabel(): string {
+  const host = process.env.VERCEL_ENV === 'preview' ? 'Preview' : process.env.VERCEL_ENV ? 'Vercel' : 'Lokal'
+  const data = process.env.APP_ENV ? process.env.APP_ENV.charAt(0).toUpperCase() + process.env.APP_ENV.slice(1) : 'tidak diketahui'
+  return `${host} · data ${data}`
+}
