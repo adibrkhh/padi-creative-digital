@@ -65,3 +65,7 @@
 .padi-panel-logout:hover {
   color: var(--theme-text);
 }
+
+.padi-panel-help {
+  margin-top: 0.5rem;
+}

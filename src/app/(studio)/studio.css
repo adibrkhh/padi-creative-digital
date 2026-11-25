@@ -727,6 +727,7 @@
 .studio-body input[type="email"],
 .studio-body input[type="password"],
 .studio-body input[type="text"],
+.studio-body input[type="search"],
 .studio-body select {
   width: 100%;
   min-height: 2.5rem;
@@ -1382,6 +1383,7 @@ html.theme-animating * {
 .studio-menu > summary,
 .studio-body input[type="email"],
 .studio-body input[type="text"],
+.studio-body input[type="search"],
 .studio-body select,
 .studio-password,
 .studio-nav a,
@@ -1723,4 +1725,111 @@ html.theme-animating * {
 .studio-badge.is-warning {
   border-color: var(--studio-accent);
   color: var(--studio-accent);
+}
+
+/* ---------- Panduan (help centre) and contextual help ---------- */
+.studio-help-link {
+  display: inline-flex;
+  gap: var(--studio-sp-2);
+  align-items: center;
+  margin-top: var(--studio-sp-3);
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-small);
+  text-decoration: none;
+}
+
+.studio-help-link span {
+  display: inline-grid;
+  width: 1.15rem;
+  height: 1.15rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.studio-help-link:hover {
+  color: var(--studio-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.studio-guide-search {
+  max-width: 32rem;
+}
+
+.studio-guide-toc ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--studio-sp-2) var(--studio-sp-5);
+  margin: var(--studio-sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-guide-section,
+#faq,
+#istilah {
+  scroll-margin-top: 5rem;
+}
+
+.studio-guide-section:target,
+#faq:target,
+#istilah:target {
+  border-color: var(--studio-accent);
+}
+
+.studio-guide-steps h3,
+.studio-guide-tips h3 {
+  margin: 0 0 var(--studio-sp-2);
+  font-size: var(--studio-fs-h3);
+}
+
+.studio-guide-steps ol,
+.studio-guide-tips ul {
+  display: grid;
+  gap: var(--studio-sp-2);
+  margin: 0;
+  padding-left: 1.4rem;
+  line-height: 1.55;
+}
+
+.studio-guide-tips {
+  padding: var(--studio-sp-3) var(--studio-sp-4);
+  border-left: 3px solid var(--studio-accent);
+  border-radius: var(--studio-radius-sm);
+  background: var(--studio-paper);
+}
+
+.studio-guide-faq,
+.studio-guide-glossary {
+  display: grid;
+  gap: var(--studio-sp-4);
+  margin: 0;
+}
+
+.studio-guide-faq dt,
+.studio-guide-glossary dt {
+  font-weight: 700;
+}
+
+.studio-guide-faq dd,
+.studio-guide-glossary dd {
+  margin: var(--studio-sp-1) 0 0;
+  color: var(--studio-soft);
+  line-height: 1.55;
+}
+
+@media (min-width: 720px) {
+  .studio-guide-glossary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.studio-guide-section,
+.studio-guide-faq > div,
+.studio-guide-glossary > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

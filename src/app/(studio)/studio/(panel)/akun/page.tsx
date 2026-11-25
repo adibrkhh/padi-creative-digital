@@ -9,6 +9,7 @@ import { loadAccessSubject } from '@/server/access/subject-source'
 import { canAssign, loadStudioRoles, manageBlock } from '@/server/studio/accounts'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 import { createAccountAction } from '../../actions'
+import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,6 +44,7 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
         <p className="studio-kicker">Akun</p>
         <h1>Akun</h1>
         <p className="studio-muted">Pilih <strong>Kelola</strong> untuk mengubah peran, status, password, atau pengecualian izin sebuah akun.</p>
+        <HelpLink section="akun" />
       </header>
       <StatusBanner status={status} />
 

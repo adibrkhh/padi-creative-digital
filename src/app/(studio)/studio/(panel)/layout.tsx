@@ -36,6 +36,7 @@ export default async function StudioPanelLayout({ children }: { children: ReactN
   if (can(subject, 'roles.manage')) items.push({ href: '/studio/akses', label: 'Peran & izin', icon: 'roles', group: 'Akses & keamanan' })
   if (can(subject, 'audit.read')) items.push({ href: '/studio/audit', label: 'Audit log', icon: 'audit', group: 'Akses & keamanan' })
   items.push({ href: '/studio/profil', label: 'Profil saya', icon: 'user', group: 'Akun saya' })
+  items.push({ href: '/studio/panduan', label: 'Panduan', icon: 'help', group: 'Bantuan' })
 
   const name = account?.name || account?.email || 'Akun'
   return (

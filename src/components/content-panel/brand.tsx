@@ -15,9 +15,14 @@ export function ContentPanelIcon() {
 
 export function BackToStudio() {
   return (
-    <Link className="padi-panel-back" href="/studio">
-      ← Kembali ke studio
-    </Link>
+    <>
+      <Link className="padi-panel-back" href="/studio">
+        ← Kembali ke studio
+      </Link>
+      <Link className="padi-panel-back padi-panel-help" href="/studio/panduan#konten">
+        ? Panduan konten
+      </Link>
+    </>
   )
 }
 

@@ -93,6 +93,19 @@ blank or untidy. Fixed:
   remembers the choice); some built-in Indonesian sentences come from Payload's
   own translation.
 
+## Panduan (in-app guide, Adi 2026-11-25)
+
+Help centre at `/studio/panduan`, modelled on the help centres of large admin
+apps (Shopify/Google Workspace style): searchable, with a table of contents,
+one section per menu (purpose, required permission, numbered steps, tips),
+common questions and a glossary.
+
+- Reachable from the sidebar (group **Bantuan**), the profile menu, a
+  "Cara pakai halaman ini" link under every studio page title (opens the
+  matching section), and "? Panduan konten" in the content panel menu.
+- Content lives in `src/components/studio/guide-content.ts`; keep it in step
+  when a menu changes. Any signed-in account can read it (no permission).
+
 ## Before trying the Preview (Adi)
 
 The Preview uses the Development database, so apply the migration first:
@@ -103,6 +116,6 @@ to the new tables through the existing default privileges.
 
 ## Known gaps / next
 
-- Upload to R2 and media delivery to be confirmed on the Preview.
+- Upload to R2 confirmed on the Preview (logo uploaded by Adi).
 - C02–C04 sections; draft preview (C04); Production stays static until Adi
   approves activation.

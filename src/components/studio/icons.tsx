@@ -16,6 +16,7 @@ const paths: Record<string, ReactNode> = {
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   sun: <><circle cx="12" cy="12" r="3.25" /><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></>,
   moon: <path d="M20.4 14.4A8.6 8.6 0 0 1 9.6 3.6 8.65 8.65 0 1 0 20.4 14.4Z" />,
+  help: <><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7" /><path d="M12 17h.01" /></>,
   chevron: <path d="m7 10 5 5 5-5" />,
 }
 

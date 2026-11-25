@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { StudioIcon } from './icons'
 
 // Account menu in the top bar (A02), like common admin apps: who is signed in,
-// shortcuts to the profile and password, the public site, sign out. The
+// shortcuts to the profile, password and guide, the public site, sign out. The
 // theme has one control only: the toggle in the top bar.
 export function ProfileMenu({ name, email, role, logout }: {
   name: string
@@ -60,6 +60,7 @@ export function ProfileMenu({ name, email, role, logout }: {
           <ul onClick={() => setOpen(false)}>
             <li><Link href="/studio/profil"><StudioIcon name="user" />Profil saya</Link></li>
             <li><Link href="/studio/profil#ganti-password"><StudioIcon name="key" />Ganti password</Link></li>
+            <li><Link href="/studio/panduan"><StudioIcon name="help" />Panduan</Link></li>
             <li><a href="/" target="_blank" rel="noreferrer"><StudioIcon name="external" />Lihat website</a></li>
           </ul>
           <form action={logout}>

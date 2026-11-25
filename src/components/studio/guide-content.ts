@@ -1,0 +1,232 @@
+// Studio help centre content (Panduan). Plain data so it is easy to keep in
+// step with the studio; every statement here describes current behaviour.
+// Permission names match the labels editors see in "Peran & izin".
+
+export interface GuideSection {
+  id: string
+  title: string
+  /** Which menu this section explains (shown as a breadcrumb). */
+  where: string
+  /** Permission label needed to see the menu, if any. */
+  needs?: string
+  summary: string
+  steps: { title: string; items: string[] }[]
+  tips?: string[]
+}
+
+export const guideSections: GuideSection[] = [
+  {
+    id: 'mulai',
+    title: 'Mulai di sini',
+    where: 'Semua pengguna',
+    summary: 'PAdi Studio adalah tempat tim mengelola isi website dan akses tim. Menu yang tampil di samping kiri menyesuaikan izin akun Anda, jadi tiap orang bisa melihat menu yang berbeda.',
+    steps: [
+      {
+        title: 'Hari pertama',
+        items: [
+          'Masuk dengan email dan password awal yang dibagikan admin.',
+          'Buka Profil saya → isi Nama tampilan, lalu ganti password awal dengan password Anda sendiri.',
+          'Lihat Beranda → bagian "Akses Anda" menjelaskan apa saja yang boleh Anda lakukan.',
+          'Simpan password di password manager (misalnya Apple Passwords). Jangan kirim password lewat chat.',
+        ],
+      },
+      {
+        title: 'Navigasi',
+        items: [
+          'Menu samping: pindah halaman. Di HP, tekan ikon ☰ di kiri atas.',
+          'Kanan atas: ikon bulan/matahari untuk tema gelap/terang, dan menu profil (Profil saya, Ganti password, Panduan, Lihat website, Keluar).',
+          'Butuh bantuan? Menu Panduan ada di kelompok Bantuan pada menu samping, dan setiap halaman punya tautan "Cara pakai halaman ini" di bawah judulnya.',
+          '"Ciutkan menu" di kiri bawah menyisakan ikon saja; tekan lagi untuk melebarkan.',
+        ],
+      },
+    ],
+    tips: [
+      'Tidak menemukan menu tertentu? Berarti akun Anda belum punya izinnya. Minta ke Super Admin.',
+      'Sesi masuk berlaku 2 jam. Setelah itu studio meminta Anda masuk lagi.',
+    ],
+  },
+  {
+    id: 'konten',
+    title: 'Konten website',
+    where: 'Menu Konten website',
+    needs: 'Lihat konten (mengubah: Tulis & ubah konten; menerbitkan: Terbitkan & hapus konten)',
+    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, dan Media. Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
+    steps: [
+      {
+        title: 'Mengunggah gambar atau video (Media)',
+        items: [
+          'Konten website → Media → Buat Baru.',
+          'Pilih file atau seret file ke kotak upload.',
+          'Isi Teks alternatif Indonesia dan English: deskripsi singkat isi gambar untuk pembaca layar dan mesin pencari (contoh: "Kemasan kopi Senja warna cokelat").',
+          'Visibilitas: Publik untuk gambar yang tampil di website; Privat untuk file internal tim.',
+          'Tekan Simpan.',
+        ],
+      },
+      {
+        title: 'Menambah Karya',
+        items: [
+          'Konten website → Karya → Buat Baru.',
+          'Isi Judul, Kategori, dan Ringkasan dalam bahasa yang sedang aktif (lihat "Bahasa konten" di kanan atas).',
+          'Gambar utama: Pilih dari yang sudah ada (Media) atau Buat Baru untuk mengunggah langsung.',
+          'Di samping kanan: isi Alamat (slug) dengan huruf kecil dan tanda hubung, Tahun, Tampilan halaman, centang "Unggulan di beranda" bila ingin tampil di beranda, dan Urutan (angka kecil tampil lebih dulu).',
+          'Simpan Draf untuk menyimpan tanpa menampilkan, atau Publikasikan perubahan untuk menampilkan di website.',
+        ],
+      },
+      {
+        title: 'Mengisi dua bahasa',
+        items: [
+          'Ubah "Bahasa konten" di kanan atas ke English.',
+          'Isi ulang kolom yang berlabel "— English" (judul, kategori, ringkasan, teks tombol). Kolom tanpa label bahasa (slug, tahun, gambar) berlaku untuk kedua bahasa.',
+          'Bila versi English belum diisi, website menampilkan versi Indonesia.',
+          'Simpan atau publikasikan seperti biasa.',
+        ],
+      },
+      {
+        title: 'Mengubah Hero beranda',
+        items: [
+          'Konten website → Hero beranda.',
+          'Ubah Label kecil, Judul, Deskripsi, dan dua tombol (teks tombol + tujuan, misalnya /work atau /contact).',
+          'Media (maksimal 3): tambah gambar/video; untuk video, isi Poster agar ada gambar sebelum video diputar.',
+          'Publikasikan perubahan. Beranda diperbarui dalam beberapa detik.',
+        ],
+      },
+      {
+        title: 'Draf, terbit, dan riwayat',
+        items: [
+          'Status di bagian atas formulir menunjukkan apakah konten masih draf atau sudah dipublikasikan.',
+          'Tab Versi menampilkan riwayat perubahan; Anda bisa melihat dan memulihkan versi lama.',
+          'Editor biasanya hanya bisa Simpan Draf; Admin/Super Admin yang menerbitkan.',
+        ],
+      },
+    ],
+    tips: [
+      'Gambar tidak tampil di website? Pastikan Visibilitas media = Publik dan Karya sudah dipublikasikan (bukan draf).',
+      'Karya tidak muncul di beranda? Centang "Unggulan di beranda"; beranda menampilkan maksimal 6 karya sesuai Urutan.',
+      'Tombol Publikasikan ditolak? Akun Anda belum punya izin Terbitkan & hapus konten — simpan sebagai draf dan minta admin menerbitkan.',
+      'Tekan ☰ di kiri atas panel untuk membuka menu panel; "← Kembali ke studio" dan "? Panduan konten" ada di bawah menu itu.',
+    ],
+  },
+  {
+    id: 'akun',
+    title: 'Akun',
+    where: 'Menu Akun',
+    needs: 'Kelola akun',
+    summary: 'Daftar semua akun tim. Pilih Kelola untuk mengatur satu akun: peran, pengecualian izin, atur ulang password, dan status aktif/nonaktif.',
+    steps: [
+      {
+        title: 'Menambah anggota tim',
+        items: [
+          'Akun → + Buat akun baru.',
+          'Isi Email dan Nama, lalu tekan Buat password acak (atau ketik sendiri; ikuti indikator Lemah/Sedang/Kuat).',
+          'Salin password awal ke password manager sebelum menekan Buat akun.',
+          'Pilih peran (default Viewer, akses paling terbatas). Peran yang tidak bisa Anda berikan tampil nonaktif.',
+          'Bagikan password awal lewat jalur aman; minta anggota menggantinya di Profil saya.',
+        ],
+      },
+      {
+        title: 'Mengubah peran atau status',
+        items: [
+          'Akun → Kelola pada baris akun.',
+          'Peran: centang/hapus centang, lalu Simpan peran (aktif setelah ada perubahan).',
+          'Status akun: Nonaktifkan akun bila anggota keluar tim — ia langsung keluar dan tidak bisa masuk, datanya tetap tersimpan. Aktifkan kembali kapan saja.',
+        ],
+      },
+      {
+        title: 'Lupa password atau akun terkunci',
+        items: [
+          'Akun → Kelola → Atur ulang password → Buat password acak → Simpan password baru.',
+          'Akun tersebut keluar dari semua perangkat dan kuncinya dibuka.',
+        ],
+      },
+    ],
+    tips: [
+      '"Dilindungi" = akun pemilik; tidak bisa diubah dari studio.',
+      '"Akses lebih tinggi" = akun dengan izin yang tidak Anda miliki; hanya bisa dilihat.',
+      'Akun Anda sendiri diubah oleh Super Admin lain (mencegah terkunci sendiri). Password Anda diganti di Profil saya.',
+      'Pengecualian izin jarang diperlukan; utamakan mengatur peran.',
+    ],
+  },
+  {
+    id: 'peran',
+    title: 'Peran & izin',
+    where: 'Menu Peran & izin',
+    needs: 'Kelola peran & izin',
+    summary: 'Peran adalah kumpulan izin (mirip "grup akses" di aplikasi akuntansi). Atur isi peran sekali; semua akun dengan peran itu langsung ikut berubah.',
+    steps: [
+      {
+        title: 'Membuat peran',
+        items: [
+          'Peran & izin → + Buat peran baru.',
+          'Isi Nama peran (mis. Penulis) dan centang izin yang dibutuhkan.',
+          'Tekan Buat peran. Peran baru bisa dipilih di menu Akun.',
+        ],
+      },
+      {
+        title: 'Mengubah izin peran',
+        items: [
+          'Buka peran (hanya satu yang terbuka sekaligus).',
+          'Centang/hapus centang izin → Simpan izin.',
+          'Bila Anda pindah ke peran lain sebelum menyimpan, studio menanyakan: Kembali, Simpan perubahan, atau Buang perubahan.',
+        ],
+      },
+    ],
+    tips: [
+      'Super Admin dilindungi: selalu punya semua izin.',
+      '"Hanya lihat" = peran berisi izin yang tidak Anda miliki, atau peran yang Anda pegang sendiri.',
+      'Peran yang masih dipakai akun tidak bisa dihapus; lepaskan dulu dari akun terkait.',
+    ],
+  },
+  {
+    id: 'audit',
+    title: 'Audit log',
+    where: 'Menu Audit log',
+    needs: 'Lihat audit log',
+    summary: 'Catatan permanen siapa mengubah apa dan kapan untuk akun, peran, izin, dan password. Catatan tidak bisa diubah atau dihapus; password tidak pernah dicatat.',
+    steps: [
+      {
+        title: 'Membaca catatan',
+        items: [
+          'Kolom Waktu (WIB), Kejadian, Untuk (akun/peran yang diubah), Rincian (apa yang berubah), dan Oleh (siapa yang mengubah).',
+          'Pilih filter Tampilkan (Akun, Peran & izin, Password) lalu Terapkan untuk mempersempit.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'profil',
+    title: 'Profil saya',
+    where: 'Menu Profil saya',
+    summary: 'Data diri dan password akun Anda sendiri.',
+    steps: [
+      {
+        title: 'Mengganti password',
+        items: [
+          'Profil saya → Ganti password.',
+          'Isi password saat ini, lalu password baru dua kali (minimal 6 karakter, tanpa spasi, tidak sama dengan email).',
+          'Perhatikan indikator kekuatan; gunakan campuran huruf besar, angka, dan simbol agar Kuat.',
+          'Setelah diganti, perangkat lain otomatis keluar.',
+        ],
+      },
+    ],
+  },
+]
+
+export const guideFaq: { q: string; a: string }[] = [
+  { q: 'Saya lupa password.', a: 'Minta admin dengan izin Kelola akun untuk Atur ulang password Anda. Pemilik studio memakai workflow GitHub "Account owner".' },
+  { q: 'Akun saya terkunci.', a: 'Setelah 5 kali salah password, akun terkunci 15 menit. Tunggu, atau minta admin mengatur ulang password (kunci langsung terbuka).' },
+  { q: 'Kenapa tombol Simpan berwarna abu-abu?', a: 'Belum ada perubahan. Tombol aktif setelah Anda mengubah isian.' },
+  { q: 'Muncul "Perubahan belum disimpan".', a: 'Anda akan meninggalkan perubahan yang belum disimpan. Pilih Simpan perubahan, Buang perubahan, atau Kembali.' },
+  { q: 'Perubahan konten belum tampil di website.', a: 'Pastikan sudah Publikasikan perubahan (bukan Simpan Draf) dan media berstatus Publik. Muat ulang halaman website setelah beberapa detik.' },
+]
+
+export const guideGlossary: { term: string; meaning: string }[] = [
+  { term: 'Peran', meaning: 'Kumpulan izin, misalnya Admin, Editor, Viewer.' },
+  { term: 'Izin', meaning: 'Hak melakukan satu hal, misalnya Lihat konten atau Kelola akun.' },
+  { term: 'Pengecualian izin', meaning: 'Izin tambahan/larangan khusus untuk satu akun di luar perannya.' },
+  { term: 'Draf', meaning: 'Versi tersimpan yang belum tampil di website.' },
+  { term: 'Publikasikan', meaning: 'Menampilkan versi terbaru di website.' },
+  { term: 'Bahasa konten', meaning: 'Bahasa isi yang sedang Anda edit (Indonesia atau English).' },
+  { term: 'Slug', meaning: 'Bagian alamat halaman, huruf kecil dengan tanda hubung (mis. identitas-kopi-senja).' },
+  { term: 'Teks alternatif', meaning: 'Deskripsi gambar untuk pembaca layar dan mesin pencari.' },
+  { term: 'Audit log', meaning: 'Catatan permanen perubahan akses dan password.' },
+]

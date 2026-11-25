@@ -3,6 +3,7 @@ import { can, effectivePermissions } from '@/domain/access'
 import { permissionGroups, permissionLabel } from '@/components/studio/permission-catalog'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioEnvironmentLabel, studioPayload } from '@/server/studio/runtime'
+import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,6 +31,7 @@ export default async function StudioHomePage() {
         <p className="studio-kicker">Beranda</p>
         <h1>Halo{rows[0]?.name ? `, ${rows[0].name}` : ''}</h1>
         <p className="studio-muted">Lingkungan {studioEnvironmentLabel()}</p>
+        <HelpLink section="mulai" />
       </header>
 
       {counts ? (
