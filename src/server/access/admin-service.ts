@@ -24,7 +24,7 @@ export interface AccessAdminPool {
   connect(): Promise<TransactionClient>
 }
 
-export type AdminFailure = GuardFailure | 'forbidden' | 'not-found' | 'privilege-escalation' | 'role-in-use' | 'invalid-input'
+export type AdminFailure = GuardFailure | 'forbidden' | 'not-found' | 'privilege-escalation' | 'role-in-use' | 'invalid-input' | 'self-change'
 export type AdminResult = { ok: true } | { ok: false; reason: AdminFailure }
 
 interface RoleRow { id: number; key: string; protected: boolean; permissions: string[] }
@@ -69,6 +69,25 @@ export function createAccessAdmin(pool: AccessAdminPool) {
     if (!permissions.every((permission) => isPermission(permission) && held.has(permission))) throw new Rejected('privilege-escalation')
   }
 
+  /**
+   * A02: accounts are managed by others, never by themselves (prevents
+   * self-lockout), and only by an actor holding every permission the target
+   * would have when active (no acting on a more powerful account).
+   */
+  const requireManageable = (actor: AccessSubject, target: AccessSubject) => {
+    if (target.userId === actor.userId) throw new Rejected('self-change')
+    requireHolds(actor, [...effectivePermissions({ ...target, active: true })])
+  }
+
+  /**
+   * A02: a role is edited or deleted only by someone holding every permission
+   * it grants, and never by a member of that role (no self-change).
+   */
+  const requireEditableRole = (actor: AccessSubject, role: RoleRow) => {
+    if (actor.roles.some((held) => held.key === role.key)) throw new Rejected('self-change')
+    requireHolds(actor, role.permissions)
+  }
+
   const rolePermissions = (role: RoleRow): readonly string[] => (role.protected ? permissionKeys : role.permissions)
 
   async function roles(db: SqlQueryable): Promise<RoleRow[]> {
@@ -105,6 +124,84 @@ export function createAccessAdmin(pool: AccessAdminPool) {
   }
 
   return {
+    /**
+     * Pre-check before creating a Payload account (A02): the actor manages
+     * users and may assign every requested role (no privilege escalation).
+     */
+    async checkNewAccountRoles(actor: AccessSubject, roleKeys: readonly string[]): Promise<AdminResult> {
+      const db = await pool.connect()
+      try {
+        require(actor, 'users.manage')
+        const all = await roles(db)
+        const requested = all.filter((role) => roleKeys.includes(role.key))
+        if (requested.length !== new Set(roleKeys).size) throw new Rejected('unknown-role')
+        for (const role of requested) requireHolds(actor, rolePermissions(role))
+        return ok
+      } catch (error) {
+        if (error instanceof Rejected) return fail(error.reason)
+        throw error
+      } finally {
+        db.release()
+      }
+    },
+
+    /** Activates a freshly created Payload account with its roles (A02). */
+    async registerAccount(actor: AccessSubject, userId: number, roleKeys: readonly string[]): Promise<AdminResult> {
+      return transaction(async (db) => {
+        require(actor, 'users.manage')
+        await lockAccount(db, userId)
+        const all = await roles(db)
+        const requested = all.filter((role) => roleKeys.includes(role.key))
+        if (requested.length !== new Set(roleKeys).size) throw new Rejected('unknown-role')
+        for (const role of requested) requireHolds(actor, rolePermissions(role))
+        for (const role of requested) {
+          await db.query('INSERT INTO access_user_roles (user_id, role_id, assigned_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [userId, role.id, actor.userId])
+        }
+        await audit(db, actor, 'user.created', 'user', String(userId), { roles: requested.map((role) => role.key).sort() })
+      })
+    },
+
+    /** Records a self-service password change (A02); no secrets are stored. */
+    /**
+     * Password reset by a user manager (A02; no email service yet). Checked
+     * before Payload updates the password; the owner is reset only through the
+     * protected GitHub workflow.
+     */
+    async checkPasswordReset(actor: AccessSubject, userId: number): Promise<AdminResult> {
+      const db = await pool.connect()
+      try {
+        require(actor, 'users.manage')
+        const { rows } = await db.query('SELECT id FROM users WHERE id = $1', [userId])
+        if (rows.length !== 1) throw new Rejected('not-found')
+        const target = await loadAccessSubject(db, userId)
+        if (target.protectedOwner) throw new Rejected('protected-owner')
+        requireManageable(actor, target)
+        return ok
+      } catch (error) {
+        if (error instanceof Rejected) return fail(error.reason)
+        throw error
+      } finally {
+        db.release()
+      }
+    },
+
+    /** Ends every session of the target and records the reset (A02). */
+    async completePasswordReset(actor: AccessSubject, userId: number): Promise<AdminResult> {
+      return transaction(async (db) => {
+        require(actor, 'users.manage')
+        await db.query('DELETE FROM users_sessions WHERE _parent_id = $1', [userId])
+        // A fresh password also lifts a temporary lock from failed attempts.
+        await db.query('UPDATE users SET login_attempts = 0, lock_until = NULL WHERE id = $1', [userId])
+        await audit(db, actor, 'user.password-reset', 'user', String(userId), {})
+      })
+    },
+
+    async recordPasswordChange(actor: AccessSubject): Promise<AdminResult> {
+      return transaction(async (db) => {
+        await audit(db, actor, 'user.password-changed', 'user', String(actor.userId), {})
+      })
+    },
+
     async createRole(actor: AccessSubject, input: { key: string; name: string; permissions: readonly string[] }): Promise<AdminResult> {
       return transaction(async (db) => {
         require(actor, 'roles.manage')
@@ -129,6 +226,7 @@ export function createAccessAdmin(pool: AccessAdminPool) {
         const role = (await roles(db)).find((candidate) => candidate.key === roleKey)
         if (!role) throw new Rejected('not-found')
         guard(checkRolePermissionsChange(role, permissions))
+        requireEditableRole(actor, role)
         const before = new Set(role.permissions)
         const next = new Set(permissions)
         requireHolds(actor, [...next].filter((permission) => !before.has(permission)))
@@ -145,6 +243,7 @@ export function createAccessAdmin(pool: AccessAdminPool) {
         const role = (await roles(db)).find((candidate) => candidate.key === roleKey)
         if (!role) throw new Rejected('not-found')
         guard(checkRoleDeletion(role))
+        requireEditableRole(actor, role)
         const inUse = await db.query('SELECT 1 FROM access_user_roles WHERE role_id = $1 LIMIT 1', [role.id])
         if (inUse.rows.length) throw new Rejected('role-in-use')
         await db.query('DELETE FROM access_roles WHERE id = $1', [role.id])
@@ -159,6 +258,7 @@ export function createAccessAdmin(pool: AccessAdminPool) {
         const all = await roles(db)
         const target = await loadAccessSubject(db, userId)
         guard(checkUserRolesChange(target, roleKeys, all.map((role) => role.key), { activeSuperAdmins: await countActiveSuperAdmins(db) }))
+        requireManageable(actor, target)
         const current = new Set(target.roles.map((role) => role.key))
         const next = new Set(roleKeys)
         for (const role of all) {
@@ -178,6 +278,7 @@ export function createAccessAdmin(pool: AccessAdminPool) {
         await lockAccount(db, userId)
         const target = await loadAccessSubject(db, userId)
         guard(checkOverride(target, { permission, effect }))
+        requireManageable(actor, target)
         if (effect === 'allow') requireHolds(actor, [permission])
         await db.query(
           `INSERT INTO access_user_overrides (user_id, permission, effect, changed_by) VALUES ($1, $2, $3, $4)
@@ -192,6 +293,8 @@ export function createAccessAdmin(pool: AccessAdminPool) {
       return transaction(async (db) => {
         require(actor, 'users.manage')
         if (!isPermission(permission)) throw new Rejected('unknown-permission')
+        await lockAccount(db, userId)
+        requireManageable(actor, await loadAccessSubject(db, userId))
         const { rows } = await db.query('DELETE FROM access_user_overrides WHERE user_id = $1 AND permission = $2 RETURNING effect', [userId, permission])
         if (rows.length !== 1) throw new Rejected('not-found')
         await audit(db, actor, 'user.override-removed', 'user', String(userId), { permission })
@@ -204,6 +307,7 @@ export function createAccessAdmin(pool: AccessAdminPool) {
         await lockAccount(db, userId)
         const target = await loadAccessSubject(db, userId)
         guard(checkUserStatusChange(target, active, { activeSuperAdmins: await countActiveSuperAdmins(db) }))
+        requireManageable(actor, target)
         await db.query('UPDATE access_accounts SET active = $2, changed_by = $3, changed_at = now() WHERE user_id = $1', [userId, active, actor.userId])
         await audit(db, actor, active ? 'user.activated' : 'user.suspended', 'user', String(userId), {})
       })

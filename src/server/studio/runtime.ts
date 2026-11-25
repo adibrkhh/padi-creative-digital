@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import type { Payload } from 'payload'
@@ -17,20 +18,26 @@ export function requireCmsEnabled() {
   if (!isCmsEnabled()) notFound()
 }
 
-export async function studioPayload(): Promise<Payload> {
+export const studioPayload = cache(async (): Promise<Payload> => {
   const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('@payload-config')])
   return getPayload({ config })
-}
+})
+
+// Resolved once per request (React cache): the layout and the page share it
+// instead of repeating the session and access queries.
+const subjectForThisRequest = cache(async (payload: Payload) => resolveRequestSubject(payload, await headers()))
 
 /** Signed-in account with live session, or null (default deny). */
 export async function currentSubject(payload: Payload): Promise<AccessSubject | null> {
-  return resolveRequestSubject(payload, await headers())
+  return subjectForThisRequest(payload)
 }
 
 /** Signed-in account or a redirect to the login page. */
 export async function requireSubject(payload: Payload): Promise<AccessSubject> {
   const subject = await currentSubject(payload)
   if (!subject) redirect('/studio/login')
+  // A suspended account loses the studio immediately, not only its permissions.
+  if (!subject.active) redirect('/studio/login?error=suspended')
   return subject
 }
 
@@ -51,4 +58,11 @@ export async function setSessionCookie(token: string, expiresAtSeconds: number |
 
 export async function clearSessionCookie() {
   ;(await cookies()).delete(sessionCookieName)
+}
+
+/** Where this studio runs, e.g. "Preview · data Development" (shown, never secret). */
+export function studioEnvironmentLabel(): string {
+  const host = process.env.VERCEL_ENV === 'preview' ? 'Preview' : process.env.VERCEL_ENV ? 'Vercel' : 'Lokal'
+  const data = process.env.APP_ENV ? process.env.APP_ENV.charAt(0).toUpperCase() + process.env.APP_ENV.slice(1) : 'tidak diketahui'
+  return `${host} · data ${data}`
 }

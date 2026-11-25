@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 export type ThemePreference = 'auto' | 'light' | 'dark'
 type ResolvedTheme = Exclude<ThemePreference, 'auto'>
@@ -9,7 +10,8 @@ const storageKey = 'padi-theme'
 const ThemeContext = createContext<{
   preference: ThemePreference
   resolvedTheme: ResolvedTheme
-  setPreference: (theme: ThemePreference) => void
+  /** `origin`: screen point the new theme spreads from (the clicked control). */
+  setPreference: (theme: ThemePreference, origin?: { x: number; y: number }) => void
 } | null>(null)
 
 function isThemePreference(value: string | null): value is ThemePreference {
@@ -52,10 +54,40 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  function setPreference(next: ThemePreference) {
-    window.localStorage.setItem(storageKey, next)
-    setPreferenceState(next)
-    setResolvedTheme(applyTheme(next))
+  function setPreference(next: ThemePreference, origin?: { x: number; y: number }) {
+    const commit = () => {
+      try {
+        window.localStorage.setItem(storageKey, next)
+      } catch { /* Storage may be unavailable; the choice still applies to this page. */ }
+      setPreferenceState(next)
+      setResolvedTheme(applyTheme(next))
+    }
+    const root = document.documentElement
+    const target = next === 'auto' ? systemTheme() : next
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion || root.dataset.theme === target) {
+      commit()
+      return
+    }
+    // Circular reveal from the clicked control (View Transitions API), or a
+    // short colour cross-fade where the API is not available.
+    const doc = document as Document & { startViewTransition?: (update: () => void) => { ready: Promise<void> } }
+    if (!doc.startViewTransition) {
+      root.classList.add('theme-animating')
+      commit()
+      window.setTimeout(() => root.classList.remove('theme-animating'), 500)
+      return
+    }
+    const x = origin?.x ?? window.innerWidth / 2
+    const y = origin?.y ?? window.innerHeight / 2
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+    const transition = doc.startViewTransition(() => flushSync(commit))
+    transition.ready
+      .then(() => root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 600, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+      ))
+      .catch(() => { /* The theme is already applied; only the animation was skipped. */ })
   }
 
   const value = useMemo(() => ({ preference, resolvedTheme, setPreference }), [preference, resolvedTheme])

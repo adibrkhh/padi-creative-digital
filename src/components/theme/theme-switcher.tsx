@@ -29,6 +29,11 @@ function ThemeIcon({ theme }: { theme: ThemePreference }) {
   )
 }
 
+function centerOf(element: Element) {
+  const box = element.getBoundingClientRect()
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+}
+
 export function ThemeSwitcher({ labels, groupLabel }: { labels: Record<ThemePreference, string>; groupLabel: string }) {
   const { preference, setPreference } = useTheme()
 
@@ -43,7 +48,7 @@ export function ThemeSwitcher({ labels, groupLabel }: { labels: Record<ThemePref
 
     event.preventDefault()
     const nextTheme = themes[nextIndex]
-    setPreference(nextTheme)
+    setPreference(nextTheme, centerOf(event.currentTarget))
     event.currentTarget.parentElement
       ?.querySelector<HTMLButtonElement>(`[data-theme-option="${nextTheme}"]`)
       ?.focus()
@@ -60,7 +65,7 @@ export function ThemeSwitcher({ labels, groupLabel }: { labels: Record<ThemePref
           aria-label={labels[theme]}
           aria-pressed={preference === theme}
           title={labels[theme]}
-          onClick={() => setPreference(theme)}
+          onClick={(event) => setPreference(theme, event.detail === 0 ? centerOf(event.currentTarget) : { x: event.clientX, y: event.clientY })}
           onKeyDown={(event) => moveSelection(event, theme)}
         >
           <ThemeIcon theme={theme} />
