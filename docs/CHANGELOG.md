@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## Proposed — F04a access core
+
+Branch `feature/f04a-access-core`. CMS-independent access domain in `src/domain/access` (permission catalog, default roles per PRD 14/19, effective permissions with allow/deny overrides, default deny, owner and last-Super-Admin guards, session-recheck rule, audit vocabulary) and migration `20261125_090000_access_control` (six access tables, default roles, database triggers protecting the owner and protected roles, append-only audit). No accounts, UI or CMS activation. Records the cost principle and authentication decisions in PRD 19. Pending Adi's review.
+
 ## F02 connection — Development (2026-11-25)
 
 Merged as PR #15 (`b0f0a19`): manual `Database migration` workflow and connection guide. Adi created the `padi_runtime` role, configured GitHub Environment `development` and ran the workflow (status, migrate, status): migration `20261108_213308_initial_media` applied, 9 tables, runtime privileges verified. Adi enabled Cloudflare R2; three private APAC Standard buckets verified via API (no public access). Status recorded in `F02_CONNECTION_GUIDE.md`.
