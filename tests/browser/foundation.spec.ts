@@ -11,16 +11,18 @@ test('localized frontend renders without CMS credentials and stays non-indexable
 })
 
 test('unimplemented CMS API refuses reads and writes without reflecting input', async ({ request }) => {
-  for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
-    const response = await request.fetch('/api/users', { method })
-    expect(response.status()).toBe(503)
-    expect(await response.json()).toEqual({ error: 'CMS_NOT_AVAILABLE' })
-    expect(response.headers()['cache-control']).toBe('no-store')
+  for (const route of ['/api/users', '/api/media']) {
+    for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
+      const response = await request.fetch(route, { method })
+      expect(response.status()).toBe(503)
+      expect(await response.json()).toEqual({ error: 'CMS_NOT_AVAILABLE' })
+      expect(response.headers()['cache-control']).toBe('no-store')
+    }
   }
 })
 
 test('disabled admin returns 404 without bootstrapping Payload', async ({ request }) => {
-  for (const route of ['/admin', '/admin/login', '/admin/create-first-user']) {
+  for (const route of ['/admin', '/admin/login', '/admin/create-first-user', '/admin/collections/media']) {
     const response = await request.get(route)
     expect(response.status()).toBe(404)
   }
