@@ -256,6 +256,10 @@ Following Adi's reference screenshot of a common admin dashboard:
   taller column, and the input and show/hide button share one frame and one
   focus ring).
 
+- Softer look (Adi): rounded corners via `--studio-radius-*` tokens on cards,
+  inputs, buttons, tables, notices, dialogs and menus; pill badges; the current
+  page in the sidebar is a filled pill with a small accent marker.
+
 Verified in the browser: menus open/close as described, collapse persists
 after reload, sign-out from the menu, phone menu behaviour, password frames
 measure identically (same top, height and width), no horizontal overflow at

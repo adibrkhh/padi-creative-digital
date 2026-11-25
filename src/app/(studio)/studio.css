@@ -12,6 +12,9 @@
   --studio-warn: #8a5a00;
   --studio-focus: #175f8f;
   --studio-serif: Georgia, "Times New Roman", serif;
+  --studio-radius-lg: 0.875rem;
+  --studio-radius: 0.6rem;
+  --studio-radius-sm: 0.45rem;
   color-scheme: light dark;
 }
 
@@ -1338,4 +1341,84 @@ html.theme-animating * {
 
 .studio-collapse-when-open {
   display: inline-flex;
+}
+
+/* ---------- Rounded corners (Adi, 2026-11-25: softer, less rigid boxes) ---------- */
+.studio-card,
+.studio-stat,
+.studio-quick-link,
+.studio-table-wrap,
+.studio-dialog,
+.studio-profile-menu,
+.studio-menu-panel,
+.studio-notice,
+.studio-loading .studio-skeleton.is-card {
+  border-radius: var(--studio-radius-lg);
+}
+
+.studio-table-wrap {
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.studio-button,
+.studio-icon-button,
+.studio-menu > summary,
+.studio-body input[type="email"],
+.studio-body input[type="text"],
+.studio-body select,
+.studio-password,
+.studio-nav a,
+.studio-collapse,
+.studio-profile-menu a,
+.studio-profile-logout {
+  border-radius: var(--studio-radius);
+}
+
+.studio-body .studio-password input[type="password"],
+.studio-body .studio-password input[type="text"] {
+  border-radius: var(--studio-radius) 0 0 var(--studio-radius);
+}
+
+.studio-password-toggle {
+  border-radius: 0 var(--studio-radius) var(--studio-radius) 0;
+}
+
+.studio-badge,
+.studio-chips li {
+  border-radius: 999px;
+}
+
+.studio-strength-bar span,
+.studio-skeleton {
+  border-radius: 999px;
+}
+
+.studio-body input[type="checkbox"] {
+  border-radius: 0.25rem;
+}
+
+/* Current page: soft filled pill with a small accent marker. */
+.studio-nav a {
+  position: relative;
+  border-left: 0;
+}
+
+.studio-nav a.is-current::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  left: 0.3rem;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--studio-accent);
+}
+
+.studio-notice {
+  border-left-width: 4px;
+}
+
+.studio-dialog {
+  overflow: hidden;
 }
