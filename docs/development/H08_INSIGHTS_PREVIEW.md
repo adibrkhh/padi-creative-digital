@@ -1,6 +1,6 @@
 # H08 Insights preview
 
-Status: UI stage **accepted** by Adi on 2026-11-25 at `bdbd9fc`; PR #12 not merged.
+Status: UI stage **accepted** by Adi on 2026-11-25 at `bdbd9fc`; PR #12 merged to `main` on 2026-11-25 as `12e91f9`.
 PRD: `docs/prd/10_INSIGHTS.md`. Stacked on `feature/h07-pricing-preview`.
 
 ## Scope

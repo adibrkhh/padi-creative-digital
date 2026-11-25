@@ -15,7 +15,7 @@ Read [START_HERE](../START_HERE.md), [AGENTS](../AGENTS.md), the [task manifest]
 - Implementation reviewed: `97a90cc`; acceptance recorded: `3ec1257`; merge: `c35fba3`.
 - `feature/f02-database-storage` at `86cad09`, branched from `84b25f7`; draft [PR #4](https://github.com/adibrkhh/padi-creative-digital/pull/4) open for CI verification only, GitHub Actions passed (`foundation` and `postgres-integration`). Not accepted or merged.
 - F03 merged into `main` via PR #3 (`41d27bf`) after acceptance at `4f5e87f` and recording at `79050f9`; CI and Vercel preview checks passed.
-- `feature/h06-how-we-work`, branched from `41d27bf`: first homepage task (How We Work), awaiting Adi's review.
+- Homepage sections H01–H09 (stacked PRs #5–#13) merged into `main` on 2026-11-25 with Adi's approval; `main` at `507466c`. See the changelog for each merge commit.
 - F02 and F03 are independent siblings of `main`; neither contains the other. They merge without conflicts and the combined tree passed local checks.
 - Older README/development reports and PR #1 body still contain pre-acceptance wording. The accepted manifest and verified merge above supersede that historical status. Historical prohibitions in the manifest describe the earlier acceptance update, not a reversal of the observed merge.
 
@@ -25,7 +25,7 @@ Next.js 16.4.5 App Router/Webpack, React 19.3.1, TypeScript 5.7.3 strict, Tailwi
 
 Public UI consumes CMS-independent content contracts through server adapters. CRM business services must remain separate from editorial CMS models. Vercel is the deployment target, not evidence of an existing deployment; draft PRs #3/#4 received no Vercel status.
 
-On `main`, the frontend has F03 bilingual routing, themes and header; the CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. See the [F03 report](development/F03_UI_FOUNDATION.md). The unmerged F02 branch adds guarded migrations, Media schema and R2 storage contract ([migrations](development/F02_MIGRATIONS.md), [storage](development/F02_STORAGE.md)). R2 provisioning is intentionally postponed and R2 remains mandatory for normal CMS runtime. Authentication, RBAC, CRM and seeds are not implemented. See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
+On `main`, the frontend has F03 bilingual routing, themes and header, plus the full homepage (H01–H09) served from a static content adapter with DEMO/PENDING data withheld from Production, and a site-wide footer; the CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. See the [F03 report](development/F03_UI_FOUNDATION.md). The unmerged F02 branch adds guarded migrations, Media schema and R2 storage contract ([migrations](development/F02_MIGRATIONS.md), [storage](development/F02_STORAGE.md)). R2 provisioning is intentionally postponed and R2 remains mandatory for normal CMS runtime. Authentication, RBAC, CRM and seeds are not implemented. See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
 
 ## Phase and task status
 
@@ -35,15 +35,15 @@ On `main`, the frontend has F03 bilingual routing, themes and header; the CMS is
 | 1 — Foundation | F02 | IMPLEMENTED; awaiting review (draft PR #4) |
 | 1 — Foundation | F03 | ACCEPTED and MERGED 2026-11-24 (PR #3, `41d27bf`) |
 | 1 — Foundation | F04, F05 | Each NOT STARTED |
-| 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, not merged); CMS connection pending |
-| 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, stacked on H06, not merged) |
-| 2 — Homepage | H01 | UI stage ACCEPTED 2026-11-24 (PR #7, stacked on H03, not merged) |
-| 2 — Homepage | H02 | UI stage ACCEPTED 2026-11-24 at `2b67eff` (PR #8, stacked on H01, not merged) |
-| 2 — Homepage | H04 | UI stage ACCEPTED 2026-11-24 at `767884c` (PR #9, stacked on H02, not merged) |
-| 2 — Homepage | H05 | UI stage ACCEPTED 2026-11-24 at `37c338f` (PR #10, stacked on H04, not merged) |
-| 2 — Homepage | H07 | UI stage ACCEPTED 2026-11-24 at `bda7744` (PR #11, stacked on H05, not merged) |
-| 2 — Homepage | H08 | UI stage ACCEPTED 2026-11-25 at `bdbd9fc` (PR #12, stacked on H07, not merged) |
-| 2 — Homepage | H09 | UI stage ACCEPTED 2026-11-25 at `97339ce` (PR #13, stacked on H08, not merged) |
+| 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
+| 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |
+| 2 — Homepage | H01 | UI stage ACCEPTED 2026-11-24 (PR #7, merged to `main` 2026-11-25 as `d8390ef`) |
+| 2 — Homepage | H02 | UI stage ACCEPTED 2026-11-24 at `2b67eff` (PR #8, merged to `main` 2026-11-25 as `687ae8b`) |
+| 2 — Homepage | H04 | UI stage ACCEPTED 2026-11-24 at `767884c` (PR #9, merged to `main` 2026-11-25 as `ecdb708`) |
+| 2 — Homepage | H05 | UI stage ACCEPTED 2026-11-24 at `37c338f` (PR #10, merged to `main` 2026-11-25 as `4d30833`) |
+| 2 — Homepage | H07 | UI stage ACCEPTED 2026-11-24 at `bda7744` (PR #11, merged to `main` 2026-11-25 as `c7ae2be`) |
+| 2 — Homepage | H08 | UI stage ACCEPTED 2026-11-25 at `bdbd9fc` (PR #12, merged to `main` 2026-11-25 as `12e91f9`) |
+| 2 — Homepage | H09 | UI stage ACCEPTED 2026-11-25 at `97339ce` (PR #13, merged to `main` 2026-11-25 as `507466c`) |
 | 3 — Dedicated pages | P01, P02, P03, P04 | Each NOT STARTED |
 | 4 — Operations | O01, O02, O03 | Each NOT STARTED |
 | 5 — QA/pre-launch | Q01, Q02, Q03 | Each NOT STARTED |
@@ -74,7 +74,7 @@ Per the master PRD: official domain/business email, contact/social/address/legal
 
 ## Progress and next-agent procedure
 
-Current task (2026-11-24): H06 How We Work plus the homepage content foundation (contracts and static adapter), authorized by Adi. Decisions recorded in PRD 19 and the task manifest: keep PRD 05 pillars; "Featured Gallery" means the Hero gallery; UI-first homepage with a static adapter; agent may complete missing copy faithfully to the PRDs. F03 was accepted and merged earlier the same day. A Vercel project is connected (Hobby plan; commercial production use will need a plan review before launch); merging into `main` now triggers a Vercel production deployment of the noindex site. Next homepage candidates: H03 Expertise, then H01 Hero and H02 Selected Works with DEMO media. No F02 merge or further deployment authorized.
+Current task (2026-11-25): homepage complete at UI stage and merged to `main` (PRs #5–#13). Next, authorized by Adi: review draft PR #4 (F02 database and R2 storage), which is based on an older `main` (`84b25f7`) and must be updated before review; summarize the decisions Adi must make (vendors, any paid services) before continuing F02. A Vercel project is connected (Hobby plan; commercial production use will need a plan review before launch); merging into `main` triggers a Vercel production deployment of the noindex site. No F02 merge, paid service activation or new deployment beyond `main` is authorized.
 
 1. Obtain repository access in the new account without putting credentials in chat or Git.
 2. Fetch GitHub and inspect status/log/PRs; preserve any local work. Check the state of draft PRs #3 and #4 before selecting a branch.

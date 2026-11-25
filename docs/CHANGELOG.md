@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## Homepage merge — 2026-11-25 (`6688152` … `507466c`)
+
+With Adi's approval, merged the stacked homepage PRs into `main` in order, each as a merge commit: #5 H06 (`6688152`), #6 H03 (`9c56289`), #7 H01 (`d8390ef`), #8 H02 (`687ae8b`), #9 H04 (`ecdb708`), #10 H05 (`4d30833`), #11 H07 (`c7ae2be`), #12 H08 (`12e91f9`), #13 H09 (`507466c`). The resulting tree equals the tested H09 head `9a25c4a`. Production on `*.vercel.app` deploys from `main` and withholds all DEMO/PENDING content. CMS connection and dedicated pages remain open.
+
 ## H09 Contact CTA and footer — UI stage accepted 2026-11-25 (`97339ce`)
 
 Branch `feature/h09-contact-footer`, stacked on H08. Adds the homepage Contact CTA (PRD 11 heading, link to `/contact`, WhatsApp only when an approved number exists) and the site-wide Complete Studio Footer (brand description, navigation, service shortcuts, contact, social, legal links, copyright year, Back to top). No unapproved contact details or social accounts; PENDING text in development/staging only. Copy recorded in PRD 11.

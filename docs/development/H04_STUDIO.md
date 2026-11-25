@@ -1,6 +1,6 @@
 # H04 The Studio
 
-Status: UI stage **accepted** by Adi on 2026-11-24 at `767884c`; PR #9 not merged.
+Status: UI stage **accepted** by Adi on 2026-11-24 at `767884c`; PR #9 merged to `main` on 2026-11-25 as `ecdb708`.
 Poetrie's profession is not shown (Adi's decision); first names only. PRD:
 `docs/prd/06_THE_STUDIO.md`. Stacked on `feature/h02-selected-works`.
 

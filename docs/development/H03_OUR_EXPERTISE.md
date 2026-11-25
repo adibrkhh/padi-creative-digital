@@ -1,7 +1,7 @@
 # H03 Our Expertise
 
 Status: UI stage **accepted** by Adi on 2026-11-24 at `563e943` on
-`feature/h03-our-expertise`; PR #6 not merged. Pillar summaries approved and added the same day.
+`feature/h03-our-expertise`; PR #6 merged to `main` on 2026-11-25 as `9c56289`. Pillar summaries approved and added the same day.
 PRD: `docs/prd/05_OUR_EXPERTISE.md`. The branch is stacked on
 `feature/h06-how-we-work` because it extends the H06 homepage content foundation;
 it should be merged after H06 (or retargeted to `main` once H06 is merged).

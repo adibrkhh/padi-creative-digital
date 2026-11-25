@@ -1,6 +1,6 @@
 # H07 Pricing preview
 
-Status: UI stage **accepted** by Adi on 2026-11-24 at `bda7744`; PR #11 not merged.
+Status: UI stage **accepted** by Adi on 2026-11-24 at `bda7744`; PR #11 merged to `main` on 2026-11-25 as `c7ae2be`.
 PRD: `docs/prd/09_PRICING.md`. Stacked on `feature/h05-clients`.
 
 ## Scope
