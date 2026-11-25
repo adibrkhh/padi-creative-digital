@@ -6,6 +6,7 @@ import { SubmitButton } from '@/components/studio/submit-button'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 import { changePasswordAction, updateNameAction } from '../../actions'
+import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,6 +24,7 @@ export default async function StudioProfilePage({ searchParams }: { searchParams
         <p className="studio-kicker">Profil saya</p>
         <h1>{account?.name || 'Profil'}</h1>
         <p className="studio-muted">{account?.email}</p>
+        <HelpLink section="profil" />
       </header>
       <StatusBanner status={status} />
 

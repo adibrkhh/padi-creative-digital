@@ -20,15 +20,15 @@ describe('minimal Media collection', () => {
     ]))
   })
 
-  it('classifies media without making either class publicly readable', async () => {
+  it('lets visitors read only media marked public (C01)', async () => {
     const visibility = Media.fields.find((field) => 'name' in field && field.name === 'visibility')
     expect(visibility).toMatchObject({
       type: 'select',
-      defaultValue: 'private',
-      options: ['private', 'public'],
+      defaultValue: 'public',
+      options: [{ value: 'private', label: { id: 'Privat', en: 'Private' } }, { value: 'public', label: { id: 'Publik', en: 'Public' } }],
       required: true,
     })
-    expect(await Media.access?.read?.({ req: { user: null } } as never)).toBe(false)
+    expect(await Media.access?.read?.({ req: { user: null } } as never)).toEqual({ visibility: { equals: 'public' } })
   })
 
   it('requires explicit Indonesian and English alt text fields', () => {
@@ -42,8 +42,8 @@ describe('minimal Media collection', () => {
     })
   })
 
-  it('denies every collection operation to anonymous requests (F04c)', async () => {
-    for (const operation of ['create', 'read', 'update', 'delete'] as const) {
+  it('denies every write operation to anonymous requests (F04c)', async () => {
+    for (const operation of ['create', 'update', 'delete'] as const) {
       expect(await Media.access?.[operation]?.({ req: { user: null } } as never)).toBe(false)
     }
   })

@@ -12,6 +12,7 @@ import { loadAccessSubject } from '@/server/access/subject-source'
 import { canAssign, loadStudioRoles, manageBlock } from '@/server/studio/accounts'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 import { resetPasswordAction, setOverrideAction, setUserActiveAction, setUserRolesAction } from '../../../actions'
+import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
 
@@ -68,6 +69,7 @@ export default async function StudioAccountPage({ params, searchParams }: {
           <span className={`studio-badge ${target.active ? 'is-ok' : 'is-warning'}`}>{target.active ? 'aktif' : 'nonaktif'}</span>
           {account.locked ? <span className="studio-badge is-warning">terkunci sementara</span> : null}
         </p>
+        <HelpLink section="akun" />
       </header>
       <StatusBanner status={status} />
 

@@ -6,6 +6,7 @@ import { StatusBanner } from '@/components/studio/status-banner'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 import { createRoleAction, deleteRoleAction, setRolePermissionsAction } from '../../actions'
+import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
 
@@ -67,6 +68,7 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
         <p className="studio-kicker">Peran & izin</p>
         <h1>Peran dan izin</h1>
         <p className="studio-muted">Peran adalah kumpulan izin. Buka sebuah peran, centang izin yang boleh dipakai, lalu simpan. Perubahan langsung berlaku untuk semua akun dengan peran tersebut dan tercatat di audit log.</p>
+        <HelpLink section="peran" />
       </header>
       <StatusBanner status={status} />
 

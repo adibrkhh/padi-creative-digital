@@ -3,6 +3,7 @@ import { can, effectivePermissions } from '@/domain/access'
 import { permissionGroups, permissionLabel } from '@/components/studio/permission-catalog'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioEnvironmentLabel, studioPayload } from '@/server/studio/runtime'
+import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,6 +31,7 @@ export default async function StudioHomePage() {
         <p className="studio-kicker">Beranda</p>
         <h1>Halo{rows[0]?.name ? `, ${rows[0].name}` : ''}</h1>
         <p className="studio-muted">Lingkungan {studioEnvironmentLabel()}</p>
+        <HelpLink section="mulai" />
       </header>
 
       {counts ? (
@@ -62,8 +64,12 @@ export default async function StudioHomePage() {
         ) : <p className="studio-muted">Belum ada izin. Hubungi pemilik studio.</p>}
       </section>
 
-      {!can(subject, 'users.manage') && !can(subject, 'roles.manage') && !can(subject, 'audit.read') ? (
-        <p className="studio-card studio-muted">Saat ini studio baru berisi pengaturan akun. Menu untuk mengelola konten akan muncul di sini setelah tersedia.</p>
+      {can(subject, 'content.read') ? (
+        <section className="studio-card studio-grid" aria-labelledby="content-heading">
+          <h2 id="content-heading" className="studio-card-title">Konten website</h2>
+          <p className="studio-muted">Ubah Hero beranda dan Karya, unggah media, simpan sebagai draf, lalu terbitkan. {can(subject, 'content.publish') ? 'Anda bisa menerbitkan perubahan.' : 'Perubahan Anda disimpan sebagai draf dan diterbitkan oleh admin.'}</p>
+          <div className="studio-row"><Link className="studio-button" href="/studio/konten">Buka panel konten</Link></div>
+        </section>
       ) : null}
 
       <section className="studio-quick" aria-label="Pintasan">

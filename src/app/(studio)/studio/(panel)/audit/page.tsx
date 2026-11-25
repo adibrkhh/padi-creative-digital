@@ -3,6 +3,7 @@ import { permissionLabel } from '@/components/studio/permission-catalog'
 import { createAccessAdmin, type AccessAdminPool } from '@/server/access/admin-service'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
+import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
 
@@ -108,6 +109,7 @@ export default async function StudioAuditPage({ searchParams }: { searchParams: 
         <p className="studio-kicker">Audit log</p>
         <h1>Audit log</h1>
         <p className="studio-muted">Riwayat perubahan akun, peran, izin, dan password (maksimal 100 terbaru per filter). Catatan tidak bisa diubah atau dihapus, dan password tidak pernah dicatat.</p>
+        <HelpLink section="audit" />
       </header>
       <form className="studio-filter" method="get">
         <label className="studio-field">Tampilkan

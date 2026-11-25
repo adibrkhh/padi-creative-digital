@@ -101,8 +101,9 @@ describe('PRD 14 negative access through the Payload API (F04c)', () => {
     await forbidden(payload.update({ collection: 'media', id: 999999, data: {}, ...as('viewer') }))
   })
 
-  it('anonymous requests cannot read closed collections', async () => {
-    await forbidden(payload.find({ collection: 'media', overrideAccess: false }))
+  it('anonymous requests see only public media and never user records (C01)', async () => {
+    const media = await payload.find({ collection: 'media', overrideAccess: false, limit: 100 })
+    expect(media.docs.every((doc) => (doc as { visibility?: string }).visibility === 'public')).toBe(true)
     await forbidden(payload.find({ collection: 'users', overrideAccess: false }))
   })
 

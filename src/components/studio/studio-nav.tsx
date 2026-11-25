@@ -9,6 +9,8 @@ export interface StudioNavItem {
   label: string
   icon: string
   group?: string
+  /** Current only on this exact path (not its sub-pages). */
+  exact?: boolean
 }
 
 // Studio navigation (A02). Items are filtered on the server by permission;
@@ -24,7 +26,7 @@ export function StudioNav({ items, label }: { items: StudioNavItem[]; label: str
           {group ? <p className="studio-nav-heading">{group}</p> : null}
           <ul className="studio-nav">
             {items.filter((item) => (item.group ?? '') === group).map((item) => {
-              const current = item.href === '/studio' ? pathname === '/studio' : pathname.startsWith(item.href)
+              const current = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
               return (
                 <li key={item.href}>
                   <Link

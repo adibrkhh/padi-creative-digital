@@ -105,7 +105,8 @@ export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel
                 // Hero media sit at or near the fold: load eagerly, preload the first.
                 loading="eager"
                 preload={index === 0}
-                unoptimized={item.src.endsWith('.svg')}
+                // SVGs and CMS media (redirected to signed storage URLs) are served as-is.
+                unoptimized={item.src.endsWith('.svg') || item.src.startsWith('/api/')}
               />
             )}
             {item.demo ? <span className="demo-badge">DEMO</span> : null}

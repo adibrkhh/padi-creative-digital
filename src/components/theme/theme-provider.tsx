@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 export type ThemePreference = 'auto' | 'light' | 'dark'
@@ -22,23 +22,36 @@ function systemTheme() : ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-function applyTheme(preference: ThemePreference) {
+// The content panel (Payload, C01) renders its first paint from its own
+// cookie; the studio keeps that cookie in step with the shared choice so the
+// panel opens in the same theme. Never set on the public site.
+const contentPanelCookie = 'payload-theme'
+
+function syncContentPanelCookie(preference: ThemePreference) {
+  document.cookie = preference === 'auto'
+    ? `${contentPanelCookie}=; path=/; max-age=0; samesite=lax`
+    : `${contentPanelCookie}=${preference}; path=/; max-age=31536000; samesite=lax`
+}
+
+function applyTheme(preference: ThemePreference, syncPanel = false) {
   const resolved = preference === 'auto' ? systemTheme() : preference
   document.documentElement.dataset.themePreference = preference
   document.documentElement.dataset.theme = resolved
+  if (syncPanel) syncContentPanelCookie(preference)
   return resolved
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children, syncContentPanel = false }: { children: ReactNode; syncContentPanel?: boolean }) {
   const [preference, setPreferenceState] = useState<ThemePreference>('auto')
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light')
+  const syncPanel = useRef(syncContentPanel)
 
   useEffect(() => {
     const stored = window.localStorage.getItem(storageKey)
     const initial = isThemePreference(stored) ? stored : 'auto'
     const frame = window.requestAnimationFrame(() => {
       setPreferenceState(initial)
-      setResolvedTheme(applyTheme(initial))
+      setResolvedTheme(applyTheme(initial, syncPanel.current))
     })
 
     const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -60,7 +73,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         window.localStorage.setItem(storageKey, next)
       } catch { /* Storage may be unavailable; the choice still applies to this page. */ }
       setPreferenceState(next)
-      setResolvedTheme(applyTheme(next))
+      setResolvedTheme(applyTheme(next, syncPanel.current))
     }
     const root = document.documentElement
     const target = next === 'auto' ? systemTheme() : next
