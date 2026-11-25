@@ -339,3 +339,26 @@ Read, Account Settings: Read):
 - Nilai `R2_*` belum dimasukkan ke GitHub/Vercel. Migrasi database tidak
   membutuhkan R2; nilai dimasukkan pada tugas aktivasi CMS (setelah F04),
   bersama uji unggah/unduh nyata di Development.
+
+## Akun pemilik (F04d)
+
+Setelah F04d di-merge, akun Super Admin Adi dibuat **sekali** lewat workflow,
+tanpa mengirim apa pun lewat chat.
+
+1. Buat password kuat di Terminal MacBook (12–128 karakter):
+   ```bash
+   openssl rand -base64 24
+   ```
+   Simpan di password manager sebagai "Login PAdi (development)".
+2. GitHub → **Settings → Environments → development → Environment secrets**,
+   tambahkan:
+   - `OWNER_EMAIL` = email login Anda
+   - `OWNER_PASSWORD` = password dari langkah 1
+3. GitHub → **Actions → Account owner → Run workflow**: Branch **main**,
+   target **development**, action **bootstrap**. Tunggu ✓.
+4. (Disarankan) Hapus secret `OWNER_PASSWORD` dari GitHub setelah berhasil;
+   password tetap tersimpan aman (di-hash) di database dan di password manager.
+
+Lupa password atau akun terkunci: isi lagi `OWNER_PASSWORD` dengan password
+baru, lalu jalankan workflow yang sama dengan action **recover** (email harus
+sama dengan akun pemilik). Semua sesi lama otomatis berakhir.

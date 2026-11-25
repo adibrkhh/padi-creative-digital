@@ -2,9 +2,13 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — F04c enforcement
+## Proposed — F04d access administration
 
-Branch `feature/f04c-enforcement`. Payload access for Users (own record, or all with `users.manage`) and Media (`content.read|write|publish`) now comes from stored effective permissions via `src/server/access/payload-access.ts` (per-request cache, live-session check for HTTP sessions); a `beforeDelete` guard blocks deleting the protected owner or the last active Super Admin; `authorizeRequest`/`deniedResponse` guard custom endpoints (401/403). Integration tests cover PRD 14 negative access through the Payload API, the endpoint guard, database-driven permission changes and suspension. Admin workspace stays closed. Pending Adi's review.
+Branch `feature/f04d-access-admin`. `src/server/access/admin-service.ts`: transactional role create/update/delete, user role assignment, allow/deny overrides, suspension and audit listing, authorized by stored permissions, F04a guards and a no-privilege-escalation rule, each change recorded in the append-only audit trail. `npm run access:owner` + manual `Account owner` workflow: one-time owner bootstrap and owner recovery (password reset, unlock, end sessions). Users deletion also refuses accounts that performed audited changes. Integration tests: 22 (auth, enforcement, administration, owner). Pending Adi's review.
+
+## F04c enforcement — merged 2026-11-25 (`dd984a0`, PR #19)
+
+Branch `feature/f04c-enforcement`. Payload access for Users (own record, or all with `users.manage`) and Media (`content.read|write|publish`) now comes from stored effective permissions via `src/server/access/payload-access.ts` (per-request cache, live-session check for HTTP sessions); a `beforeDelete` guard blocks deleting the protected owner or the last active Super Admin; `authorizeRequest`/`deniedResponse` guard custom endpoints (401/403). Integration tests cover PRD 14 negative access through the Payload API, the endpoint guard, database-driven permission changes and suspension. Admin workspace stays closed.
 
 ## F04b authentication — merged 2026-11-25 (`941c9f9`, PR #18)
 

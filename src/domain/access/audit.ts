@@ -9,6 +9,7 @@ export const auditActions = [
   'user.override-removed',
   'user.activated',
   'user.suspended',
+  'owner.bootstrapped',
   'owner.recovered',
 ] as const
 

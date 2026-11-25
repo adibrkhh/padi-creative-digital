@@ -32,3 +32,12 @@ export function getPayloadEnvironment() {
     PAYLOAD_SECRET: process.env.PAYLOAD_SECRET,
   })
 }
+
+/**
+ * Owner bootstrap/recovery (`npm run access:owner`, F04d) runs Payload without
+ * the R2 storage plugin: it never touches media, and storage credentials are
+ * not needed for account maintenance.
+ */
+export function isAccessMaintenanceMode(environment: Record<string, string | undefined> = process.env) {
+  return environment.PADI_ACCESS_MAINTENANCE === '1'
+}

@@ -30,6 +30,10 @@ export const guardAccountDeletion: CollectionBeforeDeleteHook = async ({ id, req
   const target = await loadAccessSubject(db, Number(id))
   const result = checkUserDeletion(target, { activeSuperAdmins: await countActiveSuperAdmins(db) })
   if (!result.ok) throw new Forbidden(req.t)
+  // The audit trail is append-only, so accounts that performed audited changes
+  // are suspended rather than deleted (their actor references must remain).
+  const acted = await db.query('SELECT 1 FROM access_audit_events WHERE actor_user_id = $1 LIMIT 1', [Number(id)])
+  if (acted.rows.length) throw new Forbidden(req.t)
 }
 
 /** Cookies are HTTPS-only everywhere except local development. */
