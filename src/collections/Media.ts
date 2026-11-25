@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
-import { allow } from '../server/access/payload-access'
+import { can } from '../domain/access'
+import { allow, subjectForRequest } from '../server/access/payload-access'
 import { storageVisibilities } from '../storage/object-storage'
 
 export function validateStorageKey(value: null | string | undefined) {
@@ -23,25 +24,33 @@ export const Media: CollectionConfig = {
   access: {
     create: allow('content.write'),
     delete: allow('content.publish'),
-    read: allow('content.read'),
+    // C01: website media marked public can be shown to visitors; private
+    // media and every draft stay limited to content readers.
+    read: async ({ req }) => (can(await subjectForRequest(req), 'content.read') ? true : { visibility: { equals: 'public' } }),
     update: allow('content.write'),
   },
+  labels: { singular: { id: 'Media', en: 'Media' }, plural: { id: 'Media', en: 'Media' } },
   admin: {
     useAsTitle: 'filename',
+    group: { id: 'Konten website', en: 'Website content' },
+    defaultColumns: ['filename', 'visibility', 'mimeType', 'updatedAt'],
   },
   fields: [
     {
       name: 'alt',
       type: 'group',
+      label: { id: 'Teks alternatif (untuk pembaca layar)', en: 'Alternative text' },
       fields: [
-        { name: 'indonesia', type: 'text', required: true, maxLength: 300 },
-        { name: 'english', type: 'text', required: true, maxLength: 300 },
+        { name: 'indonesia', label: 'Indonesia', type: 'text', required: true, maxLength: 300 },
+        { name: 'english', label: 'English', type: 'text', required: true, maxLength: 300 },
       ],
     },
     {
       name: 'visibility',
+      label: { id: 'Visibilitas', en: 'Visibility' },
       type: 'select',
-      defaultValue: 'private',
+      defaultValue: 'public',
+      admin: { description: { id: 'Publik: boleh tampil di website. Privat: hanya untuk tim.', en: 'Public: may appear on the website. Private: team only.' } },
       options: [...storageVisibilities],
       required: true,
     },

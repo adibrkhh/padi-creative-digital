@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 // Small line icons for the studio shell (A02). Decorative: labels carry the meaning.
 const paths: Record<string, ReactNode> = {
+  content: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h8M8 13h8M8 17h5" /></>,
   home: <><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10v9h12v-9" /><path d="M10 19v-5h4v5" /></>,
   roles: <><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></>,
   users: <><circle cx="9" cy="8" r="3.25" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14.2c2.3.1 4 1.6 4.5 4.3" /></>,

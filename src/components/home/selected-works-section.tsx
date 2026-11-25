@@ -44,7 +44,8 @@ export function SelectedWorksSection({ content, locale }: { content: SelectedWor
                     width={project.poster.width}
                     height={project.poster.height}
                     sizes="(min-width: 72rem) 50vw, (min-width: 48rem) 50vw, 100vw"
-                    unoptimized={project.poster.src.endsWith('.svg')}
+                    // SVGs and CMS media (redirected to signed storage URLs) are served as-is.
+                unoptimized={project.poster.src.endsWith('.svg') || project.poster.src.startsWith('/api/')}
                   />
                 )}
                 {project.demo ? <span className="demo-badge">DEMO</span> : null}

@@ -1,6 +1,6 @@
 import { Forbidden, type Access, type CollectionBeforeDeleteHook, type CollectionConfig } from 'payload'
-import { checkUserDeletion } from '../domain/access'
-import { accessPool, allow, ownRecordOr } from '../server/access/payload-access'
+import { can, checkUserDeletion } from '../domain/access'
+import { accessPool, ownRecordOr, subjectForRequest } from '../server/access/payload-access'
 import { countActiveSuperAdmins, loadAccessSubject } from '../server/access/subject-source'
 
 // F04b: Payload built-in local authentication (Adi, 2026-11-25; PRD 14/17/19).
@@ -18,8 +18,6 @@ export const loginLockMilliseconds = 15 * 60 * 1000
 
 /** Signed-in users may read only their own record; nobody else may read. */
 export const readOwnAccount: Access = ({ req }) => (req.user ? { id: { equals: req.user.id } } : false)
-/** The admin workspace stays closed until the activation stage. */
-const closedUntilActivation = (): false => false
 
 /**
  * The protected owner and the last active Super Admin cannot be deleted
@@ -52,16 +50,20 @@ export const Users: CollectionConfig = {
     useAPIKey: false,
     cookies: authCookies(process.env.APP_ENV),
   },
+  // C01: with the CMS API active, account changes happen only in the studio
+  // (/studio/akun, /studio/profil), which applies the hierarchy, self-change,
+  // password policy and audit rules; Payload's API and admin cannot change
+  // accounts. The content panel opens for accounts with content.read.
   access: {
-    admin: closedUntilActivation,
-    create: allow('users.manage'),
-    delete: allow('users.manage'),
+    admin: async ({ req }) => can(await subjectForRequest(req), 'content.read'),
+    create: () => false,
+    delete: () => false,
     read: ownRecordOr('users.manage'),
-    update: allow('users.manage'),
-    unlock: allow('users.manage'),
+    update: () => false,
+    unlock: () => false,
   },
   hooks: { beforeDelete: [guardAccountDeletion] },
-  admin: { useAsTitle: 'email' },
+  admin: { useAsTitle: 'email', hidden: true },
   fields: [
     { name: 'name', type: 'text', maxLength: 120 },
   ],

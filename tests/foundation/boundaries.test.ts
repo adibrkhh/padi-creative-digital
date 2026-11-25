@@ -24,6 +24,10 @@ it('active F01 route graphs do not reach CMS configuration or database packages'
   function visit(file: string) {
     if (visited.has(file)) return
     visited.add(file)
+    // C01: the Payload homepage adapter is the one allowed bridge from public
+    // pages to the CMS. It is selected only when the switch is on and loads
+    // Payload lazily (checked in the content panel guard test).
+    if (file === path.resolve('src/content/adapters/payload/homepage.ts')) return
     for (const entry of ts.preProcessFile(readFileSync(file, 'utf8'), true, true).importedFiles) {
       const specifier = entry.fileName
       if (specifier === '@payload-config' || /^(payload|pg|pg-pool)(\/|$)/.test(specifier) || specifier.startsWith('@payloadcms/')) {
@@ -45,6 +49,9 @@ it('active F01 route graphs do not reach CMS configuration or database packages'
     // The (studio) group is the A01 CMS workspace: it may reach Payload, but only
     // behind the activation switch (see the studio guard test below).
     if (typeof entry === 'string' && entry.startsWith('(studio)')) continue
+    // The (payload) group is the C01 content panel, behind the same switch
+    // (see the content panel guard test below).
+    if (typeof entry === 'string' && entry.startsWith('(payload)')) continue
     if (typeof entry === 'string' && /(^|\/)(page|layout|route)\.tsx?$/.test(entry)) visit(path.resolve('src/app', entry))
   }
   expect(visited.size).toBeGreaterThan(0)
@@ -73,5 +80,29 @@ describe('A01 studio workspace guard', () => {
     expect(runtime).toMatch(/import\('@payload-config'\)/)
     expect(runtime).not.toMatch(/^import .*@payload-config/m)
     for (const file of studioFiles) expect(readFileSync(file, 'utf8')).not.toMatch(/@payload-config|payload\.config/)
+  })
+})
+
+describe('C01 content panel guard', () => {
+  const panelFiles = ['layout.tsx', 'server-function.ts', 'studio/konten/[[...segments]]/page.tsx', 'api/[...slug]/route.ts']
+    .map((file) => path.join('src/app/(payload)', file))
+
+  it('opens the panel and API only behind the activation switch and loads Payload lazily', () => {
+    for (const file of panelFiles) {
+      const source = readFileSync(file, 'utf8')
+      expect(source, file).not.toMatch(/^import (?!type ).*(@payload-config|from 'payload'|@payloadcms\/next\/(layouts|views|routes))/m)
+      if (!file.endsWith('server-function.ts')) expect(source, file).toMatch(/isCmsEnabled\(\)/)
+    }
+  })
+
+  it('selects the CMS homepage adapter only when the switch is on, and the adapter imports Payload lazily', () => {
+    expect(readFileSync('src/content/homepage.ts', 'utf8')).toMatch(/isCmsEnabled\(\)\s*\?\s*createPayloadHomepageContent/)
+    const adapter = readFileSync('src/content/adapters/payload/homepage.ts', 'utf8')
+    expect(adapter).toMatch(/import\('@payload-config'\)/)
+    expect(adapter).not.toMatch(/^import (?!type ).*(@payload-config|from 'payload')/m)
+  })
+
+  it('blocks Payload account endpoints so accounts change only in the studio', () => {
+    expect(readFileSync('src/app/(payload)/api/[...slug]/route.ts', 'utf8')).toMatch(/login\|forgot-password\|reset-password\|first-register\|unlock/)
   })
 })

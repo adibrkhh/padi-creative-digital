@@ -106,7 +106,8 @@ describe('Payload local authentication (F04b)', () => {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       await expect(payload.login({ collection: 'users', data: { email, password: 'wrong-password' } })).rejects.toThrow()
     }
-    await expect(payload.login({ collection: 'users', data: { email, password } })).rejects.toThrow(/lock/i)
+    // Matched by error type: the message is translated (C01 panel language).
+    await expect(payload.login({ collection: 'users', data: { email, password } })).rejects.toMatchObject({ name: 'LockedAuth' })
     const { rows } = await db.query('SELECT lock_until FROM users WHERE id = $1', [userId])
     expect(new Date(rows[0].lock_until).getTime()).toBeGreaterThan(Date.now() + 14 * 60 * 1000)
   })

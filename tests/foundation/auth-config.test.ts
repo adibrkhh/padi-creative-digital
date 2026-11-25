@@ -25,13 +25,17 @@ describe('Users authentication settings (F04b, PRD 14/17)', () => {
     expect(authCookies('development')).toEqual({ secure: false, sameSite: 'Strict' })
   })
 
-  it('denies account management to anonymous requests and keeps admin closed', async () => {
+  it('never changes accounts through Payload and admits only content readers to the panel (C01)', async () => {
     const access = Users.access!
     const anonymous = { req: { user: null } } as never
-    expect((access.admin as () => unknown)()).toBe(false)
-    for (const operation of ['create', 'delete', 'update', 'unlock', 'read'] as const) {
+    expect(await (access.admin as (args: unknown) => unknown)(anonymous)).toBe(false)
+    for (const operation of ['create', 'delete', 'update', 'unlock'] as const) {
+      // Account changes run only in the studio (F04/A02 rules, audit).
+      expect(await (access[operation] as (args: unknown) => unknown)({ req: { user: { id: 1, collection: 'users' } } })).toBe(false)
       expect(await (access[operation] as (args: unknown) => unknown)(anonymous)).toBe(false)
     }
+    expect(await (access.read as (args: unknown) => unknown)(anonymous)).toBe(false)
+    expect(Users.admin?.hidden).toBe(true)
     expect(readOwnAccount({ req: { user: null } } as never)).toBe(false)
     expect(readOwnAccount({ req: { user: { id: 7 } } } as never)).toEqual({ id: { equals: 7 } })
   })

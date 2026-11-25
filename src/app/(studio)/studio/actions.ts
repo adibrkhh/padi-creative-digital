@@ -160,13 +160,13 @@ export async function createAccountAction(formData: FormData) {
   const taken = await accessPool(payload).query('SELECT 1 FROM users WHERE lower(email) = $1', [email])
   if (taken.rows.length) redirect('/studio/akun?status=email-taken')
 
-  const actorDoc = await payload.findByID({ collection: 'users', id: actor.userId, overrideAccess: true })
-  // Payload hashes the password; access is enforced again (users.manage).
+  // Authorized above (users.manage, assignable roles, unique email, password
+  // policy). Payload's own API never changes accounts (C01), so this trusted
+  // server call hashes and stores the password.
   const created = await payload.create({
     collection: 'users',
     data: { email, password, name: name || undefined },
-    overrideAccess: false,
-    user: { ...actorDoc, collection: 'users' },
+    overrideAccess: true,
   })
   const result = await admin.registerAccount(actor, Number(created.id), roles)
   revalidatePath('/studio', 'layout')
