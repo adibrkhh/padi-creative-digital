@@ -1,0 +1,237 @@
+// CMS-independent homepage section contracts. Adapters (static now, Payload
+// later) map their storage to these shapes; public UI depends only on them.
+import type { ContentLocale } from './content-service'
+
+/** Stable identifiers for the five approved process steps (PRD 08). */
+export const processStepKeys = ['discover', 'audit-strategy', 'create-execute', 'review-refine', 'deliver-grow'] as const
+export type ProcessStepKey = (typeof processStepKeys)[number]
+
+export interface ProcessStep {
+  key: ProcessStepKey
+  title: string
+  description: string
+}
+
+export interface ProcessSectionContent {
+  kicker: string
+  heading: string
+  steps: ProcessStep[]
+}
+
+/** Canonical identifiers for the four approved service pillars (PRD 05). */
+export const servicePillarKeys = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media'] as const
+export type ServicePillarKey = (typeof servicePillarKeys)[number]
+
+export interface ServiceItem {
+  key: string
+  title: string
+}
+
+export interface ServicePillar {
+  key: ServicePillarKey
+  title: string
+  /** One-sentence localized summary shown when the pillar is expanded. */
+  summary: string
+  services: ServiceItem[]
+}
+
+export interface ExpertiseSectionContent {
+  kicker: string
+  heading: string
+  /** Label of the per-pillar link to the matching Pricing section. */
+  pricingLinkLabel: string
+  pillars: ServicePillar[]
+}
+
+/** One of the three CMS-chosen Hero media slots (PRD 03). */
+export interface HeroMedia {
+  key: string
+  type: 'image' | 'video'
+  src: string
+  /** Required, localized alternative text (PRD 03 validation rule). */
+  alt: string
+  width: number
+  height: number
+  /** Poster image for video slots. */
+  poster?: string
+  /** True for development/staging DEMO placeholders (AGENTS rule 14). */
+  demo: boolean
+}
+
+export interface HeroCta {
+  label: string
+  /** Locale-relative path, e.g. `/work`; the UI prefixes the locale. */
+  path: string
+}
+
+export interface HeroSectionContent {
+  kicker: string
+  heading: string
+  descriptor: string
+  primaryCta: HeroCta
+  secondaryCta: HeroCta
+  /** Zero to three slots; the gallery is omitted when empty. */
+  media: HeroMedia[]
+  galleryLabel: string
+  previousLabel: string
+  nextLabel: string
+  /** Template for slide names, with `{current}` and `{total}`. */
+  slideLabel: string
+}
+
+/** A featured project card (PRD 04), already in the CMS featured order. */
+export interface ProjectCard {
+  key: string
+  slug: string
+  title: string
+  category: string
+  /** Optional; shown only when supplied. */
+  year?: string
+  poster: { src: string; alt: string; width: number; height: number }
+  /** Optional muted preview video; the poster is the fallback. */
+  video?: { src: string; type: string }
+  demo: boolean
+}
+
+export interface SelectedWorksContent {
+  kicker: string
+  heading: string
+  viewAllLabel: string
+  /** Locale-relative path of the full Work page. */
+  viewAllPath: string
+  /** Hover/focus cue on each card, e.g. "View project". */
+  viewProjectLabel: string
+  /** Accessible name template for the per-video sound toggle, `{title}`. */
+  soundLabel: string
+  /** Zero to six featured projects; the section is omitted when empty. */
+  projects: ProjectCard[]
+}
+
+export interface StudioPerson {
+  key: string
+  name: string
+  role: string
+  description: string
+}
+
+/** Authentic founders' portrait, or a development-only PENDING slot. */
+export type StudioPortrait =
+  | { kind: 'image'; src: string; alt: string; width: number; height: number }
+  | { kind: 'pending'; label: string }
+
+export interface StudioSectionContent {
+  kicker: string
+  heading: string
+  paragraphs: string[]
+  people: StudioPerson[]
+  /** Omitted when no approved portrait exists outside development. */
+  portrait?: StudioPortrait
+}
+
+/** PRD 07 attribution categories; never mix founder experience with studio work. */
+export const clientCategories = ['studio-client', 'founder-experience', 'creative-collaboration'] as const
+export type ClientCategory = (typeof clientCategories)[number]
+
+export interface ClientEntry {
+  key: string
+  name: string
+  category: ClientCategory
+  logo: { src: string; width: number; height: number }
+  demo: boolean
+}
+
+/** Only approved, permission-documented quotes may be supplied (PRD 07). */
+export interface Testimonial {
+  key: string
+  quote: string
+  speaker: string
+  attribution: string
+}
+
+export interface ClientsSectionContent {
+  kicker: string
+  heading: string
+  intro: string
+  filterLabel: string
+  allLabel: string
+  categoryLabels: Record<ClientCategory, string>
+  /** Template for the live result count, with `{count}`. */
+  resultLabel: string
+  emptyLabel: string
+  /** The section is omitted when there are no entries. */
+  clients: ClientEntry[]
+  /** Optional block; omitted entirely when empty. */
+  testimonials: Testimonial[]
+}
+
+/** PRD 09 price modes: a starting-from amount only when approved, else quote-only. */
+export type PackagePrice =
+  | { type: 'quote_only' }
+  | { type: 'starting_from'; amount: number; currency: 'IDR'; period?: 'month' }
+
+export interface PricingPreviewCard {
+  key: 'monthly-retainer' | 'custom-projects'
+  title: string
+  summary: string
+  /** Retainer service types or example project types (from PRD 05/09). */
+  items: string[]
+  price: PackagePrice
+  ctaLabel: string
+}
+
+export interface PricingPreviewContent {
+  kicker: string
+  heading: string
+  /** Shown for quote-only prices. */
+  quoteOnlyLabel: string
+  /** Template for approved starting prices, with `{price}`. */
+  startingFromLabel: string
+  perMonthLabel: string
+  viewAllLabel: string
+  cards: PricingPreviewCard[]
+}
+
+/** A published, human-reviewed article teaser (PRD 10). */
+export interface ArticleTeaser {
+  key: string
+  slug: string
+  title: string
+  excerpt: string
+  category: string
+  cover: { src: string; alt: string; width: number; height: number }
+  demo: boolean
+}
+
+export interface InsightsPreviewContent {
+  kicker: string
+  heading: string
+  viewAllLabel: string
+  readLabel: string
+  /** Manually featured order: [main, supporting ×3]; up to four (Adi, 2026-11-25). */
+  articles: ArticleTeaser[]
+}
+
+/** Homepage Contact CTA (PRD 11). */
+export interface ContactCtaContent {
+  kicker: string
+  heading: string
+  body: string
+  /** Locale-relative path of the dedicated contact page. */
+  primaryCta: HeroCta
+  /** Present only when an approved WhatsApp number is configured (PRD 11). */
+  whatsapp?: { label: string; href: string }
+  /** Development/staging-only note naming contact methods still PENDING. */
+  pendingNote?: string
+}
+
+export interface HomepageContentService {
+  getContactCta(locale: ContentLocale): Promise<ContactCtaContent>
+  getInsightsPreview(locale: ContentLocale): Promise<InsightsPreviewContent>
+  getPricingPreview(locale: ContentLocale): Promise<PricingPreviewContent>
+  getClientsSection(locale: ContentLocale): Promise<ClientsSectionContent>
+  getStudioSection(locale: ContentLocale): Promise<StudioSectionContent>
+  getSelectedWorks(locale: ContentLocale): Promise<SelectedWorksContent>
+  getHeroSection(locale: ContentLocale): Promise<HeroSectionContent>
+  getExpertiseSection(locale: ContentLocale): Promise<ExpertiseSectionContent>
+  getProcessSection(locale: ContentLocale): Promise<ProcessSectionContent>
+}

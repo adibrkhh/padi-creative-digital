@@ -16,6 +16,8 @@
 ## Header
 Logo links home; Work, Expertise (homepage anchor), Studio (homepage anchor), Pricing, Insights, Contact; ID/EN control; Auto/Light/Dark control; mobile menu. Anchor links from other pages navigate to homepage sections. One prominent contact CTA.
 
+Indonesian header labels (revised 2026-11-24, client-focused): Portofolio (Work), Layanan (→ Expertise anchor), Tentang Kami (→ Studio anchor), Harga, Artikel (Insights), Hubungi Kami (contact CTA); theme options Otomatis / Terang / Gelap. English labels unchanged.
+
 ## Admin
 - Protected CMS workspace (Payload content management) and protected custom operations workspace (CRM, pricing, notifications, settings).
 - Final internal URLs **implementation detail**, must not rely on obscurity for security.

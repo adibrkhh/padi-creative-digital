@@ -10,6 +10,20 @@ Present PAdi as an independent Creative Digital Studio with a human story: **PAd
 ## Layout / CMS
 Editorial studio introduction, portrait of both founders, origin/values, small role labels. Localized paragraphs and portrait are editable. Use authentic photos only; no stock images implied to depict either person.
 
+## Localized copy (drafts added 2026-11-24; Indonesian revised the same day, client-focused; pending Adi's review)
+Heading EN `The Studio` / ID `Kenali Studio Kami`; kicker EN `Studio` / ID `Tentang Kami`.
+
+| | EN | ID |
+|---|---|---|
+| Intro 1 | PAdi Creative Digital is an independent creative digital studio. The name comes from Poetrie and Adi, the two people behind it, yet its meaning reaches beyond the initials. | PAdi Creative Digital adalah studio kreatif yang dijalankan langsung oleh para pendirinya. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial. |
+| Intro 2 | We work studio-first and founder-backed: one team bringing strategy, design and technology together. | Kami memadukan strategi, desain, dan teknologi dalam satu tim. |
+| Adi | Founder & Digital Strategist — Strategic marketing, creative direction and delivery leadership. | Founder & Digital Strategist — Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek. |
+| Poetrie | Creative Partner — Contributes creative perspective and collaboration. | Creative Partner — Memberikan sudut pandang kreatif dan menjadi rekan kolaborasi. |
+
+Indonesian revision (2026-11-25, at Adi's request): "independen" removed because it reads as a literal translation to Indonesian clients; its meaning (founder-run, not part of a larger agency) is carried by "dijalankan langsung oleh para pendirinya", moved from Intro 2 into Intro 1; Poetrie's line "Menyumbangkan" → "Memberikan". English unchanged.
+
+Display names (Adi, 2026-11-24): first names only on the page — "Adi" and "Poetrie" — for consistency. Job titles stay in English in both locales (common on professional Indonesian websites; consistent with Adi's title). Poetrie's medical profession (PRD 06 People) is not shown on the page (Adi's decision, 2026-11-24). The authentic portrait is PENDING: development/staging show a labeled PENDING slot without people imagery; Production shows no portrait until the real photo is supplied.
+
 ## Acceptance
 - Studio brand is primary, people provide authenticity; couple is represented together.
 - Copy is reviewed, truthful and bilingual; mobile layout preserves readable portrait and headings.

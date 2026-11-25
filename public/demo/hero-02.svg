@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-label="DEMO placeholder — hero media 02">
+  <rect width="1600" height="1200" fill="#1d1c1a"/>
+  <g stroke="#f4f0e8" stroke-opacity=".14" stroke-width="2">
+    <path d="M0 300 H1600 M0 600 H1600 M0 900 H1600 M400 0 V1200 M800 0 V1200 M1200 0 V1200"/>
+  </g>
+  <rect x="400" y="300" width="800" height="600" fill="#f4f0e8" fill-opacity=".08"/>
+  <rect x="800" y="300" width="400" height="300" fill="#c92727" fill-opacity=".85"/>
+  <text x="800" y="1010" text-anchor="middle" font-family="Georgia, serif" font-size="120" fill="#f4f0e8" fill-opacity=".85" letter-spacing="-4">DEMO</text>
+  <text x="800" y="1070" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#f4f0e8" fill-opacity=".6" letter-spacing="6">MEDIA 02 · PLACEHOLDER</text>
+</svg>

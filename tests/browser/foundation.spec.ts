@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-test('frontend scaffold renders without CMS credentials and stays non-indexable', async ({ page }) => {
+test('localized frontend renders without CMS credentials and stays non-indexable', async ({ page }) => {
   const response = await page.goto('/')
   expect(response?.status()).toBe(200)
   expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
-  await expect(page.getByRole('heading', { name: 'F01 — Project Foundation' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'F01 — Project Foundation' })).toHaveCSS('font-size', '30px')
+  await expect(page).toHaveURL(/\/id$/)
+  await expect(page.getByRole('heading', { name: 'Ide kreatif. Dampak nyata.' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

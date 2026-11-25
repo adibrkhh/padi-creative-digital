@@ -1,14 +1,17 @@
 # Insights — Dedicated Bilingual Blog
 
 ## Public
-- Homepage: Editorial Featured Articles, one main and two supporting (hide missing slots gracefully).
+- Homepage: Editorial Featured Articles, one main and three supporting (hide missing slots gracefully). Changed from "two supporting" by Adi on 2026-11-25 (PRD 19).
 - `/insights`: article index with categories and pagination as content grows.
 - `/insights/[slug]`: editorial article page, author/date, cover, accessible structured content and related articles.
+
+## Homepage preview copy (approved by Adi 2026-11-25)
+Heading EN `Latest Insights` / ID `Artikel Terbaru`; kicker EN `Insights` / ID `Artikel`; link EN `View all insights` / ID `Lihat semua artikel`; card cue EN `Read article` / ID `Baca artikel`. Layout (Adi, 2026-11-25): from tablet width the main article shows its cover (4:3) beside its text, with three supporting cards (cover 16:10, category, title, excerpt) in one row below; mobile: stacked, covers 16:10. All covers use fixed ratios with `object-fit: cover` (never distorted; crop is predictable), so editors should upload landscape images (16:10) with the subject centred. Development/staging show four clearly fictional DEMO articles, one per PRD 05 pillar (`DEMO · Sample Article Title 01–04` / `DEMO · Judul Artikel Contoh 01–04`) without authors, dates or advice; withheld from Production, where the section is hidden until reviewed articles exist.
 
 ## CMS editorial workflow
 Localized title, slug, excerpt, body, cover/alt, category, SEO, author, publication date, status and featured ordering. **Manual Bilingual + AI Translation Assistance**: AI can propose alternate-language draft; a human must review/approve each locale before publishing. Never auto-publish AI output.
 
 ## Acceptance
 - Published locales serve reviewed content and correct metadata; draft/missing translation cannot surface as approved copy.
-- Manual main+two feature selection; accessible page, responsive media and links.
+- Manual main+three feature selection; accessible page, responsive media and links.
 

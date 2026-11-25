@@ -1,0 +1,36 @@
+import type { Locale } from './locales'
+
+export const interfaceCopy = {
+  id: {
+    skip: 'Lewati ke konten utama',
+    menu: 'Menu',
+    navigation: 'Navigasi utama',
+    language: 'Pilih bahasa',
+    theme: 'Pilih tema',
+    auto: 'Otomatis',
+    light: 'Terang',
+    dark: 'Gelap',
+    work: 'Portofolio',
+    expertise: 'Layanan',
+    studio: 'Tentang Kami',
+    pricing: 'Harga',
+    insights: 'Artikel',
+    contact: 'Hubungi Kami',
+  },
+  en: {
+    skip: 'Skip to main content',
+    menu: 'Menu',
+    navigation: 'Main navigation',
+    language: 'Choose language',
+    theme: 'Choose theme',
+    auto: 'Auto',
+    light: 'Light',
+    dark: 'Dark',
+    work: 'Work',
+    expertise: 'Expertise',
+    studio: 'Studio',
+    pricing: 'Pricing',
+    insights: 'Insights',
+    contact: 'Contact',
+  },
+} as const satisfies Record<Locale, Record<string, string>>

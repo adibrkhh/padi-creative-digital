@@ -1,6 +1,93 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: IMPLEMENTED, AWAITING REVIEW (draft PR #4). F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+
+Status verified 2026-11-24 against GitHub:
+
+- **F02** — `feature/f02-database-storage` at `86cad09`, branched from `main`
+  `84b25f7`, independent of F03. Draft
+  [PR #4](https://github.com/adibrkhh/padi-creative-digital/pull/4) is open for
+  verification only; GitHub Actions `foundation` and `postgres-integration` jobs
+  passed. Cloudflare R2 provisioning is intentionally postponed; R2 remains
+  mandatory for normal CMS runtime. Managed PostgreSQL (Neon) setup is reported by
+  Adi but not evidenced in repository records.
+- **F03** — `feature/f03-ui-foundation`, branched from `main` `84b25f7`,
+  independent of F02. Draft
+  [PR #3](https://github.com/adibrkhh/padi-creative-digital/pull/3) is open for
+  verification only; GitHub Actions passed at `5d5dd65`. It provides Japanese
+  Editorial Light tokens, Light/Dark/Auto themes, `/id` and `/en` routing,
+  preference-aware root redirect, responsive global navigation with one prominent
+  contact CTA, locale/theme controls, focus and reduced-motion foundations. Header
+  alignment was finalized and verified on 2026-11-24 (see
+  `docs/development/F03_UI_FOUNDATION.md`). The official logo asset and final
+  licensed typography remain pending, so the header uses a text wordmark and system
+  font stack without reconstructing the logo. Adi accepted F03 on 2026-11-24 (Asia/Jakarta) at `4f5e87f`, after
+  GitHub Actions passed on draft PR #3 and the Vercel project was connected for preview review. Merged into `main` as `41d27bf` on 2026-11-24 with Adi's approval.
+- F02 and F03 merge without conflicts; the combined tree passed local checks.
+  F02 merge remains Adi's decision.
+- **H06** — How We Work, on `feature/h06-how-we-work` from `main` `41d27bf`. First
+  homepage task; see `docs/development/H06_HOW_WE_WORK.md`. Adi accepted the UI stage
+  on 2026-11-24 at `5b94aed` (including the revised Indonesian copy). Per the
+  UI-first decision, H06 is DONE only after its copy is editable through the CMS.
+  Merge of [PR #5](https://github.com/adibrkhh/padi-creative-digital/pull/5) awaits Adi's approval.
+- **H03** — Our Expertise, on `feature/h03-our-expertise`, stacked on the H06 branch
+  (it reuses the H06 content foundation). See `docs/development/H03_OUR_EXPERTISE.md`.
+  Adi accepted the UI stage on 2026-11-24 at `563e943`, including the Indonesian
+  names in PRD 05 and the service-list layout fix. Pricing links target anchors
+  that P02 must provide (PRD 09). Pillar summaries approved by Adi on 2026-11-24 and shown.
+  DONE once copy is CMS-editable and P02 provides the anchors.
+- **H01** — Hero, on `feature/h01-hero`, stacked on the H03 branch. See
+  `docs/development/H01_HERO.md`. Uses three labeled DEMO media withheld from
+  Production builds. Adi accepted the UI stage on 2026-11-24, including the Hero
+  descriptor. Decision (Adi, 2026-11-24): the DEMO SVG files may stay in `public/`
+  (unreferenced in Production). DONE needs CMS media slots (F02/F04), the approved
+  logo and `/work` + `/contact` pages.
+- **H02** — Selected Works, on `feature/h02-selected-works`, stacked on the H01 branch.
+  See `docs/development/H02_SELECTED_WORKS.md`. Six fictional DEMO projects and two
+  DEMO preview videos, withheld from Production builds. Also carries Adi's
+  2026-11-24 request to correct Indonesian copy site-wide (PRD 19). Adi accepted the
+  UI stage (visitor-focused layout revision) and the Indonesian copy on 2026-11-24 at
+  `2b67eff`. DONE needs CMS-managed projects (F02/F04) and `/work` pages (P01).
+- **H04** — The Studio, on `feature/h04-studio`, stacked on the H02 branch. See
+  `docs/development/H04_STUDIO.md`. Intro copy drafted (PRD 06); authentic portrait
+  PENDING (development-only placeholder). Adi accepted the UI stage on 2026-11-24 at
+  `767884c`, including the client-focused Indonesian copy, "Creative Partner" and
+  first names only. Decision: Poetrie's medical profession is not shown. DONE needs
+  the authentic portrait and CMS editing.
+- **H05** — Clients & Experience, on `feature/h05-clients`, stacked on the H04 branch.
+  See `docs/development/H05_CLIENTS.md`. Eight DEMO logos, three attribution filters,
+  no testimonials until approved. Adi accepted the UI stage and copy on 2026-11-24 at
+  `37c338f`. DONE needs approved entries with documented permission and CMS (F02/F04).
+- **H07** — Pricing preview, on `feature/h07-pricing-preview`, stacked on the H05
+  branch. See `docs/development/H07_PRICING_PREVIEW.md`. Two quote-only cards, no
+  amounts; shown in Production (not DEMO). Adi accepted the UI stage and copy on
+  2026-11-24 at `bda7744` (incl. "Paket Kombinasi Layanan"). DONE needs approved
+  prices, `/pricing` with quotation (P02/F05) and CMS packages.
+- **H08** — Insights preview, on `feature/h08-insights-preview`, stacked on the H07
+  branch. See `docs/development/H08_INSIGHTS_PREVIEW.md`. Four DEMO articles
+  (main + three supporting, Adi's 2026-11-25 layout decision), hidden in Production.
+  Adi accepted the UI stage and copy on 2026-11-25 at `bdbd9fc` (incl. the
+  Indonesian copy review of Hero, Studio and How We Work). DONE needs CMS articles
+  with translation review (F02/F04) and `/insights` pages (P03).
+- **H09** — Contact CTA and site-wide footer, on `feature/h09-contact-footer`,
+  stacked on the H08 branch. See `docs/development/H09_CONTACT_FOOTER.md`. No
+  contact methods or social accounts are approved, so none is linked;
+  development/staging show PENDING text, withheld from Production. Adi accepted the
+  UI stage and copy on 2026-11-25 at `97339ce`. DONE needs approved contact details/social accounts (CMS settings),
+  `/contact` with the lead form (P04/F05) and legal pages (P04).
+
+Decisions by Adi on 2026-11-24 (recorded in PRD 19):
+- Service pillars: **keep PRD 05** (Digital Marketing & Growth; Creative &
+  Branding; Website & Development; Content & Social Media). The differing pillar
+  list in the handover brief is superseded. H03 is unblocked.
+- "Featured Gallery" in the handover brief means the Hero visual gallery (PRD 03,
+  three CMS media slots); no new homepage section.
+- Homepage sections are built UI-first behind CMS-independent contracts with a
+  static adapter (approved copy, or clearly labeled DEMO/PENDING data in
+  development only); the Payload adapter replaces it after F02/F04. A section
+  that requires CMS data is not marked DONE until that adapter is connected.
+- Missing ID/EN copy may be completed by the agent when faithful to the PRDs; such
+  translations are recorded in the relevant PRD for Adi's review.
 
 Adi accepted F01 on 2026-11-09 (Asia/Jakarta), based on implementation,
 successful F01 checks, GitHub Actions SUCCESS, and independent code review
@@ -58,7 +145,7 @@ F02 remain unauthorized; each subsequent task requires separate approval.
 ## Execution constraints
 - Validate F05 persistence before implementing P02/P04 forms. The frontend may be styled earlier, but forms may not be marked done until real integration tests pass.
 - For F02 seeds, create *clearly fictional* DEMO content only in Development/Staging; real founder/client attribution remains PENDING until approved.
-- iPad review links are part of acceptance for user-facing tasks; lack of a browser preview is a reported blocker, not a silent pass.
+- MacBook review (local run of the pushed branch or Vercel preview) is part of acceptance for user-facing tasks; review not yet performed is a reported gap, not a silent pass. (Changed from iPad review on 2026-11-24.)
 - Follow `ACCEPTANCE_MATRIX.md` for minimum test scenarios, then implement additional task-specific tests as needed.
 
 ### Task update template

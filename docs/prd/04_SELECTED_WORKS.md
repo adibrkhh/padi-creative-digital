@@ -7,6 +7,11 @@
 - Smart Video Preview: muted autoplay only when substantially in viewport, pause offscreen/tab inactive, user sound toggle, at most one audible, safe poster and reduced-motion fallback.
 - CTA to dedicated `/work` page.
 
+## Localized copy (2026-11-24)
+Heading EN `Selected Works` / ID `Proyek Pilihan`; kicker EN `Work` / ID `Portofolio`; link EN `View all work` / ID `Lihat semua proyek`. Development/staging show six clearly fictional DEMO projects (`DEMO · Sample Project 01–06` / `DEMO · Proyek Contoh 01–06`) categorized by the PRD 05 pillars, two with labeled DEMO preview videos; withheld from Production builds. Card cue EN `View project` / ID `Lihat detail proyek`.
+
+Layout (revised 2026-11-24 at Adi's request, visitor-focused): desktop rows alternate wide|narrow and narrow|wide with equal image heights per row; category above title; closing "view all" button after the grid.
+
 ## Listing & detail
 - `/work` content listing with category navigation and graceful empty state.
 - `/work/[slug]` uses CMS `detailMode`: `visual_showcase` (media-led minimal text) or `case_study` (challenge, approach, work, outcomes where verifiable).

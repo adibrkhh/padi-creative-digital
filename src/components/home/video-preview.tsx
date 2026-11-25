@@ -1,0 +1,103 @@
+'use client'
+
+import { useEffect, useId, useRef, useState } from 'react'
+
+// Only one preview may be audible: unmuting announces this id so the others mute.
+const audibleEvent = 'padi:audible-preview'
+
+interface VideoPreviewProps {
+  src: string
+  type: string
+  poster: string
+  width: number
+  height: number
+  soundLabel: string
+}
+
+// PRD 04 Smart Video Preview: muted autoplay only while substantially in view,
+// paused offscreen and in background tabs, user sound toggle with at most one
+// audible preview, poster fallback and no autoplay under reduced motion.
+export function VideoPreview({ src, type, poster, width, height, soundLabel }: VideoPreviewProps) {
+  const id = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [reducedMotion, setReducedMotion] = useState(true)
+  const [audible, setAudible] = useState(false)
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(query.matches)
+    update()
+    query.addEventListener('change', update)
+    rootRef.current?.setAttribute('data-hydrated', '')
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    if (reducedMotion) {
+      video.pause()
+      return
+    }
+
+    let inView = false
+    const sync = () => {
+      if (inView && document.visibilityState === 'visible') void video.play().catch(() => undefined)
+      else video.pause()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.6
+      sync()
+    }, { threshold: [0, 0.6, 1] })
+    observer.observe(video)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+      video.pause()
+    }
+  }, [reducedMotion])
+
+  useEffect(() => {
+    const onAudible = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== id) setAudible(false)
+    }
+    window.addEventListener(audibleEvent, onAudible)
+    return () => window.removeEventListener(audibleEvent, onAudible)
+  }, [id])
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.muted = !audible
+  }, [audible])
+
+  function toggleSound() {
+    const next = !audible
+    if (next) window.dispatchEvent(new CustomEvent(audibleEvent, { detail: id }))
+    setAudible(next)
+  }
+
+  return (
+    <div className="video-preview" ref={rootRef}>
+      <video
+        className="work-media-asset"
+        ref={videoRef}
+        poster={poster}
+        width={width}
+        height={height}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+      >
+        <source src={src} type={type} />
+      </video>
+      {reducedMotion ? null : (
+        <button className="sound-toggle" type="button" aria-label={soundLabel} aria-pressed={audible} onClick={toggleSound}>
+          <span aria-hidden="true">{audible ? '♪' : '×'}</span>
+        </button>
+      )}
+    </div>
+  )
+}

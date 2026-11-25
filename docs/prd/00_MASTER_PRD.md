@@ -23,7 +23,7 @@ Indonesian SMEs, brands and organizations, plus English-language prospective col
 - Environments: Development, Staging, Production with independent secrets and production data protection.
 - Routing: `/id/...` and `/en/...`; `/` resolves saved locale or defaults to `/id`.
 - Role permissions: Dynamic RBAC configured by Adi in Super Admin, enforced at API/collection level, with protected recovery access.
-- Workflow: Codex-First on iPad, GitHub/Codespaces fallback, Vercel browser preview and section acceptance.
+- Workflow: AI-agent-first on MacBook (changed from iPad-first on 2026-11-24), GitHub as source of truth, local run or Vercel preview for review, Codespaces fallback, section acceptance.
 - Safe demo content: development/staging seed records only; Payload draft preview and human editorial approval.
 - Delivery: five phases, modular work, automated testing + responsive/manual approval for each task.
 - Domain and business email: **deferred to pre-launch**.
