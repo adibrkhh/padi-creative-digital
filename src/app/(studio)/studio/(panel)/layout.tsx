@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { can } from '@/domain/access'
 import { StudioNav, type StudioNavItem } from '@/components/studio/studio-nav'
+import { StudioThemeSwitcher } from '@/components/studio/studio-theme-switcher'
+import { ConfirmHost } from '@/components/studio/confirm-dialog'
+import { UnsavedChangesGuard } from '@/components/studio/unsaved-changes'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 import { logoutAction } from '../actions'
@@ -38,12 +41,17 @@ export default async function StudioPanelLayout({ children }: { children: ReactN
         <div className="studio-account">
           <p className="studio-account-name">{account?.name || 'Akun'}</p>
           <p className="studio-muted studio-account-email">{account?.email}</p>
-          <form action={logoutAction}>
-            <button className="studio-button secondary small" type="submit">Keluar</button>
-          </form>
+          <div className="studio-account-tools">
+            <StudioThemeSwitcher />
+            <form action={logoutAction}>
+              <button className="studio-button secondary small" type="submit">Keluar</button>
+            </form>
+          </div>
         </div>
       </aside>
       <main className="studio-main" id="main-content">{children}</main>
+      <ConfirmHost />
+      <UnsavedChangesGuard />
     </div>
   )
 }

@@ -15,8 +15,28 @@
   color-scheme: light dark;
 }
 
+/* Dark: chosen in the studio (data-theme, saved like the public site) or,
+   before the script runs / without it, the device preference. */
+:root[data-theme="dark"] {
+  --studio-paper: #121211;
+  --studio-raised: #1a1917;
+  --studio-sunken: #0d0d0c;
+  --studio-ink: #f4f0e8;
+  --studio-soft: #cbc5ba;
+  --studio-rule: rgba(244, 240, 232, 0.18);
+  --studio-accent: #ff7272;
+  --studio-ok: #7fd18f;
+  --studio-warn: #f2c25c;
+  --studio-focus: #7cc8f5;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --studio-paper: #121211;
     --studio-raised: #1a1917;
     --studio-sunken: #0d0d0c;
@@ -139,7 +159,7 @@
     padding-top: 0.75rem;
   }
 
-  .studio-account form {
+  .studio-account-tools {
     grid-row: 1 / span 2;
     grid-column: 2;
   }
@@ -813,4 +833,236 @@ a.studio-button {
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--studio-rule);
+}
+
+/* ---------- Theme switcher (shared component) ---------- */
+.control-group {
+  display: inline-flex;
+  padding: 0.125rem;
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+}
+
+.theme-option {
+  display: inline-grid;
+  width: 1.875rem;
+  height: 1.875rem;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--studio-soft);
+  cursor: pointer;
+}
+
+.theme-option:hover {
+  color: var(--studio-ink);
+}
+
+.theme-option[aria-pressed="true"] {
+  background: var(--studio-ink);
+  color: var(--studio-paper);
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+.theme-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.studio-account-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.studio-login-theme {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Loading skeleton ---------- */
+.studio-loading {
+  display: grid;
+  gap: 1rem;
+}
+
+.studio-skeleton {
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--studio-sunken), var(--studio-raised), var(--studio-sunken));
+  background-size: 200% 100%;
+  animation: studio-shimmer 1.2s ease-in-out infinite;
+}
+
+.studio-skeleton.is-kicker { width: 6rem; height: 0.8rem; }
+.studio-skeleton.is-title { width: 14rem; height: 2.4rem; }
+.studio-skeleton.is-card { height: 7rem; }
+
+@keyframes studio-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-skeleton { animation: none; }
+}
+
+/* ---------- Notices, hints, unsaved state ---------- */
+div.studio-notice {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+div.studio-notice p {
+  margin: 0;
+}
+
+.studio-notice-close {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--studio-soft);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.studio-notice-close:focus-visible {
+  outline: 2px solid var(--studio-focus);
+}
+
+.studio-hint {
+  color: var(--studio-soft);
+  font-size: 0.8rem;
+}
+
+.studio-hint.is-ok {
+  color: var(--studio-ok);
+}
+
+.studio-hint.is-error {
+  color: var(--studio-accent);
+}
+
+.studio-unsaved {
+  color: var(--studio-warn);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+details[data-unsaved] > summary::after {
+  content: "Belum disimpan";
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--studio-warn);
+  color: var(--studio-warn);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ---------- Confirmation dialog ---------- */
+.studio-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 1px solid var(--studio-rule);
+  background: var(--studio-raised);
+  color: var(--studio-ink);
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.25);
+}
+
+.studio-dialog::backdrop {
+  background: rgba(10, 10, 10, 0.45);
+}
+
+.studio-dialog-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+
+.studio-dialog-body p {
+  margin: 0;
+  color: var(--studio-soft);
+  line-height: 1.55;
+}
+
+.studio-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.studio-button.danger-solid {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+  color: var(--studio-paper);
+}
+
+/* ---------- Audit filter and table ---------- */
+.studio-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.studio-filter .studio-field {
+  min-width: 14rem;
+}
+
+.studio-audit td:nth-child(4) {
+  min-width: 14rem;
+}
+
+@media (max-width: 47.99rem) {
+  .studio-audit thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .studio-audit,
+  .studio-audit tbody,
+  .studio-audit tr,
+  .studio-audit td {
+    display: block;
+  }
+
+  .studio-audit tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--studio-rule);
+  }
+
+  .studio-audit td {
+    padding: 0.3rem 1rem;
+    border-bottom: 0;
+  }
+
+  .studio-audit td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--studio-soft);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
 }

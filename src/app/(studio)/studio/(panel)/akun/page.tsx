@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { can } from '@/domain/access'
 import { PasswordGenerator } from '@/components/studio/password-generator'
-import { PasswordInput } from '@/components/studio/password-input'
+import { PasswordPair } from '@/components/studio/password-pair'
 import { SubmitButton } from '@/components/studio/submit-button'
 import { StatusBanner } from '@/components/studio/status-banner'
 import { accessPool } from '@/server/access/payload-access'
@@ -53,10 +53,7 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
             <label className="studio-field">Email<input name="email" type="email" autoComplete="off" required /></label>
             <label className="studio-field">Nama<input name="name" type="text" maxLength={120} placeholder="mis. Poetrie" /></label>
           </div>
-          <div className="studio-form-row">
-            <PasswordInput label="Password awal (min. 12 karakter)" name="password" autoComplete="new-password" minLength={12} />
-            <PasswordInput label="Ulangi password" name="confirm" autoComplete="new-password" minLength={12} />
-          </div>
+          <PasswordPair label="Password awal" confirmLabel="Ulangi password awal" />
           <PasswordGenerator fields={['password', 'confirm']} />
           <fieldset className="studio-permissions">
             <legend>Peran</legend>

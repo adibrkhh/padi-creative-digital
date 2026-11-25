@@ -22,7 +22,11 @@ export function PasswordGenerator({ fields }: { fields: readonly string[] }) {
     const next = randomPassword()
     for (const name of fields) {
       const input = form.elements.namedItem(name)
-      if (input instanceof HTMLInputElement) input.value = next
+      if (input instanceof HTMLInputElement) {
+        input.value = next
+        // Let live validation (PasswordPair) see the generated value.
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
     }
     setPassword(next)
   }

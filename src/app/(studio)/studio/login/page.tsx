@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { currentSubject, requireCmsEnabled, studioPayload } from '@/server/studio/runtime'
 import { PasswordInput } from '@/components/studio/password-input'
+import { StudioThemeSwitcher } from '@/components/studio/studio-theme-switcher'
 import { SubmitButton } from '@/components/studio/submit-button'
 import { loginAction } from '../actions'
 
@@ -13,6 +14,7 @@ export default async function StudioLoginPage({ searchParams }: { searchParams: 
 
   return (
     <main className="studio-shell studio-login" id="main-content">
+      <div className="studio-login-theme"><StudioThemeSwitcher /></div>
       <p className="studio-kicker">PAdi Studio</p>
       <h1>Masuk</h1>
       {params.error === 'suspended' ? (

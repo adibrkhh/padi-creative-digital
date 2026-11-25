@@ -4,7 +4,7 @@ import { can, effectivePermissions } from '@/domain/access'
 import { ChangeForm } from '@/components/studio/change-form'
 import { groupedPermissions, permissionGroups, permissionLabel } from '@/components/studio/permission-catalog'
 import { PasswordGenerator } from '@/components/studio/password-generator'
-import { PasswordInput } from '@/components/studio/password-input'
+import { PasswordPair } from '@/components/studio/password-pair'
 import { StatusBanner } from '@/components/studio/status-banner'
 import { SubmitButton } from '@/components/studio/submit-button'
 import { accessPool } from '@/server/access/payload-access'
@@ -80,7 +80,7 @@ export default async function StudioAccountPage({ params, searchParams }: {
         <div className="studio-grid">
           <section className="studio-card" aria-labelledby="roles-heading">
             <h2 id="roles-heading" className="studio-card-title">Peran</h2>
-            <ChangeForm action={setUserRolesAction} className="studio-form" saveLabel="Simpan peran">
+            <ChangeForm action={setUserRolesAction} className="studio-form" saveLabel="Simpan peran" subject={`peran ${account.name || account.email}`}>
               <input type="hidden" name="user" value={userId} />
               <fieldset className="studio-permissions">
                 <legend className="studio-sr-only">Peran {account.email}</legend>
@@ -149,12 +149,9 @@ export default async function StudioAccountPage({ params, searchParams }: {
             <p className="studio-muted">Untuk akun yang lupa password. Akun ini akan keluar dari semua perangkat dan kuncinya dibuka.</p>
             <form action={resetPasswordAction} className="studio-form">
               <input type="hidden" name="user" value={userId} />
-              <div className="studio-form-row">
-                <PasswordInput label="Password baru (min. 12 karakter)" name="password" autoComplete="new-password" minLength={12} />
-                <PasswordInput label="Ulangi password baru" name="confirm" autoComplete="new-password" minLength={12} />
-              </div>
+              <PasswordPair />
               <PasswordGenerator fields={['password', 'confirm']} />
-              <SubmitButton className="studio-button secondary" confirm={`Atur ulang password ${account.email}? Akun ini akan keluar dari semua perangkat.`}>Simpan password baru</SubmitButton>
+              <SubmitButton className="studio-button secondary" confirm={{ title: 'Atur ulang password?', message: `${account.email} akan keluar dari semua perangkat dan harus masuk dengan password baru.`, confirmLabel: 'Atur ulang password', tone: 'default' }}>Simpan password baru</SubmitButton>
             </form>
           </section>
 
@@ -166,7 +163,7 @@ export default async function StudioAccountPage({ params, searchParams }: {
               {target.active ? (
                 <>
                   <p className="studio-muted">Akun yang dinonaktifkan langsung keluar dan tidak bisa masuk sampai diaktifkan lagi. Datanya tetap tersimpan.</p>
-                  <SubmitButton className="studio-button danger" pendingLabel="Memproses…" confirm={`Nonaktifkan ${account.email}?`}>Nonaktifkan akun</SubmitButton>
+                  <SubmitButton className="studio-button danger" pendingLabel="Memproses…" confirm={{ title: 'Nonaktifkan akun?', message: `${account.email} akan langsung keluar dan tidak bisa masuk sampai diaktifkan lagi. Datanya tetap tersimpan.`, confirmLabel: 'Nonaktifkan akun' }}>Nonaktifkan akun</SubmitButton>
                 </>
               ) : (
                 <>

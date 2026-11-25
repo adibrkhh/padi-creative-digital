@@ -1,5 +1,10 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+
 // Result message after a studio action (A02). Values come from a fixed map,
-// never from the URL directly.
+// never from the URL directly. The message can be closed, and the status is
+// removed from the address so a reload does not show it again.
 const messages: Record<string, { tone: 'ok' | 'error'; text: string }> = {
   ok: { tone: 'ok', text: 'Perubahan tersimpan.' },
   created: { tone: 'ok', text: 'Akun dibuat. Bagikan password awal secara aman dan minta pemiliknya menggantinya di Profil.' },
@@ -23,11 +28,22 @@ const messages: Record<string, { tone: 'ok' | 'error'; text: string }> = {
 }
 
 export function StatusBanner({ status }: { status?: string }) {
-  if (!status) return null
+  const [open, setOpen] = useState(Boolean(status))
+
+  useEffect(() => {
+    if (!status) return
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('status')) return
+    url.searchParams.delete('status')
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [status])
+
+  if (!status || !open) return null
   const message = messages[status] ?? { tone: 'error' as const, text: 'Perubahan tidak dapat disimpan.' }
   return (
-    <p className={`studio-notice ${message.tone === 'ok' ? 'is-ok' : 'is-error'}`} role={message.tone === 'ok' ? 'status' : 'alert'}>
-      {message.text}
-    </p>
+    <div className={`studio-notice ${message.tone === 'ok' ? 'is-ok' : 'is-error'}`} role={message.tone === 'ok' ? 'status' : 'alert'}>
+      <p>{message.text}</p>
+      <button type="button" className="studio-notice-close" aria-label="Tutup pesan" onClick={() => setOpen(false)}>×</button>
+    </div>
   )
 }

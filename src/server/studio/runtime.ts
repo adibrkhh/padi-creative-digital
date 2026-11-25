@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import type { Payload } from 'payload'
@@ -17,14 +18,18 @@ export function requireCmsEnabled() {
   if (!isCmsEnabled()) notFound()
 }
 
-export async function studioPayload(): Promise<Payload> {
+export const studioPayload = cache(async (): Promise<Payload> => {
   const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('@payload-config')])
   return getPayload({ config })
-}
+})
+
+// Resolved once per request (React cache): the layout and the page share it
+// instead of repeating the session and access queries.
+const subjectForThisRequest = cache(async (payload: Payload) => resolveRequestSubject(payload, await headers()))
 
 /** Signed-in account with live session, or null (default deny). */
 export async function currentSubject(payload: Payload): Promise<AccessSubject | null> {
-  return resolveRequestSubject(payload, await headers())
+  return subjectForThisRequest(payload)
 }
 
 /** Signed-in account or a redirect to the login page. */

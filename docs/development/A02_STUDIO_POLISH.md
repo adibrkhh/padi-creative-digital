@@ -155,6 +155,49 @@ access-level matrix above was re-run with the new screens (same results), and
 forged requests (suspending a Super Admin by swapping the account id, editing
 the Admin role through the Viewer form) were refused.
 
+## Theme, speed, dialogs and audit details (Adi, 2026-11-25)
+
+- **Light/dark/auto theme** in the studio (sidebar and login page), reusing the
+  public site's `ThemeProvider`, `ThemeSwitcher` and `/theme-init.js`, so the
+  saved preference (`padi-theme`) is shared and there is no flash on load.
+- **Speed.** Studio pages are server-rendered on every request with several
+  database queries. The functions ran in Vercel's default region
+  (Washington, `iad1`) while the Neon database is in Singapore, so every query
+  crossed the Pacific. `vercel.json` now sets `"regions": ["sin1"]` (Hobby
+  allows one region; this also serves Indonesian visitors of the public site
+  from Singapore). The session/access lookup and the Payload instance are
+  cached per request (React `cache`), and `loading.tsx` shows a skeleton
+  immediately. Neon Free suspends an idle database after a few minutes, so the
+  first request after a pause stays slower (about a second); that is not the
+  Hobby plan.
+- **Studio dialog** (`ConfirmHost`, native `<dialog>`) replaces
+  `window.confirm` for delete role, suspend account and password reset, with
+  specific titles and consequences.
+- **Unsaved changes** (`UnsavedChangesGuard`, `ChangeForm` with a `subject`):
+  roles open as an accordion (one at a time); a role with pending edits shows
+  "Belum disimpan" on its header; opening another role, following a link or
+  saving another form asks "Perubahan pada izin peran Admin belum disimpan"
+  with **Kembali / Simpan perubahan / Buang perubahan**; closing the tab uses
+  the browser's own warning.
+- **Audit log** shows a **Rincian** column built from the stored before/after
+  details (roles added/removed, permissions added/removed, exceptions), deleted
+  roles keep their name, and a filter (Semua, Akun, Peran & izin, Password).
+  Passwords are never stored or shown.
+- **Live password checks** (`PasswordPair`): length counter and "Password tidak
+  sama" while typing, and the form cannot be sent with a mismatch (create
+  account, reset password, Profil saya).
+- Status messages can be closed and disappear from the address bar, so a
+  reload does not show them again.
+- Known: `/favicon.ico` is 404 site-wide because the approved logo is still
+  PENDING (AGENTS rule 4); not fabricated here.
+
+Verified in the browser (light and dark, desktop and 390px): theme persists
+from login through the studio; dialogs for leave/switch/save-other, suspend
+and delete behave as described (cancel keeps edits, discard resets the form,
+save submits the pending form); audit details and filter; live password hints
+block a mismatch; access-level matrix re-run with the same results and forged
+requests refused.
+
 ## Verification (2026-11-25, Node 24.22.1)
 
 - Lint, typecheck: passed. Vitest: 159 passed (after the owner-experience pass).

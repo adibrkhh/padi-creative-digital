@@ -70,7 +70,7 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
       </header>
       <StatusBanner status={status} />
 
-      <details className="studio-card studio-disclosure">
+      <details name="peran" className="studio-card studio-disclosure">
         <summary className="studio-card-title">+ Buat peran baru</summary>
         <form className="studio-form" action={createRoleAction}>
           <label className="studio-field">Nama peran
@@ -84,7 +84,7 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
 
       <div className="studio-grid">
         {roles.map((role) => (
-          <details key={role.key} className="studio-card studio-disclosure">
+          <details key={role.key} name="peran" className="studio-card studio-disclosure">
             <summary className="studio-role-summary">
               <span className="studio-card-title">{role.name}</span>
               <span className="studio-muted">
@@ -94,13 +94,13 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
             </summary>
             {editable(role) ? (
               <>
-                <ChangeForm action={setRolePermissionsAction} saveLabel="Simpan izin">
+                <ChangeForm action={setRolePermissionsAction} saveLabel="Simpan izin" subject={`izin peran ${role.name}`}>
                   <input type="hidden" name="role" value={role.key} />
                   <PermissionBoxes selected={role.permissions ?? []} grantable={held} />
                 </ChangeForm>
                 <form action={deleteRoleAction} className="studio-row studio-role-delete">
                   <input type="hidden" name="role" value={role.key} />
-                  <SubmitButton className="studio-button danger small" pendingLabel="Menghapus…" confirm={`Hapus peran "${role.name}"? Peran yang masih dipakai akun tidak bisa dihapus.`}>
+                  <SubmitButton className="studio-button danger small" pendingLabel="Menghapus…" confirm={{ title: `Hapus peran ${role.name}?`, message: role.members ? `Peran ini masih dipakai ${role.members} akun. Lepaskan dulu dari akun tersebut sebelum menghapus.` : 'Peran akan dihapus permanen. Tindakan ini tercatat di audit log.', confirmLabel: 'Hapus peran' }}>
                     Hapus peran
                   </SubmitButton>
                 </form>
