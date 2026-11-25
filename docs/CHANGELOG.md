@@ -2,9 +2,9 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
-## Proposed — H09 Contact CTA and footer
+## H09 Contact CTA and footer — UI stage accepted 2026-11-25 (`97339ce`)
 
-Branch `feature/h09-contact-footer`, stacked on H08. Adds the homepage Contact CTA (PRD 11 heading, link to `/contact`, WhatsApp only when an approved number exists) and the site-wide Complete Studio Footer (brand description, navigation, service shortcuts, contact, social, legal links, copyright year, Back to top). No unapproved contact details or social accounts; PENDING text in development/staging only. Copy recorded in PRD 11. Pending Adi's review.
+Branch `feature/h09-contact-footer`, stacked on H08. Adds the homepage Contact CTA (PRD 11 heading, link to `/contact`, WhatsApp only when an approved number exists) and the site-wide Complete Studio Footer (brand description, navigation, service shortcuts, contact, social, legal links, copyright year, Back to top). No unapproved contact details or social accounts; PENDING text in development/staging only. Copy recorded in PRD 11.
 
 ## H08 Insights preview — UI stage accepted 2026-11-25 (`2efcbe4`, `bdbd9fc`)
 
