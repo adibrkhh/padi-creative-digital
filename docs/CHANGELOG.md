@@ -4,7 +4,7 @@ Entries below are derived from available Git history, in newest-first order. Com
 
 ## Proposed — H08 Insights preview
 
-Branch `feature/h08-insights-preview`, stacked on H07. Adds the Insights preview (PRD 10): one main and three supporting articles in manual order (Adi changed two to three on 2026-11-25), main cover beside its text and three cards below, fixed cover ratios; missing slots collapse, section hidden when empty; four fictional DEMO articles withheld from Production. Copy and layout recorded in PRDs 10 and 19. Pending Adi's review.
+Branch `feature/h08-insights-preview`, stacked on H07. Adds the Insights preview (PRD 10): one main and three supporting articles in manual order (Adi changed two to three on 2026-11-25), main cover beside its text and three cards below, fixed cover ratios; missing slots collapse, section hidden when empty; four fictional DEMO articles withheld from Production. Copy and layout recorded in PRDs 10 and 19. Also revises Indonesian Hero descriptor, Studio intro (drops the literal "independen") and two How We Work steps after a client-perspective review (PRDs 03, 06, 08); English unchanged. Pending Adi's review.
 
 ## H07 Pricing preview — UI stage accepted 2026-11-24 (`bd37340`, `bda7744`)
 

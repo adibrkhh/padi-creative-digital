@@ -11,7 +11,7 @@ const heroCopy: Record<ContentLocale, Omit<HeroSectionContent, 'media'>> = {
   id: {
     kicker: 'Studio Kreatif Digital',
     heading: 'Ide kreatif. Dampak nyata.',
-    descriptor: 'Kami adalah studio kreatif independen yang memadukan strategi, desain, dan teknologi untuk membantu bisnis Anda berkembang secara digital.',
+    descriptor: 'Kami adalah studio kreatif yang memadukan strategi, desain, dan teknologi untuk membantu bisnis Anda berkembang di dunia digital.',
     primaryCta: { label: 'Jelajahi Karya', path: '/work' },
     secondaryCta: { label: 'Diskusikan Proyek', path: '/contact' },
     galleryLabel: 'Galeri pilihan',
@@ -166,11 +166,11 @@ const processSection: Record<ContentLocale, ProcessSectionContent> = {
     kicker: 'Alur Kerja',
     heading: 'Cara Kami Bekerja',
     steps: [
-      { key: 'discover', title: 'Pengenalan Bisnis', description: 'Kami mempelajari bisnis Anda, pihak-pihak yang terlibat, tujuan, serta batasannya.' },
+      { key: 'discover', title: 'Pengenalan Bisnis', description: 'Kami mempelajari bisnis Anda, pihak yang terlibat, tujuan, serta kendala yang ada.' },
       { key: 'audit-strategy', title: 'Audit & Strategi', description: 'Kami menganalisis peluang yang ada, lalu menyusun strategi dan rencana kerja yang tepat.' },
       { key: 'create-execute', title: 'Pengerjaan Proyek', description: 'Kami merancang, membangun, dan menjalankan rencana yang telah Anda setujui.' },
       { key: 'review-refine', title: 'Evaluasi & Penyempurnaan', description: 'Kami mengevaluasi hasilnya dan terus melakukan perbaikan.' },
-      { key: 'deliver-grow', title: 'Serah Terima & Pengembangan', description: 'Kami menyerahkan hasil kerja, memastikan semuanya terawat, dan mencari peluang pengembangan berikutnya.' },
+      { key: 'deliver-grow', title: 'Serah Terima & Pengembangan', description: 'Kami menyerahkan hasil kerja, memastikan semuanya berjalan baik, dan mencari peluang pengembangan berikutnya.' },
     ],
   },
   en: {
@@ -222,12 +222,12 @@ const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> 
     kicker: 'Tentang Kami',
     heading: 'Kenali Studio Kami',
     paragraphs: [
-      'PAdi Creative Digital adalah studio kreatif digital independen. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
-      'Sebagai studio yang dijalankan langsung oleh para pendirinya, kami memadukan strategi, desain, dan teknologi dalam satu tim.',
+      'PAdi Creative Digital adalah studio kreatif yang dijalankan langsung oleh para pendirinya. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
+      'Kami memadukan strategi, desain, dan teknologi dalam satu tim.',
     ],
     people: [
       { key: 'adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek.' },
-      { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Menyumbangkan sudut pandang kreatif dan menjadi rekan kolaborasi.' },
+      { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Memberikan sudut pandang kreatif dan menjadi rekan kolaborasi.' },
     ],
   },
   en: {
