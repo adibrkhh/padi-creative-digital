@@ -1,6 +1,6 @@
 # H05 Clients & Experience
 
-Status: UI stage **accepted** by Adi on 2026-11-24 at `37c338f`; PR #10 not merged. PRD:
+Status: UI stage **accepted** by Adi on 2026-11-24 at `37c338f`; PR #10 merged to `main` on 2026-11-25 as `4d30833`. PRD:
 `docs/prd/07_CLIENTS_EXPERIENCE.md`. Stacked on `feature/h04-studio`.
 
 ## Scope

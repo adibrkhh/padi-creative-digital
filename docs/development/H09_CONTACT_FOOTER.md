@@ -1,6 +1,6 @@
 # H09 Contact CTA and footer
 
-Status: UI stage **accepted** by Adi on 2026-11-25 at `97339ce`; PR #13 not merged.
+Status: UI stage **accepted** by Adi on 2026-11-25 at `97339ce`; PR #13 merged to `main` on 2026-11-25 as `507466c`.
 PRD: `docs/prd/11_CONTACT_FOOTER.md`. Stacked on `feature/h08-insights-preview`.
 
 ## Scope
