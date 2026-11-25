@@ -194,3 +194,31 @@ describe('static homepage adapter — The Studio (PRD 06)', () => {
     }
   })
 })
+
+describe('static homepage adapter — Clients & Experience (PRD 07)', () => {
+  it('lists labeled DEMO logos across all three attribution categories', async () => {
+    const section = await staticHomepageContent.getClientsSection('en')
+    expect(section.clients).toHaveLength(8)
+    for (const client of section.clients) {
+      expect(client.demo).toBe(true)
+      expect(client.name).toMatch(/^DEMO /)
+    }
+    expect(new Set(section.clients.map((client) => client.category))).toEqual(new Set(['studio-client', 'founder-experience', 'creative-collaboration']))
+    expect(Object.values(section.categoryLabels)).toEqual(['Studio Clients', 'Founder Experience', 'Creative Collaborations'])
+  })
+
+  it('supplies no testimonials until real, approved quotes exist', async () => {
+    for (const locale of ['id', 'en'] as const) expect((await staticHomepageContent.getClientsSection(locale)).testimonials).toEqual([])
+  })
+
+  it('withholds DEMO logos when building for Production', async () => {
+    const previous = process.env.VERCEL_ENV
+    process.env.VERCEL_ENV = 'production'
+    try {
+      expect((await staticHomepageContent.getClientsSection('id')).clients).toEqual([])
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = previous
+    }
+  })
+})

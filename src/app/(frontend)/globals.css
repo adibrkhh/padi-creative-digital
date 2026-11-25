@@ -725,6 +725,157 @@ summary {
   }
 }
 
+/* Clients & Experience (PRD 07) */
+.clients-header {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.clients-intro {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+}
+
+/* Mobile: one swipeable row of filters; wraps from tablet up. */
+.clients-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 calc(var(--page-gutter) * -1);
+  padding: 0.25rem var(--page-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.clients-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.clients-filter {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.clients-filter:hover {
+  border-color: var(--ink);
+}
+
+.clients-filter[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.clients-status {
+  margin: 1rem 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Hairline grid drawn by each tile (overlapping borders), so an incomplete
+   last row leaves no filled empty cell. */
+.clients-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0 1px 1px 0;
+  list-style: none;
+}
+
+.client-tile {
+  position: relative;
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--rule);
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem 1.25rem;
+  background: var(--paper);
+}
+
+.client-logo {
+  width: min(100%, 11rem);
+  height: auto;
+  filter: grayscale(1);
+  opacity: 0.85;
+}
+
+/* Logos are dark artwork: invert them in the dark theme for legibility. */
+:root[data-theme='dark'] .client-logo {
+  filter: grayscale(1) invert(1);
+}
+
+.client-category {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.clients-empty {
+  margin: 0;
+  padding: 2rem 0;
+  color: var(--ink-soft);
+}
+
+.testimonials {
+  display: grid;
+  gap: 2rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.testimonial {
+  margin: 0;
+}
+
+.testimonial blockquote {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.3;
+}
+
+.testimonial figcaption {
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+@media (min-width: 48rem) {
+  .clients-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .clients-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .clients-filters {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
 /* Our Expertise (PRD 05) */
 .expertise-grid {
   display: grid;

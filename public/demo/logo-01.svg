@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160" role="img" aria-label="DEMO logo 01">
+  <circle cx="70" cy="80" r="26" fill="none" stroke="#141414" stroke-width="6"/>
+  <text x="116" y="78" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#141414" letter-spacing="1">DEMO</text>
+  <text x="116" y="106" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#141414" fill-opacity=".6" letter-spacing="3">LOGO 01</text>
+</svg>

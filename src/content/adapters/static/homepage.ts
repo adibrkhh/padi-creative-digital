@@ -2,7 +2,7 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
+import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, HomepageContentService, ClientCategory, ClientEntry, ClientsSectionContent, ProcessSectionContent, ProjectCard, SelectedWorksContent, StudioSectionContent } from '../../contracts/homepage'
 import { isDemoContentAllowed } from './demo'
 
 // PRD 03 — Hero. Headline and Indonesian CTAs are PRD source; English CTAs were
@@ -244,7 +244,46 @@ const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> 
   },
 }
 
+// PRD 07 — Clients & Experience. Copy drafted 2026-11-24 (pending review).
+const clientsCopy: Record<ContentLocale, Omit<ClientsSectionContent, 'clients' | 'testimonials'>> = {
+  id: {
+    kicker: 'Klien',
+    heading: 'Klien & Pengalaman',
+    intro: 'Kami mencantumkan setiap nama sesuai perannya: klien yang bekerja langsung dengan studio, pengalaman profesional founder sebelumnya, dan proyek kolaborasi kreatif.',
+    filterLabel: 'Saring berdasarkan kategori',
+    allLabel: 'Semua',
+    categoryLabels: { 'studio-client': 'Klien Studio', 'founder-experience': 'Pengalaman Founder', 'creative-collaboration': 'Kolaborasi Kreatif' },
+    resultLabel: 'Menampilkan {count} nama',
+    emptyLabel: 'Belum ada nama untuk kategori ini.',
+  },
+  en: {
+    kicker: 'Clients',
+    heading: 'Clients & Experience',
+    intro: 'Every name is listed by its role: clients who work directly with the studio, the founder’s earlier professional experience, and creative collaborations.',
+    filterLabel: 'Filter by category',
+    allLabel: 'All',
+    categoryLabels: { 'studio-client': 'Studio Clients', 'founder-experience': 'Founder Experience', 'creative-collaboration': 'Creative Collaborations' },
+    resultLabel: 'Showing {count} names',
+    emptyLabel: 'No names in this category yet.',
+  },
+}
+
+// Eight DEMO logos (PRD 19 seed plan: demo logos), clearly labeled; no real
+// brands. Distribution exercises every filter.
+const demoClientCategories: ClientCategory[] = ['studio-client', 'studio-client', 'founder-experience', 'studio-client', 'creative-collaboration', 'founder-experience', 'creative-collaboration', 'founder-experience']
+
+function demoClients(): ClientEntry[] {
+  return demoClientCategories.map((category, index) => {
+    const number = String(index + 1).padStart(2, '0')
+    return { key: `demo-logo-${number}`, name: `DEMO Logo ${number}`, category, logo: { src: `/demo/logo-${number}.svg`, width: 320, height: 160 }, demo: true }
+  })
+}
+
 export const staticHomepageContent: HomepageContentService = {
+  async getClientsSection(locale) {
+    // No testimonials are approved yet, so none are supplied (PRD 07).
+    return { ...clientsCopy[locale], clients: isDemoContentAllowed() ? demoClients() : [], testimonials: [] }
+  },
   async getStudioSection(locale) {
     // The authentic portrait is not supplied yet (PRD 06): show a labeled
     // PENDING slot in development/staging only, nothing in Production.
