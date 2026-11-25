@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { ClientsSection } from '@/components/home/clients-section'
 import { ExpertiseSection } from '@/components/home/expertise-section'
 import { HeroSection } from '@/components/home/hero-section'
+import { InsightsPreviewSection } from '@/components/home/insights-preview-section'
 import { PricingPreviewSection } from '@/components/home/pricing-preview-section'
 import { ProcessSection } from '@/components/home/process-section'
 import { SelectedWorksSection } from '@/components/home/selected-works-section'
@@ -12,7 +13,7 @@ import { isLocale } from '@/lib/i18n/locales'
 export default async function LocaleHomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [hero, works, expertise, studio, clients, process, pricing] = await Promise.all([
+  const [hero, works, expertise, studio, clients, process, pricing, insights] = await Promise.all([
     homepageContent.getHeroSection(locale),
     homepageContent.getSelectedWorks(locale),
     homepageContent.getExpertiseSection(locale),
@@ -20,6 +21,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
     homepageContent.getClientsSection(locale),
     homepageContent.getProcessSection(locale),
     homepageContent.getPricingPreview(locale),
+    homepageContent.getInsightsPreview(locale),
   ])
 
   return (
@@ -32,6 +34,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
       <ClientsSection content={clients} />
       <ProcessSection content={process} />
       <PricingPreviewSection content={pricing} locale={locale} />
+      <InsightsPreviewSection content={insights} locale={locale} />
     </main>
   )
 }

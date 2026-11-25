@@ -2,6 +2,10 @@
 
 Entries below are derived from available Git history, in newest-first order. Commit IDs identify evidence; dates are not inferred from task names.
 
+## H08 Insights preview — UI stage accepted 2026-11-25 (`2efcbe4`, `bdbd9fc`)
+
+Branch `feature/h08-insights-preview`, stacked on H07. Adds the Insights preview (PRD 10): one main and three supporting articles in manual order (Adi changed two to three on 2026-11-25), main cover beside its text and three cards below, fixed cover ratios; missing slots collapse, section hidden when empty; four fictional DEMO articles withheld from Production. Copy and layout recorded in PRDs 10 and 19. Also revises Indonesian Hero descriptor, Studio intro (drops the literal "independen") and two How We Work steps after a client-perspective review (PRDs 03, 06, 08); English unchanged.
+
 ## H07 Pricing preview — UI stage accepted 2026-11-24 (`bd37340`, `bda7744`)
 
 Branch `feature/h07-pricing-preview`, stacked on H05. Adds the homepage pricing preview (PRD 09): Monthly Retainer and Custom Projects cards, quote-only with no amounts, a tested price formatter for future approved starting prices, quotation CTAs and a full-pricing link. Copy recorded in PRD 09. Pending Adi's review.

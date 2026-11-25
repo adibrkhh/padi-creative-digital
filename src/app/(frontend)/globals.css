@@ -944,6 +944,132 @@ summary {
   }
 }
 
+/* Insights preview (PRD 10) */
+.insights-grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+/* Every cover has a fixed ratio, so crops are predictable and no column has
+   to stretch to match another (Adi's 2026-11-25 layout decision). */
+.insights-supporting {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.insight-card {
+  position: relative;
+}
+
+.insight-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.insight-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 600ms ease;
+}
+
+.insight-card:hover .insight-cover-image,
+.insight-card:focus-within .insight-cover-image {
+  scale: 1.03;
+}
+
+.insight-body {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding-top: 1rem;
+}
+
+.insight-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.3rem, 2vw, 1.5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.insight-main .insight-title {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
+
+.insight-excerpt {
+  max-width: 36rem;
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+}
+
+.insight-supporting .insight-excerpt {
+  font-size: 0.95rem;
+}
+
+.insight-card:has(.work-link:focus-visible) {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.5rem;
+}
+
+@media (hover: hover) {
+  .insight-card:hover .work-cue,
+  .insight-card:focus-within .work-cue {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (min-width: 48rem) {
+  /* Main article: cover (4:3) beside its text. */
+  .insight-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .insight-main .insight-cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* The text spans the cover's full height: category, title and excerpt
+     at the top, the read cue on the bottom edge (Adi, 2026-11-25). */
+  .insight-main .insight-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block: 1.25rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .insight-main .insight-title {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.1;
+  }
+
+  .insight-main .insight-excerpt {
+    font-size: 1.05rem;
+  }
+
+  .insight-main .work-cue {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Up to three supporting cards in one row; fewer keep the same width. */
+  .insights-supporting {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+  }
+}
+
 /* Our Expertise (PRD 05) */
 .expertise-grid {
   display: grid;
