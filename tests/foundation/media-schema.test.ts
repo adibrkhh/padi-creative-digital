@@ -28,7 +28,7 @@ describe('minimal Media collection', () => {
       options: ['private', 'public'],
       required: true,
     })
-    expect(await Media.access?.read?.({} as never)).toBe(false)
+    expect(await Media.access?.read?.({ req: { user: null } } as never)).toBe(false)
   })
 
   it('requires explicit Indonesian and English alt text fields', () => {
@@ -42,9 +42,9 @@ describe('minimal Media collection', () => {
     })
   })
 
-  it('denies every collection operation until F04 authorization is implemented', async () => {
+  it('denies every collection operation to anonymous requests (F04c)', async () => {
     for (const operation of ['create', 'read', 'update', 'delete'] as const) {
-      expect(await Media.access?.[operation]?.({} as never)).toBe(false)
+      expect(await Media.access?.[operation]?.({ req: { user: null } } as never)).toBe(false)
     }
   })
 

@@ -1,4 +1,4 @@
-import type { AccessSubject, OverrideEffect } from '@/domain/access'
+import type { AccessSubject, OverrideEffect } from '../../domain/access'
 
 /** Minimal query interface satisfied by `pg` pools/clients and Payload's pool. */
 export interface SqlQueryable {
@@ -37,4 +37,25 @@ export async function loadAccessSubject(db: SqlQueryable, userId: number): Promi
     roles: roles.rows.map((role) => ({ key: role.key, protected: role.protected, permissions: role.permissions ?? [] })),
     overrides: overrides.rows.map((override) => ({ permission: override.permission, effect: override.effect })),
   }
+}
+
+/** Server-side session row must exist, belong to the user and be unexpired. */
+export async function hasLiveSession(db: SqlQueryable, userId: number, sessionId: unknown): Promise<boolean> {
+  if (typeof sessionId !== 'string' || sessionId === '') return false
+  const { rows } = await db.query(
+    'SELECT 1 FROM users_sessions WHERE id = $1 AND _parent_id = $2 AND expires_at > now()',
+    [sessionId, userId],
+  )
+  return rows.length === 1
+}
+
+/** Active accounts currently holding the Super Admin role (guards, F04a). */
+export async function countActiveSuperAdmins(db: SqlQueryable): Promise<number> {
+  const { rows } = await db.query<{ total: number }>(
+    `SELECT count(DISTINCT ur.user_id)::int AS total
+       FROM access_user_roles ur
+       JOIN access_roles r ON r.id = ur.role_id AND r.key = 'super-admin'
+       JOIN access_accounts a ON a.user_id = ur.user_id AND a.active`,
+  )
+  return rows[0]?.total ?? 0
 }

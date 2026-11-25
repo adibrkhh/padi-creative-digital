@@ -1,7 +1,9 @@
 import 'server-only'
 import type { Payload } from 'payload'
-import type { AccessSubject } from '@/domain/access'
-import { loadAccessSubject, type SqlQueryable } from './subject-source'
+import type { AccessSubject, Permission } from '@/domain/access'
+import { can } from '@/domain/access'
+import { accessPool } from './payload-access'
+import { hasLiveSession, loadAccessSubject } from './subject-source'
 
 /**
  * Resolves the signed-in account for a request into F04a access data.
@@ -11,24 +13,28 @@ import { loadAccessSubject, type SqlQueryable } from './subject-source'
 export async function resolveRequestSubject(payload: Payload, headers: Headers): Promise<AccessSubject | null> {
   const { user } = await payload.auth({ headers })
   if (!user || user.collection !== 'users' || typeof user.id !== 'number') return null
-  const db = payloadPool(payload)
+  const db = accessPool(payload)
   // Payload rejects removed sessions but relies on the token's own expiry; also
   // require the server-side session row to be unexpired (defense in depth).
   if (!(await hasLiveSession(db, user.id, (user as { _sid?: unknown })._sid))) return null
   return loadAccessSubject(db, user.id)
 }
 
-export async function hasLiveSession(db: SqlQueryable, userId: number, sessionId: unknown): Promise<boolean> {
-  if (typeof sessionId !== 'string' || sessionId === '') return false
-  const { rows } = await db.query(
-    'SELECT 1 FROM users_sessions WHERE id = $1 AND _parent_id = $2 AND expires_at > now()',
-    [sessionId, userId],
-  )
-  return rows.length === 1
+export type AuthorizationResult =
+  | { ok: true; subject: AccessSubject }
+  | { ok: false; status: 401 | 403 }
+
+/**
+ * Guard for custom endpoints (CRM, pricing, settings): 401 without a valid
+ * session, 403 without the permission. Navigation hiding is never enough.
+ */
+export async function authorizeRequest(payload: Payload, headers: Headers, permission: Permission): Promise<AuthorizationResult> {
+  const subject = await resolveRequestSubject(payload, headers)
+  if (!subject) return { ok: false, status: 401 }
+  return can(subject, permission) ? { ok: true, subject } : { ok: false, status: 403 }
 }
 
-function payloadPool(payload: Payload): SqlQueryable {
-  const pool = (payload.db as unknown as { pool?: SqlQueryable }).pool
-  if (!pool) throw new Error('Access data requires the PostgreSQL adapter.')
-  return pool
+/** JSON error response for a failed authorization; no detail is leaked. */
+export function deniedResponse(status: 401 | 403): Response {
+  return Response.json({ error: status === 401 ? 'unauthorized' : 'forbidden' }, { status })
 }

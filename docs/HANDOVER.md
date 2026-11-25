@@ -34,7 +34,7 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 1 — Foundation | F01 | ACCEPTED; merged in PR #1 |
 | 1 — Foundation | F02 | MERGED 2026-11-25 as `76efd1f` (PR #4); CMS dormant; Development database connected and migrated; R2 buckets provisioned (see `F02_CONNECTION_GUIDE.md`) |
 | 1 — Foundation | F03 | ACCEPTED and MERGED 2026-11-24 (PR #3, `41d27bf`) |
-| 1 — Foundation | F04 | F04a MERGED 2026-11-25 as `22273f1` (PR #17) and applied to Development (batch 2); F04b authentication IMPLEMENTED on `feature/f04b-auth`, awaiting review; F04c–F04d not started |
+| 1 — Foundation | F04 | F04a MERGED 2026-11-25 as `22273f1` (PR #17) and applied to Development (batch 2); F04b MERGED as `941c9f9` (PR #18) and applied to Development (batch 3); F04c enforcement IMPLEMENTED on `feature/f04c-enforcement`, awaiting review; F04d not started |
 | 1 — Foundation | F05 | NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |
