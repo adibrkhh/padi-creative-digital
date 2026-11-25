@@ -27,6 +27,13 @@ export function PanelChrome({ sidebar, actions }: { sidebar: ReactNode; actions:
     return () => window.cancelAnimationFrame(frame)
   }, [])
 
+  // Marks the overview page (no language switch there: nothing to edit).
+  useEffect(() => {
+    const root = document.documentElement
+    if (pathname === '/studio/konten') root.dataset.panelPage = 'overview'
+    else delete root.dataset.panelPage
+  }, [pathname])
+
   // The drawer closes after choosing a page (phones and tablets) and with Escape.
   useEffect(() => {
     if (window.matchMedia('(max-width: 59.99rem)').matches) setNavOpen(false)

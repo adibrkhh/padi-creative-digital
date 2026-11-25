@@ -3,6 +3,16 @@
    top bar actions, cards); this file maps Payload's own palette, type and
    layout onto the studio so both read as one app. */
 :root {
+  /* One type scale with the studio (Adi 2026-11-25). Payload sizes its UI from
+     the root font (13px by default); the panel uses the studio body size
+     (0.9 x 16px) instead, and the studio pieces (sidebar, top bar actions,
+     overview) are zoomed back to the studio's 16px rem so they render at
+     exactly the studio's sizes. */
+  --panel-zoom: 1.1111;
+  --panel-h1: calc(var(--studio-fs-h1) * var(--panel-zoom));
+  --panel-h2: calc(var(--studio-fs-h2) * var(--panel-zoom));
+  --panel-h3: calc(var(--studio-fs-h3) * var(--panel-zoom));
+  --panel-body: calc(var(--studio-fs-body) * var(--panel-zoom));
   --font-body: var(--studio-font);
   --style-radius-s: var(--studio-radius-sm);
   --style-radius-m: var(--studio-radius);
@@ -39,8 +49,67 @@ html[data-theme="dark"] {
   --theme-border-color: var(--studio-rule);
 }
 
+html {
+  font-size: 14.4px;
+}
+
+/* Phones: Payload's compact default (13px) so its toolbars fit; the studio
+   pieces zoom further so they keep the studio's sizes. */
+@media (max-width: 47.99rem) {
+  :root {
+    --panel-zoom: 1.2308;
+  }
+
+  html {
+    font-size: 13px;
+  }
+}
+
+/* Long breadcrumbs shrink instead of running under the top bar buttons. */
+.app-header__controls-wrapper,
+.app-header__step-nav-wrapper {
+  min-width: 0;
+  overflow: hidden;
+}
+
 body {
   font-family: var(--studio-font);
+}
+
+.padi-panel-sidebar,
+.padi-panel-actions,
+.padi-panel-page {
+  zoom: var(--panel-zoom);
+}
+
+/* Payload headings on the studio scale: page title, section, sub-section. */
+.template-default h1 {
+  font-size: var(--panel-h1);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.template-default h2,
+.template-default .group-field__title,
+.template-default .array-field__title {
+  font-size: var(--panel-h2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.template-default h3 {
+  font-size: var(--panel-h3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.template-default h4,
+.template-default h5,
+.template-default h6 {
+  font-size: var(--panel-body);
+  font-weight: 600;
 }
 
 /* ---------- Shell: studio sidebar + Payload's content column ---------- */
@@ -54,11 +123,16 @@ body {
 
 @media (min-width: 60rem) {
   .template-default {
-    grid-template-columns: 15rem minmax(0, 1fr) !important;
+    grid-template-columns: 240px minmax(0, 1fr) !important;
   }
 
   :root[data-studio-sidebar="collapsed"] .template-default {
-    grid-template-columns: 4.25rem minmax(0, 1fr) !important;
+    grid-template-columns: 68px minmax(0, 1fr) !important;
+  }
+
+  /* Zoomed sidebar: keep it exactly one screen tall. */
+  .padi-panel-sidebar {
+    height: calc(100vh / var(--panel-zoom));
   }
 
   .app-header__mobile-nav-toggler,
@@ -157,10 +231,10 @@ body {
 .doc-header__title,
 .global-edit__title {
   font-family: var(--studio-font);
-  font-size: var(--studio-fs-h1) !important;
-  font-weight: 600 !important;
+  font-size: var(--panel-h1) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em;
-  line-height: 1.15 !important;
+  line-height: 1.2 !important;
 }
 
 /* ---------- Content overview (dashboard) ---------- */
@@ -179,7 +253,15 @@ body {
 
 .padi-panel-page .studio-page-header h1 {
   font-size: var(--studio-fs-h1);
-  font-weight: 600;
+}
+
+/* The overview is already zoomed to the studio rem: use the studio tokens as is. */
+.template-default .padi-panel-page h2 {
+  font-size: var(--studio-fs-h2);
+}
+
+.template-default .padi-panel-page h3 {
+  font-size: var(--studio-fs-h3);
 }
 
 .padi-panel-cards {
@@ -209,6 +291,7 @@ body {
 }
 
 .padi-panel-card-head .studio-badge {
+  margin-block: -0.25rem;
   margin-left: auto;
 }
 
@@ -256,11 +339,22 @@ body {
 
 .padi-panel-icon {
   display: inline-grid;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 18px;
+  height: 18px;
   place-items: center;
-  border-radius: 999px;
-  background: var(--studio-ink);
-  color: var(--studio-paper);
-  font-weight: 800;
+  color: var(--studio-soft);
+}
+
+.padi-panel-icon .studio-icon {
+  width: 18px;
+  height: 18px;
+}
+
+a:hover > .padi-panel-icon {
+  color: var(--studio-ink);
+}
+
+/* The language switch has nothing to edit on the overview page. */
+:root[data-panel-page="overview"] .app-header__localizer {
+  display: none !important;
 }

@@ -1,3 +1,5 @@
+import { StudioIcon } from '@/components/studio/icons'
+
 // Content panel branding (C01): PAdi marks in Payload's breadcrumb and loader.
 export function ContentPanelLogo() {
   return (
@@ -7,6 +9,7 @@ export function ContentPanelLogo() {
   )
 }
 
+/** Breadcrumb start (links to Ringkasan konten): a home mark, as in the studio. */
 export function ContentPanelIcon() {
-  return <span className="padi-panel-icon" aria-hidden="true">P</span>
+  return <span className="padi-panel-icon" aria-hidden="true"><StudioIcon name="home" /></span>
 }

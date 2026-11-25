@@ -1043,6 +1043,15 @@ a.studio-button {
   text-decoration: none;
 }
 
+/* Link buttons keep the button colours (studio links otherwise inherit text colour). */
+.studio-body a.studio-button {
+  color: var(--studio-paper);
+}
+
+.studio-body a.studio-button.secondary {
+  color: inherit;
+}
+
 .studio-cell-action {
   text-align: right;
   white-space: nowrap;

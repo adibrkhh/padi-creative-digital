@@ -86,7 +86,7 @@ blank or untidy. Fixed:
   misses a panel component or the dashboard cards.
 - **Sign-out**: Payload's logout only redirected to the studio without ending
   the session; it is replaced by a button that runs the studio sign-out.
-- Locale switch labelled **Bahasa konten**; media visibility **Publik /
+- Locale switch labelled **Bahasa yang diedit** (hidden on the overview); media visibility **Publik /
   Privat**; technical *Storage Key*, *MIME Type* column and the **API** tab
   hidden; dates as `25 Nov 2026, 14.58`.
 - Some built-in Indonesian sentences come from Payload's own translation.
@@ -103,15 +103,20 @@ The panel keeps Payload's editing features but uses the studio shell itself:
   a drawer behind Payload's ☰ on phones/tablets. This also removes Payload's
   "menu hidden until ☰" behaviour at widths up to 1440 px.
 - **Top bar**: the studio theme toggle and account menu join Payload's bar;
-  breadcrumbs and *Bahasa konten* stay. Payload's account link is hidden.
+  breadcrumbs (starting with a home mark) and *Bahasa yang diedit* stay. Payload's account link is hidden.
 - **Theme**: one shared choice (`padi-theme`); the studio also writes
   Payload's `payload-theme` cookie so the panel's first paint matches.
 - **Overview**: `views.dashboard` → `content-panel/dashboard#ContentDashboard`,
   studio-style cards with Hero status, published/draft/featured Karya and
   Media counts; create links only with *Tulis & ubah konten*.
 - **Palette/type**: `content-panel.css` re-tints Payload's neutral scale to
-  the studio paper/ink and uses the studio type scale; `studio.css` is
+  the studio paper/ink. Type: Payload's root font is set to the studio body
+  size (14.4px) and its headings to the studio h1/h2/h3; the studio pieces
+  are zoomed back to the studio's 16px rem (`--panel-zoom`), so sizes match
+  exactly when moving between the studio and the panel. `studio.css` is
   loaded in the panel layout for the shared components.
+- Hero and Karya fields have plain-language labels and examples (Adi
+  2026-11-25).
 
 ## Panduan (in-app guide, Adi 2026-11-25)
 
