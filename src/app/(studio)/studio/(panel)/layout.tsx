@@ -3,6 +3,7 @@ import { can } from '@/domain/access'
 import { StudioNav, type StudioNavItem } from '@/components/studio/studio-nav'
 import { StudioThemeSwitcher } from '@/components/studio/studio-theme-switcher'
 import { ConfirmHost } from '@/components/studio/confirm-dialog'
+import { ThemeProvider } from '@/components/theme/theme-provider'
 import { UnsavedChangesGuard } from '@/components/studio/unsaved-changes'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
@@ -24,6 +25,7 @@ export default async function StudioPanelLayout({ children }: { children: ReactN
   items.push({ href: '/studio/profil', label: 'Profil saya' })
 
   return (
+    <ThemeProvider>
     <div className="studio-app">
       <aside className="studio-sidebar">
         <div className="studio-brand">
@@ -53,5 +55,6 @@ export default async function StudioPanelLayout({ children }: { children: ReactN
       <ConfirmHost />
       <UnsavedChangesGuard />
     </div>
+    </ThemeProvider>
   )
 }

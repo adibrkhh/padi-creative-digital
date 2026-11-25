@@ -1716,3 +1716,23 @@ summary {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Theme switch animation: circular reveal (View Transitions) or a short
+   colour cross-fade; none when the device asks for reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-animating,
+html.theme-animating * {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, fill 0.45s ease, stroke 0.45s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-animating,
+  html.theme-animating * {
+    transition: none !important;
+  }
+}

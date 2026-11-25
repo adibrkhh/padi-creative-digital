@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { can, permissionKeys, type OverrideEffect } from '@/domain/access'
+import { can, passwordProblems, permissionKeys, type OverrideEffect } from '@/domain/access'
 import { createAccessAdmin, type AccessAdminPool, type AdminResult } from '@/server/access/admin-service'
 import { accessPool } from '@/server/access/payload-access'
 import { roleKeyFromName } from '@/components/studio/permission-catalog'
@@ -25,7 +25,9 @@ type StudioPage = '/studio/akses' | '/studio/akun' | '/studio/profil' | `/studio
 /** Detail page of one account; ids are validated integers, never raw input. */
 const accountPage = (userId: number): StudioPage => (Number.isInteger(userId) && userId > 0 ? `/studio/akun/${userId}` : '/studio/akun')
 
-const validPassword = (password: string, confirm: string) => password.length >= 12 && password.length <= 128 && password === confirm
+/** Shared password policy (min 6, no spaces, not common, not the email); null when acceptable. */
+const passwordIssue = (password: string, confirm: string, email = ''): 'password-mismatch' | 'weak-password' | null =>
+  password !== confirm ? 'password-mismatch' : passwordProblems(password, email).length ? 'weak-password' : null
 
 export async function loginAction(formData: FormData) {
   requireCmsEnabled()
@@ -41,9 +43,10 @@ export async function loginAction(formData: FormData) {
     token = result.token
     exp = result.exp
     userId = Number(result.user?.id)
-  } catch {
-    // Same message for wrong credentials and locked accounts (no enumeration).
-    redirect('/studio/login?error=1')
+  } catch (error) {
+    // Wrong email and wrong password share one message (no account
+    // enumeration); a temporary lock is explained like common apps do.
+    redirect((error as { name?: string })?.name === 'LockedAuth' ? '/studio/login?error=locked' : '/studio/login?error=1')
   }
   if (!token || !userId) redirect('/studio/login?error=1')
   // Suspended accounts (or accounts without access rows) may not sign in (A02).
@@ -145,7 +148,8 @@ export async function createAccountAction(formData: FormData) {
   const confirm = String(formData.get('confirm') ?? '')
   const roles = formData.getAll('roles').map(String)
   if (!emailPattern.test(email)) redirect('/studio/akun?status=invalid-input')
-  if (!validPassword(password, confirm)) redirect('/studio/akun?status=weak-password')
+  const createIssue = passwordIssue(password, confirm, email)
+  if (createIssue) redirect(`/studio/akun?status=${createIssue}`)
 
   const payload = await studioPayload()
   const actor = await requireSubject(payload)
@@ -175,7 +179,7 @@ export async function changePasswordAction(formData: FormData) {
   const current = String(formData.get('current') ?? '')
   const next = String(formData.get('password') ?? '')
   const confirm = String(formData.get('confirm') ?? '')
-  if (!validPassword(next, confirm)) redirect('/studio/profil?status=weak-password')
+  if (next !== confirm) redirect('/studio/profil?status=password-mismatch')
 
   const payload = await studioPayload()
   const actor = await requireSubject(payload)
@@ -183,6 +187,8 @@ export async function changePasswordAction(formData: FormData) {
   const { rows } = await db.query<{ email: string }>('SELECT email FROM users WHERE id = $1', [actor.userId])
   const email = rows[0]?.email
   if (!email) redirect('/studio/login')
+  if (passwordIssue(next, confirm, email)) redirect('/studio/profil?status=weak-password')
+  if (next === current) redirect('/studio/profil?status=same-password')
   try {
     // Re-authenticate with the current password (counts towards the lock).
     await payload.login({ collection: 'users', data: { email, password: current } })
@@ -205,13 +211,15 @@ export async function resetPasswordAction(formData: FormData) {
   const password = String(formData.get('password') ?? '')
   const confirm = String(formData.get('confirm') ?? '')
   if (!Number.isInteger(userId) || userId <= 0) redirect('/studio/akun?status=invalid-input')
-  if (!validPassword(password, confirm)) redirect(`${accountPage(userId)}?status=weak-password`)
+  if (password !== confirm) redirect(`${accountPage(userId)}?status=password-mismatch`)
   const payload = await studioPayload()
   const actor = await requireSubject(payload)
   const admin = createAccessAdmin(accessPool(payload) as unknown as AccessAdminPool)
   // Authorized first: users.manage, not yourself, not the owner, not a more powerful account.
   const allowed = await admin.checkPasswordReset(actor, userId)
   if (!allowed.ok) redirect(`${accountPage(userId)}?status=${allowed.reason}`)
+  const target = await accessPool(payload).query<{ email: string }>('SELECT email FROM users WHERE id = $1', [userId])
+  if (passwordIssue(password, confirm, target.rows[0]?.email ?? '')) redirect(`${accountPage(userId)}?status=weak-password`)
   await payload.update({ collection: 'users', id: userId, data: { password }, overrideAccess: true })
   const result = await admin.completePasswordReset(actor, userId)
   revalidatePath('/studio', 'layout')

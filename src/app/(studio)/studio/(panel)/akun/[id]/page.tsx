@@ -149,7 +149,7 @@ export default async function StudioAccountPage({ params, searchParams }: {
             <p className="studio-muted">Untuk akun yang lupa password. Akun ini akan keluar dari semua perangkat dan kuncinya dibuka.</p>
             <form action={resetPasswordAction} className="studio-form">
               <input type="hidden" name="user" value={userId} />
-              <PasswordPair />
+              <PasswordPair email={account.email} />
               <PasswordGenerator fields={['password', 'confirm']} />
               <SubmitButton className="studio-button secondary" confirm={{ title: 'Atur ulang password?', message: `${account.email} akan keluar dari semua perangkat dan harus masuk dengan password baru.`, confirmLabel: 'Atur ulang password', tone: 'default' }}>Simpan password baru</SubmitButton>
             </form>

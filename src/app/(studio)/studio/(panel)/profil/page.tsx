@@ -38,7 +38,7 @@ export default async function StudioProfilePage({ searchParams }: { searchParams
         <form className="studio-card studio-form" action={changePasswordAction}>
           <h2 className="studio-card-title">Ganti password</h2>
           <PasswordInput label="Password saat ini" name="current" autoComplete="current-password" />
-          <PasswordPair />
+          <PasswordPair email={account?.email} />
           <p className="studio-muted">Setelah diganti, semua sesi di perangkat lain otomatis keluar. Simpan password baru di password manager.</p>
           <SubmitButton pendingLabel="Mengganti…">Ganti password</SubmitButton>
         </form>

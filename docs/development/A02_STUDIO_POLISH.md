@@ -198,9 +198,46 @@ save submits the pending form); audit details and filter; live password hints
 block a mismatch; access-level matrix re-run with the same results and forged
 requests refused.
 
+## Sign-in, password policy and theme animation (Adi, 2026-11-25)
+
+- **Sign-in page** has no theme switch: it follows the device
+  (`/studio-theme-init.js` ignores the saved choice on `/studio/login`,
+  `SystemTheme` re-applies it after signing out); the saved theme applies once
+  signed in (`ThemeProvider` moved to the panel layout). Common wording:
+  "Email atau password salah. Silakan coba lagi.", a separate message for a
+  temporary lock (Payload `LockedAuth`: 5 failed attempts, 15 minutes), "Anda
+  telah keluar.", and "Lupa password? Hubungi admin studio…". Caps Lock warning
+  on every password field.
+- **Password policy** (`src/domain/access/password-policy.ts`, shared by the
+  browser and the server; Adi chose a 6-character minimum like common apps):
+  6–64 printable characters, no spaces, no emoji/accented letters, not a
+  commonly leaked password, not the account's email. Strength meter
+  **lemah / sedang / kuat** (length and character mix) is advice; only the rules
+  above block saving. New password must differ from the current one. The
+  protected owner's GitHub workflow keeps its stricter 12+ rule.
+- **Changing the owner's password**: Profil saya updates the password in the
+  database the Preview uses (Neon Development); the GitHub secret
+  `OWNER_PASSWORD` is only read by the bootstrap/recover workflow and is not
+  updated or needed afterwards (delete it; running recover again would reset
+  the password to that secret).
+- **Theme switch animation**: waroengkuy.com could not be opened from this
+  environment (network policy, HTTP 403), so the widely used technique was
+  applied: the View Transitions API reveals the new theme as a circle growing
+  from the clicked button (600 ms, ease), with a 0.45 s colour cross-fade where
+  the API is missing, and no animation with `prefers-reduced-motion`. It lives
+  in the shared `ThemeProvider`/`ThemeSwitcher`, so the public site gets the
+  same animation.
+
+Verified in the browser: device dark + saved light → sign-in dark, studio
+light; switching uses one view transition and saves the choice; wrong login,
+locked after 5 failures (even with the right password), sign-out messages;
+strength levels for sample passwords; account created and signed in with a
+6-character password; same-password refused; change then old password
+refused and new accepted; Caps Lock hint (synthetic key events).
+
 ## Verification (2026-11-25, Node 24.22.1)
 
-- Lint, typecheck: passed. Vitest: 159 passed (after the owner-experience pass).
+- Lint, typecheck: passed. Vitest: 162 passed (latest pass, incl. password policy).
 - Payload integration (local PostgreSQL 16; CI runs 17): 28 passed, including
   the account-creation helpers, role-manager scope and the review pass (self-change, more powerful
   accounts, password reset with audit). PostgreSQL migration integration:

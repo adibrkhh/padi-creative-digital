@@ -23,7 +23,9 @@ const messages: Record<string, { tone: 'ok' | 'error'; text: string }> = {
   'invalid-input': { tone: 'error', text: 'Isian belum valid. Periksa kembali formulirnya.' },
   'role-taken': { tone: 'error', text: 'Nama peran ini sudah dipakai. Pilih nama lain.' },
   'email-taken': { tone: 'error', text: 'Email ini sudah dipakai akun lain.' },
-  'weak-password': { tone: 'error', text: 'Password minimal 12 karakter dan kedua isian harus sama.' },
+  'weak-password': { tone: 'error', text: 'Password belum memenuhi syarat: minimal 6 karakter, tanpa spasi, tidak terlalu umum, dan tidak sama dengan email.' },
+  'password-mismatch': { tone: 'error', text: 'Password baru dan ulangannya tidak sama.' },
+  'same-password': { tone: 'error', text: 'Password baru harus berbeda dari password saat ini.' },
   'wrong-password': { tone: 'error', text: 'Password saat ini salah, atau akun sedang terkunci.' },
 }
 

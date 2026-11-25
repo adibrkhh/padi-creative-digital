@@ -886,10 +886,6 @@ a.studio-button {
   align-items: center;
 }
 
-.studio-login-theme {
-  display: flex;
-  justify-content: flex-end;
-}
 
 /* ---------- Loading skeleton ---------- */
 .studio-loading {
@@ -1064,5 +1060,51 @@ details[data-unsaved] > summary::after {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+}
+
+.studio-hint.is-warning {
+  color: var(--studio-warn);
+}
+
+/* ---------- Password strength ---------- */
+.studio-strength {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.studio-strength-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+}
+
+.studio-strength-bar span {
+  height: 0.25rem;
+  background: var(--studio-sunken);
+  transition: background-color 200ms ease;
+}
+
+.studio-strength[data-level="lemah"] .studio-strength-bar span:nth-child(1) { background: var(--studio-accent); }
+.studio-strength[data-level="sedang"] .studio-strength-bar span:nth-child(-n + 2) { background: var(--studio-warn); }
+.studio-strength[data-level="kuat"] .studio-strength-bar span { background: var(--studio-ok); }
+
+/* Theme switch animation: circular reveal (View Transitions) or a short
+   colour cross-fade; none when the device asks for reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-animating,
+html.theme-animating * {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, fill 0.45s ease, stroke 0.45s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-animating,
+  html.theme-animating * {
+    transition: none !important;
   }
 }
