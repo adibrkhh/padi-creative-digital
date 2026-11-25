@@ -1,6 +1,6 @@
 import { can, permissionKeys } from '@/domain/access'
 import { permissionGroups, permissionLabels } from '@/components/studio/permission-catalog'
-import { ConfirmButton } from '@/components/studio/confirm-button'
+import { SubmitButton } from '@/components/studio/submit-button'
 import { StatusBanner } from '@/components/studio/status-banner'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
@@ -65,7 +65,7 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
             <input name="name" type="text" maxLength={60} placeholder="mis. Penulis" required />
           </label>
           <PermissionBoxes selected={[]} />
-          <button className="studio-button" type="submit">Buat peran</button>
+          <SubmitButton pendingLabel="Membuat peran…">Buat peran</SubmitButton>
         </form>
       </details>
 
@@ -86,10 +86,10 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
                 <p className="studio-muted">Super Admin selalu memiliki semua izin dan tidak bisa diubah atau dihapus.</p>
               ) : (
                 <div className="studio-row">
-                  <button className="studio-button" type="submit">Simpan izin</button>
-                  <ConfirmButton className="studio-button danger" formAction={deleteRoleAction} message={`Hapus peran "${role.name}"? Peran yang masih dipakai akun tidak bisa dihapus.`}>
+                  <SubmitButton>Simpan izin</SubmitButton>
+                  <SubmitButton className="studio-button danger" pendingLabel="Memproses…" formAction={deleteRoleAction} confirm={`Hapus peran "${role.name}"? Peran yang masih dipakai akun tidak bisa dihapus.`}>
                     Hapus peran
-                  </ConfirmButton>
+                  </SubmitButton>
                 </div>
               )}
             </form>

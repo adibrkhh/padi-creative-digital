@@ -3,9 +3,11 @@
 const messages: Record<string, { tone: 'ok' | 'error'; text: string }> = {
   ok: { tone: 'ok', text: 'Perubahan tersimpan.' },
   created: { tone: 'ok', text: 'Akun dibuat. Bagikan password awal secara aman dan minta pemiliknya menggantinya di Profil.' },
+  'password-reset': { tone: 'ok', text: 'Password diatur ulang. Akun tersebut sudah dikeluarkan dari semua perangkat; bagikan password barunya secara aman.' },
+  'self-change': { tone: 'error', text: 'Untuk mencegah Anda terkunci sendiri, peran, status, pengecualian izin, dan reset password akun Anda sendiri harus diubah oleh Super Admin lain. Ganti password Anda di Profil saya.' },
   'password-changed': { tone: 'ok', text: 'Password diganti. Sesi lain sudah dikeluarkan.' },
   forbidden: { tone: 'error', text: 'Anda tidak memiliki izin untuk perubahan ini.' },
-  'privilege-escalation': { tone: 'error', text: 'Ditolak: Anda tidak bisa memberikan peran atau izin yang tidak Anda miliki sendiri.' },
+  'privilege-escalation': { tone: 'error', text: 'Ditolak: Anda tidak bisa memberikan peran atau izin yang tidak Anda miliki, atau mengubah akun dengan akses lebih tinggi dari Anda.' },
   'protected-owner': { tone: 'error', text: 'Ditolak: akun pemilik dilindungi.' },
   'protected-role': { tone: 'error', text: 'Ditolak: peran Super Admin dilindungi.' },
   'last-super-admin': { tone: 'error', text: 'Ditolak: harus selalu ada minimal satu Super Admin aktif.' },

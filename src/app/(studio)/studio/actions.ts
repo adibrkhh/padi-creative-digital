@@ -2,10 +2,12 @@
 
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
 import { can, permissionKeys, type OverrideEffect } from '@/domain/access'
 import { createAccessAdmin, type AccessAdminPool, type AdminResult } from '@/server/access/admin-service'
 import { accessPool } from '@/server/access/payload-access'
 import { roleKeyFromName } from '@/components/studio/permission-catalog'
+import { loadAccessSubject } from '@/server/access/subject-source'
 import {
   clearSessionCookie,
   requireCmsEnabled,
@@ -20,6 +22,8 @@ import {
 
 type StudioPage = '/studio/akses' | '/studio/akun' | '/studio/profil'
 
+const validPassword = (password: string, confirm: string) => password.length >= 12 && password.length <= 128 && password === confirm
+
 export async function loginAction(formData: FormData) {
   requireCmsEnabled()
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
@@ -28,15 +32,23 @@ export async function loginAction(formData: FormData) {
   const payload = await studioPayload()
   let token: string | undefined
   let exp: number | undefined
+  let userId: number | undefined
   try {
     const result = await payload.login({ collection: 'users', data: { email, password } })
     token = result.token
     exp = result.exp
+    userId = Number(result.user?.id)
   } catch {
     // Same message for wrong credentials and locked accounts (no enumeration).
     redirect('/studio/login?error=1')
   }
-  if (!token) redirect('/studio/login?error=1')
+  if (!token || !userId) redirect('/studio/login?error=1')
+  // Suspended accounts (or accounts without access rows) may not sign in (A02).
+  const db = accessPool(payload)
+  if (!(await loadAccessSubject(db, userId)).active) {
+    await db.query('DELETE FROM users_sessions WHERE _parent_id = $1', [userId])
+    redirect('/studio/login?error=suspended')
+  }
   await setSessionCookie(token, exp)
   redirect('/studio')
 }
@@ -63,6 +75,8 @@ async function administer(
   const actor = await requireSubject(payload)
   const admin = createAccessAdmin(accessPool(payload) as unknown as AccessAdminPool)
   const result = await run(admin, actor)
+  // Navigation and names live in the shared layout; refresh it after changes.
+  revalidatePath('/studio', 'layout')
   redirect(`${page}?status=${result.ok ? 'ok' : result.reason}`)
 }
 
@@ -128,7 +142,7 @@ export async function createAccountAction(formData: FormData) {
   const confirm = String(formData.get('confirm') ?? '')
   const roles = formData.getAll('roles').map(String)
   if (!emailPattern.test(email)) redirect('/studio/akun?status=invalid-input')
-  if (password.length < 12 || password.length > 128 || password !== confirm) redirect('/studio/akun?status=weak-password')
+  if (!validPassword(password, confirm)) redirect('/studio/akun?status=weak-password')
 
   const payload = await studioPayload()
   const actor = await requireSubject(payload)
@@ -157,7 +171,7 @@ export async function changePasswordAction(formData: FormData) {
   const current = String(formData.get('current') ?? '')
   const next = String(formData.get('password') ?? '')
   const confirm = String(formData.get('confirm') ?? '')
-  if (next.length < 12 || next.length > 128 || next !== confirm) redirect('/studio/profil?status=weak-password')
+  if (!validPassword(next, confirm)) redirect('/studio/profil?status=weak-password')
 
   const payload = await studioPayload()
   const actor = await requireSubject(payload)
@@ -178,4 +192,34 @@ export async function changePasswordAction(formData: FormData) {
   const fresh = await payload.login({ collection: 'users', data: { email, password: next } })
   if (fresh.token) await setSessionCookie(fresh.token, fresh.exp)
   redirect('/studio/profil?status=password-changed')
+}
+
+/** Sets a new password for another account (A02; no email service yet). */
+export async function resetPasswordAction(formData: FormData) {
+  requireCmsEnabled()
+  const userId = Number(formData.get('user'))
+  const password = String(formData.get('password') ?? '')
+  const confirm = String(formData.get('confirm') ?? '')
+  if (!Number.isInteger(userId) || userId <= 0) redirect('/studio/akun?status=invalid-input')
+  if (!validPassword(password, confirm)) redirect('/studio/akun?status=weak-password')
+  const payload = await studioPayload()
+  const actor = await requireSubject(payload)
+  const admin = createAccessAdmin(accessPool(payload) as unknown as AccessAdminPool)
+  // Authorized first: users.manage, not yourself, not the owner, not a more powerful account.
+  const allowed = await admin.checkPasswordReset(actor, userId)
+  if (!allowed.ok) redirect(`/studio/akun?status=${allowed.reason}`)
+  await payload.update({ collection: 'users', id: userId, data: { password }, overrideAccess: true })
+  const result = await admin.completePasswordReset(actor, userId)
+  redirect(`/studio/akun?status=${result.ok ? 'password-reset' : result.reason}`)
+}
+
+/** Changes the signed-in account's display name (A02). */
+export async function updateNameAction(formData: FormData) {
+  requireCmsEnabled()
+  const name = String(formData.get('name') ?? '').trim().slice(0, 120)
+  const payload = await studioPayload()
+  const actor = await requireSubject(payload)
+  await accessPool(payload).query('UPDATE users SET name = $2, updated_at = now() WHERE id = $1', [actor.userId, name || null])
+  revalidatePath('/studio', 'layout')
+  redirect('/studio/profil?status=ok')
 }

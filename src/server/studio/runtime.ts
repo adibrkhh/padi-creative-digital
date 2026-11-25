@@ -31,6 +31,8 @@ export async function currentSubject(payload: Payload): Promise<AccessSubject | 
 export async function requireSubject(payload: Payload): Promise<AccessSubject> {
   const subject = await currentSubject(payload)
   if (!subject) redirect('/studio/login')
+  // A suspended account loses the studio immediately, not only its permissions.
+  if (!subject.active) redirect('/studio/login?error=suspended')
   return subject
 }
 

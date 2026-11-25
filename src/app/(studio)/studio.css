@@ -669,3 +669,77 @@ details[open] > .studio-role-summary::before {
 .studio-grid > .studio-disclosure {
   margin-bottom: 0;
 }
+
+/* ---------- Pending buttons, password fields ---------- */
+.studio-button:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.studio-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.studio-password input {
+  border-right: 0;
+}
+
+.studio-password-toggle {
+  min-width: 6.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--studio-rule);
+  background: var(--studio-raised);
+  color: var(--studio-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.studio-password-toggle:focus-visible {
+  outline: 2px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+.studio-break {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Accounts as cards on phones ---------- */
+@media (max-width: 47.99rem) {
+  .studio-accounts thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .studio-accounts,
+  .studio-accounts tbody,
+  .studio-accounts tr,
+  .studio-accounts td {
+    display: block;
+  }
+
+  .studio-accounts tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--studio-rule);
+  }
+
+  .studio-accounts td {
+    padding: 0.5rem 1rem;
+    border-bottom: 0;
+  }
+
+  .studio-accounts td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--studio-soft);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}

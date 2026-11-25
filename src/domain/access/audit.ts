@@ -7,6 +7,7 @@ export const auditActions = [
   'user.created',
   'user.roles-changed',
   'user.password-changed',
+  'user.password-reset',
   'user.override-set',
   'user.override-removed',
   'user.activated',

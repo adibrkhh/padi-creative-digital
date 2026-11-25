@@ -55,11 +55,47 @@ After the first Preview, reviewed as the owner and simplified:
   "Pengecualian izin" with labels.
 - Audit log: role names, "akun yang sudah dihapus", "Sistem (GitHub workflow)".
 
+## Review pass (Adi, 2026-11-25: "pastikan tidak ada bug, user friendly")
+
+Bugs fixed:
+
+- **Acting on a more powerful account.** A user manager could suspend or
+  change an account with more access (for example another Super Admin). Now
+  every account change (roles, status, overrides, password reset) requires the
+  actor to hold every permission the target would have when active
+  (`requireManageable` in `admin-service.ts`, `privilege-escalation`).
+- **Self-lockout.** Changing your own roles, status or overrides is refused
+  (`self-change`); your own password changes only in Profil saya.
+- **Suspended accounts could still sign in** and see Beranda. Login now refuses
+  them (their sessions are removed) and an open session is sent back to the
+  login page with "Akun ini sedang dinonaktifkan".
+- Sidebar name/navigation now refresh after changes (`revalidatePath`).
+
+Common patterns added (kept small):
+
+- **Reset password for another account** (no email service yet): Akun →
+  Atur ulang password, with confirmation and the random-password helper; ends
+  every session of that account, lifts a temporary lock, audit
+  `user.password-reset`. Not available for the owner (GitHub workflow), for
+  yourself, or for more powerful accounts.
+- Buttons show progress ("Menyimpan…") and block double submissions;
+  confirmations use the same button component.
+- Show/hide toggle on password fields.
+- Profil saya: change your display name.
+- The accounts table becomes cards on phones; rows you may not manage show why
+  ("Dilindungi", "Akun Anda", "Akses akun ini lebih tinggi dari Anda").
+- Login page explains forgotten passwords (ask a Super Admin; owner uses the
+  GitHub workflow).
+
 ## Verification (2026-11-25, Node 24.22.1)
 
 - Lint, typecheck: passed. Vitest: 159 passed (after the owner-experience pass).
-- Payload integration (local PostgreSQL 16; CI runs 17): 26 passed, including
-  the new account-creation helpers (escalation rejected, audit written).
+- Payload integration (local PostgreSQL 16; CI runs 17): 27 passed, including
+  the account-creation helpers and the review pass (self-change, more powerful
+  accounts, password reset with audit). PostgreSQL migration integration:
+  passed.
+- Production build + browser: 146 passed, 7 skipped; production smoke 146
+  passed, 7 skipped; `npm ls --all`, `git diff --check`: passed.
 - Production build with `CMS_ENABLED=1` and a local database, Playwright:
   owner sees 5 menu items; creating "Poetrie" (Viewer) works; Poetrie sees
   only Beranda and Profil saya and is refused on `/studio/akun`; a wrong current
@@ -71,6 +107,11 @@ After the first Preview, reviewed as the owner and simplified:
   duplicate name refused (`role-taken`); generated password fills both fields
   and the new account can sign in with it; saving a collapsed role's
   permissions works on desktop and 390px; audit shows names.
+- Review pass (browser): password toggle; reset password ends the old session,
+  old password fails and the new one works; suspending signs the account out
+  and blocks login with a clear message; a user manager sees "Dilindungi",
+  "Akun Anda" and "Akses akun ini lebih tinggi dari Anda" on the right rows;
+  name change updates the sidebar; accounts as cards at 390px without overflow.
 
 ## Trying it on the Preview
 

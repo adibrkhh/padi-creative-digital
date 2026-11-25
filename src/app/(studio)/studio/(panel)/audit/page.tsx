@@ -18,6 +18,7 @@ const actionLabels: Record<string, string> = {
   'user.activated': 'Akun diaktifkan',
   'user.suspended': 'Akun dinonaktifkan',
   'user.password-changed': 'Password diganti',
+  'user.password-reset': 'Password diatur ulang',
 }
 
 export default async function StudioAuditPage() {
