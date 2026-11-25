@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects) IMPLEMENTED on `feature/c01-content-panel`, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects, Panduan help centre, studio look) ACCEPTED by Adi 2026-11-25 and approved for merge (PR #23). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -42,9 +42,10 @@ Status verified 2026-11-24 against GitHub:
   Indonesian at `/studio/konten`): Hero global and Projects collection
   (bilingual, drafts/versions), media public reads, permission workflow
   (read/write/publish), homepage Hero and Selected Works from the CMS with
-  static fallback, accounts locked to the studio. On
-  `feature/c01-content-panel`, see `docs/development/C01_CONTENT_PANEL.md`;
-  awaiting Adi's review. Next: C02–C04.
+  static fallback, accounts locked to the studio; Panduan help centre and the
+  studio look for the panel (shared sidebar, top bar, theme, overview). See
+  `docs/development/C01_CONTENT_PANEL.md`. Accepted by Adi 2026-11-25 and
+  merged via PR #23. Next: C02–C04.
 - **F02** — merged into `main` on 2026-11-25 as `76efd1f` with Adi's approval,
   after the branch was updated with current `main` and CI (`foundation`,
   `postgres-integration` on PostgreSQL 17) passed. Connection work (Neon

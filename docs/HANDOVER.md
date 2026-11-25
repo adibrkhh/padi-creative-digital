@@ -37,7 +37,7 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 1 — Foundation | F04 | F04a MERGED 2026-11-25 as `22273f1` (PR #17) and applied to Development (batch 2); F04b MERGED as `941c9f9` (PR #18) and applied to Development (batch 3); F04c MERGED as `dd984a0` (PR #19); F04d MERGED as `ad58cd8` (PR #20); owner bootstrapped on Development (Account owner run #1) |
 | 1 — Foundation | A01 | CMS activation on Vercel Preview MERGED 2026-11-25 as `88469b4` (PR #21); Adi signed in on the Preview |
 | 1 — Foundation | A02 | Studio polish MERGED 2026-11-25 as `b856bd6` (PR #22) |
-| 4 — Operations | C01 | Content panel (Payload, branded, Indonesian) with Hero and Projects IMPLEMENTED on `feature/c01-content-panel`; awaiting review; apply migration `20261125_130640_c01_content` to Development before testing the Preview |
+| 4 — Operations | C01 | Content panel (Payload, branded, Indonesian) with Hero and Projects plus Panduan help centre and studio look ACCEPTED by Adi 2026-11-25, merged via PR #23; migration `20261125_130640_c01_content` applied to Development; Production stays static until Adi approves activation |
 | 1 — Foundation | F05 | NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |
