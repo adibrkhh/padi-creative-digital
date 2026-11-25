@@ -1,5 +1,6 @@
 import { StatusBanner } from '@/components/studio/status-banner'
 import { PasswordInput } from '@/components/studio/password-input'
+import { ChangeForm } from '@/components/studio/change-form'
 import { SubmitButton } from '@/components/studio/submit-button'
 import { accessPool } from '@/server/access/payload-access'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
@@ -25,12 +26,13 @@ export default async function StudioProfilePage({ searchParams }: { searchParams
       <StatusBanner status={status} />
 
       <div className="studio-grid">
-        <form className="studio-card studio-form" action={updateNameAction}>
+        <section className="studio-card">
           <h2 className="studio-card-title">Data diri</h2>
-          <label className="studio-field">Nama tampilan<input name="name" type="text" maxLength={120} defaultValue={account?.name ?? ''} placeholder="Nama Anda" /></label>
-          <p className="studio-muted">Email dipakai untuk masuk dan belum bisa diubah dari studio.</p>
-          <SubmitButton>Simpan nama</SubmitButton>
-        </form>
+          <ChangeForm action={updateNameAction} className="studio-form" saveLabel="Simpan nama">
+            <label className="studio-field">Nama tampilan<input name="name" type="text" maxLength={120} defaultValue={account?.name ?? ''} placeholder="Nama Anda" /></label>
+            <p className="studio-muted">Email dipakai untuk masuk dan belum bisa diubah dari studio.</p>
+          </ChangeForm>
+        </section>
 
         <form className="studio-card studio-form" action={changePasswordAction}>
           <h2 className="studio-card-title">Ganti password</h2>

@@ -743,3 +743,74 @@ details[open] > .studio-role-summary::before {
     text-transform: uppercase;
   }
 }
+
+/* ---------- Account detail ---------- */
+.studio-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.studio-link:focus-visible {
+  outline: 2px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+a.studio-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.studio-cell-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.studio-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--studio-rule);
+}
+
+.studio-inline-form {
+  align-items: end;
+}
+
+.studio-danger-zone {
+  border-color: color-mix(in srgb, var(--studio-accent) 35%, var(--studio-rule));
+}
+
+@media (max-width: 47.99rem) {
+  .studio-cell-action {
+    text-align: left;
+  }
+}
+
+@media (min-width: 40rem) {
+  .studio-inline-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+}
+
+.studio-page-header .studio-badge {
+  margin-left: 0.5rem;
+}
+
+.studio-role-delete {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--studio-rule);
+}

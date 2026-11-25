@@ -1,5 +1,6 @@
 import { can, effectivePermissions, permissionKeys } from '@/domain/access'
 import { permissionGroups, permissionLabels } from '@/components/studio/permission-catalog'
+import { ChangeForm } from '@/components/studio/change-form'
 import { SubmitButton } from '@/components/studio/submit-button'
 import { StatusBanner } from '@/components/studio/status-banner'
 import { accessPool } from '@/server/access/payload-access'
@@ -91,24 +92,31 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
               </span>
               {role.protected ? <span className="studio-badge">dilindungi</span> : !editable(role) ? <span className="studio-badge">hanya lihat</span> : null}
             </summary>
-            <form action={setRolePermissionsAction}>
-              <input type="hidden" name="role" value={role.key} />
-              <PermissionBoxes selected={role.protected ? permissionKeys : (role.permissions ?? [])} disabled={!editable(role)} grantable={held} />
-              {role.protected ? (
-                <p className="studio-muted">Super Admin selalu memiliki semua izin dan tidak bisa diubah atau dihapus.</p>
-              ) : actorRoles.has(role.key) ? (
-                <p className="studio-muted">Anda memiliki peran ini, jadi perubahannya harus dilakukan oleh Super Admin lain.</p>
-              ) : !editable(role) ? (
-                <p className="studio-muted">Peran ini memiliki izin yang tidak Anda miliki, jadi hanya bisa dilihat.</p>
-              ) : (
-                <div className="studio-row">
-                  <SubmitButton>Simpan izin</SubmitButton>
-                  <SubmitButton className="studio-button danger" pendingLabel="Memproses…" formAction={deleteRoleAction} confirm={`Hapus peran "${role.name}"? Peran yang masih dipakai akun tidak bisa dihapus.`}>
+            {editable(role) ? (
+              <>
+                <ChangeForm action={setRolePermissionsAction} saveLabel="Simpan izin">
+                  <input type="hidden" name="role" value={role.key} />
+                  <PermissionBoxes selected={role.permissions ?? []} grantable={held} />
+                </ChangeForm>
+                <form action={deleteRoleAction} className="studio-row studio-role-delete">
+                  <input type="hidden" name="role" value={role.key} />
+                  <SubmitButton className="studio-button danger small" pendingLabel="Menghapus…" confirm={`Hapus peran "${role.name}"? Peran yang masih dipakai akun tidak bisa dihapus.`}>
                     Hapus peran
                   </SubmitButton>
-                </div>
-              )}
-            </form>
+                </form>
+              </>
+            ) : (
+              <>
+                <PermissionBoxes selected={role.protected ? permissionKeys : (role.permissions ?? [])} disabled />
+                <p className="studio-muted">
+                  {role.protected
+                    ? 'Super Admin selalu memiliki semua izin dan tidak bisa diubah atau dihapus.'
+                    : actorRoles.has(role.key)
+                      ? 'Anda memiliki peran ini, jadi perubahannya harus dilakukan oleh Super Admin lain.'
+                      : 'Peran ini memiliki izin yang tidak Anda miliki, jadi hanya bisa dilihat.'}
+                </p>
+              </>
+            )}
           </details>
         ))}
 

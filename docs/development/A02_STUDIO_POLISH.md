@@ -123,6 +123,38 @@ Decision note for Adi: an account manager sees the whole account list
 avoid duplicates and see who to contact; it cannot change them. Default roles
 Admin/Editor/Viewer cannot see other accounts at all.
 
+## Account detail and unsaved changes (Adi, 2026-11-25)
+
+Adi asked whether every row needs its own checkboxes and save button, and
+whether ticking Admin Satu, then ticking Editor Satu and saving Editor, keeps
+the Admin change. Reproduced: **the unsaved Admin change was lost** (each row
+was a separate form and the page reloads after saving).
+
+Changed to the common admin-tool pattern:
+
+- **Akun** is a read-only list (account, status, roles) with one **Kelola**
+  button per account the actor may manage; otherwise "Dilindungi",
+  "Profil saya" (own account) or "Akses lebih tinggi".
+- **Kelola** opens `/studio/akun/[id]` with every setting for that one account:
+  roles, current access, permission exceptions, password reset and status
+  (danger zone). Unknown or invalid ids are 404; accounts the actor may not
+  manage are shown read-only with the reason. Creating an account opens its
+  detail page. Shared rules live in `src/server/studio/accounts.ts`.
+- `ChangeForm` (roles on the account page, role permissions, display name):
+  the save button stays disabled until something changes, "Ada perubahan yang
+  belum disimpan." appears, and leaving the page, following a link or saving
+  another form asks for confirmation first.
+
+Verified in the browser: list has no checkboxes; save disabled until a change
+and again after returning to the original state; leaving with unsaved changes
+asks and stays when cancelled; saving the Editor role while Admin has unsaved
+edits asks first and keeps the Admin edit when cancelled; roles, exceptions
+(add/remove), reset, suspend and reactivate all work from the detail page and
+are audited; owner detail is read-only; 390px without overflow. The
+access-level matrix above was re-run with the new screens (same results), and
+forged requests (suspending a Super Admin by swapping the account id, editing
+the Admin role through the Viewer form) were refused.
+
 ## Verification (2026-11-25, Node 24.22.1)
 
 - Lint, typecheck: passed. Vitest: 159 passed (after the owner-experience pass).

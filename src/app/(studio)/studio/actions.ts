@@ -20,7 +20,10 @@ import {
 // action re-checks the session and permissions on the server (F04) and
 // redirects to a fixed page with a status key (never user-supplied URLs).
 
-type StudioPage = '/studio/akses' | '/studio/akun' | '/studio/profil'
+type StudioPage = '/studio/akses' | '/studio/akun' | '/studio/profil' | `/studio/akun/${number}`
+
+/** Detail page of one account; ids are validated integers, never raw input. */
+const accountPage = (userId: number): StudioPage => (Number.isInteger(userId) && userId > 0 ? `/studio/akun/${userId}` : '/studio/akun')
 
 const validPassword = (password: string, confirm: string) => password.length >= 12 && password.length <= 128 && password === confirm
 
@@ -110,13 +113,13 @@ export async function deleteRoleAction(formData: FormData) {
 export async function setUserRolesAction(formData: FormData) {
   const userId = Number(formData.get('user'))
   const roles = formData.getAll('roles').map(String)
-  await administer('/studio/akun', (admin, actor) => admin.setUserRoles(actor, userId, roles))
+  await administer(accountPage(userId), (admin, actor) => admin.setUserRoles(actor, userId, roles))
 }
 
 export async function setUserActiveAction(formData: FormData) {
   const userId = Number(formData.get('user'))
   const active = formData.get('active') === 'true'
-  await administer('/studio/akun', (admin, actor) => admin.setUserActive(actor, userId, active))
+  await administer(accountPage(userId), (admin, actor) => admin.setUserActive(actor, userId, active))
 }
 
 export async function setOverrideAction(formData: FormData) {
@@ -124,11 +127,11 @@ export async function setOverrideAction(formData: FormData) {
   const permission = String(formData.get('permission') ?? '')
   const effect = String(formData.get('effect') ?? '')
   if (effect === 'remove') {
-    await administer('/studio/akun', (admin, actor) => admin.removeOverride(actor, userId, permission))
+    await administer(accountPage(userId), (admin, actor) => admin.removeOverride(actor, userId, permission))
     return
   }
-  if (effect !== 'allow' && effect !== 'deny') redirect('/studio/akun?status=invalid-input')
-  await administer('/studio/akun', (admin, actor) => admin.setOverride(actor, userId, permission, effect as OverrideEffect))
+  if (effect !== 'allow' && effect !== 'deny') redirect(`${accountPage(userId)}?status=invalid-input`)
+  await administer(accountPage(userId), (admin, actor) => admin.setOverride(actor, userId, permission, effect as OverrideEffect))
 }
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -162,7 +165,8 @@ export async function createAccountAction(formData: FormData) {
     user: { ...actorDoc, collection: 'users' },
   })
   const result = await admin.registerAccount(actor, Number(created.id), roles)
-  redirect(`/studio/akun?status=${result.ok ? 'created' : result.reason}`)
+  revalidatePath('/studio', 'layout')
+  redirect(result.ok ? `${accountPage(Number(created.id))}?status=created` : `/studio/akun?status=${result.reason}`)
 }
 
 /** Self-service password change; ends every other session (A02). */
@@ -201,16 +205,17 @@ export async function resetPasswordAction(formData: FormData) {
   const password = String(formData.get('password') ?? '')
   const confirm = String(formData.get('confirm') ?? '')
   if (!Number.isInteger(userId) || userId <= 0) redirect('/studio/akun?status=invalid-input')
-  if (!validPassword(password, confirm)) redirect('/studio/akun?status=weak-password')
+  if (!validPassword(password, confirm)) redirect(`${accountPage(userId)}?status=weak-password`)
   const payload = await studioPayload()
   const actor = await requireSubject(payload)
   const admin = createAccessAdmin(accessPool(payload) as unknown as AccessAdminPool)
   // Authorized first: users.manage, not yourself, not the owner, not a more powerful account.
   const allowed = await admin.checkPasswordReset(actor, userId)
-  if (!allowed.ok) redirect(`/studio/akun?status=${allowed.reason}`)
+  if (!allowed.ok) redirect(`${accountPage(userId)}?status=${allowed.reason}`)
   await payload.update({ collection: 'users', id: userId, data: { password }, overrideAccess: true })
   const result = await admin.completePasswordReset(actor, userId)
-  redirect(`/studio/akun?status=${result.ok ? 'password-reset' : result.reason}`)
+  revalidatePath('/studio', 'layout')
+  redirect(`${accountPage(userId)}?status=${result.ok ? 'password-reset' : result.reason}`)
 }
 
 /** Changes the signed-in account's display name (A02). */
