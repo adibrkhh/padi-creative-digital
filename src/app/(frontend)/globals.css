@@ -253,6 +253,143 @@ summary {
   }
 }
 
+/* Our Expertise (PRD 05) */
+.expertise-grid {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4rem);
+}
+
+.expertise-list {
+  border-bottom: 1px solid var(--rule);
+}
+
+.expertise-item {
+  border-top: 1px solid var(--rule);
+}
+
+.expertise-heading {
+  margin: 0;
+  font: inherit;
+}
+
+.expertise-trigger {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 1.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.6rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.expertise-index {
+  color: var(--enso-strong);
+  font-family: var(--font-editorial);
+  font-size: 1.05rem;
+}
+
+.expertise-title {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  transition: color 160ms ease;
+}
+
+.expertise-trigger:hover .expertise-title,
+.expertise-item[data-open] .expertise-title {
+  color: var(--enso-strong);
+}
+
+/* Plus that becomes a minus when the row is expanded. */
+.expertise-icon {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  justify-self: end;
+}
+
+.expertise-icon::before,
+.expertise-icon::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: currentColor;
+  transition: rotate 200ms ease;
+}
+
+.expertise-icon::after {
+  rotate: 90deg;
+}
+
+.expertise-item[data-open] .expertise-icon::after {
+  rotate: 0deg;
+}
+
+.expertise-panel {
+  padding: 0 0 2rem 3.5rem;
+}
+
+.expertise-panel:not([hidden]) {
+  animation: expertise-open 220ms ease both;
+}
+
+@keyframes expertise-open {
+  from {
+    opacity: 0;
+    translate: 0 -0.35rem;
+  }
+}
+
+.expertise-summary {
+  max-width: 36rem;
+  margin: 0 0 1.25rem;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+  line-height: 1.55;
+}
+
+.expertise-services {
+  margin: 0 0 1.75rem;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+  list-style: none;
+}
+
+/* Items flow down each column (newspaper columns), so a wrapped service
+   never stretches its neighbour or leaves a gap; each Enso rule matches its
+   own text. */
+.expertise-services li {
+  break-inside: avoid;
+  margin-bottom: 0.6rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--enso);
+  line-height: 1.4;
+}
+
+@media (min-width: 48rem) {
+  .expertise-trigger {
+    grid-template-columns: 4.5rem minmax(0, 1fr) 1.5rem;
+    gap: 1.5rem;
+    padding-block: 2rem;
+  }
+
+  .expertise-panel {
+    padding-left: 6rem;
+  }
+
+  .expertise-services {
+    columns: 2;
+    column-gap: 2rem;
+  }
+}
+
 .site-header {
   position: sticky;
   z-index: 50;
@@ -303,7 +440,8 @@ summary {
   color: var(--enso-strong);
 }
 
-.header-cta {
+.header-cta,
+.editorial-link {
   display: inline-flex;
   align-items: baseline;
   gap: 0.45em;
@@ -323,11 +461,13 @@ summary {
   transition: text-decoration-color 160ms ease;
 }
 
-.header-cta:hover {
+.header-cta:hover,
+.editorial-link:hover {
   color: var(--enso-strong);
 }
 
-.header-cta:hover .header-cta-label {
+.header-cta:hover .header-cta-label,
+.editorial-link:hover .header-cta-label {
   text-decoration-color: var(--enso-strong);
 }
 
@@ -338,7 +478,8 @@ summary {
   transition: translate 160ms ease;
 }
 
-.header-cta:hover .header-cta-arrow {
+.header-cta:hover .header-cta-arrow,
+.editorial-link:hover .header-cta-arrow {
   translate: 0.2em 0;
 }
 
@@ -537,12 +678,14 @@ summary {
     grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 0.65fr);
   }
 
-  .process-grid {
+  .process-grid,
+  .expertise-grid {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: clamp(3rem, 8vw, 8rem);
   }
 
-  .process-grid .section-heading {
+  .process-grid .section-heading,
+  .expertise-grid .section-heading {
     position: sticky;
     top: 8rem;
     align-self: start;

@@ -2,7 +2,123 @@
 // 2026-11-24: UI first, CMS later). It holds only PRD-approved copy and its
 // reviewed translations — never invented business claims, prices or clients.
 import type { ContentLocale } from '../../contracts/content-service'
-import type { HomepageContentService, ProcessSectionContent } from '../../contracts/homepage'
+import type { ExpertiseSectionContent, HomepageContentService, ProcessSectionContent } from '../../contracts/homepage'
+
+// PRD 05 — Our Expertise. English pillar and service names are the PRD source;
+// Indonesian names and pillar summaries were approved by Adi on 2026-11-24
+// and are recorded in PRD 05.
+const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
+  id: {
+    kicker: 'Layanan',
+    heading: 'Keahlian Kami',
+    pricingLinkLabel: 'Lihat harga',
+    pillars: [
+      {
+        key: 'digital-marketing-growth',
+        title: 'Pemasaran Digital & Pertumbuhan',
+        summary: 'Iklan berbayar, strategi, dan analitik untuk menjangkau audiens yang tepat dan mengukur hasilnya.',
+        services: [
+          { key: 'meta-ads-management', title: 'Pengelolaan Meta Ads' },
+          { key: 'google-ads-management', title: 'Pengelolaan Google Ads' },
+          { key: 'digital-marketing-strategy', title: 'Strategi Pemasaran Digital' },
+          { key: 'campaign-audit-optimization', title: 'Audit & Optimasi Kampanye' },
+          { key: 'performance-analytics-reporting', title: 'Analitik & Laporan Performa' },
+        ],
+      },
+      {
+        key: 'creative-branding',
+        title: 'Kreatif & Branding',
+        summary: 'Identitas visual dan materi kreatif yang membuat merek Anda mudah dikenali dan konsisten.',
+        services: [
+          { key: 'graphic-design', title: 'Desain Grafis' },
+          { key: 'brand-identity-visual-direction', title: 'Identitas Merek & Arahan Visual' },
+          { key: 'social-media-design', title: 'Desain Media Sosial' },
+          { key: 'marketing-campaign-creative', title: 'Materi Kreatif Pemasaran & Kampanye' },
+          { key: 'presentation-company-profile-design', title: 'Desain Presentasi & Company Profile' },
+        ],
+      },
+      {
+        key: 'website-development',
+        title: 'Website & Pengembangan',
+        summary: 'Website dan landing page yang dirancang dengan rapi, dari company profile hingga aplikasi web kustom.',
+        services: [
+          { key: 'company-profile-website', title: 'Website Company Profile' },
+          { key: 'landing-page-development', title: 'Pembuatan Landing Page' },
+          { key: 'wordpress-development', title: 'Pengembangan WordPress' },
+          { key: 'website-redesign-optimization', title: 'Redesain & Optimasi Website' },
+          { key: 'custom-website-web-application', title: 'Website Kustom & Aplikasi Web' },
+        ],
+      },
+      {
+        key: 'content-social-media',
+        title: 'Konten & Media Sosial',
+        summary: 'Perencanaan, produksi, dan pengelolaan konten agar media sosial Anda tetap aktif dan relevan.',
+        services: [
+          { key: 'social-media-management', title: 'Pengelolaan Media Sosial' },
+          { key: 'content-strategy-planning', title: 'Strategi & Perencanaan Konten' },
+          { key: 'content-calendar', title: 'Kalender Konten' },
+          { key: 'short-form-video-editing', title: 'Editing Video Pendek' },
+          { key: 'content-production-copywriting', title: 'Produksi Konten & Copywriting' },
+        ],
+      },
+    ],
+  },
+  en: {
+    kicker: 'Services',
+    heading: 'Our Expertise',
+    pricingLinkLabel: 'View pricing',
+    pillars: [
+      {
+        key: 'digital-marketing-growth',
+        title: 'Digital Marketing & Growth',
+        summary: 'Paid advertising, strategy and analytics to reach the right audience and measure results.',
+        services: [
+          { key: 'meta-ads-management', title: 'Meta Ads Management' },
+          { key: 'google-ads-management', title: 'Google Ads Management' },
+          { key: 'digital-marketing-strategy', title: 'Digital Marketing Strategy' },
+          { key: 'campaign-audit-optimization', title: 'Campaign Audit & Optimization' },
+          { key: 'performance-analytics-reporting', title: 'Performance Analytics & Reporting' },
+        ],
+      },
+      {
+        key: 'creative-branding',
+        title: 'Creative & Branding',
+        summary: 'Visual identity and creative materials that make your brand recognisable and consistent.',
+        services: [
+          { key: 'graphic-design', title: 'Graphic Design' },
+          { key: 'brand-identity-visual-direction', title: 'Brand Identity & Visual Direction' },
+          { key: 'social-media-design', title: 'Social Media Design' },
+          { key: 'marketing-campaign-creative', title: 'Marketing & Campaign Creative' },
+          { key: 'presentation-company-profile-design', title: 'Presentation & Company Profile Design' },
+        ],
+      },
+      {
+        key: 'website-development',
+        title: 'Website & Development',
+        summary: 'Well-crafted websites and landing pages, from company profiles to custom web applications.',
+        services: [
+          { key: 'company-profile-website', title: 'Company Profile Website' },
+          { key: 'landing-page-development', title: 'Landing Page Development' },
+          { key: 'wordpress-development', title: 'WordPress Development' },
+          { key: 'website-redesign-optimization', title: 'Website Redesign & Optimization' },
+          { key: 'custom-website-web-application', title: 'Custom Website & Web Application' },
+        ],
+      },
+      {
+        key: 'content-social-media',
+        title: 'Content & Social Media',
+        summary: 'Planning, producing and managing content that keeps your social media active and relevant.',
+        services: [
+          { key: 'social-media-management', title: 'Social Media Management' },
+          { key: 'content-strategy-planning', title: 'Content Strategy & Planning' },
+          { key: 'content-calendar', title: 'Content Calendar' },
+          { key: 'short-form-video-editing', title: 'Short-form Video Editing' },
+          { key: 'content-production-copywriting', title: 'Content Production & Copywriting' },
+        ],
+      },
+    ],
+  },
+}
 
 // PRD 08 — How We Work. English is the PRD source; Indonesian is the
 // translation approved by Adi on 2026-11-24 and recorded in PRD 08.
@@ -32,6 +148,9 @@ const processSection: Record<ContentLocale, ProcessSectionContent> = {
 }
 
 export const staticHomepageContent: HomepageContentService = {
+  async getExpertiseSection(locale) {
+    return expertiseSection[locale]
+  },
   async getProcessSection(locale) {
     return processSection[locale]
   },

@@ -9,6 +9,8 @@ Starting-from prices for standardized services **only when explicitly configured
 3. À La Carte Services.
 4. Custom Solutions and quotation entry.
 
+Anchors (2026-11-24): `/pricing` must provide section anchors `#digital-marketing-growth`, `#creative-branding`, `#website-development` and `#content-social-media`, targeted by the homepage Expertise links (PRD 05).
+
 ## Interaction
 Pricing Cards + Expandable Details; short included summary always visible; inclusions, exclusions, duration/terms, add-ons within expandable panel. CTA either choose package into quotation form or request tailored estimate. No fabricated prices.
 

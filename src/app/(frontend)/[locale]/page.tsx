@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { ExpertiseSection } from '@/components/home/expertise-section'
 import { ProcessSection } from '@/components/home/process-section'
 import { homepageContent } from '@/content/homepage'
 import { interfaceCopy } from '@/lib/i18n/content'
@@ -8,7 +9,10 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const copy = interfaceCopy[locale]
-  const process = await homepageContent.getProcessSection(locale)
+  const [expertise, process] = await Promise.all([
+    homepageContent.getExpertiseSection(locale),
+    homepageContent.getProcessSection(locale),
+  ])
 
   return (
     <main id="main-content">
@@ -23,6 +27,8 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
         </div>
       </div>
 
+      {/* PRD 00 order: Hero, Selected Works, Expertise, Studio, Clients, Process, … */}
+      <ExpertiseSection content={expertise} locale={locale} />
       <ProcessSection content={process} />
     </main>
   )
