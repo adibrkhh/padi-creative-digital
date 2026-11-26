@@ -2579,6 +2579,11 @@ html.studio-drawer-open {
     margin-top: 1rem;
   }
 
+}
+
+/* Keyboard hints (G + letter, ↑ ↓, Esc) only on desktops: phones and
+   tablets (touch, or narrower than 64rem) do not show them. */
+@media (max-width: 63.99rem), not ((hover: hover) and (pointer: fine)) {
   .studio-palette-footer,
   .studio-palette-jump {
     display: none;

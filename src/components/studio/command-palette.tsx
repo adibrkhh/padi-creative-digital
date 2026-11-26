@@ -10,13 +10,15 @@ import { StudioIcon } from './icons'
 // find any page, run a common action or jump to an enquiry by name or
 // number. Opens with the search button, Ctrl/⌘+K or "/"; ↑ ↓ to choose,
 // Enter to open, Esc to close. Recently opened pages come first.
-// Outside a text box, G then a letter jumps straight to a page (G C = CRM);
+// On desktops, outside a text box, G then a letter jumps straight to a page (G C = CRM);
 // the letters are shown next to each page in the list.
 
 const recentKey = 'padi-studio-recent'
 type Row = PaletteEntry & { section: string; key: string }
 
 const noSubscription = () => () => {}
+/** G + letter jumps are for desktops only (same rule as the CSS hints). */
+const desktopQuery = '(min-width: 64rem) and (hover: hover) and (pointer: fine)'
 /** Apple keyboards show ⌘ instead of Ctrl. */
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
@@ -81,7 +83,7 @@ export function CommandPalette({ palette }: { palette: StudioPalette }) {
         setOpen(true)
         return
       }
-      if (open || document.querySelector('dialog[open]')) return
+      if (open || document.querySelector('dialog[open]') || !window.matchMedia(desktopQuery).matches) return
       const letter = event.key.length === 1 ? event.key.toUpperCase() : ''
       if (pendingG && Date.now() - pendingG < 1500) {
         pendingG = 0

@@ -99,7 +99,8 @@ pages as labelled drafts until reviewed.
   (B Beranda, C CRM, R Ringkasan konten, H Hero, K Karya, L Layanan,
   T Testimoni, M Media, P Paket harga, S Pengaturan situs, A Akun,
   I Peran & izin, U Audit log, O Profil saya, N Panduan). The letters show
-  next to each page in the search list (hidden on phones).
+  next to each page in the search list. Desktop only: on phones and
+  tablets (touch or narrower than 64rem) the keys and hints are off.
 
 ## Website language (Adi, 2026-11-26)
 
