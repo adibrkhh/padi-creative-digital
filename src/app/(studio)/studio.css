@@ -1294,6 +1294,8 @@ details[data-unsaved] > summary::after {
 
 .studio-dialog::backdrop {
   background: rgba(10, 10, 10, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .studio-dialog-body {
@@ -2302,6 +2304,8 @@ html.studio-drawer-open {
   position: absolute;
   inset: 0;
   background: rgba(10, 10, 10, 0.4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .studio-drawer {
@@ -2406,10 +2410,11 @@ html.studio-drawer-open {
 
 /* ---------- Studio search (command palette, Ctrl/⌘+K) ---------- */
 .studio-palette {
-  width: min(40rem, calc(100vw - 2rem));
+  width: min(36rem, calc(100vw - 2rem));
   max-width: none;
   max-height: none;
-  margin: 12vh auto auto;
+  overflow: visible;
+  margin: 8vh auto auto;
   padding: 0;
   border: 0;
   background: transparent;
@@ -2418,12 +2423,16 @@ html.studio-drawer-open {
 
 .studio-palette::backdrop {
   background: rgba(10, 10, 10, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .studio-palette-box {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  max-height: min(34rem, 76vh);
+  /* Tall, not square: a fixed height so the box keeps its shape while
+     results change (Adi, 2026-11-26). */
+  height: min(42rem, calc(100dvh - 16vh));
   overflow: hidden;
   border: 1px solid var(--studio-rule);
   border-radius: calc(var(--studio-radius) * 1.5);
@@ -2642,7 +2651,7 @@ html.studio-drawer-open {
 
 @media (max-width: 47.99rem) {
   .studio-palette-box {
-    max-height: calc(100dvh - 6rem);
+    height: min(42rem, calc(100dvh - 5rem));
   }
 }
 

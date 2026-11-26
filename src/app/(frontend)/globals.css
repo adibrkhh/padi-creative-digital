@@ -1707,6 +1707,21 @@ html.menu-open {
   overflow: hidden;
 }
 
+/* The page under the open menu is blurred like the studio's pop-ups. The
+   header has its own backdrop blur, so the dim layer inside it cannot blur
+   the page; the page content is blurred directly instead. */
+html.menu-open main,
+html.menu-open .site-footer {
+  filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main,
+  .site-footer {
+    transition: filter 0.2s ease;
+  }
+}
+
 .mobile-navigation li + li {
   border-top: 1px solid var(--rule);
 }

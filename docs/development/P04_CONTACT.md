@@ -101,6 +101,10 @@ pages as labelled drafts until reviewed.
   I Peran & izin, U Audit log, O Profil saya, N Panduan). The letters show
   next to each page in the search list. Desktop only: on phones and
   tablets (touch or narrower than 64rem) the keys and hints are off.
+- The search box is tall (fixed height, up to 42rem) rather than square.
+- Every pop-up blurs what is behind it (8px, like Payload's own modals):
+  search, confirmations, the CRM side panel, the content panel's phone
+  menu and the website's phone menu.
 
 ## Website language (Adi, 2026-11-26)
 
