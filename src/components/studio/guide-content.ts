@@ -66,7 +66,7 @@ export const guideSections: GuideSection[] = [
         title: 'Menambah Karya',
         items: [
           'Konten website → Karya → Buat Baru.',
-          'Isi Judul, Kategori, dan Ringkasan dalam bahasa yang sedang aktif (lihat "Bahasa konten" di kanan atas).',
+          'Isi Judul, Kategori, dan Ringkasan dalam bahasa yang sedang aktif (lihat "Bahasa yang diedit" di kanan atas).',
           'Gambar utama: Pilih dari yang sudah ada (Media) atau Buat Baru untuk mengunggah langsung.',
           'Di samping kanan: isi Alamat (slug) dengan huruf kecil dan tanda hubung, Tahun, Tampilan halaman, centang "Unggulan di beranda" bila ingin tampil di beranda, dan Urutan (angka kecil tampil lebih dulu).',
           'Simpan Draf untuk menyimpan tanpa menampilkan, atau Publikasikan perubahan untuk menampilkan di website.',
@@ -75,7 +75,7 @@ export const guideSections: GuideSection[] = [
       {
         title: 'Mengisi dua bahasa',
         items: [
-          'Ubah "Bahasa konten" di kanan atas ke English.',
+          'Ubah "Bahasa yang diedit" di kanan atas ke English. Website PAdi dua bahasa, jadi setiap teks punya versi Indonesia dan English.',
           'Isi ulang kolom yang berlabel "— English" (judul, kategori, ringkasan, teks tombol). Kolom tanpa label bahasa (slug, tahun, gambar) berlaku untuk kedua bahasa.',
           'Bila versi English belum diisi, website menampilkan versi Indonesia.',
           'Simpan atau publikasikan seperti biasa.',
@@ -85,8 +85,8 @@ export const guideSections: GuideSection[] = [
         title: 'Mengubah Hero beranda',
         items: [
           'Konten website → Hero beranda.',
-          'Ubah Label kecil, Judul, Deskripsi, dan dua tombol (teks tombol + tujuan, misalnya /work atau /contact).',
-          'Media (maksimal 3): tambah gambar/video; untuk video, isi Poster agar ada gambar sebelum video diputar.',
+          'Hero adalah bagian paling atas beranda. Ubah Teks kecil di atas judul, Judul besar, Kalimat penjelas, dan dua tombol (teks tombol + tautan, misalnya /work atau /contact).',
+          'Galeri gambar/video (maksimal 3): tambah gambar/video; untuk video, isi Gambar sampul agar ada gambar sebelum video diputar.',
           'Publikasikan perubahan. Beranda diperbarui dalam beberapa detik.',
         ],
       },
@@ -225,7 +225,7 @@ export const guideGlossary: { term: string; meaning: string }[] = [
   { term: 'Pengecualian izin', meaning: 'Izin tambahan/larangan khusus untuk satu akun di luar perannya.' },
   { term: 'Draf', meaning: 'Versi tersimpan yang belum tampil di website.' },
   { term: 'Publikasikan', meaning: 'Menampilkan versi terbaru di website.' },
-  { term: 'Bahasa konten', meaning: 'Bahasa isi yang sedang Anda edit (Indonesia atau English).' },
+  { term: 'Bahasa yang diedit', meaning: 'Versi bahasa isi yang sedang Anda ubah (Indonesia atau English). Pilihan ini ada di kanan atas panel konten.' },
   { term: 'Slug', meaning: 'Bagian alamat halaman, huruf kecil dengan tanda hubung (mis. identitas-kopi-senja).' },
   { term: 'Teks alternatif', meaning: 'Deskripsi gambar untuk pembaca layar dan mesin pencari.' },
   { term: 'Audit log', meaning: 'Catatan permanen perubahan akses dan password.' },

@@ -47,8 +47,8 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { id },
     fallbackLanguage: 'id',
-    // Clearer wording for editors: the switch picks the language of the content.
-    translations: { id: { general: { locale: 'Bahasa konten', locales: 'Bahasa konten', localeToPublish: 'Bahasa yang diterbitkan' } } },
+    // Clearer wording for editors: the switch picks which language version is edited.
+    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan' } } },
   },
   localization: {
     locales: [
