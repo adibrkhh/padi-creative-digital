@@ -1538,12 +1538,7 @@ summary {
   translate: 0.2em 0;
 }
 
-.mobile-header-cta {
-  margin-left: auto;
-}
-
-/* Phones and tablets: the logo gives way, never the contact link or the
-   menu. A wide uploaded logo shrinks to the space left (keeping its shape)
+/* Phones and tablets: the logo gives way, never the menu button. A wide uploaded logo shrinks to the space left (keeping its shape)
    instead of pushing the bar, and with it the whole page, off screen. */
 @media (max-width: 71.99rem) {
   .header-row {
@@ -1560,7 +1555,6 @@ summary {
     object-position: left center;
   }
 
-  .mobile-header-cta,
   .mobile-menu {
     flex: none;
     white-space: nowrap;
@@ -1646,6 +1640,10 @@ summary {
 }
 
 .mobile-menu summary {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.75rem;
   cursor: pointer;
   list-style: none;
   font-size: 0.75rem;
@@ -1658,13 +1656,55 @@ summary {
   display: none;
 }
 
+/* Two lines that turn into an × while the menu is open. */
+.mobile-menu-icon {
+  display: grid;
+  gap: 0.3rem;
+  width: 1.1rem;
+}
+
+.mobile-menu-icon > span {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  transition: translate 200ms ease, rotate 200ms ease;
+}
+
+.mobile-menu[open] .mobile-menu-icon > span:first-child {
+  translate: 0 0.2625rem;
+  rotate: 45deg;
+}
+
+.mobile-menu[open] .mobile-menu-icon > span:last-child {
+  translate: 0 -0.2625rem;
+  rotate: -45deg;
+}
+
+/* The menu drops down as a sheet over a dimmed page; a tap on the dimmed
+   part closes it. (Fixed children of the blurred header are placed
+   relative to the header, so 100% is the bar's bottom edge.) */
+.mobile-menu-backdrop {
+  position: fixed;
+  inset: 100% 0 auto;
+  height: 100svh;
+  background: color-mix(in srgb, #0b0b0a 45%, transparent);
+}
+
 .mobile-panel {
   position: fixed;
-  inset: 5rem 0 auto;
-  min-height: calc(100svh - 5rem);
-  padding: 2.5rem var(--page-gutter) 3rem;
+  inset: 100% 0 auto;
+  max-height: calc(100svh - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem var(--page-gutter) 1.75rem;
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.18);
+}
+
+/* The page behind the open menu does not scroll. */
+html.menu-open {
+  overflow: hidden;
 }
 
 .mobile-navigation li + li {
@@ -1673,10 +1713,18 @@ summary {
 
 .mobile-navigation a {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  padding-block: 0.95rem;
+  padding-block: 0.8rem;
   font-family: var(--font-editorial);
-  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-size: clamp(1.35rem, 5.5vw, 1.85rem);
+}
+
+.mobile-navigation a > span:last-child {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
 }
 
 .mobile-controls {
@@ -1738,10 +1786,6 @@ summary {
     align-items: center;
     padding-left: clamp(1rem, 2vw, 2.25rem);
     border-left: 1px solid var(--rule);
-  }
-
-  .mobile-header-cta {
-    display: none;
   }
 
   .header-controls {
@@ -1977,5 +2021,97 @@ html.theme-animating * {
     left: 0.35rem;
     padding: 0.15rem 0.35rem;
     font-size: 0.5rem;
+  }
+}
+
+/* ---------- Floating contact button (phones and tablets) ---------- */
+.contact-fab {
+  position: fixed;
+  z-index: 40;
+  right: var(--page-gutter);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.15rem 0 1rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.22);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: opacity 220ms ease, translate 220ms ease, visibility 220ms;
+}
+
+.contact-fab:hover {
+  background: var(--enso-strong);
+  color: #fff;
+}
+
+.contact-fab:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.25rem;
+}
+
+.contact-fab-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.contact-fab[data-visible="false"] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 1rem;
+  pointer-events: none;
+}
+
+html.menu-open .contact-fab {
+  display: none;
+}
+
+@media (min-width: 72rem) {
+  .contact-fab {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-fab,
+  .mobile-menu-icon > span {
+    transition: none;
+  }
+}
+
+/* ---------- Pricing preview on phones: swipeable cards ----------
+   Two long cards stacked made the section very tall; on phones they sit
+   side by side and swipe (with the next one peeking), like the hero. */
+@media (max-width: 47.99rem) {
+  .pricing-cards {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0 calc(var(--page-gutter) * -1);
+    padding: 0 var(--page-gutter) 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--page-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pricing-cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pricing-card {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
   }
 }

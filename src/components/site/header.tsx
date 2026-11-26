@@ -4,6 +4,7 @@ import { BrandMark } from './brand-mark'
 import type { Locale } from '@/lib/i18n/locales'
 import { interfaceCopy } from '@/lib/i18n/content'
 import { LocaleSwitcher } from './locale-switcher'
+import { MobileMenu } from './mobile-menu'
 import { ThemeSwitcher } from '../theme/theme-switcher'
 
 export function Header({ locale, branding }: { locale: Locale; branding?: SiteBranding }) {
@@ -38,17 +39,12 @@ export function Header({ locale, branding }: { locale: Locale; branding?: SiteBr
           ))}</ul>
         </nav>
 
-        <Link className="header-cta mobile-header-cta" href={contactHref} prefetch={false}>
-          <span className="header-cta-label">{copy.contact}</span><span className="header-cta-arrow" aria-hidden="true">→</span>
-        </Link>
-
         <div className="header-controls">
           <LocaleSwitcher locale={locale} label={copy.language} />
           <ThemeSwitcher labels={themeLabels} groupLabel={copy.theme} />
         </div>
 
-        <details className="mobile-menu">
-          <summary>{copy.menu}</summary>
+        <MobileMenu menuLabel={copy.menu} closeLabel={copy.close}>
           <div className="mobile-panel">
             <nav className="mobile-navigation" aria-label={copy.navigation}>
               <ul>{navigation.map(([label, href], index) => (
@@ -60,7 +56,7 @@ export function Header({ locale, branding }: { locale: Locale; branding?: SiteBr
               <ThemeSwitcher labels={themeLabels} groupLabel={copy.theme} />
             </div>
           </div>
-        </details>
+        </MobileMenu>
       </div>
     </header>
   )

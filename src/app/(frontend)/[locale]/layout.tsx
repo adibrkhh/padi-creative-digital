@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { ContactFab } from '@/components/site/contact-fab'
 import { Footer } from '@/components/site/footer'
 import { Header } from '@/components/site/header'
 import { ThemeProvider } from '@/components/theme/theme-provider'
@@ -43,6 +44,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Header locale={locale} branding={branding} />
           {children}
           <Footer content={footer} locale={locale} branding={branding} />
+          {/* Outside the header: its backdrop blur would pin a fixed child to it. */}
+          <ContactFab href={`/${locale}/contact`} label={copy.contact} />
         </ThemeProvider>
       </body>
     </html>
