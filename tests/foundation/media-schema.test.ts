@@ -13,8 +13,10 @@ describe('minimal Media collection', () => {
       pasteURL: false,
     })
 
-    const declaredNames = Media.fields.map((field) => 'name' in field ? field.name : undefined)
+    // UI-only fields (T01 translation button) store nothing.
+    const declaredNames = Media.fields.filter((field) => field.type !== 'ui').map((field) => 'name' in field ? field.name : undefined)
     expect(declaredNames).toEqual(['alt', 'visibility', 'storageKey'])
+    expect(Media.fields.filter((field) => field.type === 'ui').map((field) => 'name' in field ? field.name : undefined)).toEqual(['translateAssist'])
     expect(declaredNames).not.toEqual(expect.arrayContaining([
       'id', 'filename', 'mimeType', 'filesize', 'width', 'height', 'createdAt', 'updatedAt',
     ]))

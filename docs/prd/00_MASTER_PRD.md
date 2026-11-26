@@ -63,7 +63,7 @@ Indonesian SMEs, brands and organizations, plus English-language prospective col
 - Exact package prices, deliverables, currency presentation for foreign visitors, quotation budget bands.
 - Final approved ID/EN studio copy, service copy, portrait and portfolio photos/videos.
 - Which logos/testimonials can be legally shown and specific customer case metrics.
-- Detailed vendor selection for managed PostgreSQL, object storage, email delivery and AI translation.
+- Detailed vendor selection for managed PostgreSQL, object storage and email delivery (AI translation: DeepL API Free, decided 2026-11-26, see 19_FINAL_AUDIT_DECISIONS).
 - Privacy Policy/Terms copy and data retention notice reviewed for applicable legal requirements.
 - Hosting provider, email sender, production domain and third-party accounts can be finalized before deployment; no invented integration secrets.
 

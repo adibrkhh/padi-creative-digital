@@ -358,3 +358,33 @@ a:hover > .padi-panel-icon {
 :root[data-panel-page="overview"] .app-header__localizer {
   display: none !important;
 }
+
+/* ---------- T01 translation assist ---------- */
+.padi-translate {
+  display: grid;
+  gap: calc(var(--base) / 3);
+  justify-items: start;
+  margin-bottom: var(--base);
+  padding: calc(var(--base) * 0.6) calc(var(--base) * 0.8);
+  border: 1px dashed var(--studio-rule);
+  border-radius: var(--studio-radius);
+  background: color-mix(in srgb, var(--studio-raised) 70%, transparent);
+}
+
+.padi-translate .padi-translate-button {
+  margin: 0;
+}
+
+.padi-translate-hint,
+.padi-translate-message {
+  margin: 0;
+  color: var(--studio-soft);
+}
+
+.padi-translate-message.is-ok {
+  color: var(--studio-ok);
+}
+
+.padi-translate-message.is-error {
+  color: var(--studio-accent);
+}
