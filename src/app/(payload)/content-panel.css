@@ -467,3 +467,12 @@ a:hover > .padi-panel-icon {
     padding-top: 1.7rem;
   }
 }
+
+/* The list's "Buat Baru" is the page's main action: same filled style as
+   the primary buttons, not a grey pill. */
+.list-create-new-doc__create-new-button.btn--style-pill {
+  --bg-color: var(--theme-elevation-800);
+  --color: var(--theme-elevation-0);
+  --hover-bg: var(--theme-elevation-1000);
+  --hover-color: var(--theme-elevation-0);
+}

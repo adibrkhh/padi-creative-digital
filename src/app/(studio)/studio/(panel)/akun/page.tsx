@@ -49,8 +49,8 @@ export default async function StudioAccountsPage({ searchParams }: { searchParam
       </header>
       <StatusBanner status={status} />
 
-      <details className="studio-card studio-disclosure">
-        <summary className="studio-card-title">+ Buat akun baru</summary>
+      <details className="studio-card studio-disclosure studio-create">
+        <summary className="studio-card-title">Buat akun baru</summary>
         <form className="studio-form" action={createAccountAction}>
           <div className="studio-form-row">
             <label className="studio-field">Email<input name="email" type="email" autoComplete="off" required /></label>
