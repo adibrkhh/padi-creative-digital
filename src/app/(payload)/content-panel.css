@@ -397,3 +397,23 @@ a:hover > .padi-panel-icon {
 .padi-translate-message.is-error {
   color: var(--studio-accent);
 }
+
+/* Same breathing room under the top bar as the studio pages (Adi
+   2026-11-26: list and edit titles sat on the header line). */
+.list-header {
+  padding-top: 3rem;
+}
+
+.doc-header {
+  padding-top: 2.4rem;
+}
+
+@media (max-width: 47.99rem) {
+  .list-header {
+    padding-top: 1.6rem;
+  }
+
+  .doc-header {
+    padding-top: 2.4rem;
+  }
+}
