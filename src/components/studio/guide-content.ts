@@ -231,13 +231,13 @@ export const guideSections: GuideSection[] = [
         items: [
           'Tab di atas daftar menyaring per tahap: Baru, Sudah dihubungi, Dalam diskusi, Penawaran dikirim, Deal, Tidak lanjut. Angkanya menunjukkan jumlah di tiap tahap.',
           'Kotak Cari menemukan nama, nama usaha, email, atau nomor WhatsApp.',
-          'Klik nama untuk membuka detailnya.',
+          'Klik nama untuk membuka detailnya di panel samping, tanpa meninggalkan daftar. Tutup dengan tombol ×, tombol Esc, atau klik di luar panel.',
         ],
       },
       {
         title: 'Menindaklanjuti',
         items: [
-          'Di halaman detail, tekan Chat WhatsApp untuk langsung membuka percakapan.',
+          'Di panel detail, tekan Chat WhatsApp untuk langsung membuka percakapan.',
           'Pilih tahap baru, tekan Simpan tahap, lalu pastikan perubahannya di jendela konfirmasi (mis. Baru → Sudah dihubungi). Tidak ada yang berubah sebelum Anda menekan Ya, ubah tahap.',
           'Salah pilih? Setelah disimpan muncul tombol Batalkan untuk kembali ke tahap sebelumnya. Tahap juga bisa dipindah mundur kapan saja.',
           'Tulis Catatan setelah menelepon atau rapat (mis. kebutuhan, budget, jadwal). Catatan tidak bisa diubah, jadi riwayatnya tetap utuh.',

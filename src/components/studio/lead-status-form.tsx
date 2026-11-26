@@ -9,7 +9,7 @@ import { pipeline, statusLabel } from './crm-labels'
 // studio confirmation names the change ("Baru → Sudah dihubungi") before
 // anything is saved. Without JavaScript the form still posts; the server
 // re-checks that nobody changed the stage meanwhile.
-export function LeadStatusForm({ leadId, current, action }: { leadId: string; current: LeadStatus; action: (formData: FormData) => Promise<void> }) {
+export function LeadStatusForm({ leadId, current, action, context = {} }: { leadId: string; current: LeadStatus; action: (formData: FormData) => Promise<void>; context?: { tahap?: string; cari?: string } }) {
   const [choice, setChoice] = useState<LeadStatus>(current)
   const changed = choice !== current
 
@@ -32,6 +32,8 @@ export function LeadStatusForm({ leadId, current, action }: { leadId: string; cu
         form.requestSubmit()
       }}
     >
+      {context.tahap ? <input type="hidden" name="tahap" value={context.tahap} /> : null}
+      {context.cari ? <input type="hidden" name="cari" value={context.cari} /> : null}
       <input type="hidden" name="leadId" value={leadId} />
       <input type="hidden" name="expected" value={current} />
       <fieldset className="studio-stage-picker">

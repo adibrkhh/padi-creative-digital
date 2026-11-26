@@ -1,9 +1,13 @@
 import Link from 'next/link'
+import { can } from '@/domain/access'
 import { HelpLink } from '@/components/studio/help-link'
+import { LeadDetail, leadNotices } from '@/components/studio/lead-detail'
+import { LeadDrawer } from '@/components/studio/lead-drawer'
 import { formatDateTime, formatWhatsApp, pipeline, serviceLabels, statusLabel } from '@/components/studio/crm-labels'
 import { accessPool } from '@/server/access/payload-access'
-import { listLeads } from '@/server/crm/leads'
+import { getLead, listLeads } from '@/server/crm/leads'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
+import { addLeadNoteAction, changeLeadStatusAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'CRM' }
@@ -18,7 +22,11 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
   const params = await searchParams
   const stage = pipeline.some((item) => item.status === params.tahap) ? params.tahap : undefined
   const query = (params.cari ?? '').slice(0, 80)
-  const result = await listLeads(accessPool(payload), actor, { status: stage, query })
+  const db = accessPool(payload)
+  const [result, opened] = await Promise.all([
+    listLeads(db, actor, { status: stage, query }),
+    params.lihat ? getLead(db, actor, params.lihat) : Promise.resolve(null),
+  ])
   if (!result.ok) {
     return (
       <header className="studio-page-header">
@@ -28,13 +36,18 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
       </header>
     )
   }
-  const tabHref = (status?: string) => {
+  const listHref = ({ status = stage, open }: { status?: string; open?: string } = {}) => {
     const search = new URLSearchParams()
     if (status) search.set('tahap', status)
     if (query) search.set('cari', query)
+    if (open) search.set('lihat', open)
     const text = search.toString()
     return text ? `/studio/crm?${text}` : '/studio/crm'
   }
+  const tabHref = (status?: string) => listHref({ status })
+  const context = { tahap: stage, cari: query || undefined }
+  // "Batalkan" right after a change: back to the stage it came from.
+  const undoFrom = opened?.ok && params.status === 'changed' && params.from && params.from !== opened.lead.status ? params.from : null
 
   return (
     <>
@@ -73,9 +86,9 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
             </thead>
             <tbody>
               {result.leads.map((lead) => (
-                <tr key={lead.id} className={lead.status === 'new' ? 'is-new' : undefined}>
+                <tr key={lead.id} className={[lead.status === 'new' ? 'is-new' : '', opened?.ok && opened.lead.id === lead.id ? 'is-open' : ''].filter(Boolean).join(' ') || undefined}>
                   <td data-label="Calon klien">
-                    <Link className="studio-crm-name" href={`/studio/crm/${lead.id}`}>{lead.name}</Link>
+                    <Link className="studio-crm-name" href={listHref({ open: lead.id })} scroll={false}>{lead.name}</Link>
                     <span className="studio-muted studio-break">{[lead.organization, formatWhatsApp(lead.whatsapp)].filter(Boolean).join(' · ')}</span>
                   </td>
                   <td data-label="Layanan">{lead.services.length ? lead.services.map((key) => serviceLabels[key] ?? key).join(', ') : <span className="studio-muted">—</span>}</td>
@@ -93,6 +106,29 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
           </p>
         </div>
       )}
+
+      {opened ? (
+        <LeadDrawer closeHref={listHref()}>
+          {opened.ok ? (
+            <LeadDetail
+              lead={opened.lead}
+              events={opened.events}
+              notes={opened.notes}
+              canWrite={can(actor, 'crm.write')}
+              notice={leadNotices[params.status ?? '']}
+              undoFrom={undoFrom}
+              context={context}
+              changeStatus={changeLeadStatusAction}
+              addNote={addLeadNoteAction}
+            />
+          ) : (
+            <div className="studio-lead-detail">
+              <h2 className="studio-lead-detail-title" id="lead-drawer-title">Calon klien tidak ditemukan</h2>
+              <p className="studio-muted">Mungkin alamatnya salah. Tutup panel ini untuk kembali ke daftar.</p>
+            </div>
+          )}
+        </LeadDrawer>
+      ) : null}
     </>
   )
 }

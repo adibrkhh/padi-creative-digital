@@ -2284,3 +2284,122 @@ html.theme-animating * {
     text-transform: uppercase;
   }
 }
+
+/* ---------- CRM side panel (drawer) ---------- */
+html.studio-drawer-open {
+  overflow: hidden;
+}
+
+.studio-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.studio-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.4);
+}
+
+.studio-drawer {
+  position: relative;
+  width: min(38rem, 100%);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--studio-sp-5);
+  border-left: 1px solid var(--studio-rule);
+  background: var(--studio-raised);
+  box-shadow: -1.5rem 0 3rem rgba(0, 0, 0, 0.18);
+  outline: none;
+  animation: studio-drawer-in 200ms ease-out;
+}
+
+@keyframes studio-drawer-in {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-drawer {
+    animation: none;
+  }
+}
+
+.studio-drawer-close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  float: right;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  margin: calc(var(--studio-sp-2) * -1) calc(var(--studio-sp-2) * -1) 0 var(--studio-sp-3);
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+  background: var(--studio-raised);
+  color: var(--studio-ink);
+}
+
+.studio-drawer-close:hover {
+  background: var(--studio-sunken);
+}
+
+.studio-drawer-close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.studio-lead-detail {
+  display: grid;
+  gap: var(--studio-sp-5);
+}
+
+.studio-lead-detail-head {
+  display: grid;
+  gap: var(--studio-sp-1);
+}
+
+.studio-lead-detail-head p {
+  margin: 0;
+}
+
+.studio-lead-detail-title {
+  margin: 0;
+  font-size: var(--studio-fs-h1, 1.6rem);
+  line-height: 1.2;
+}
+
+.studio-lead-section {
+  display: grid;
+  gap: var(--studio-sp-3);
+  padding-top: var(--studio-sp-4);
+  border-top: 1px solid var(--studio-rule);
+}
+
+.studio-lead-section .studio-card-title {
+  margin: 0;
+}
+
+/* The row whose panel is open stays marked in the list. */
+.studio-crm-table tr.is-open td {
+  background: var(--studio-sunken);
+}
+
+@media (max-width: 47.99rem) {
+  .studio-drawer {
+    width: 100%;
+    padding: var(--studio-sp-4);
+    border-left: 0;
+  }
+}

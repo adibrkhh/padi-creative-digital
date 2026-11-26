@@ -53,8 +53,12 @@ pages as labelled drafts until reviewed.
 - List: tabs per stage with counts (Semua, Baru, Sudah dihubungi, Dalam
   diskusi, Penawaran dikirim, Deal, Tidak lanjut), search by name, business,
   email or WhatsApp digits; newest first; cards on phones.
-- Detail (`/studio/crm/{id}`): contact with *Chat WhatsApp*, the message,
-  consent time, **Tahap** (stage picker), **Catatan** and **Riwayat**.
+- Detail opens in a **side panel over the list** (Adi, 2026-11-26: no page
+  change): `/studio/crm?lihat={id}` keeps the tab and search, closes with ×,
+  Escape or a click outside, and old `/studio/crm/{id}` links redirect to
+  it. It shows contact with *Chat WhatsApp*, the message, consent time,
+  **Tahap** (stage picker), **Catatan** and **Riwayat**; full screen on
+  phones.
 - Guarded stage change (needs *Kelola leads*): the save button wakes only
   after another stage is picked; a confirmation names the change
   ("Baru → Sudah dihubungi"); after saving, **Batalkan** returns to the
