@@ -11,10 +11,12 @@ import { translatableCollections, translatableFields, type TranslatableEntity } 
 
 export type TranslateResult = { ok: true; values: Record<string, string> } | { ok: false; error: string }
 
-async function authorize(): Promise<string | null> {
+async function authorize(entity?: TranslatableEntity): Promise<string | null> {
   requireCmsEnabled()
   const payload = await studioPayload()
   const subject = await currentSubject(payload)
+  // Packages are pricing data (PRD 14): they need "Ubah harga".
+  if (entity === 'packages') return subject?.active && can(subject, 'pricing.write') ? null : 'Akun Anda tidak memiliki izin Ubah harga.'
   if (!subject || !subject.active || !can(subject, 'content.write')) return 'Akun Anda tidak memiliki izin Tulis & ubah konten.'
   return null
 }
@@ -33,7 +35,7 @@ async function run(texts: string[]): Promise<string[] | string> {
 
 /** English drafts for a document's localized copy, from its saved Indonesian version. */
 export async function translateDocumentAction(entity: TranslatableEntity, id?: string | number, only?: string[]): Promise<TranslateResult> {
-  const denied = await authorize()
+  const denied = await authorize(entity)
   if (denied) return { ok: false, error: denied }
   // Only the fields still empty in the form (saves DeepL quota); always
   // limited to the server-side list.

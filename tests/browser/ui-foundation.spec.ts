@@ -118,17 +118,49 @@ test('desktop header groups navigation and compact controls on the right', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-test('header shows exactly one prominent contact CTA at every breakpoint', async ({ page }) => {
+// One prominent contact CTA at every breakpoint (PRD 02): in the header on
+// desktop; on phones and tablets a floating button once the visitor scrolls
+// past the hero (Adi, 2026-11-26), so the top bar stays clean.
+test('exactly one prominent contact CTA at every breakpoint', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [1152, 800], [820, 1180], [390, 844]]) {
     await page.setViewportSize({ width, height })
     for (const [locale, label] of [['id', 'Hubungi Kami'], ['en', 'Contact']] as const) {
       await page.goto(`/${locale}`)
-      const visibleCta = page.locator('.header-cta:visible')
-      await expect(visibleCta).toHaveCount(1)
-      await expect(visibleCta).toHaveAccessibleName(label)
-      await expect(visibleCta).toHaveAttribute('href', `/${locale}/contact`)
+      const headerCta = page.locator('.header-cta:visible')
+      const floating = page.locator('.contact-fab:visible')
+      if (width >= 1152) {
+        await expect(headerCta).toHaveCount(1)
+        await expect(floating).toHaveCount(0)
+        await expect(headerCta).toHaveAccessibleName(label)
+        await expect(headerCta).toHaveAttribute('href', `/${locale}/contact`)
+        continue
+      }
+      await expect(headerCta).toHaveCount(0)
+      await expect(floating).toHaveCount(0)
+      await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 2, behavior: 'instant' }))
+      await expect(floating).toHaveCount(1)
+      await expect(floating).toHaveAccessibleName(label)
+      await expect(floating).toHaveAttribute('href', `/${locale}/contact`)
     }
   }
+})
+
+test('mobile menu closes on a tap outside, on Escape and after choosing a link', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 1152, 'The desktop header has no menu button.')
+  await page.goto('/id')
+  const menu = page.locator('.mobile-menu')
+  await page.getByText('Menu', { exact: true }).click()
+  await expect(page.getByText('Tutup', { exact: true })).toBeVisible()
+  await expect.poll(() => menu.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true)
+  const viewport = page.viewportSize()!
+  await page.mouse.click(viewport.width / 2, viewport.height - 40)
+  await expect.poll(() => menu.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false)
+  await page.getByText('Menu', { exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect.poll(() => menu.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false)
+  await page.getByText('Menu', { exact: true }).click()
+  await page.getByRole('navigation', { name: 'Navigasi utama' }).getByRole('link', { name: 'Layanan' }).click()
+  await expect.poll(() => menu.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false)
 })
 
 test('desktop header text and controls share one optical center line', async ({ page }) => {
@@ -200,4 +232,15 @@ test('theme boot remains warning-free across locale navigation', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   expect(issues).toEqual([])
+})
+
+test('pages that are not built yet show the branded 404 in the visitor language', async ({ page }) => {
+  for (const [path, heading, home] of [['/id/contact', 'Halaman ini belum tersedia.', 'Kembali ke beranda'], ['/en/work/anything', 'This page is not available yet.', 'Back to home']] as const) {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await expect(page.getByRole('link', { name: home })).toHaveAttribute('href', path.slice(0, 3))
+    await expect(page.locator('.site-header')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
 })

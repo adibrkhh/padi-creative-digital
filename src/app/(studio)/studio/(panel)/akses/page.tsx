@@ -73,8 +73,8 @@ export default async function StudioRolesPage({ searchParams }: { searchParams: 
       </header>
       <StatusBanner status={status} />
 
-      <details name="peran" className="studio-card studio-disclosure">
-        <summary className="studio-card-title">+ Buat peran baru</summary>
+      <details name="peran" className="studio-card studio-disclosure studio-create">
+        <summary className="studio-card-title">Buat peran baru</summary>
         <form className="studio-form" action={createRoleAction}>
           <label className="studio-field">Nama peran
             <input name="name" type="text" maxLength={60} placeholder="mis. Penulis" required />

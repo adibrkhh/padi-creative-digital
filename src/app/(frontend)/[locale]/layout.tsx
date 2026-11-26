@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { ContactFab } from '@/components/site/contact-fab'
 import { Footer } from '@/components/site/footer'
 import { Header } from '@/components/site/header'
 import { ThemeProvider } from '@/components/theme/theme-provider'
@@ -16,10 +17,18 @@ const baseMetadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-// C02a: the browser icon comes from site settings when one is published.
-export async function generateMetadata(): Promise<Metadata> {
-  const { favicon } = await siteContent.getBranding()
-  return favicon ? { ...baseMetadata, icons: { icon: favicon.src } } : baseMetadata
+// Localized description (the approved brand descriptor), language
+// alternates, and the browser icon from site settings when published (C02a).
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  if (!isLocale(locale)) return baseMetadata
+  const [{ favicon }, footer] = await Promise.all([siteContent.getBranding(), siteContent.getFooter(locale)])
+  return {
+    ...baseMetadata,
+    description: footer.description,
+    alternates: { languages: { id: '/id', en: '/en' } },
+    ...(favicon ? { icons: { icon: favicon.src } } : {}),
+  }
 }
 
 export function generateStaticParams() {
@@ -43,6 +52,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Header locale={locale} branding={branding} />
           {children}
           <Footer content={footer} locale={locale} branding={branding} />
+          {/* Outside the header: its backdrop blur would pin a fixed child to it. */}
+          <ContactFab href={`/${locale}/contact`} label={copy.contact} />
         </ThemeProvider>
       </body>
     </html>

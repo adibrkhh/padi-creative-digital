@@ -34,11 +34,11 @@ export function studioNavItems(subject: AccessSubject): StudioNavItem[] {
       { href: '/studio/konten/globals/site-settings', label: 'Pengaturan situs', icon: 'settings', group: 'Pengaturan' },
     )
   }
+  // C03a: pricing packages, for accounts that may read prices (PRD 14).
+  if (can(subject, 'pricing.read')) items.push({ href: '/studio/konten/collections/packages', label: 'Paket harga', icon: 'price', group: 'Konten website' })
   if (can(subject, 'users.manage')) items.push({ href: '/studio/akun', label: 'Akun', icon: 'users', group: 'Akses & keamanan' })
   if (can(subject, 'roles.manage')) items.push({ href: '/studio/akses', label: 'Peran & izin', icon: 'roles', group: 'Akses & keamanan' })
   if (can(subject, 'audit.read')) items.push({ href: '/studio/audit', label: 'Audit log', icon: 'audit', group: 'Akses & keamanan' })
-  items.push({ href: '/studio/profil', label: 'Profil saya', icon: 'user', group: 'Akun saya' })
-  items.push({ href: '/studio/panduan', label: 'Panduan', icon: 'help', group: 'Bantuan' })
   return items
 }
 

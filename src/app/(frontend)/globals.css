@@ -41,6 +41,10 @@
 html {
   scroll-behavior: smooth;
   background: var(--paper);
+  /* Safety net: nothing may widen the page sideways on phones (an extra-wide
+     upload once pushed the whole site off screen). Clip, unlike hidden,
+     keeps the sticky header working. */
+  overflow-x: clip;
 }
 
 body {
@@ -713,6 +717,19 @@ summary {
   }
 }
 
+/* Tablets: a full-width landscape photo instead of a narrow portrait that
+   left half the row empty. */
+@media (min-width: 48rem) and (max-width: 71.99rem) {
+  .studio-portrait {
+    width: 100%;
+  }
+
+  .studio-portrait-image,
+  .studio-portrait-pending {
+    aspect-ratio: 16 / 9;
+  }
+}
+
 @media (min-width: 72rem) {
   .studio-portrait {
     order: 0;
@@ -752,6 +769,14 @@ summary {
 
 .clients-filters::-webkit-scrollbar {
   display: none;
+}
+
+/* The row fades out at the edge, so a filter cut by the screen reads as
+   "swipe for more" rather than as a broken layout. */
+@media (max-width: 47.99rem) {
+  .clients-filters {
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
 }
 
 .clients-filter {
@@ -1513,8 +1538,27 @@ summary {
   translate: 0.2em 0;
 }
 
-.mobile-header-cta {
-  margin-left: auto;
+/* Phones and tablets: the logo gives way, never the menu button. A wide uploaded logo shrinks to the space left (keeping its shape)
+   instead of pushing the bar, and with it the whole page, off screen. */
+@media (max-width: 71.99rem) {
+  .header-row {
+    gap: 1rem;
+  }
+
+  .header-row > .brand-wordmark {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .header-row .brand-logo {
+    max-width: min(100%, var(--brand-logo-max-width));
+    object-position: left center;
+  }
+
+  .mobile-menu {
+    flex: none;
+    white-space: nowrap;
+  }
 }
 
 .control-group {
@@ -1596,6 +1640,10 @@ summary {
 }
 
 .mobile-menu summary {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.75rem;
   cursor: pointer;
   list-style: none;
   font-size: 0.75rem;
@@ -1608,13 +1656,55 @@ summary {
   display: none;
 }
 
+/* Two lines that turn into an × while the menu is open. */
+.mobile-menu-icon {
+  display: grid;
+  gap: 0.3rem;
+  width: 1.1rem;
+}
+
+.mobile-menu-icon > span {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  transition: translate 200ms ease, rotate 200ms ease;
+}
+
+.mobile-menu[open] .mobile-menu-icon > span:first-child {
+  translate: 0 0.2625rem;
+  rotate: 45deg;
+}
+
+.mobile-menu[open] .mobile-menu-icon > span:last-child {
+  translate: 0 -0.2625rem;
+  rotate: -45deg;
+}
+
+/* The menu drops down as a sheet over a dimmed page; a tap on the dimmed
+   part closes it. (Fixed children of the blurred header are placed
+   relative to the header, so 100% is the bar's bottom edge.) */
+.mobile-menu-backdrop {
+  position: fixed;
+  inset: 100% 0 auto;
+  height: 100svh;
+  background: color-mix(in srgb, #0b0b0a 45%, transparent);
+}
+
 .mobile-panel {
   position: fixed;
-  inset: 5rem 0 auto;
-  min-height: calc(100svh - 5rem);
-  padding: 2.5rem var(--page-gutter) 3rem;
+  inset: 100% 0 auto;
+  max-height: calc(100svh - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem var(--page-gutter) 1.75rem;
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.18);
+}
+
+/* The page behind the open menu does not scroll. */
+html.menu-open {
+  overflow: hidden;
 }
 
 .mobile-navigation li + li {
@@ -1623,10 +1713,18 @@ summary {
 
 .mobile-navigation a {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  padding-block: 0.95rem;
+  padding-block: 0.8rem;
   font-family: var(--font-editorial);
-  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-size: clamp(1.35rem, 5.5vw, 1.85rem);
+}
+
+.mobile-navigation a > span:last-child {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
 }
 
 .mobile-controls {
@@ -1688,10 +1786,6 @@ summary {
     align-items: center;
     padding-left: clamp(1rem, 2vw, 2.25rem);
     border-left: 1px solid var(--rule);
-  }
-
-  .mobile-header-cta {
-    display: none;
   }
 
   .header-controls {
@@ -1795,4 +1889,278 @@ html.theme-animating * {
   html.theme-animating * {
     transition: none !important;
   }
+}
+
+/* ---------- Phones: compact layout ----------
+   Large, one-per-row media read well on a desktop but make a phone page very
+   long. Below the tablet breakpoint the homepage tightens like a shop app:
+   works in two columns, articles as a short list, landscape media. */
+@media (max-width: 47.99rem) {
+  /* Hero gallery: landscape slides, about 40% shorter than 4:5. */
+  .hero-slide {
+    flex-basis: 82%;
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Selected Works: two columns of square cards. */
+  .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.75rem;
+  }
+
+  .work-media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .work-meta {
+    gap: 0.25rem;
+    padding-top: 0.6rem;
+  }
+
+  .work-category {
+    gap: 0.35rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .work-index {
+    font-size: 0.8rem;
+  }
+
+  .work-title {
+    font-size: 1.02rem;
+    line-height: 1.2;
+  }
+
+  /* The whole card is the link; the extra cue would only add height. */
+  .work-card .work-cue {
+    display: none;
+  }
+
+  .work-card .demo-badge {
+    top: 0.5rem;
+    left: 0.5rem;
+    font-size: 0.58rem;
+  }
+
+  .work-card .sound-toggle {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .works-footer {
+    margin-top: 2rem;
+  }
+
+  /* Studio: a landscape photo instead of a tall portrait. */
+  .studio-portrait {
+    width: 100%;
+  }
+
+  .studio-portrait-image,
+  .studio-portrait-pending {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Calmer rhythm: a little less space between sections and steps. */
+  .home-section {
+    padding-block: 3rem;
+  }
+
+  .process-step {
+    padding-block: 1.25rem;
+  }
+
+  .process-step::before {
+    top: calc(1.25rem + 0.55em);
+  }
+
+  .pricing-card {
+    padding: 1.25rem;
+  }
+
+  /* Articles: the main one keeps its cover; the others become a short list
+     (16:10 thumbnail beside the title). */
+  .insights-supporting {
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .insight-supporting {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .insight-supporting .insight-body {
+    gap: 0.3rem;
+    padding-top: 0;
+  }
+
+  .insight-supporting .work-category {
+    font-size: 0.6rem;
+  }
+
+  .insight-supporting .insight-title {
+    font-size: 1.02rem;
+    line-height: 1.25;
+  }
+
+  .insight-supporting .insight-excerpt,
+  .insight-supporting .work-cue {
+    display: none;
+  }
+
+  .insight-supporting .demo-badge {
+    top: 0.35rem;
+    left: 0.35rem;
+    padding: 0.15rem 0.35rem;
+    font-size: 0.5rem;
+  }
+}
+
+/* ---------- Floating contact button (phones and tablets) ---------- */
+.contact-fab {
+  position: fixed;
+  z-index: 40;
+  right: var(--page-gutter);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.15rem 0 1rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.22);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: opacity 220ms ease, translate 220ms ease, visibility 220ms;
+}
+
+.contact-fab:hover {
+  background: var(--enso-strong);
+  color: #fff;
+}
+
+.contact-fab:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.25rem;
+}
+
+.contact-fab-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.contact-fab[data-visible="false"] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 1rem;
+  pointer-events: none;
+}
+
+html.menu-open .contact-fab {
+  display: none;
+}
+
+@media (min-width: 72rem) {
+  .contact-fab {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-fab,
+  .mobile-menu-icon > span {
+    transition: none;
+  }
+}
+
+/* ---------- Pricing preview on phones: swipeable cards ----------
+   Two long cards stacked made the section very tall; on phones they sit
+   side by side and swipe (with the next one peeking), like the hero. */
+@media (max-width: 47.99rem) {
+  .pricing-cards {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0 calc(var(--page-gutter) * -1);
+    padding: 0 var(--page-gutter) 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--page-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pricing-cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pricing-card {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- 404 (pages not built yet or wrong addresses) ---------- */
+.not-found {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  min-height: 60svh;
+  align-content: center;
+  padding-block: clamp(4rem, 10vw, 8rem);
+}
+
+.not-found-title {
+  max-width: 18ch;
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.not-found-body {
+  max-width: 36rem;
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+}
+
+.not-found-contact {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+}
+
+.not-found-contact p {
+  margin: 0;
+}
+
+.not-found-contact ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

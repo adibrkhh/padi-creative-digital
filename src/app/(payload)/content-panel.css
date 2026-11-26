@@ -148,17 +148,28 @@ body {
     inset: 0 auto 0 0;
     z-index: 60;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 1.5rem;
     width: min(17rem, 85vw);
     padding: 1.25rem 1rem;
-    overflow-y: auto;
+    overflow: hidden;
     border-right: 1px solid var(--studio-rule);
     background: var(--studio-raised);
     box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.18);
   }
 
   .padi-panel-sidebar .studio-collapse {
+    display: none;
+  }
+
+  /* Tablets too: Payload shows its menu button only on phones, but the
+     sidebar is hidden below 60rem, so the button must show here. */
+  .app-header__mobile-nav-toggler {
+    display: flex !important;
+  }
+
+  /* Payload's tab-row fade sits above everything; hide it under the open menu. */
+  .template-default--nav-open .doc-tabs::after {
     display: none;
   }
 
@@ -240,14 +251,21 @@ body {
 /* ---------- Content overview (dashboard) ---------- */
 .padi-panel-page {
   width: 100%;
-  max-width: 72rem;
-  padding: 1.5rem 1.25rem 4rem;
+  /* Full width, like Payload's own pages (no empty band on wide screens);
+     side margins match Payload's gutter: 16px, 40px, 60px on screen. */
+  padding: 1.25rem 1rem 4rem;
   font-size: var(--studio-fs-body);
+}
+
+@media (min-width: 48rem) {
+  .padi-panel-page {
+    padding-inline: 2.5rem;
+  }
 }
 
 @media (min-width: 60rem) {
   .padi-panel-page {
-    padding: 2.25rem 3rem 5rem;
+    padding: 1.75rem 3.75rem 5rem;
   }
 }
 
@@ -368,6 +386,38 @@ a:hover > .padi-panel-icon {
   display: none !important;
 }
 
+/* Without the language switch, the account menu keeps the page margin. */
+:root[data-panel-page="single-language"] .padi-panel-actions {
+  margin-right: calc((var(--gutter-h) - 0.5rem) / var(--panel-zoom));
+}
+
+/* Phones: the page title sits right below, so the bar keeps only the home
+   icon (a cut-off "Hero berar…" helps no one), and the save/publish
+   buttons wrap instead of scrolling out of view. */
+@media (max-width: 47.99rem) {
+  .app-header .step-nav > :not(:first-child) {
+    display: none;
+  }
+
+  .doc-controls__controls-wrapper {
+    height: auto;
+    min-height: var(--doc-controls-height);
+    padding-block: calc(var(--base) / 2);
+    align-items: flex-start;
+  }
+
+  .doc-controls__controls {
+    flex-wrap: wrap;
+    row-gap: calc(var(--base) / 2);
+    overflow: visible;
+  }
+
+  .doc-controls__content::after,
+  .doc-controls__controls::after {
+    display: none;
+  }
+}
+
 /* ---------- T01 translation assist ---------- */
 .padi-translate {
   display: grid;
@@ -396,4 +446,33 @@ a:hover > .padi-panel-icon {
 
 .padi-translate-message.is-error {
   color: var(--studio-accent);
+}
+
+/* Same breathing room under the top bar as the studio pages (Adi
+   2026-11-26: list and edit titles sat on the header line). */
+.list-header {
+  padding-top: 2.05rem;
+}
+
+.doc-header {
+  padding-top: 1.35rem;
+}
+
+@media (max-width: 47.99rem) {
+  .list-header {
+    padding-top: 1.25rem;
+  }
+
+  .doc-header {
+    padding-top: 1.7rem;
+  }
+}
+
+/* The list's "Buat Baru" is the page's main action: same filled style as
+   the primary buttons, not a grey pill. */
+.list-create-new-doc__create-new-button.btn--style-pill {
+  --bg-color: var(--theme-elevation-800);
+  --color: var(--theme-elevation-0);
+  --hover-bg: var(--theme-elevation-1000);
+  --hover-color: var(--theme-elevation-0);
 }

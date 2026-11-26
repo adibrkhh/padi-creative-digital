@@ -24,4 +24,5 @@ Localized title, summary, slug/SEO, cover/poster, gallery media, video URLs, cat
 - Editor can change featured set/order and page template without modifying frontend source.
 - Video enters/leaves viewport predictably; no unwanted audible autoplay.
 - Unpublished/private work does not display; projects have alt/captions and mobile layouts.
+- Phones (Adi, 2026-11-26): two columns of square cards so the section stays short; tablets two columns, desktop the alternating wide/narrow rhythm.
 

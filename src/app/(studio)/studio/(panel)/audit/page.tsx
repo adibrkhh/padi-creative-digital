@@ -118,7 +118,7 @@ export default async function StudioAuditPage({ searchParams }: { searchParams: 
             {Object.entries(filters).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
           </select>
         </label>
-        <button className="studio-button secondary small" type="submit">Terapkan</button>
+        <button className="studio-button secondary" type="submit">Terapkan</button>
       </form>
       <div className="studio-table-wrap">
         <table className="studio-table studio-audit">

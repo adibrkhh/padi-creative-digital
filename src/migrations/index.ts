@@ -6,6 +6,7 @@ import * as migration_20261126_022927_c02a_site_sections from './20261126_022927
 import * as migration_20261126_032820_m01_media_optimization from './20261126_032820_m01_media_optimization';
 import * as migration_20261126_051258_c02b_clients_testimonials from './20261126_051258_c02b_clients_testimonials';
 import * as migration_20261126_054352_c02b_orderable from './20261126_054352_c02b_orderable';
+import * as migration_20261126_101038_c03a_packages from './20261126_101038_c03a_packages';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261126_054352_c02b_orderable.up,
     down: migration_20261126_054352_c02b_orderable.down,
-    name: '20261126_054352_c02b_orderable'
+    name: '20261126_054352_c02b_orderable',
+  },
+  {
+    up: migration_20261126_101038_c03a_packages.up,
+    down: migration_20261126_101038_c03a_packages.down,
+    name: '20261126_101038_c03a_packages'
   },
 ];

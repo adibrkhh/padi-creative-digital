@@ -132,18 +132,77 @@
 
 .studio-nav-wrap {
   display: grid;
-  gap: 1rem;
+  gap: var(--studio-sp-1);
   align-content: start;
 }
 
+/* Folding menu groups: a group heading opens and closes its pages, so the
+   sidebar stays short. The icon-only sidebar always shows every page. */
+.studio-nav-group {
+  display: grid;
+  gap: var(--studio-sp-1);
+}
+
 .studio-nav-heading {
-  margin: 0 0 0.35rem;
-  padding: 0 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  padding: var(--studio-sp-3) var(--studio-sp-3) var(--studio-sp-2);
+  border: 0;
+  border-radius: var(--studio-radius);
+  background: transparent;
   color: var(--studio-soft);
+  font-family: inherit;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.12em;
+  text-align: left;
   text-transform: uppercase;
+  cursor: pointer;
+}
+
+.studio-nav-heading:hover {
+  color: var(--studio-ink);
+}
+
+.studio-nav-heading:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+.studio-nav-heading .studio-icon {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease;
+}
+
+.studio-nav-group[data-open="true"] .studio-nav-heading .studio-icon {
+  transform: none;
+}
+
+.studio-nav-group[data-open="false"] > .studio-nav {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar .studio-nav-group > .studio-nav {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-nav-heading .studio-icon {
+    transition: none;
+  }
+}
+
+/* Single pages (site settings) after a little space. */
+.studio-nav.studio-nav-extra {
+  margin-top: var(--studio-sp-3);
 }
 
 .studio-nav {
@@ -417,7 +476,6 @@
   background: var(--studio-sunken);
 }
 
-
 .studio-profile-menu form {
   padding-top: 0.35rem;
 }
@@ -428,8 +486,8 @@
 
 .studio-main {
   width: 100%;
-  max-width: 72rem;
-  padding: 1.5rem 1.25rem 4rem;
+  /* Full width, like Payload's own pages (no empty band on wide screens). */
+  padding: 1.25rem 1.25rem 4rem;
 }
 
 @media (max-width: 30rem) {
@@ -455,11 +513,13 @@
     position: sticky;
     top: 0;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 1.5rem;
     height: 100vh;
     padding: 1.25rem 1rem;
-    overflow-y: auto;
+    /* Brand stays at the top and the workspace footer at the bottom; only
+       the menu scrolls when it is taller than the screen (Adi 2026-11-26). */
+    overflow: hidden;
     border-right: 1px solid var(--studio-rule);
     background: var(--studio-raised);
   }
@@ -469,12 +529,14 @@
     display: none;
   }
 
+  /* Same side margins as the content panel (Payload's 60px gutter), so
+     moving between studio and panel pages does not shift the page. */
   .studio-topbar {
-    padding: 0.6rem 3rem;
+    padding: 0.6rem 3.75rem;
   }
 
   .studio-main {
-    padding: 2.25rem 3rem 5rem;
+    padding: 1.75rem 3.75rem 5rem;
   }
 
   /* Collapsed: icons only; labels stay available as tooltips. */
@@ -806,7 +868,48 @@
 }
 
 .studio-disclosure > summary {
+  display: flex;
+  gap: var(--studio-sp-3);
+  align-items: center;
+  list-style: none;
   cursor: pointer;
+}
+
+.studio-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Other fold-out panels (roles, guide sections) share one small arrow. */
+.studio-disclosure:not(.studio-create) > summary::before {
+  content: "\25B8";
+  color: var(--studio-soft);
+}
+
+.studio-disclosure:not(.studio-create)[open] > summary::before {
+  content: "\25BE";
+}
+
+/* "Create" panels read as the page's main action: a filled + that turns
+   into − while the form is open. */
+.studio-create > summary::before {
+  content: "+";
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--studio-ink);
+  color: var(--studio-raised);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.studio-create[open] > summary::before {
+  content: "\2212";
+  background: var(--studio-sunken);
+  color: var(--studio-ink);
 }
 
 .studio-disclosure[open] > summary {
@@ -936,15 +1039,6 @@ strong + .studio-badge,
 
 .studio-role-summary::-webkit-details-marker {
   display: none;
-}
-
-.studio-role-summary::before {
-  content: "▸";
-  color: var(--studio-soft);
-}
-
-details[open] > .studio-role-summary::before {
-  content: "▾";
 }
 
 .studio-grid > .studio-disclosure {
@@ -1676,10 +1770,6 @@ html.theme-animating * {
   padding: var(--studio-sp-3) var(--studio-sp-4);
 }
 
-.studio-nav-wrap {
-  gap: var(--studio-sp-5);
-}
-
 .studio-nav {
   gap: var(--studio-sp-1);
 }
@@ -1687,10 +1777,6 @@ html.theme-animating * {
 .studio-nav a {
   gap: var(--studio-sp-3);
   padding: var(--studio-sp-2) var(--studio-sp-3);
-}
-
-.studio-nav-heading {
-  margin-bottom: var(--studio-sp-2);
 }
 
 .studio-filter {
@@ -1716,7 +1802,7 @@ html.theme-animating * {
 
 @media (min-width: 60rem) {
   .studio-main {
-    padding-top: var(--studio-sp-6);
+    padding-top: 1.75rem;
   }
 }
 
@@ -1841,4 +1927,58 @@ html.theme-animating * {
 .studio-guide-glossary > div {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Sidebar menu scrolls on its own (brand and footer stay put). */
+.studio-sidebar .studio-nav-wrap {
+  min-height: 0;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--studio-rule) transparent;
+}
+
+/* Phones: the three numbers on Beranda sit in one row. */
+@media (max-width: 47.99rem) {
+  .studio-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--studio-sp-2);
+  }
+
+  .studio-stat {
+    padding: var(--studio-sp-3);
+  }
+}
+
+/* Same bar height and side margins as the content panel at every screen
+   size (Payload: 16px gutter on phones, 40px on tablets, 60px on
+   desktops), so moving between studio and panel pages does not jump. */
+@media (max-width: 47.99rem) {
+  .studio-topbar {
+    min-height: 48px;
+    padding: 5.5px 1rem;
+  }
+
+  .studio-main {
+    padding-inline: 1rem;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 59.99rem) {
+  .studio-topbar {
+    min-height: 53px;
+    padding: 0.375rem 2.5rem;
+  }
+
+  .studio-main {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .studio-topbar {
+    min-height: 62px;
+  }
 }

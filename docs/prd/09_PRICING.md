@@ -1,7 +1,7 @@
 # Pricing — Hybrid Pricing
 
 ## Overview
-Starting-from prices for standardized services **only when explicitly configured and approved**, `Request Quotation` for complex scope. Pricing preview on Homepage: **Monthly Retainer** + **Custom Projects**.
+Starting-from prices for standardized services **only when explicitly configured and approved**, `Request Quotation` for complex scope. Pricing preview on Homepage: **Monthly Retainer** + **Custom Projects**. On phones the two preview cards swipe side by side with the next one peeking (Adi, 2026-11-26); from tablet width they sit in two columns.
 
 ## `/pricing` sections
 1. Monthly Retainers: service-based cards **Social Media Management**, **Creative Design**, **Digital Marketing & Ads**, **Integrated Digital Support** (custom combination).

@@ -4,6 +4,7 @@ export const interfaceCopy = {
   id: {
     skip: 'Lewati ke konten utama',
     menu: 'Menu',
+    close: 'Tutup',
     navigation: 'Navigasi utama',
     language: 'Pilih bahasa',
     theme: 'Pilih tema',
@@ -20,6 +21,7 @@ export const interfaceCopy = {
   en: {
     skip: 'Skip to main content',
     menu: 'Menu',
+    close: 'Close',
     navigation: 'Main navigation',
     language: 'Choose language',
     theme: 'Choose theme',
