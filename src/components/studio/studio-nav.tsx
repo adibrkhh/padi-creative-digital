@@ -80,13 +80,18 @@ function NavLink({ item, pathname }: { item: StudioNavItem; pathname: string }) 
 // Studio navigation (A02). Items are filtered on the server by permission;
 // hiding a link never replaces the server-side checks. Groups with several
 // pages fold away behind their heading (the one holding the current page
-// opens by itself); a group with one page shows that page directly. In the
+// opens by itself); pages alone in their group are listed together below. In the
 // collapsed sidebar only icons show (label as tooltip) and every page shows.
 export function StudioNav({ items, label }: { items: StudioNavItem[]; label: string }) {
   const pathname = usePathname()
   const navRef = useRef<HTMLElement>(null)
   const baseId = useId()
-  const groups = [...new Set(items.map((item) => item.group ?? ''))]
+  const groups = [...new Set(items.flatMap((item) => (item.group ? [item.group] : [])))]
+  const groupSize = (group: string) => items.filter((item) => item.group === group).length
+  const foldingGroups = groups.filter((group) => groupSize(group) > 1)
+  // Pages alone in their group (site settings, profile, guide) sit together
+  // below the folding groups, after a divider, instead of between them.
+  const singleItems = items.filter((item) => item.group && groupSize(item.group) === 1)
   const currentGroup = items.find((item) => isCurrent(item, pathname))?.group ?? ''
   const remembered = parseOpenGroups(useSyncExternalStore(subscribeOpenGroups, readOpenGroupsSnapshot, () => '[]'))
   // The current page's group is open unless folded away on this very page.
@@ -110,15 +115,11 @@ export function StudioNav({ items, label }: { items: StudioNavItem[]; label: str
 
   return (
     <nav aria-label={label} className="studio-nav-wrap" ref={navRef}>
-      {groups.map((group, index) => {
-        const groupItems = items.filter((item) => (item.group ?? '') === group)
-        if (!group || groupItems.length === 1) {
-          return (
-            <ul key={group || 'main'} className="studio-nav">
-              {groupItems.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
-            </ul>
-          )
-        }
+      <ul className="studio-nav">
+        {items.filter((item) => !item.group).map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
+      </ul>
+      {foldingGroups.map((group, index) => {
+        const groupItems = items.filter((item) => item.group === group)
         const expanded = isOpen(group)
         const listId = `${baseId}-group-${index}`
         return (
@@ -139,6 +140,11 @@ export function StudioNav({ items, label }: { items: StudioNavItem[]; label: str
           </div>
         )
       })}
+      {singleItems.length ? (
+        <ul className="studio-nav studio-nav-extra">
+          {singleItems.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
+        </ul>
+      ) : null}
     </nav>
   )
 }
