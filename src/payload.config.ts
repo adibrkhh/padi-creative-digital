@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig } from 'payload'
+import sharp from 'sharp'
 import { id } from '@payloadcms/translations/languages/id'
 import { Media } from './collections/Media'
 import { Projects } from './collections/Projects'
@@ -52,7 +53,7 @@ export default buildConfig({
     supportedLanguages: { id },
     fallbackLanguage: 'id',
     // Clearer wording for editors: the switch picks which language version is edited.
-    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan' } } },
+    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten' } } },
   },
   localization: {
     locales: [
@@ -65,6 +66,8 @@ export default buildConfig({
   collections: [Users, Media, Projects],
   globals: [Hero, Services, Process, Studio, SiteSettings],
   plugins,
+  // M01: image resizing and smaller WebP versions of uploads.
+  sharp,
   secret: env.PAYLOAD_SECRET,
   serverURL: env.APP_URL,
   graphQL: { disable: true },

@@ -3,6 +3,7 @@ import { guideFaq, guideGlossary, guideSections } from '@/components/studio/guid
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Panduan' }
 
 // Panduan (help centre): what each menu is for and how to use it.
 export default async function StudioGuidePage() {

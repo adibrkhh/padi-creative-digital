@@ -6,6 +6,7 @@ import { requireCmsEnabled, requireSubject, studioEnvironmentLabel, studioPayloa
 import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Beranda' }
 
 export default async function StudioHomePage() {
   requireCmsEnabled()

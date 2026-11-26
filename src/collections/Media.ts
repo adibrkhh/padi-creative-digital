@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 import { can } from '../domain/access'
 import { allow, subjectForRequest } from '../server/access/payload-access'
 import { storageVisibilities } from '../storage/object-storage'
@@ -15,6 +15,24 @@ export function validateStorageKey(value: null | string | undefined) {
     || /^[a-z][a-z\d+.-]*:\/\//i.test(value)
 
   return unsafe ? 'Storage key must be a relative, normalized object key.' : true
+}
+
+// M01: optional trim of empty edges (logos), applied to the uploaded image
+// before Payload stores it and builds the smaller sizes. Skips SVG and GIF.
+export const trimUploadedImage: CollectionBeforeOperationHook = async ({ args, operation }) => {
+  const file = args.req?.file
+  const wantsTrim = Boolean(('data' in args ? (args.data as { trimEdges?: unknown } | undefined) : undefined)?.trimEdges)
+  if (!wantsTrim || (operation !== 'create' && operation !== 'update') || !file?.data?.length) return args
+  if (!/^image\/(png|jpeg|webp)$/.test(file.mimetype)) return args
+  try {
+    const { default: sharp } = await import('sharp')
+    const { data, info } = await sharp(file.data).trim({ threshold: 12 }).toBuffer({ resolveWithObject: true })
+    file.data = data
+    file.size = info.size
+  } catch {
+    // Untrimmable image (e.g. nothing to trim): keep the original.
+  }
+  return args
 }
 
 export const Media: CollectionConfig = {
@@ -49,6 +67,13 @@ export const Media: CollectionConfig = {
     // T01: English alternative text from the Indonesian one (DeepL), reviewed before saving.
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { pair: { from: 'alt.indonesia', to: 'alt.english' } } } } } },
     {
+      name: 'trimEdges',
+      label: { id: 'Pangkas ruang kosong di tepi (untuk logo)', en: 'Trim empty edges (for logos)' },
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: { id: 'Centang sebelum mengunggah logo: tepi kosong atau transparan dipangkas, sehingga logo tampil penuh di header.', en: 'Tick before uploading a logo: empty or transparent edges are trimmed.' } },
+    },
+    {
       name: 'visibility',
       label: { id: 'Visibilitas', en: 'Visibility' },
       type: 'select',
@@ -71,11 +96,21 @@ export const Media: CollectionConfig = {
     },
   ],
   timestamps: true,
+  hooks: { beforeOperation: [trimUploadedImage] },
   upload: {
     bulkUpload: false,
     disableLocalStorage: true,
     filesRequiredOnCreate: true,
     mimeTypes: ['image/*', 'video/*'],
     pasteURL: false,
+    // M01: originals are capped at 2560 px on the long side (the browser
+    // already shrinks large photos before upload); smaller WebP versions are
+    // made for cards and the panel, so visitors download what their screen needs.
+    resizeOptions: { width: 2560, height: 2560, fit: 'inside', withoutEnlargement: true },
+    imageSizes: [
+      { name: 'thumbnail', width: 480, height: 480, fit: 'inside', withoutEnlargement: true, formatOptions: { format: 'webp', options: { quality: 80 } } },
+      { name: 'card', width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true, formatOptions: { format: 'webp', options: { quality: 82 } } },
+    ],
+    adminThumbnail: 'thumbnail',
   },
 }

@@ -160,12 +160,12 @@ try {
   }
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Payload users table must remain empty.')
   if (await scalar(admin, "SELECT count(*) FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'name'") !== '1') throw new Error('Users name column missing.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '5') throw new Error('Expected five applied migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '6') throw new Error('Expected six applied migrations.')
   if (await scalar(admin, "SELECT enum_range(NULL::enum_media_visibility)::text") !== '{private,public}') {
     throw new Error('Unexpected Media visibility enum.')
   }
   const mediaIndexes = (await admin.query("SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'media' ORDER BY indexname")).rows.map(({ indexname }) => indexname)
-  const expectedMediaIndexes = ['media_created_at_idx', 'media_filename_idx', 'media_pkey', 'media_storage_key_idx', 'media_updated_at_idx']
+  const expectedMediaIndexes = ['media_created_at_idx', 'media_filename_idx', 'media_pkey', 'media_sizes_card_sizes_card_filename_idx', 'media_sizes_thumbnail_sizes_thumbnail_filename_idx', 'media_storage_key_idx', 'media_updated_at_idx']
   if (JSON.stringify(mediaIndexes) !== JSON.stringify(expectedMediaIndexes)) {
     throw new Error(`Unexpected Media indexes: ${mediaIndexes.join(', ')}`)
   }
@@ -223,10 +223,10 @@ try {
   }
 
   runMigration('migrate')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '5') throw new Error('Second apply was not a no-op.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '6') throw new Error('Second apply was not a no-op.')
   const status = runMigration('migrate:status')
   const plainStatus = status.replace(/\u001b\[[0-9;]*m/g, '')
-  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
+  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
 
   const runtime = new Client({ connectionString: connectionUrl(runtimeRole, runtimePassword) })
   await runtime.connect()
@@ -260,7 +260,7 @@ try {
   runMigration('migrate')
   await restrictAuthWrites()
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Re-apply created a user.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '5') throw new Error('Re-apply did not record all migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '6') throw new Error('Re-apply did not record all migrations.')
 
   console.log('PostgreSQL 17 integration migration checks passed: apply, no-op, status, rollback, re-apply, schema, access-control invariants and least-privilege runtime role.')
 } finally {

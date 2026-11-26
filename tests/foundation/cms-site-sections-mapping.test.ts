@@ -41,12 +41,14 @@ describe('CMS site sections mapping (C02a)', () => {
   })
 
   it('maps logo, dark logo and favicon; a dark logo needs a main logo', () => {
-    expect(mapBranding({ logo: image('logo.png'), logoDark: image('logo-dark.png'), favicon: image('icon.png') })).toEqual({
+    expect(mapBranding({ logo: image('logo.png'), logoDark: image('logo-dark.png'), favicon: image('icon.png'), logoSize: 'large' })).toEqual({
       logo: { src: '/api/media/file/logo.png', width: 400, height: 120 },
+      logoSize: 'large',
       logoDark: { src: '/api/media/file/logo-dark.png', width: 400, height: 120 },
       favicon: { src: '/api/media/file/icon.png', width: 400, height: 120 },
     })
     expect(mapBranding({ logoDark: image('logo-dark.png') })).toEqual({})
+    expect(mapBranding({ logo: image('logo.png'), logoSize: 'huge' }).logoSize).toBe('medium')
     expect(mapBranding(null)).toEqual({})
   })
 

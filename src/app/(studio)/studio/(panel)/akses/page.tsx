@@ -9,6 +9,7 @@ import { createRoleAction, deleteRoleAction, setRolePermissionsAction } from '..
 import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Peran & izin' }
 
 function PermissionBoxes({ selected, disabled, grantable }: { selected: readonly string[]; disabled?: boolean; grantable?: ReadonlySet<string> }) {
   return (

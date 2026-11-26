@@ -21,6 +21,7 @@ export function mapBranding(doc: Record<string, unknown> | null): SiteBranding {
   const logoDark = image(doc.logoDark)
   const favicon = image(doc.favicon)
   if (logo) branding.logo = logo
+  if (logo) branding.logoSize = doc.logoSize === 'small' || doc.logoSize === 'large' ? doc.logoSize : 'medium'
   if (logo && logoDark) branding.logoDark = logoDark
   if (favicon) branding.favicon = favicon
   return branding
