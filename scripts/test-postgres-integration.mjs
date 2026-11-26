@@ -127,6 +127,10 @@ try {
     'access_user_overrides',
     'access_user_roles',
     'clients',
+    'crm_intake_attempts',
+    'crm_lead_events',
+    'crm_lead_notes',
+    'crm_leads',
     'hero',
     'hero_locales',
     'hero_media',
@@ -176,7 +180,7 @@ try {
   }
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Payload users table must remain empty.')
   if (await scalar(admin, "SELECT count(*) FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'name'") !== '1') throw new Error('Users name column missing.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '9') throw new Error('Expected nine applied migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '12') throw new Error('Expected twelve applied migrations.')
   if (await scalar(admin, "SELECT enum_range(NULL::enum_media_visibility)::text") !== '{private,public}') {
     throw new Error('Unexpected Media visibility enum.')
   }
@@ -190,7 +194,7 @@ try {
   const uniqueFilename = await scalar(admin, "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'media_filename_idx'")
   if (!String(uniqueFilename).includes('UNIQUE INDEX')) throw new Error('Media filename index must be unique.')
   const foreignKeys = Number(await scalar(admin, "SELECT count(*) FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace"))
-  if (foreignKeys !== 77) throw new Error(`Expected 77 foreign keys (6 Payload, 9 access, 16 C01 content, 24 C02a site sections, 12 C02b clients and testimonials, 10 C03a packages), received ${foreignKeys}.`)
+  if (foreignKeys !== 81) throw new Error(`Expected 81 foreign keys (6 Payload, 9 access, 16 C01 content, 24 C02a site sections, 12 C02b clients and testimonials, 10 C03a packages, 4 F05 CRM), received ${foreignKeys}.`)
 
   // F04a access-control schema: default roles, owner protection, append-only audit.
   const roles = (await admin.query('SELECT r.key, r.protected, count(p.permission)::int AS permissions FROM access_roles r LEFT JOIN access_role_permissions p ON p.role_id = r.id GROUP BY r.id ORDER BY r.key')).rows
@@ -230,6 +234,20 @@ try {
     await expectRefused(admin, 'UPDATE access_audit_events SET action = $$tampered$$', 'edit audit event')
     await expectRefused(admin, 'DELETE FROM access_audit_events', 'delete audit event')
     await expectRefused(admin, 'TRUNCATE access_audit_events', 'truncate audit events')
+    // F05: CRM lead history is append-only; bad WhatsApp numbers are refused.
+    const leadId = await scalar(admin, "INSERT INTO crm_leads (source, locale, name, whatsapp, message, consent_at, consent_version, idempotency_key) VALUES ('contact', 'id', 'Uji', '+6281234567890', 'Pesan uji untuk CI.', now(), 'ci', gen_random_uuid()) RETURNING id")
+    await admin.query("INSERT INTO crm_lead_events (lead_id, event_type, to_status) VALUES ($1, 'created', 'new')", [leadId])
+    await expectRefused(admin, 'UPDATE crm_lead_events SET event_type = $$tampered$$', 'edit lead event')
+    await admin.query("INSERT INTO crm_lead_notes (lead_id, body) VALUES ($1, 'Catatan uji')", [leadId])
+    await expectRefused(admin, 'UPDATE crm_lead_notes SET body = $$tampered$$', 'edit lead note')
+    await admin.query('SAVEPOINT bad_phone')
+    try {
+      await admin.query("INSERT INTO crm_leads (source, locale, name, whatsapp, message, consent_at, consent_version, idempotency_key) VALUES ('contact', 'id', 'Uji', '0812', 'Pesan uji untuk CI.', now(), 'ci', gen_random_uuid())")
+      throw new Error('Database invariant not enforced: lead WhatsApp format')
+    } catch (error) {
+      await admin.query('ROLLBACK TO SAVEPOINT bad_phone')
+      if (error?.code !== '23514') throw error
+    }
     const secondId = await scalar(admin, "INSERT INTO users (email) VALUES ('second@example.invalid') RETURNING id")
     await expectRefused(admin, `INSERT INTO access_accounts (user_id, protected_owner) VALUES (${Number(secondId)}, true)`, 'second owner').catch((error) => {
       if (error?.code !== '23505') throw error
@@ -239,10 +257,10 @@ try {
   }
 
   runMigration('migrate')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '9') throw new Error('Second apply was not a no-op.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '12') throw new Error('Second apply was not a no-op.')
   const status = runMigration('migrate:status')
   const plainStatus = status.replace(/\u001b\[[0-9;]*m/g, '')
-  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization', 'c02b_clients_testimonials', 'c02b_orderable', 'c03a_packages'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
+  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization', 'c02b_clients_testimonials', 'c02b_orderable', 'c03a_packages', 'f05_crm_leads', 'f05b_crm_notes', 'f05c_lead_message_optional'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
 
   const runtime = new Client({ connectionString: connectionUrl(runtimeRole, runtimePassword) })
   await runtime.connect()
@@ -276,7 +294,7 @@ try {
   runMigration('migrate')
   await restrictAuthWrites()
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Re-apply created a user.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '9') throw new Error('Re-apply did not record all migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '12') throw new Error('Re-apply did not record all migrations.')
 
   console.log('PostgreSQL 17 integration migration checks passed: apply, no-op, status, rollback, re-apply, schema, access-control invariants and least-privilege runtime role.')
 } finally {

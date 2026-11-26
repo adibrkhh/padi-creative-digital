@@ -28,6 +28,10 @@ it('active F01 route graphs do not reach CMS configuration or database packages'
     // pages to the CMS. It is selected only when the switch is on and loads
     // Payload lazily (checked in the content panel guard test).
     if (file === path.resolve('src/content/adapters/payload/homepage.ts') || file === path.resolve('src/content/adapters/payload/site.ts')) return
+    // P04: the contact form's server action is the bridge to the CRM tables.
+    // It loads the studio runtime lazily, only when the switch is on (checked
+    // in the CRM intake guard test below).
+    if (file === path.resolve('src/server/crm/contact-action.ts')) return
     for (const entry of ts.preProcessFile(readFileSync(file, 'utf8'), true, true).importedFiles) {
       const specifier = entry.fileName
       if (specifier === '@payload-config' || /^(payload|pg|pg-pool)(\/|$)/.test(specifier) || specifier.startsWith('@payloadcms/')) {
@@ -116,5 +120,16 @@ describe('C01 content panel guard', () => {
 
   it('blocks Payload account endpoints so accounts change only in the studio', () => {
     expect(readFileSync('src/app/(payload)/api/[...slug]/route.ts', 'utf8')).toMatch(/login\|forgot-password\|reset-password\|first-register\|unlock/)
+  })
+})
+
+describe('P04 CRM intake guard', () => {
+  it('saves leads only when the CMS switch is on and loads Payload lazily', () => {
+    const source = readFileSync('src/server/crm/contact-action.ts', 'utf8')
+    expect(source).toMatch(/^'use server'/)
+    expect(source).not.toMatch(/^import (?!type ).*(@payload-config|from 'payload'|server\/studio\/runtime)/m)
+    const guard = source.indexOf('if (!isCmsEnabled())')
+    expect(guard).toBeGreaterThan(-1)
+    expect(source.indexOf("import('@/server/studio/runtime')")).toBeGreaterThan(guard)
   })
 })

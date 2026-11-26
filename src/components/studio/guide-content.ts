@@ -34,7 +34,9 @@ export const guideSections: GuideSection[] = [
         title: 'Navigasi',
         items: [
           'Menu samping: pindah halaman. Tekan judul kelompok (misalnya KONTEN WEBSITE) untuk membuka atau menutup isinya. Di HP, tekan ikon ☰ di kiri atas.',
-          'Kanan atas: ikon bulan/matahari untuk tema gelap/terang, dan menu profil (Profil saya, Ganti password, Panduan, Lihat website, Keluar).',
+          'Kanan atas: ikon kaca pembesar untuk mencari, ikon bulan/matahari untuk tema gelap/terang, dan menu profil (Profil saya, Ganti password, Panduan, Lihat website, Keluar).',
+          'Pencarian (ikon kaca pembesar, atau tekan Ctrl+K / ⌘K, atau tombol /): ketik nama menu, aksi (mis. tambah karya, unggah media), atau nama/nomor calon klien. Pilih dengan ↑ ↓ lalu Enter; Esc untuk menutup. Halaman yang terakhir dibuka muncul paling atas.',
+          'Lompat halaman tanpa membuka pencarian (khusus komputer/laptop): di luar kotak isian, tekan G lalu satu huruf, mis. G B Beranda, G C CRM, G K Karya, G M Media, G S Pengaturan situs. Hurufnya tertera di sebelah kanan setiap halaman di pencarian.',
           'Butuh bantuan? Panduan ada di menu profil kanan atas, dan setiap halaman punya tautan "Cara pakai halaman ini" di bawah judulnya.',
           '"Ciutkan menu" di kiri bawah menyisakan ikon saja; tekan lagi untuk melebarkan.',
         ],
@@ -217,6 +219,41 @@ export const guideSections: GuideSection[] = [
       'Super Admin dilindungi: selalu punya semua izin.',
       '"Hanya lihat" = peran berisi izin yang tidak Anda miliki, atau peran yang Anda pegang sendiri.',
       'Peran yang masih dipakai akun tidak bisa dihapus; lepaskan dulu dari akun terkait.',
+    ],
+  },
+  {
+    id: 'crm',
+    title: 'CRM · Calon klien',
+    where: 'Menu CRM · Calon klien',
+    needs: 'Lihat leads (melihat); Kelola leads (mengubah tahap dan menulis catatan)',
+    summary: 'Semua pesan dari formulir Hubungi Kami, dari pesan masuk sampai deal. Isinya data pribadi calon klien: jangan dibagikan di luar tim.',
+    steps: [
+      {
+        title: 'Menemukan calon klien',
+        items: [
+          'Tab di atas daftar menyaring per tahap: Baru, Sudah dihubungi, Dalam diskusi, Penawaran dikirim, Deal, Tidak lanjut. Angkanya menunjukkan jumlah di tiap tahap.',
+          'Kotak Cari menemukan nama, nama usaha, email, atau nomor WhatsApp. Tekan × di kotak (atau Hapus pencarian) untuk kembali menampilkan semua.',
+          'Klik nama untuk membuka detailnya di panel samping, tanpa meninggalkan daftar. Tutup dengan tombol ×, tombol Esc, atau klik di luar panel.',
+        ],
+      },
+      {
+        title: 'Menindaklanjuti',
+        items: [
+          'Di panel detail, tekan Chat WhatsApp untuk langsung membuka percakapan.',
+          'Pilih tahap baru, tekan Simpan tahap, lalu pastikan perubahannya di jendela konfirmasi (mis. Baru → Sudah dihubungi). Tidak ada yang berubah sebelum Anda menekan Ya, ubah tahap.',
+          'Salah pilih? Setelah disimpan muncul tombol Batalkan untuk kembali ke tahap sebelumnya. Tahap juga bisa dipindah mundur kapan saja.',
+          'Tulis Catatan setelah menelepon atau rapat (mis. kebutuhan, budget, jadwal). Catatan tidak bisa diubah, jadi riwayatnya tetap utuh.',
+          'Riwayat mencatat setiap perubahan tahap: siapa dan kapan.',
+        ],
+      },
+      {
+        title: 'Yang perlu diketahui',
+        items: [
+          'Belum ada notifikasi email: periksa CRM secara rutin. Jumlah pesan baru juga tampil di Beranda.',
+          'Formulir menolak spam dan membatasi 5 kiriman per 10 menit dari satu jaringan.',
+          'Jika dua orang mengubah tahap bersamaan, perubahan kedua ditolak dengan pesan agar tidak saling menimpa.',
+        ],
+      },
     ],
   },
   {

@@ -38,6 +38,12 @@ describe('CMS homepage mapping (C01)', () => {
     ])
     expect(hero.media[1].poster).toBe('/api/media/file/poster.webp')
     expect(mapHero({ heading: ' ' }, 'id', labels)).toBeNull()
+    // English not written yet: approved English copy, never the other language.
+    const english = mapHero({ heading: '', kicker: null, descriptor: '', media: [] }, 'en', labels)
+    expect(english).toBeNull()
+    const partial = mapHero({ heading: 'Custom heading', descriptor: '' }, 'en', labels)
+    expect(partial?.heading).toBe('Custom heading')
+    expect(partial?.descriptor).toBe(labels.descriptor)
     expect(mapHero(null, 'id', labels)).toBeNull()
   })
 

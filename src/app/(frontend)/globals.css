@@ -1707,6 +1707,21 @@ html.menu-open {
   overflow: hidden;
 }
 
+/* The page under the open menu is blurred like the studio's pop-ups. The
+   header has its own backdrop blur, so the dim layer inside it cannot blur
+   the page; the page content is blurred directly instead. */
+html.menu-open main,
+html.menu-open .site-footer {
+  filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main,
+  .site-footer {
+    transition: filter 0.2s ease;
+  }
+}
+
 .mobile-navigation li + li {
   border-top: 1px solid var(--rule);
 }
@@ -2163,4 +2178,479 @@ html.menu-open .contact-fab {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* ---------- Contact page and lead form (P04) ---------- */
+.contact-page {
+  padding-block: clamp(2.5rem, 7vw, 6rem) var(--section-space);
+}
+
+.contact-layout {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4rem);
+}
+
+.contact-intro {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.contact-title {
+  max-width: 14ch;
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.contact-lead {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+}
+
+.contact-direct {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.contact-direct-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.contact-direct ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-direct li {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.contact-direct-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.contact-direct a {
+  font-family: var(--font-editorial);
+  font-size: 1.25rem;
+  text-decoration-color: var(--enso);
+  text-underline-offset: 0.25em;
+}
+
+.contact-card {
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
+}
+
+.contact-form-title,
+.contact-done-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.contact-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.contact-row {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.contact-field {
+  display: grid;
+  gap: 0.4rem;
+  /* Side-by-side fields keep their inputs level even when one has a hint. */
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contact-field > label,
+.contact-field > legend {
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.contact-optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.contact-field input:not([type="checkbox"]),
+.contact-field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.contact-field textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.contact-field input:focus-visible,
+.contact-field textarea:focus-visible,
+.contact-chip input:focus-visible + span,
+.contact-consent input:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.125rem;
+}
+
+.contact-field [aria-invalid="true"] {
+  border-color: var(--enso);
+}
+
+.contact-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.contact-error,
+.contact-form-error {
+  margin: 0;
+  color: var(--enso-strong);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.contact-form-error {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--enso);
+  background: color-mix(in srgb, var(--enso) 8%, transparent);
+}
+
+.contact-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.contact-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.contact-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.contact-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+
+.contact-chip input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.contact-field > .contact-consent {
+  font-weight: 400;
+}
+
+.contact-consent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.contact-consent input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--ink);
+}
+
+.contact-consent a {
+  color: var(--ink);
+  text-decoration-color: var(--enso);
+  text-underline-offset: 0.2em;
+}
+
+.contact-submit {
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}
+
+.contact-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Present for bots, never seen or reached by people. */
+.contact-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.contact-done {
+  display: grid;
+  gap: 0.75rem;
+  outline: none;
+}
+
+.contact-done p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.contact-again {
+  justify-self: start;
+  margin-top: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+  .contact-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 72rem) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    column-gap: clamp(3rem, 7vw, 7rem);
+  }
+
+  .contact-intro {
+    position: sticky;
+    top: 7rem;
+  }
+}
+
+/* ---------- Legal pages (P04, draft until reviewed) ---------- */
+.legal-page {
+  max-width: 48rem;
+  padding-block: clamp(2.5rem, 7vw, 5rem) var(--section-space);
+}
+
+.legal-draft {
+  margin: 0 0 2rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.legal-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.legal-updated {
+  margin: 0.75rem 0 2.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.legal-sections {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: legal;
+}
+
+.legal-sections li {
+  counter-increment: legal;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.legal-sections h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 400;
+}
+
+.legal-sections h2::before {
+  content: counter(legal, decimal-leading-zero) "  ";
+  color: var(--enso-strong);
+  font-size: 0.85em;
+}
+
+.legal-sections p {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* WhatsApp field: country code picker + number in one box. The visible flag
+   and code sit under a transparent native select (best on phones). */
+.contact-phone {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: stretch;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: var(--paper);
+}
+
+.contact-phone.is-invalid {
+  border-color: var(--enso);
+}
+
+.contact-phone:focus-within {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.125rem;
+}
+
+.contact-dial {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0 0.65rem 0 0.85rem;
+  border-right: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.contact-dial svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.contact-dial-select {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 3rem;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.contact-field .contact-phone input {
+  grid-area: 1 / 2;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+
+.contact-field .contact-phone input:focus-visible {
+  outline: none;
+}
+
+.contact-full-number {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gentle note when the number box removed a typed +, code or leading 0. */
+.contact-note {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--focus);
+  background: color-mix(in srgb, var(--focus) 8%, transparent);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+/* "Did you mean …?" for a likely email typo. */
+.contact-suggest {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--enso) 40%, transparent);
+  background: color-mix(in srgb, var(--enso) 6%, transparent);
+  font-size: 0.9rem;
+}
+
+.contact-suggest p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-suggest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.contact-suggest-actions button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.contact-suggest-actions .contact-suggest-use {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.contact-services.is-invalid .contact-chip span {
+  border-color: color-mix(in srgb, var(--enso) 55%, transparent);
 }

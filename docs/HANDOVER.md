@@ -42,8 +42,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 4 — Operations | C02a | Services, Process, Studio and Site settings in the CMS MERGED (PR #26); migration `20261126_022927_c02a_site_sections` applied to Development |
 | 4 — Operations | M01 | Logo and media optimization MERGED (PR #27); homepage spacing and logo-to-top MERGED (PR #28); apply migration `20261126_032820_m01_media_optimization` to Development |
 | 4 — Operations | C02b | Clients and Testimonials MERGED (PR #29); migrations `20261126_051258_c02b_clients_testimonials` and `20261126_054352_c02b_orderable` |
-| 4 — Operations | C03a | Pricing packages IMPLEMENTED on `feature/c03a-pricing`; awaiting review; apply migration `20261126_101038_c03a_packages` to Development before testing the Preview |
-| 1 — Foundation | F05 | NOT STARTED |
+| 4 — Operations | C03a | Pricing packages plus Adi's UI/UX review MERGED (PR #30, `736ecb7`); apply migration `20261126_101038_c03a_packages` to Development |
+| 1 — Foundation | F05 | CRM lead schema and shared intake MERGED with P04 (PR #31, accepted by Adi 2026-11-26); apply migrations `20261126_150000_f05_crm_leads`, `20261126_170000_f05b_crm_notes` and `20261126_190000_f05c_lead_message_optional` to Development |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |
 | 2 — Homepage | H01 | UI stage ACCEPTED 2026-11-24 (PR #7, merged to `main` 2026-11-25 as `d8390ef`) |
@@ -53,7 +53,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 2 — Homepage | H07 | UI stage ACCEPTED 2026-11-24 at `bda7744` (PR #11, merged to `main` 2026-11-25 as `c7ae2be`) |
 | 2 — Homepage | H08 | UI stage ACCEPTED 2026-11-25 at `bdbd9fc` (PR #12, merged to `main` 2026-11-25 as `12e91f9`) |
 | 2 — Homepage | H09 | UI stage ACCEPTED 2026-11-25 at `97339ce` (PR #13, merged to `main` 2026-11-25 as `507466c`) |
-| 3 — Dedicated pages | P01, P02, P03, P04 | Each NOT STARTED |
+| 3 — Dedicated pages | P04 | Contact page with working lead form, draft legal pages, studio CRM and studio search MERGED (PR #31, accepted by Adi 2026-11-26; see `docs/development/P04_CONTACT.md`) |
+| 3 — Dedicated pages | P01, P02, P03 | Each NOT STARTED |
 | 4 — Operations | O01, O02, O03 | Each NOT STARTED |
 | 5 — QA/pre-launch | Q01, Q02, Q03 | Each NOT STARTED |
 

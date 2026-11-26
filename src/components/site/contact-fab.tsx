@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 // Phones and tablets: the contact link floats at the bottom right once the
@@ -8,6 +9,7 @@ import { useEffect, useState } from 'react'
 // steps aside while the contact section or the footer (which both carry the
 // same link) are on screen. Desktop keeps the link in the header.
 export function ContactFab({ href, label }: { href: string; label: string }) {
+  const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [covered, setCovered] = useState(false)
 
@@ -29,8 +31,10 @@ export function ContactFab({ href, label }: { href: string; label: string }) {
       window.removeEventListener('scroll', onScroll)
       observer.disconnect()
     }
-  }, [])
+  }, [pathname])
 
+  // Not on the page it leads to.
+  if (pathname === href) return null
   const shown = scrolled && !covered
   return (
     <Link className="contact-fab" href={href} prefetch={false} data-visible={shown ? 'true' : 'false'} aria-hidden={shown ? undefined : true} tabIndex={shown ? undefined : -1}>

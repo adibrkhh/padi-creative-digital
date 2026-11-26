@@ -45,8 +45,11 @@ export function cardImage(media: MediaDoc): { src: string; width?: number | null
 
 export const altText = (media: MediaDoc, locale: ContentLocale) => (locale === 'id' ? media.alt?.indonesia : media.alt?.english) ?? media.alt?.indonesia ?? ''
 
+// Per field: an empty text (e.g. English not written yet) keeps the approved
+// static copy for that language; the media come from the CMS regardless.
 export function mapHero(doc: Record<string, unknown> | null, locale: ContentLocale, labels: HeroSectionContent): HeroSectionContent | null {
-  if (!doc || typeof doc.heading !== 'string' || !doc.heading.trim()) return null
+  if (!doc) return null
+  const filled = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
   const cta = (value: unknown, fallback: HeroSectionContent['primaryCta']) => {
     const group = value as { label?: string; path?: string } | null
     return group?.label && group.path ? { label: group.label, path: group.path } : fallback
@@ -68,11 +71,13 @@ export function mapHero(doc: Record<string, unknown> | null, locale: ContentLoca
       demo: false,
     })
   }
+  // Nothing published yet: keep the static hero.
+  if (!filled(doc.heading) && !media.length) return null
   return {
     ...labels,
-    kicker: typeof doc.kicker === 'string' && doc.kicker ? doc.kicker : labels.kicker,
-    heading: doc.heading,
-    descriptor: typeof doc.descriptor === 'string' ? doc.descriptor : labels.descriptor,
+    kicker: filled(doc.kicker) ? doc.kicker : labels.kicker,
+    heading: filled(doc.heading) ? doc.heading : labels.heading,
+    descriptor: filled(doc.descriptor) ? doc.descriptor : labels.descriptor,
     primaryCta: cta(doc.primaryCta, labels.primaryCta),
     secondaryCta: cta(doc.secondaryCta, labels.secondaryCta),
     media: media.slice(0, 3),
@@ -82,7 +87,7 @@ export function mapHero(doc: Record<string, unknown> | null, locale: ContentLoca
 export function mapProjects(docs: Array<Record<string, unknown>>, locale: ContentLocale): ProjectCard[] {
   const cards: ProjectCard[] = []
   for (const doc of docs) {
-    if (!isMedia(doc.poster) || typeof doc.title !== 'string' || typeof doc.slug !== 'string') continue
+    if (!isMedia(doc.poster) || typeof doc.title !== 'string' || !doc.title.trim() || typeof doc.slug !== 'string') continue
     const poster = cardImage(doc.poster)
     if (!poster) continue
     const video = isMedia(doc.video) ? mediaPath(doc.video) : null

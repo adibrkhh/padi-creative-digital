@@ -14,7 +14,7 @@ export const Projects: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'featured', 'order', '_status'],
     group: { id: 'Konten website', en: 'Website content' },
-    description: { id: 'Portofolio PAdi. Karya yang sudah dipublikasikan dan dicentang Unggulan tampil di bagian Karya Pilihan (Selected Works) beranda, maksimal 6, urut berdasarkan Urutan.', en: 'Featured projects appear in the homepage Selected Works (up to 6, sorted by Order).' },
+    description: { id: 'Portofolio PAdi. Karya yang sudah dipublikasikan dan dicentang Unggulan tampil di bagian Karya Pilihan (Selected Works) beranda, maksimal 6, urut berdasarkan Urutan. Di versi English, karya tampil setelah judulnya diisi dalam bahasa Inggris (pakai tombol terjemahan DeepL).', en: 'Featured projects appear in the homepage Selected Works (up to 6, sorted by Order).' },
   },
   versions: { drafts: true, maxPerDoc: 25 },
   access: {

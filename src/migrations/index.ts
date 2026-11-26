@@ -7,6 +7,9 @@ import * as migration_20261126_032820_m01_media_optimization from './20261126_03
 import * as migration_20261126_051258_c02b_clients_testimonials from './20261126_051258_c02b_clients_testimonials';
 import * as migration_20261126_054352_c02b_orderable from './20261126_054352_c02b_orderable';
 import * as migration_20261126_101038_c03a_packages from './20261126_101038_c03a_packages';
+import * as migration_20261126_150000_f05_crm_leads from './20261126_150000_f05_crm_leads';
+import * as migration_20261126_170000_f05b_crm_notes from './20261126_170000_f05b_crm_notes';
+import * as migration_20261126_190000_f05c_lead_message_optional from './20261126_190000_f05c_lead_message_optional';
 
 export const migrations = [
   {
@@ -53,5 +56,20 @@ export const migrations = [
     up: migration_20261126_101038_c03a_packages.up,
     down: migration_20261126_101038_c03a_packages.down,
     name: '20261126_101038_c03a_packages'
+  },
+  {
+    up: migration_20261126_150000_f05_crm_leads.up,
+    down: migration_20261126_150000_f05_crm_leads.down,
+    name: '20261126_150000_f05_crm_leads',
+  },
+  {
+    up: migration_20261126_170000_f05b_crm_notes.up,
+    down: migration_20261126_170000_f05b_crm_notes.down,
+    name: '20261126_170000_f05b_crm_notes',
+  },
+  {
+    up: migration_20261126_190000_f05c_lead_message_optional.up,
+    down: migration_20261126_190000_f05c_lead_message_optional.down,
+    name: '20261126_190000_f05c_lead_message_optional',
   },
 ];

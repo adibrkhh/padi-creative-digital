@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { can, effectivePermissions } from '@/domain/access'
 import { permissionGroups, permissionLabel } from '@/components/studio/permission-catalog'
 import { accessPool } from '@/server/access/payload-access'
+import { countNewLeads } from '@/server/crm/leads'
 import { requireCmsEnabled, requireSubject, studioEnvironmentLabel, studioPayload } from '@/server/studio/runtime'
 import { HelpLink } from '@/components/studio/help-link'
 
@@ -25,6 +26,7 @@ export default async function StudioHomePage() {
                 (SELECT count(*)::int FROM access_roles) AS roles`,
       )).rows[0]
     : null
+  const newLeads = await countNewLeads(db, subject)
 
   return (
     <>
@@ -34,6 +36,14 @@ export default async function StudioHomePage() {
         <p className="studio-muted">Lingkungan {studioEnvironmentLabel()}</p>
         <HelpLink section="mulai" />
       </header>
+
+      {newLeads !== null ? (
+        <section className={`studio-card studio-grid studio-leads-card${newLeads ? ' has-new' : ''}`} aria-labelledby="leads-heading">
+          <h2 id="leads-heading" className="studio-card-title">CRM · Calon klien</h2>
+          <p className="studio-muted">{newLeads ? <><strong>{newLeads} pesan baru</strong> dari formulir Hubungi Kami belum dihubungi.</> : 'Tidak ada pesan baru dari formulir Hubungi Kami.'}</p>
+          <div className="studio-row"><Link className={`studio-button${newLeads ? '' : ' secondary'}`} href="/studio/crm">Buka CRM</Link></div>
+        </section>
+      ) : null}
 
       {counts ? (
         <section className="studio-stats" aria-label="Ringkasan">
