@@ -1846,3 +1846,136 @@ html.theme-animating * {
     transition: none !important;
   }
 }
+
+/* ---------- Phones: compact layout ----------
+   Large, one-per-row media read well on a desktop but make a phone page very
+   long. Below the tablet breakpoint the homepage tightens like a shop app:
+   works in two columns, articles as a short list, landscape media. */
+@media (max-width: 47.99rem) {
+  /* Hero gallery: landscape slides, about 40% shorter than 4:5. */
+  .hero-slide {
+    flex-basis: 82%;
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Selected Works: two columns of square cards. */
+  .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.75rem;
+  }
+
+  .work-media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .work-meta {
+    gap: 0.25rem;
+    padding-top: 0.6rem;
+  }
+
+  .work-category {
+    gap: 0.35rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .work-index {
+    font-size: 0.8rem;
+  }
+
+  .work-title {
+    font-size: 1.02rem;
+    line-height: 1.2;
+  }
+
+  /* The whole card is the link; the extra cue would only add height. */
+  .work-card .work-cue {
+    display: none;
+  }
+
+  .work-card .demo-badge {
+    top: 0.5rem;
+    left: 0.5rem;
+    font-size: 0.58rem;
+  }
+
+  .work-card .sound-toggle {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .works-footer {
+    margin-top: 2rem;
+  }
+
+  /* Studio: a landscape photo instead of a tall portrait. */
+  .studio-portrait {
+    width: 100%;
+  }
+
+  .studio-portrait-image,
+  .studio-portrait-pending {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Calmer rhythm: a little less space between sections and steps. */
+  .home-section {
+    padding-block: 3rem;
+  }
+
+  .process-step {
+    padding-block: 1.25rem;
+  }
+
+  .process-step::before {
+    top: calc(1.25rem + 0.55em);
+  }
+
+  .pricing-card {
+    padding: 1.25rem;
+  }
+
+  /* Articles: the main one keeps its cover; the others become a short list
+     (16:10 thumbnail beside the title). */
+  .insights-supporting {
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .insight-supporting {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .insight-supporting .insight-body {
+    gap: 0.3rem;
+    padding-top: 0;
+  }
+
+  .insight-supporting .work-category {
+    font-size: 0.6rem;
+  }
+
+  .insight-supporting .insight-title {
+    font-size: 1.02rem;
+    line-height: 1.25;
+  }
+
+  .insight-supporting .insight-excerpt,
+  .insight-supporting .work-cue {
+    display: none;
+  }
+
+  .insight-supporting .demo-badge {
+    top: 0.35rem;
+    left: 0.35rem;
+    padding: 0.15rem 0.35rem;
+    font-size: 0.5rem;
+  }
+}
