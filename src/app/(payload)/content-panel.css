@@ -241,13 +241,13 @@ body {
 .padi-panel-page {
   width: 100%;
   max-width: 72rem;
-  padding: 1.5rem 1.25rem 4rem;
+  padding: 1.25rem 1.25rem 4rem;
   font-size: var(--studio-fs-body);
 }
 
 @media (min-width: 60rem) {
   .padi-panel-page {
-    padding: 2.25rem 3rem 5rem;
+    padding: 1.75rem 3rem 5rem;
   }
 }
 
@@ -401,19 +401,19 @@ a:hover > .padi-panel-icon {
 /* Same breathing room under the top bar as the studio pages (Adi
    2026-11-26: list and edit titles sat on the header line). */
 .list-header {
-  padding-top: 3rem;
+  padding-top: 2.05rem;
 }
 
 .doc-header {
-  padding-top: 2.4rem;
+  padding-top: 1.35rem;
 }
 
 @media (max-width: 47.99rem) {
   .list-header {
-    padding-top: 1.6rem;
+    padding-top: 1.25rem;
   }
 
   .doc-header {
-    padding-top: 2.4rem;
+    padding-top: 1.7rem;
   }
 }
