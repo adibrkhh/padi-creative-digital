@@ -50,7 +50,7 @@ export const guideSections: GuideSection[] = [
     title: 'Konten website',
     where: 'Menu Konten website',
     needs: 'Lihat konten (mengubah: Tulis & ubah konten; menerbitkan: Terbitkan & hapus konten)',
-    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, Layanan, Studio, Alur kerja, Media, dan Pengaturan situs (logo dan kontak). Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
+    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, Layanan, Studio, Klien, Testimoni, Alur kerja, Media, dan Pengaturan situs (logo dan kontak). Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
     steps: [
       {
         title: 'Mengunggah gambar atau video (Media)',
@@ -101,6 +101,16 @@ export const guideSections: GuideSection[] = [
           'Studio: ubah paragraf perkenalan dan deskripsi peran Adi dan Poetrie, lalu unggah foto asli berdua (bukan foto stok).',
           'Alur kerja: lima langkah tetap; ubah judul dan penjelasannya.',
           'Simpan Draf atau Publikasikan seperti biasa. Jika versi English belum diubah, website tetap memakai teks English yang disetujui.',
+        ],
+      },
+      {
+        title: 'Klien dan Testimoni',
+        items: [
+          'Konten website → Klien → Buat Baru. Isi nama, unggah logo (PNG/SVG transparan), dan pilih kategori yang jujur: Klien Studio (kontrak langsung dengan PAdi), Pengalaman Founder (pengalaman Adi sebelumnya, bukan klien PAdi), atau Kolaborasi Kreatif.',
+          'Isi Izin menampilkan logo: Status izin, tanggal, dan catatan (siapa yang mengizinkan dan lewat apa). Catatan ini internal dan tidak pernah tampil di website.',
+          'Logo baru bisa dipublikasikan setelah Status izin = Disetujui. Jika izin ditarik, ubah ke Ditolak / ditarik: logo langsung hilang dari website.',
+          'Konten website → Testimoni: tulis kutipan persis seperti yang disetujui, nama, dan jabatan & perusahaan. Terjemahan kutipan juga perlu disetujui pemberi kutipan. Beranda menampilkan maksimal 3 testimoni.',
+          'Urutan tampil diatur dengan seret dan lepas: di daftar Klien atau Testimoni, tahan ikon titik-titik di kiri baris lalu geser ke posisi yang diinginkan. Yang paling atas tampil lebih dulu; beranda menampilkan 3 testimoni teratas.',
         ],
       },
       {

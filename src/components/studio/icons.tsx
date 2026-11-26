@@ -10,6 +10,8 @@ const paths: Record<string, ReactNode> = {
   process: <><circle cx="6" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><path d="M6 8v8" /><path d="M11 6h9M11 18h9M11 12h6" /></>,
   studio: <><circle cx="8.5" cy="9" r="3" /><circle cx="15.5" cy="9" r="3" /><path d="M3 19c.6-3 2.7-4.7 5.5-4.7S13.4 16 14 19" /><path d="M14.5 14.4c2.6.1 4.4 1.7 5 4.6" /></>,
   settings: <><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" /></>,
+  clients: <><rect x="3.5" y="6" width="7" height="5" rx="1" /><rect x="13.5" y="6" width="7" height="5" rx="1" /><rect x="3.5" y="14" width="7" height="5" rx="1" /><rect x="13.5" y="14" width="7" height="5" rx="1" /></>,
+  quote: <><path d="M5 18c2.5-1 4-3.2 4-6.5V7H5v5h3" /><path d="M14 18c2.5-1 4-3.2 4-6.5V7h-4v5h3" /></>,
   home: <><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10v9h12v-9" /><path d="M10 19v-5h4v5" /></>,
   roles: <><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></>,
   users: <><circle cx="9" cy="8" r="3.25" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14.2c2.3.1 4 1.6 4.5 4.3" /></>,

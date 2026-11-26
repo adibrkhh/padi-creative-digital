@@ -1,4 +1,5 @@
 import type { ContentLocale } from '../../contracts/content-service'
+import { clientCategories, type ClientCategory, type ClientEntry, type Testimonial } from '../../contracts/homepage'
 import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioSectionContent } from '../../contracts/homepage'
 
 // Payload document → homepage contract mapping (C01). Pure functions, kept
@@ -160,4 +161,34 @@ export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSecti
     if (image) portrait = { kind: 'image', src: image.src, alt: altText(doc.portrait, locale), width: image.width ?? 1600, height: image.height ?? 1200 }
   }
   return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people, portrait }
+}
+
+// ---------- C02b: Clients and Testimonials ----------
+// The loader asks Payload with visitor access (published + approved only);
+// mapping still drops anything incomplete.
+
+export function mapClients(docs: Array<Record<string, unknown>>): ClientEntry[] {
+  const clients: ClientEntry[] = []
+  for (const doc of docs) {
+    const category = doc.category as ClientCategory
+    if (typeof doc.name !== 'string' || !clientCategories.includes(category) || !isMedia(doc.logo)) continue
+    const logo = cardImage(doc.logo)
+    if (!logo) continue
+    clients.push({
+      key: String(doc.id),
+      name: doc.name,
+      category,
+      logo: { src: logo.src, width: logo.width ?? 320, height: logo.height ?? 160 },
+      url: typeof doc.url === 'string' && /^https:\/\/\S+$/.test(doc.url) ? doc.url : undefined,
+      demo: false,
+    })
+  }
+  return clients
+}
+
+export function mapTestimonials(docs: Array<Record<string, unknown>>): Testimonial[] {
+  return docs
+    .filter((doc) => typeof doc.quote === 'string' && doc.quote.trim() && typeof doc.speaker === 'string' && typeof doc.attribution === 'string')
+    .slice(0, 3)
+    .map((doc) => ({ key: String(doc.id), quote: doc.quote as string, speaker: doc.speaker as string, attribution: doc.attribution as string }))
 }

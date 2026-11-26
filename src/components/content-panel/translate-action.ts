@@ -3,7 +3,7 @@
 import { can } from '@/domain/access'
 import { currentSubject, requireCmsEnabled, studioPayload } from '@/server/studio/runtime'
 import { TranslationError, translateTexts, translationErrorText } from '@/server/translation/deepl'
-import { translatableFields, type TranslatableEntity } from './translate-fields'
+import { translatableCollections, translatableFields, type TranslatableEntity } from './translate-fields'
 
 // T01 translation assist (Adi 2026-11-26, DeepL API Free). Returns English
 // drafts for the editor's form only: nothing is saved or published here
@@ -42,11 +42,12 @@ export async function translateDocumentAction(entity: TranslatableEntity, id?: s
   const payload = await studioPayload()
   let source: unknown
   try {
-    source = entity !== 'projects'
-      ? await payload.findGlobal({ slug: entity, locale: 'id', fallbackLocale: false, draft: true, depth: 0, overrideAccess: true })
+    const collection = (translatableCollections as readonly string[]).includes(entity) ? (entity as (typeof translatableCollections)[number]) : null
+    source = !collection
+      ? await payload.findGlobal({ slug: entity as 'hero' | 'services' | 'process' | 'studio', locale: 'id', fallbackLocale: false, draft: true, depth: 0, overrideAccess: true })
       : id === undefined
         ? null
-        : await payload.findByID({ collection: entity, id, locale: 'id', fallbackLocale: false, draft: true, depth: 0, overrideAccess: true })
+        : await payload.findByID({ collection, id, locale: 'id', fallbackLocale: false, draft: true, depth: 0, overrideAccess: true })
   } catch {
     source = null
   }

@@ -137,6 +137,8 @@ export interface ClientEntry {
   name: string
   category: ClientCategory
   logo: { src: string; width: number; height: number }
+  /** Optional client website (C02b). */
+  url?: string
   demo: boolean
 }
 

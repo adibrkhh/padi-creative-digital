@@ -28,11 +28,11 @@ export function PanelChrome({ sidebar, actions }: { sidebar: ReactNode; actions:
     return () => window.cancelAnimationFrame(frame)
   }, [])
 
-  // Pages without language versions (overview, site settings, media files):
+  // Pages without language versions (overview, site settings, media, clients):
   // no language switch there, it would change nothing.
   useEffect(() => {
     const root = document.documentElement
-    const singleLanguage = pathname === '/studio/konten' || pathname.startsWith('/studio/konten/globals/site-settings') || pathname.startsWith('/studio/konten/collections/media')
+    const singleLanguage = pathname === '/studio/konten' || pathname.startsWith('/studio/konten/globals/site-settings') || pathname.startsWith('/studio/konten/collections/media') || pathname.startsWith('/studio/konten/collections/clients')
     if (singleLanguage) root.dataset.panelPage = 'single-language'
     else delete root.dataset.panelPage
   }, [pathname])

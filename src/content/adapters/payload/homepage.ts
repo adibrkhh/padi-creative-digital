@@ -2,11 +2,11 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import type { ContentLocale } from '../../contracts/content-service'
 import type { HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
-import { mapHero, mapProcess, mapProjects, mapServices, mapStudio } from './homepage-mapping'
+import { mapClients, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
 import { homepageContentTag } from '../../cache-tags'
 
-// Payload adapter for the homepage (C01/C02a): Hero, Selected Works, Services,
-// Process and Studio come from the CMS (published content only); everything else, and any section the CMS has
+// Payload adapter for the homepage (C01/C02a/C02b): Hero, Selected Works,
+// Services, Process, Studio, Clients and Testimonials come from the CMS (published content only); everything else, and any section the CMS has
 // not filled yet, keeps the static adapter. Mapping stays here so components
 // never see Payload types (AGENTS rule 8).
 
@@ -58,6 +58,21 @@ const loadSection = unstable_cache(
   { tags: [homepageContentTag], revalidate: 3600 },
 )
 
+// C02b: visitor access (overrideAccess false) returns published entries with
+// approved permission only; the permission record itself is never read.
+const loadClients = unstable_cache(
+  async (locale: ContentLocale) => {
+    const cms = await payload()
+    const [clients, testimonials] = await Promise.all([
+      cms.find({ collection: 'clients', locale, draft: false, depth: 1, limit: 48, sort: '_order', overrideAccess: false }),
+      cms.find({ collection: 'testimonials', locale, fallbackLocale: false, draft: false, depth: 0, limit: 3, sort: '_order', overrideAccess: false }),
+    ])
+    return { clients: clients.docs as unknown as Array<Record<string, unknown>>, testimonials: testimonials.docs as unknown as Array<Record<string, unknown>> }
+  },
+  ['cms-clients'],
+  { tags: [homepageContentTag], revalidate: 3600 },
+)
+
 /** CMS-backed homepage; falls back per section when the CMS is empty or unreachable. */
 export function createPayloadHomepageContent(fallback: HomepageContentService): HomepageContentService {
   return {
@@ -91,6 +106,17 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
       const base = await fallback.getProcessSection(locale)
       try {
         return mapProcess(await loadSection('process', locale), base)
+      } catch {
+        return base
+      }
+    },
+    async getClientsSection(locale) {
+      const base = await fallback.getClientsSection(locale)
+      try {
+        const loaded = await loadClients(locale)
+        const clients = mapClients(loaded.clients)
+        // Approved CMS logos replace the development DEMO logos entirely.
+        return { ...base, clients: clients.length ? clients : base.clients, testimonials: mapTestimonials(loaded.testimonials) }
       } catch {
         return base
       }

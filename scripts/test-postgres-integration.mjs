@@ -95,6 +95,7 @@ try {
   await restrictAuthWrites()
 
   const expectedTables = [
+    '_clients_v',
     '_hero_v',
     '_hero_v_locales',
     '_hero_v_version_media',
@@ -112,12 +113,15 @@ try {
     '_site_settings_v_version_socials',
     '_studio_v',
     '_studio_v_locales',
+    '_testimonials_v',
+    '_testimonials_v_locales',
     'access_accounts',
     'access_audit_events',
     'access_role_permissions',
     'access_roles',
     'access_user_overrides',
     'access_user_roles',
+    'clients',
     'hero',
     'hero_locales',
     'hero_media',
@@ -142,6 +146,8 @@ try {
     'site_settings_socials',
     'studio',
     'studio_locales',
+    'testimonials',
+    'testimonials_locales',
     'users',
     'users_sessions',
   ]
@@ -160,7 +166,7 @@ try {
   }
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Payload users table must remain empty.')
   if (await scalar(admin, "SELECT count(*) FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'name'") !== '1') throw new Error('Users name column missing.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '6') throw new Error('Expected six applied migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '8') throw new Error('Expected eight applied migrations.')
   if (await scalar(admin, "SELECT enum_range(NULL::enum_media_visibility)::text") !== '{private,public}') {
     throw new Error('Unexpected Media visibility enum.')
   }
@@ -174,7 +180,7 @@ try {
   const uniqueFilename = await scalar(admin, "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'media_filename_idx'")
   if (!String(uniqueFilename).includes('UNIQUE INDEX')) throw new Error('Media filename index must be unique.')
   const foreignKeys = Number(await scalar(admin, "SELECT count(*) FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace"))
-  if (foreignKeys !== 55) throw new Error(`Expected 55 foreign keys (6 Payload, 9 access, 16 C01 content, 24 C02a site sections), received ${foreignKeys}.`)
+  if (foreignKeys !== 67) throw new Error(`Expected 67 foreign keys (6 Payload, 9 access, 16 C01 content, 24 C02a site sections, 12 C02b clients and testimonials), received ${foreignKeys}.`)
 
   // F04a access-control schema: default roles, owner protection, append-only audit.
   const roles = (await admin.query('SELECT r.key, r.protected, count(p.permission)::int AS permissions FROM access_roles r LEFT JOIN access_role_permissions p ON p.role_id = r.id GROUP BY r.id ORDER BY r.key')).rows
@@ -223,10 +229,10 @@ try {
   }
 
   runMigration('migrate')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '6') throw new Error('Second apply was not a no-op.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '8') throw new Error('Second apply was not a no-op.')
   const status = runMigration('migrate:status')
   const plainStatus = status.replace(/\u001b\[[0-9;]*m/g, '')
-  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
+  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization', 'c02b_clients_testimonials', 'c02b_orderable'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
 
   const runtime = new Client({ connectionString: connectionUrl(runtimeRole, runtimePassword) })
   await runtime.connect()
@@ -260,7 +266,7 @@ try {
   runMigration('migrate')
   await restrictAuthWrites()
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Re-apply created a user.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '6') throw new Error('Re-apply did not record all migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '8') throw new Error('Re-apply did not record all migrations.')
 
   console.log('PostgreSQL 17 integration migration checks passed: apply, no-op, status, rollback, re-apply, schema, access-control invariants and least-privilege runtime role.')
 } finally {

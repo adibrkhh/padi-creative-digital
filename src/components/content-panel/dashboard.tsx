@@ -51,15 +51,19 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
   if (!subject || !can(subject, 'content.read')) return null
   const canWrite = can(subject, 'content.write')
   const canPublish = can(subject, 'content.publish')
-  const count = async (collection: 'projects' | 'media', where?: Record<string, unknown>) =>
+  const count = async (collection: 'projects' | 'media' | 'clients' | 'testimonials', where?: Record<string, unknown>) =>
     (await payload.count({ collection, where: where as never, overrideAccess: true })).totalDocs
   const readGlobal = (slug: GlobalSlug) => payload.findGlobal({ slug, draft: true, depth: 0, overrideAccess: true }).catch(() => null)
-  const [hero, services, studio, process, settings, published, drafts, featured, media] = await Promise.all([
+  const live = { and: [{ _status: { equals: 'published' } }, { 'permission.status': { equals: 'approved' } }] }
+  const waiting = { 'permission.status': { equals: 'pending' } }
+  const [hero, services, studio, process, settings, published, drafts, featured, media, clientsLive, clientsWaiting, quotesLive, quotesWaiting] = await Promise.all([
     readGlobal('hero'), readGlobal('services'), readGlobal('studio'), readGlobal('process'), readGlobal('site-settings'),
     count('projects', { _status: { equals: 'published' } }),
     count('projects', { _status: { equals: 'draft' } }),
     count('projects', { and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }] }),
     count('media'),
+    count('clients', live), count('clients', waiting),
+    count('testimonials', live), count('testimonials', waiting),
   ])
   const verb = canWrite ? 'Ubah' : 'Lihat'
   const startText = 'Belum diubah: website memakai teks yang sudah disetujui di PRD.'
@@ -98,6 +102,23 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
 
         <SectionCard icon="services" title="Layanan" description="Empat pilar layanan dengan ringkasan dan daftar layanannya." status={statusOf(services)} href="/studio/konten/globals/services" action={`${verb} layanan`} empty={startText} />
         <SectionCard icon="studio" title="Studio" description="Perkenalan PAdi, Adi dan Poetrie, serta foto asli berdua." status={statusOf(studio)} href="/studio/konten/globals/studio" action={`${verb} studio`} empty={startText} />
+        <article className="studio-card padi-panel-card">
+          <div className="padi-panel-card-head">
+            <StudioIcon name="clients" />
+            <h2 className="studio-card-title">Klien & testimoni</h2>
+          </div>
+          <p className="studio-muted">Logo klien dan kutipan asli. Hanya yang izinnya Disetujui dan sudah terbit yang tampil.</p>
+          <dl className="padi-panel-figures">
+            <div><dt>Logo tampil</dt><dd>{clientsLive}</dd></div>
+            <div><dt>Menunggu izin</dt><dd>{clientsWaiting}</dd></div>
+            <div><dt>Testimoni</dt><dd>{quotesLive}</dd></div>
+          </dl>
+          {quotesWaiting ? <p className="studio-muted">{quotesWaiting} testimoni menunggu persetujuan.</p> : null}
+          <div className="studio-row">
+            <Link className="studio-button" href="/studio/konten/collections/clients">Buka klien</Link>
+            <Link className="studio-button secondary" href="/studio/konten/collections/testimonials">Testimoni</Link>
+          </div>
+        </article>
         <SectionCard icon="process" title="Alur kerja" description="Lima langkah cara PAdi bekerja dengan klien." status={statusOf(process)} href="/studio/konten/globals/process" action={`${verb} alur kerja`} empty={startText} />
       </section>
 
