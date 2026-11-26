@@ -27,6 +27,8 @@ export function studioNavItems(subject: AccessSubject): StudioNavItem[] {
       { href: '/studio/konten/collections/projects', label: 'Karya', icon: 'works', group: 'Konten website' },
       { href: '/studio/konten/globals/services', label: 'Layanan', icon: 'services', group: 'Konten website' },
       { href: '/studio/konten/globals/studio', label: 'Studio', icon: 'studio', group: 'Konten website' },
+      { href: '/studio/konten/collections/clients', label: 'Klien', icon: 'clients', group: 'Konten website' },
+      { href: '/studio/konten/collections/testimonials', label: 'Testimoni', icon: 'quote', group: 'Konten website' },
       { href: '/studio/konten/globals/process', label: 'Alur kerja', icon: 'process', group: 'Konten website' },
       { href: '/studio/konten/collections/media', label: 'Media', icon: 'media', group: 'Konten website' },
       { href: '/studio/konten/globals/site-settings', label: 'Pengaturan situs', icon: 'settings', group: 'Pengaturan' },

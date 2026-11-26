@@ -807,6 +807,11 @@ summary {
   background: var(--paper);
 }
 
+.client-link {
+  display: inline-flex;
+  border-radius: 0.25rem;
+}
+
 .client-logo {
   width: min(100%, 11rem);
   height: auto;

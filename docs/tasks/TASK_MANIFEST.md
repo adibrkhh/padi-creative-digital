@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects, Panduan help centre, studio look) ACCEPTED and MERGED (PR #23, `485f485`; polish PR #24, `61c07a9`). T01 (DeepL translation assist) MERGED (PR #25, `ded55fa`). C02a (Services, Process, Studio, Site settings) MERGED (PR #26, `86af1bb`). M01 (logo and media optimization) IMPLEMENTED on `feature/m01-media-optimization`, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects, Panduan help centre, studio look) ACCEPTED and MERGED (PR #23, `485f485`; polish PR #24, `61c07a9`). T01 (DeepL translation assist) MERGED (PR #25, `ded55fa`). C02a (Services, Process, Studio, Site settings) MERGED (PR #26, `86af1bb`). M01 (logo and media optimization) MERGED (PR #27, `22e069d`). Homepage spacing and logo-to-top fix MERGED (PR #28, `95b604a`). C02b (Clients and Testimonials) IMPLEMENTED on `feature/c02b-clients-testimonials`, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -52,8 +52,15 @@ Status verified 2026-11-24 against GitHub:
   optional "Pangkas ruang kosong" trim; photos are shrunk in the browser
   before upload (long side 2560 px, WebP) and the server makes 480/1280 px
   WebP versions; uploads above the hosting limit are refused with a clear
-  message. On `feature/m01-media-optimization`, see
-  `docs/development/M01_MEDIA.md`; awaiting Adi's review.
+  message. See `docs/development/M01_MEDIA.md`. Merged via PR #27
+  (`22e069d`); follow-up PR #28 tightened homepage spacing (Adi, option A)
+  and made the brand link return to the very top.
+- **C02b** — Clients and Testimonials (PRD 07, Adi 2026-11-26): collections
+  with honest categories, documented permission (status, date, internal
+  notes never public) and a rule that only "Disetujui" entries can be
+  published or shown; up to three testimonials; approved CMS logos replace
+  the development DEMO logos. On `feature/c02b-clients-testimonials`, see
+  `docs/development/C02_SITE_SECTIONS.md` (C02b section); awaiting review.
 - **T01** — Translation assist (Adi, 2026-11-26: DeepL API Free). "Isi dari
   versi Indonesia (DeepL)" in Hero and Karya (English locale) and
   "Terjemahkan dari Indonesia" for Media alt text; fills only empty English

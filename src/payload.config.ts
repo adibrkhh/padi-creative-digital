@@ -5,7 +5,9 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { id } from '@payloadcms/translations/languages/id'
 import { Media } from './collections/Media'
+import { Clients } from './collections/Clients'
 import { Projects } from './collections/Projects'
+import { Testimonials } from './collections/Testimonials'
 import { Hero } from './globals/Hero'
 import { Process } from './globals/Process'
 import { Services } from './globals/Services'
@@ -63,7 +65,7 @@ export default buildConfig({
     defaultLocale: 'id',
     fallback: true,
   },
-  collections: [Users, Media, Projects],
+  collections: [Users, Media, Projects, Clients, Testimonials],
   globals: [Hero, Services, Process, Studio, SiteSettings],
   plugins,
   // M01: image resizing and smaller WebP versions of uploads.

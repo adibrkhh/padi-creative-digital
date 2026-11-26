@@ -4,7 +4,7 @@ import { useDocumentInfo, useForm, useLocale } from '@payloadcms/ui'
 import { useState } from 'react'
 import { translateDocumentAction, translateTextAction } from './translate-action'
 import type { TranslatableEntity } from './translate-fields'
-import { translatableFields } from './translate-fields'
+import { translatableCollections, translatableFields } from './translate-fields'
 
 // T01 translation assist (DeepL). Fills empty English fields in the open form
 // from the Indonesian copy; the editor reviews and then saves a draft or
@@ -52,7 +52,8 @@ export function TranslateAssist({ entity, pair }: Props) {
         setMessage({ tone: 'info', text: 'Semua kolom English sudah terisi. Kosongkan kolom yang ingin diterjemahkan ulang.' })
         return
       }
-      const result = await translateDocumentAction(entity, entity === 'projects' ? (id ?? undefined) : undefined, empty)
+      const isCollection = (translatableCollections as readonly string[]).includes(entity)
+      const result = await translateDocumentAction(entity, isCollection ? (id ?? undefined) : undefined, empty)
       if (!result.ok) return setMessage({ tone: 'error', text: result.error })
       const count = fill(result.values)
       setMessage(count
@@ -75,7 +76,7 @@ export function TranslateAssist({ entity, pair }: Props) {
       </div>
     )
   }
-  if (entity === 'projects' && !id) {
+  if (entity && (translatableCollections as readonly string[]).includes(entity) && !id) {
     return (
       <div className="padi-translate">
         <p className="padi-translate-hint">Simpan dulu versi Indonesia, lalu gunakan terjemahan otomatis.</p>

@@ -58,3 +58,38 @@ publish permission, per-language lists, required steps, contact
 validation), browser run: menus prefilled from PRD, publish shows on `/id`
 while `/en` keeps approved English, drafts stay hidden, footer contacts
 replace PENDING, logo in header/footer, overview cards, translation assist.
+
+---
+
+# C02b — Clients and Testimonials
+
+Status: implemented on `feature/c02b-clients-testimonials`; awaiting Adi's
+review. PRD 07.
+
+- **Klien** (`clients`): name (logo alt text), logo, category (Klien Studio /
+  Pengalaman Founder / Kolaborasi Kreatif), optional https website,
+  optional related project, order.
+- **Testimoni** (`testimonials`): quote (per language), original language,
+  speaker, role & company (per language), optional related client, order.
+- Both carry **Izin** (`permission`: status Menunggu / Disetujui / Ditolak,
+  date, internal notes). Field-level access hides the whole permission
+  record from visitors and the public API. Publishing is refused unless the
+  status is *Disetujui* (message shown under the field); visitors only get
+  published *and* approved entries (collection read access), so withdrawing
+  consent removes an entry from the site at once.
+- Homepage: approved CMS logos replace the development DEMO logos (none in
+  Production until approved); logos with a website link out
+  (`noopener`); up to three testimonials, per language without fallback,
+  so an English quote appears only once its translation is approved; the
+  block hides when empty.
+- Panel: sidebar items, overview card (logos shown, waiting for permission,
+  testimonials), Panduan section, T01 translation assist on testimonials;
+  language switch hidden on Klien (no language versions).
+- Migration `20261126_051258_c02b_clients_testimonials` (R2 plugin columns
+  kept; rollback safe after CASCADE). Tests: `tests/integration/clients.test.ts`,
+  mapping tests, browser run (publish refused without approval, public API
+  hides permission notes, logo + link and quote on `/id`, no Indonesian
+  quote on `/en`).
+
+Before testing the Preview: **Database migration** on branch
+`feature/c02b-clients-testimonials`, target `development`.

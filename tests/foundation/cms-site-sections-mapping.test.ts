@@ -68,3 +68,24 @@ describe('CMS site sections mapping (C02a)', () => {
     expect(withContacts(footer, null)).toEqual(footer)
   })
 })
+
+describe('CMS clients and testimonials mapping (C02b)', () => {
+  it('maps clients with a valid category and logo, keeping only https links', async () => {
+    const { mapClients } = await import('../../src/content/adapters/payload/homepage-mapping')
+    expect(mapClients([
+      { id: 1, name: 'Kopi Senja', category: 'studio-client', logo: image('kopi.png'), url: 'https://kopi.example' },
+      { id: 2, name: 'Tanpa logo', category: 'studio-client', logo: null },
+      { id: 3, name: 'Kategori salah', category: 'partner', logo: image('x.png') },
+      { id: 4, name: 'Pengalaman', category: 'founder-experience', logo: image('exp.png'), url: 'http://insecure.example' },
+    ])).toEqual([
+      { key: '1', name: 'Kopi Senja', category: 'studio-client', logo: { src: '/api/media/file/kopi.png', width: 400, height: 120 }, url: 'https://kopi.example', demo: false },
+      { key: '4', name: 'Pengalaman', category: 'founder-experience', logo: { src: '/api/media/file/exp.png', width: 400, height: 120 }, url: undefined, demo: false },
+    ])
+  })
+
+  it('maps at most three complete testimonials', async () => {
+    const { mapTestimonials } = await import('../../src/content/adapters/payload/homepage-mapping')
+    const quote = (id: number, text: unknown) => ({ id, quote: text, speaker: 'Rina', attribution: 'Pemilik, Contoh' })
+    expect(mapTestimonials([quote(1, 'Rapi.'), quote(2, ''), quote(3, 'Cepat.'), quote(4, 'Jelas.'), quote(5, 'Lagi.')]).map((item) => item.key)).toEqual(['1', '3', '4'])
+  })
+})
