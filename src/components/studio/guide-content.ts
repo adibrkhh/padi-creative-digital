@@ -25,7 +25,7 @@ export const guideSections: GuideSection[] = [
         title: 'Hari pertama',
         items: [
           'Masuk dengan email dan password awal yang dibagikan admin.',
-          'Buka Profil saya → isi Nama tampilan, lalu ganti password awal dengan password Anda sendiri.',
+          'Buka menu profil di kanan atas (nama Anda) → Profil saya → isi Nama tampilan, lalu ganti password awal dengan password Anda sendiri.',
           'Lihat Beranda → bagian "Akses Anda" menjelaskan apa saja yang boleh Anda lakukan.',
           'Simpan password di password manager (misalnya Apple Passwords). Jangan kirim password lewat chat.',
         ],
@@ -35,7 +35,7 @@ export const guideSections: GuideSection[] = [
         items: [
           'Menu samping: pindah halaman. Tekan judul kelompok (misalnya KONTEN WEBSITE) untuk membuka atau menutup isinya. Di HP, tekan ikon ☰ di kiri atas.',
           'Kanan atas: ikon bulan/matahari untuk tema gelap/terang, dan menu profil (Profil saya, Ganti password, Panduan, Lihat website, Keluar).',
-          'Butuh bantuan? Menu Panduan ada di bagian bawah menu samping, dan setiap halaman punya tautan "Cara pakai halaman ini" di bawah judulnya.',
+          'Butuh bantuan? Panduan ada di menu profil kanan atas, dan setiap halaman punya tautan "Cara pakai halaman ini" di bawah judulnya.',
           '"Ciutkan menu" di kiri bawah menyisakan ikon saja; tekan lagi untuk melebarkan.',
         ],
       },
@@ -238,7 +238,7 @@ export const guideSections: GuideSection[] = [
   {
     id: 'profil',
     title: 'Profil saya',
-    where: 'Menu Profil saya',
+    where: 'Menu profil kanan atas → Profil saya',
     summary: 'Data diri dan password akun Anda sendiri.',
     steps: [
       {

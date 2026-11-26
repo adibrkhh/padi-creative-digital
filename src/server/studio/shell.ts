@@ -39,8 +39,6 @@ export function studioNavItems(subject: AccessSubject): StudioNavItem[] {
   if (can(subject, 'users.manage')) items.push({ href: '/studio/akun', label: 'Akun', icon: 'users', group: 'Akses & keamanan' })
   if (can(subject, 'roles.manage')) items.push({ href: '/studio/akses', label: 'Peran & izin', icon: 'roles', group: 'Akses & keamanan' })
   if (can(subject, 'audit.read')) items.push({ href: '/studio/audit', label: 'Audit log', icon: 'audit', group: 'Akses & keamanan' })
-  items.push({ href: '/studio/profil', label: 'Profil saya', icon: 'user', group: 'Akun saya' })
-  items.push({ href: '/studio/panduan', label: 'Panduan', icon: 'help', group: 'Bantuan' })
   return items
 }
 
