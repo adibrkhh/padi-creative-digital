@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig } from 'payload'
+import sharp from 'sharp'
 import { id } from '@payloadcms/translations/languages/id'
 import { Media } from './collections/Media'
 import { Projects } from './collections/Projects'
@@ -65,6 +66,8 @@ export default buildConfig({
   collections: [Users, Media, Projects],
   globals: [Hero, Services, Process, Studio, SiteSettings],
   plugins,
+  // M01: image resizing and smaller WebP versions of uploads.
+  sharp,
   secret: env.PAYLOAD_SECRET,
   serverURL: env.APP_URL,
   graphQL: { disable: true },

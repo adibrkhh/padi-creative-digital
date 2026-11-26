@@ -50,8 +50,12 @@ export interface SiteImage {
   height: number
 }
 
+export type LogoSize = 'small' | 'medium' | 'large'
+
 export interface SiteBranding {
   logo?: SiteImage
+  /** Header height step; the width always follows the logo's shape. */
+  logoSize?: LogoSize
   /** Optional light version for the dark theme. */
   logoDark?: SiteImage
   favicon?: SiteImage

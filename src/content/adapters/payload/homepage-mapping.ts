@@ -4,8 +4,16 @@ import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSec
 // Payload document → homepage contract mapping (C01). Pure functions, kept
 // apart from the Payload loader so they are unit-tested without a database.
 
+export interface MediaSizeDoc {
+  url?: string | null
+  width?: number | null
+  height?: number | null
+}
+
 export interface MediaDoc {
   url?: string | null
+  /** M01: smaller WebP versions made on upload. */
+  sizes?: { card?: MediaSizeDoc | null; thumbnail?: MediaSizeDoc | null } | null
   mimeType?: string | null
   width?: number | null
   height?: number | null
@@ -22,6 +30,15 @@ export function mediaPath(media: MediaDoc): string | null {
   } catch {
     return null
   }
+}
+
+/** M01: the 1280 px card version when it exists (cards, portrait), else the original. */
+export function cardImage(media: MediaDoc): { src: string; width?: number | null; height?: number | null } | null {
+  const card = media.sizes?.card
+  const cardSrc = card?.url ? mediaPath({ url: card.url }) : null
+  if (cardSrc) return { src: cardSrc, width: card?.width, height: card?.height }
+  const src = mediaPath(media)
+  return src ? { src, width: media.width, height: media.height } : null
 }
 
 export const altText = (media: MediaDoc, locale: ContentLocale) => (locale === 'id' ? media.alt?.indonesia : media.alt?.english) ?? media.alt?.indonesia ?? ''
@@ -64,8 +81,8 @@ export function mapProjects(docs: Array<Record<string, unknown>>, locale: Conten
   const cards: ProjectCard[] = []
   for (const doc of docs) {
     if (!isMedia(doc.poster) || typeof doc.title !== 'string' || typeof doc.slug !== 'string') continue
-    const posterSrc = mediaPath(doc.poster)
-    if (!posterSrc) continue
+    const poster = cardImage(doc.poster)
+    if (!poster) continue
     const video = isMedia(doc.video) ? mediaPath(doc.video) : null
     cards.push({
       key: String(doc.id),
@@ -73,7 +90,7 @@ export function mapProjects(docs: Array<Record<string, unknown>>, locale: Conten
       title: doc.title,
       category: typeof doc.category === 'string' ? doc.category : '',
       year: typeof doc.year === 'string' && doc.year ? doc.year : undefined,
-      poster: { src: posterSrc, alt: altText(doc.poster, locale) || doc.title, width: doc.poster.width ?? 1200, height: doc.poster.height ?? 900 },
+      poster: { src: poster.src, alt: altText(doc.poster, locale) || doc.title, width: poster.width ?? 1200, height: poster.height ?? 900 },
       video: video ? { src: video, type: (doc.video as MediaDoc).mimeType ?? 'video/mp4' } : undefined,
       demo: false,
     })
@@ -139,8 +156,8 @@ export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSecti
   })
   let portrait = fallback.portrait
   if (isMedia(doc.portrait)) {
-    const src = mediaPath(doc.portrait)
-    if (src) portrait = { kind: 'image', src, alt: altText(doc.portrait, locale), width: doc.portrait.width ?? 1600, height: doc.portrait.height ?? 1200 }
+    const image = cardImage(doc.portrait)
+    if (image) portrait = { kind: 'image', src: image.src, alt: altText(doc.portrait, locale), width: image.width ?? 1600, height: image.height ?? 1200 }
   }
   return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people, portrait }
 }

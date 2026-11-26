@@ -24,11 +24,15 @@ import { homepageContentTag } from '../../content/cache-tags'
 
 type Revalidate = CollectionAfterChangeHook & GlobalAfterChangeHook
 
-/** Refresh cached public pages after a change (no-op outside the Next.js runtime). */
+/**
+ * Refresh cached public pages after a change (no-op outside the Next.js
+ * runtime). Expired immediately (M01, Adi 2026-11-26): the next page load
+ * shows the new version instead of one more visit with the old one.
+ */
 export const revalidateHomepage: Revalidate = async ({ doc }) => {
   try {
     const { revalidateTag } = await import('next/cache')
-    revalidateTag(homepageContentTag, 'max')
+    revalidateTag(homepageContentTag, { expire: 0 })
   } catch {
     // Scripts and tests run without Next.js; cached pages refresh on their own.
   }

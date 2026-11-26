@@ -30,7 +30,19 @@ export const SiteSettings: GlobalConfig = {
       type: 'collapsible',
       label: { id: 'Logo & ikon', en: 'Logo & icon' },
       fields: [
-        { name: 'logo', label: { id: 'Logo', en: 'Logo' }, type: 'upload', relationTo: 'media', filterOptions: imageOnly, admin: { description: { id: 'Tampil di header dan footer. Disarankan SVG atau PNG transparan, tinggi minimal 96 px. Selama kosong, tampil tulisan "PAdi".', en: 'Shown in the header and footer. SVG or transparent PNG recommended.' } } },
+        { name: 'logo', label: { id: 'Logo', en: 'Logo' }, type: 'upload', relationTo: 'media', filterOptions: imageOnly, admin: { description: { id: 'Tampil di header dan footer, ukurannya menyesuaikan otomatis. Gunakan SVG atau PNG berlatar transparan (bukan JPG berlatar putih) dan centang "Pangkas ruang kosong" saat mengunggah. Selama kosong, tampil tulisan "PAdi".', en: 'Shown in the header and footer. SVG or transparent PNG recommended.' } } },
+        {
+          name: 'logoSize',
+          label: { id: 'Ukuran logo di header', en: 'Header logo size' },
+          type: 'select',
+          defaultValue: 'medium',
+          options: [
+            { value: 'small', label: { id: 'Kecil', en: 'Small' } },
+            { value: 'medium', label: { id: 'Sedang', en: 'Medium' } },
+            { value: 'large', label: { id: 'Besar', en: 'Large' } },
+          ],
+          admin: { description: { id: 'Logo otomatis menyesuaikan: tingginya tetap, lebarnya mengikuti bentuk logo. Pilih Besar untuk logo berbentuk persegi atau ikon.', en: 'Logos fit automatically: fixed height, width follows the shape.' } },
+        },
         { name: 'logoDark', label: { id: 'Logo untuk tema gelap (opsional)', en: 'Logo for dark theme (optional)' }, type: 'upload', relationTo: 'media', filterOptions: imageOnly, admin: { description: { id: 'Versi terang dari logo untuk latar gelap. Kosongkan jika logo utama sudah terbaca di tema gelap.', en: 'A light version for dark backgrounds.' } } },
         { name: 'favicon', label: { id: 'Ikon tab browser (favicon)', en: 'Browser icon (favicon)' }, type: 'upload', relationTo: 'media', filterOptions: imageOnly, admin: { description: { id: 'Gambar persegi, minimal 512 × 512 px (PNG atau SVG).', en: 'Square image, at least 512 × 512 px.' } } },
       ],

@@ -18,7 +18,7 @@ export function BrandMark({ branding, locale }: { branding?: SiteBranding; local
   }
   const dark = branding?.logoDark
   return (
-    <Link className={`brand-wordmark brand-logo-link${dark ? ' has-dark-logo' : ''}`} href={home} aria-label={label}>
+    <Link className={`brand-wordmark brand-logo-link brand-logo-${branding?.logoSize ?? 'medium'}${dark ? ' has-dark-logo' : ''}`} href={home} aria-label={label}>
       <Image className="brand-logo brand-logo-light" src={logo.src} alt="" width={logo.width} height={logo.height} unoptimized priority />
       {dark ? <Image className="brand-logo brand-logo-dark" src={dark.src} alt="" width={dark.width} height={dark.height} unoptimized /> : null}
     </Link>

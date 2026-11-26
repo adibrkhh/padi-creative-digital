@@ -4,6 +4,7 @@ import { useNav } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { UploadOptimizer } from './upload-optimizer-client'
 
 const sidebarKey = 'padi-studio-sidebar'
 
@@ -56,6 +57,7 @@ export function PanelChrome({ sidebar, actions }: { sidebar: ReactNode; actions:
         {sidebar}
       </aside>
       {navOpen ? <button type="button" className="padi-panel-backdrop" aria-label="Tutup menu" onClick={() => setNavOpen(false)} /> : null}
+      <UploadOptimizer />
       {header ? createPortal(<div className="studio-topbar-actions padi-panel-actions">{actions}</div>, header) : null}
     </>
   )
