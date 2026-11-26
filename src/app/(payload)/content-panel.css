@@ -245,7 +245,7 @@ body {
 /* ---------- Content overview (dashboard) ---------- */
 .padi-panel-page {
   width: 100%;
-  max-width: 72rem;
+  /* Full width, like Payload's own pages (no empty band on wide screens). */
   padding: 1.25rem 1.25rem 4rem;
   font-size: var(--studio-fs-body);
 }
