@@ -10,6 +10,8 @@ import { StudioIcon } from './icons'
 // find any page, run a common action or jump to an enquiry by name or
 // number. Opens with the search button, Ctrl/⌘+K or "/"; ↑ ↓ to choose,
 // Enter to open, Esc to close. Recently opened pages come first.
+// Outside a text box, G then a letter jumps straight to a page (G C = CRM);
+// the letters are shown next to each page in the list.
 
 const recentKey = 'padi-studio-recent'
 type Row = PaletteEntry & { section: string; key: string }
@@ -64,19 +66,38 @@ export function CommandPalette({ palette }: { palette: StudioPalette }) {
   }, [pathname, palette.pages])
 
   useEffect(() => {
+    // Time (ms) at which "G" was pressed; the next letter within 1.5 s jumps.
+    let pendingG = 0
     const onKey = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))
       if ((event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
         setOpen((now) => !now)
-      } else if (event.key === '/' && !typing && !open) {
+        return
+      }
+      if (typing || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+      if (event.key === '/' && !open) {
         event.preventDefault()
         setOpen(true)
+        return
       }
+      if (open || document.querySelector('dialog[open]')) return
+      const letter = event.key.length === 1 ? event.key.toUpperCase() : ''
+      if (pendingG && Date.now() - pendingG < 1500) {
+        pendingG = 0
+        const page = palette.pages.find((entry) => entry.jump === letter)
+        if (page) {
+          event.preventDefault()
+          rememberRecent(page.href)
+          router.push(page.href)
+          return
+        }
+      }
+      pendingG = letter === 'G' ? Date.now() : 0
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, palette.pages, router])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -215,6 +236,7 @@ export function CommandPalette({ palette }: { palette: StudioPalette }) {
                       <strong>{row.label}</strong>
                       {row.hint ? <span>{row.hint}</span> : null}
                     </span>
+                    {row.jump ? <span className="studio-palette-jump" aria-label={`Pintasan G lalu ${row.jump}`}><kbd>G</kbd><kbd>{row.jump}</kbd></span> : null}
                     {index === current ? <span className="studio-palette-enter" aria-hidden="true"><StudioIcon name="enter" /></span> : null}
                   </div>
                 </div>
@@ -228,7 +250,7 @@ export function CommandPalette({ palette }: { palette: StudioPalette }) {
             <span><kbd>↑</kbd><kbd>↓</kbd> pilih</span>
             <span><kbd>↵</kbd> buka</span>
             <span><kbd>Esc</kbd> tutup</span>
-            <span className="studio-palette-shortcut"><kbd>{apple ? '⌘' : 'Ctrl'}</kbd><kbd>K</kbd> buka pencarian</span>
+            <span className="studio-palette-shortcut"><kbd>G</kbd> lalu huruf = lompat halaman</span>
           </div>
         </div>
       </dialog>

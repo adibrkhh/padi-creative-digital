@@ -2488,7 +2488,9 @@ html.studio-drawer-open {
 
 .studio-palette-item {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
   gap: var(--studio-sp-3);
   align-items: center;
   padding: var(--studio-sp-2);
@@ -2531,6 +2533,13 @@ html.studio-drawer-open {
   color: var(--studio-soft);
 }
 
+.studio-palette-jump {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25rem;
+  color: var(--studio-soft);
+}
+
 .studio-palette-empty,
 .studio-palette-hint {
   margin: 0;
@@ -2570,7 +2579,8 @@ html.studio-drawer-open {
     margin-top: 1rem;
   }
 
-  .studio-palette-footer {
+  .studio-palette-footer,
+  .studio-palette-jump {
     display: none;
   }
 }

@@ -95,6 +95,11 @@ pages as labelled drafts until reviewed.
   permission; at most six results), opening them in the CRM side panel.
 - Recently opened pages come first (kept in this browser only). Everything
   is filtered by the account's permissions.
+- Jump keys: outside a text box, G then a letter opens a page directly
+  (B Beranda, C CRM, R Ringkasan konten, H Hero, K Karya, L Layanan,
+  T Testimoni, M Media, P Paket harga, S Pengaturan situs, A Akun,
+  I Peran & izin, U Audit log, O Profil saya, N Panduan). The letters show
+  next to each page in the search list (hidden on phones).
 
 ## Website language (Adi, 2026-11-26)
 
