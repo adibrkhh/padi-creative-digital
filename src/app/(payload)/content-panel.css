@@ -148,11 +148,11 @@ body {
     inset: 0 auto 0 0;
     z-index: 60;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 1.5rem;
     width: min(17rem, 85vw);
     padding: 1.25rem 1rem;
-    overflow-y: auto;
+    overflow: hidden;
     border-right: 1px solid var(--studio-rule);
     background: var(--studio-raised);
     box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.18);

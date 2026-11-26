@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import { StudioIcon } from './icons'
 
 export interface StudioNavItem {
@@ -18,9 +19,14 @@ export interface StudioNavItem {
 // admin apps; in the collapsed sidebar only icons show (label as tooltip).
 export function StudioNav({ items, label }: { items: StudioNavItem[]; label: string }) {
   const pathname = usePathname()
+  const navRef = useRef<HTMLElement>(null)
+  // The menu scrolls on its own: keep the current page's item in view.
+  useEffect(() => {
+    navRef.current?.querySelector('a.is-current')?.scrollIntoView({ block: 'nearest' })
+  }, [pathname])
   const groups = [...new Set(items.map((item) => item.group ?? ''))]
   return (
-    <nav aria-label={label} className="studio-nav-wrap">
+    <nav aria-label={label} className="studio-nav-wrap" ref={navRef}>
       {groups.map((group) => (
         <div key={group || 'main'} className="studio-nav-group">
           {group ? <p className="studio-nav-heading">{group}</p> : null}

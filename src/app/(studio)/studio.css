@@ -455,11 +455,13 @@
     position: sticky;
     top: 0;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 1.5rem;
     height: 100vh;
     padding: 1.25rem 1rem;
-    overflow-y: auto;
+    /* Brand stays at the top and the workspace footer at the bottom; only
+       the menu scrolls when it is taller than the screen (Adi 2026-11-26). */
+    overflow: hidden;
     border-right: 1px solid var(--studio-rule);
     background: var(--studio-raised);
   }
@@ -1841,4 +1843,15 @@ html.theme-animating * {
 .studio-guide-glossary > div {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Sidebar menu scrolls on its own (brand and footer stay put). */
+.studio-sidebar .studio-nav-wrap {
+  min-height: 0;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--studio-rule) transparent;
 }
