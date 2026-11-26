@@ -1855,3 +1855,74 @@ html.theme-animating * {
   scrollbar-width: thin;
   scrollbar-color: var(--studio-rule) transparent;
 }
+
+/* Folding menu groups: a group heading opens and closes its pages, so the
+   sidebar stays short. The icon-only sidebar always shows every page. */
+.studio-nav-wrap {
+  gap: var(--studio-sp-1);
+}
+
+.studio-nav-group {
+  display: grid;
+  gap: var(--studio-sp-1);
+}
+
+.studio-nav-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  padding: var(--studio-sp-3) var(--studio-sp-3) var(--studio-sp-2);
+  border: 0;
+  border-radius: var(--studio-radius);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.studio-nav-heading:hover {
+  color: var(--studio-ink);
+}
+
+.studio-nav-heading:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+.studio-nav-heading .studio-icon {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease;
+}
+
+.studio-nav-group[data-open="true"] .studio-nav-heading .studio-icon {
+  transform: none;
+}
+
+.studio-nav-group[data-open="false"] > .studio-nav {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  :root[data-studio-sidebar="collapsed"] .studio-sidebar .studio-nav-group > .studio-nav {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-nav-heading .studio-icon {
+    transition: none;
+  }
+}
+
+/* An open group ends with a thin line, so the next page does not read as
+   part of it. */
+.studio-nav-group[data-open="true"]:not(:last-child) {
+  margin-bottom: var(--studio-sp-1);
+  padding-bottom: var(--studio-sp-2);
+  border-bottom: 1px solid var(--studio-rule);
+}

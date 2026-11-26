@@ -162,6 +162,11 @@ body {
     display: none;
   }
 
+  /* Payload's tab-row fade sits above everything; hide it under the open menu. */
+  .template-default--nav-open .doc-tabs::after {
+    display: none;
+  }
+
   .padi-panel-backdrop {
     position: fixed;
     inset: 0;
