@@ -110,6 +110,7 @@ export const guideSections: GuideSection[] = [
           'Isi Izin menampilkan logo: Status izin, tanggal, dan catatan (siapa yang mengizinkan dan lewat apa). Catatan ini internal dan tidak pernah tampil di website.',
           'Logo baru bisa dipublikasikan setelah Status izin = Disetujui. Jika izin ditarik, ubah ke Ditolak / ditarik: logo langsung hilang dari website.',
           'Konten website → Testimoni: tulis kutipan persis seperti yang disetujui, nama, dan jabatan & perusahaan. Terjemahan kutipan juga perlu disetujui pemberi kutipan. Beranda menampilkan maksimal 3 testimoni.',
+          'Urutan tampil diatur dengan seret dan lepas: di daftar Klien atau Testimoni, tahan ikon titik-titik di kiri baris lalu geser ke posisi yang diinginkan. Yang paling atas tampil lebih dulu; beranda menampilkan 3 testimoni teratas.',
         ],
       },
       {

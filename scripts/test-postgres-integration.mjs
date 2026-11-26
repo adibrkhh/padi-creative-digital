@@ -166,7 +166,7 @@ try {
   }
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Payload users table must remain empty.')
   if (await scalar(admin, "SELECT count(*) FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'name'") !== '1') throw new Error('Users name column missing.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '7') throw new Error('Expected seven applied migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '8') throw new Error('Expected eight applied migrations.')
   if (await scalar(admin, "SELECT enum_range(NULL::enum_media_visibility)::text") !== '{private,public}') {
     throw new Error('Unexpected Media visibility enum.')
   }
@@ -229,10 +229,10 @@ try {
   }
 
   runMigration('migrate')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '7') throw new Error('Second apply was not a no-op.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '8') throw new Error('Second apply was not a no-op.')
   const status = runMigration('migrate:status')
   const plainStatus = status.replace(/\u001b\[[0-9;]*m/g, '')
-  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization', 'c02b_clients_testimonials'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
+  if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization', 'c02b_clients_testimonials', 'c02b_orderable'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
 
   const runtime = new Client({ connectionString: connectionUrl(runtimeRole, runtimePassword) })
   await runtime.connect()
@@ -266,7 +266,7 @@ try {
   runMigration('migrate')
   await restrictAuthWrites()
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Re-apply created a user.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '7') throw new Error('Re-apply did not record all migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '8') throw new Error('Re-apply did not record all migrations.')
 
   console.log('PostgreSQL 17 integration migration checks passed: apply, no-op, status, rollback, re-apply, schema, access-control invariants and least-privilege runtime role.')
 } finally {

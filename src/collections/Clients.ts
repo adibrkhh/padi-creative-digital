@@ -12,7 +12,7 @@ export const Clients: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'category', 'order', '_status'],
+    defaultColumns: ['name', 'category', '_status'],
     group: { id: 'Konten website', en: 'Website content' },
     description: {
       id: 'Logo di bagian "Klien & Pengalaman" beranda. Pilih kategori yang jujur: Klien Studio (kontrak langsung dengan PAdi), Pengalaman Founder (pengalaman Adi sebelumnya), atau Kolaborasi Kreatif. Logo hanya tampil jika izinnya "Disetujui" dan sudah dipublikasikan.',
@@ -28,7 +28,8 @@ export const Clients: CollectionConfig = {
     delete: allow('content.publish'),
   },
   hooks: { beforeChange: [guardPublish, requireApprovedToPublish], afterChange: [revalidateHomepage], afterDelete: [revalidateHomepage as never] },
-  defaultSort: 'order',
+  // Drag and drop in the list sets the homepage order (Payload `orderable`).
+  orderable: true,
   fields: [
     { name: 'name', label: { id: 'Nama klien / brand', en: 'Client / brand name' }, type: 'text', required: true, maxLength: 80, admin: { description: { id: 'Dipakai sebagai teks alternatif logo.', en: 'Used as the logo alternative text.' } } },
     {
@@ -63,6 +64,5 @@ export const Clients: CollectionConfig = {
       { id: 'Izin menampilkan logo', en: 'Permission to show the logo' },
       { id: 'Wajib: logo baru bisa dipublikasikan setelah statusnya "Disetujui".', en: 'Required: publishing needs an approved permission.' },
     ),
-    { name: 'order', label: { id: 'Urutan', en: 'Order' }, type: 'number', defaultValue: 100, min: 0, max: 9999, admin: { position: 'sidebar', description: { id: 'Angka kecil tampil lebih dulu.', en: 'Lower numbers come first.' } } },
   ],
 }

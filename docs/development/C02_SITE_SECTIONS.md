@@ -68,9 +68,14 @@ review. PRD 07.
 
 - **Klien** (`clients`): name (logo alt text), logo, category (Klien Studio /
   Pengalaman Founder / Kolaborasi Kreatif), optional https website,
-  optional related project, order.
+  optional related project.
 - **Testimoni** (`testimonials`): quote (per language), original language,
-  speaker, role & company (per language), optional related client, order.
+  speaker, role & company (per language), optional related client.
+- **Order by drag and drop** (Adi 2026-11-26): both collections use Payload
+  `orderable` (marked experimental by Payload) instead of a numeric field:
+  drag the handle in the list; the homepage follows that order (top three
+  testimonials). Migration `20261126_054352_c02b_orderable` adds the order
+  keys, fills them in the previous order and drops the old column.
 - Both carry **Izin** (`permission`: status Menunggu / Disetujui / Ditolak,
   date, internal notes). Field-level access hides the whole permission
   record from visitors and the public API. Publishing is refused unless the

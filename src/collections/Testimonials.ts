@@ -12,7 +12,7 @@ export const Testimonials: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'speaker',
-    defaultColumns: ['speaker', 'attribution', 'order', '_status'],
+    defaultColumns: ['speaker', 'attribution', '_status'],
     group: { id: 'Konten website', en: 'Website content' },
     description: {
       id: 'Kutipan asli dari klien, tampil di bawah logo klien (maksimal 3). Hanya kutipan dengan persetujuan tertulis ("Disetujui") yang bisa dipublikasikan. Jangan mengubah makna kutipan.',
@@ -28,7 +28,8 @@ export const Testimonials: CollectionConfig = {
     delete: allow('content.publish'),
   },
   hooks: { beforeChange: [guardPublish, requireApprovedToPublish], afterChange: [revalidateHomepage], afterDelete: [revalidateHomepage as never] },
-  defaultSort: 'order',
+  // Drag and drop in the list sets the homepage order (Payload `orderable`).
+  orderable: true,
   fields: [
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'testimonials' } } } } },
     {
@@ -59,6 +60,5 @@ export const Testimonials: CollectionConfig = {
       { id: 'Persetujuan kutipan', en: 'Consent for the quote' },
       { id: 'Wajib: kutipan baru bisa dipublikasikan setelah statusnya "Disetujui".', en: 'Required: publishing needs approved consent.' },
     ),
-    { name: 'order', label: { id: 'Urutan', en: 'Order' }, type: 'number', defaultValue: 100, min: 0, max: 9999, admin: { position: 'sidebar', description: { id: 'Angka kecil tampil lebih dulu.', en: 'Lower numbers come first.' } } },
   ],
 }

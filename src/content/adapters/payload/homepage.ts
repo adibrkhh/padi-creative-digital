@@ -64,8 +64,8 @@ const loadClients = unstable_cache(
   async (locale: ContentLocale) => {
     const cms = await payload()
     const [clients, testimonials] = await Promise.all([
-      cms.find({ collection: 'clients', locale, draft: false, depth: 1, limit: 48, sort: 'order', overrideAccess: false }),
-      cms.find({ collection: 'testimonials', locale, fallbackLocale: false, draft: false, depth: 0, limit: 3, sort: 'order', overrideAccess: false }),
+      cms.find({ collection: 'clients', locale, draft: false, depth: 1, limit: 48, sort: '_order', overrideAccess: false }),
+      cms.find({ collection: 'testimonials', locale, fallbackLocale: false, draft: false, depth: 0, limit: 3, sort: '_order', overrideAccess: false }),
     ])
     return { clients: clients.docs as unknown as Array<Record<string, unknown>>, testimonials: testimonials.docs as unknown as Array<Record<string, unknown>> }
   },
