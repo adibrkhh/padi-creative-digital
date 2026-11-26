@@ -27,6 +27,8 @@ export const Projects: CollectionConfig = {
   hooks: { beforeChange: [guardPublish], afterChange: [revalidateHomepage], afterDelete: [revalidateHomepage as never] },
   defaultSort: 'order',
   fields: [
+    // T01: English drafts from the Indonesian copy (DeepL), reviewed before publishing.
+    { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'projects' } } } } },
     { name: 'title', label: { id: 'Judul', en: 'Title' }, type: 'text', localized: true, required: true, maxLength: 120 },
     { name: 'category', label: { id: 'Kategori', en: 'Category' }, type: 'text', localized: true, required: true, maxLength: 60 },
     { name: 'summary', label: { id: 'Ringkasan', en: 'Summary' }, type: 'textarea', localized: true, maxLength: 300 },

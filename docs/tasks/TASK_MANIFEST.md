@@ -38,6 +38,12 @@ Status verified 2026-11-24 against GitHub:
   `docs/development/A02_STUDIO_POLISH.md`; awaiting Adi's review. Adjusted with Adi
   (2026-11-25): the login page and CMS activation move to the activation stage
   after F04c/F04d, because Vercel has no database credentials yet.
+- **T01** — Translation assist (Adi, 2026-11-26: DeepL API Free). "Isi dari
+  versi Indonesia (DeepL)" in Hero and Karya (English locale) and
+  "Terjemahkan dari Indonesia" for Media alt text; fills only empty English
+  fields in the form, nothing saved or published automatically. On
+  `feature/t01-translation-assist`, see `docs/development/T01_TRANSLATION.md`;
+  needs `DEEPL_API_KEY` in Vercel (Adi). Awaiting review.
 - **C01** — Content panel (Adi, 2026-11-25, option A: branded Payload editor in
   Indonesian at `/studio/konten`): Hero global and Projects collection
   (bilingual, drafts/versions), media public reads, permission workflow

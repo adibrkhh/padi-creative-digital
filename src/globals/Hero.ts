@@ -46,6 +46,8 @@ export const Hero: GlobalConfig = {
   },
   hooks: { beforeChange: [guardPublish], afterChange: [revalidateHomepage] },
   fields: [
+    // T01: English drafts from the Indonesian copy (DeepL), reviewed before publishing.
+    { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'hero' } } } } },
     { name: 'kicker', label: { id: 'Teks kecil di atas judul', en: 'Small text above the heading' }, type: 'text', localized: true, maxLength: 60, admin: { description: { id: 'Opsional, mis. Studio Kreatif Digital.', en: 'Optional, e.g. Creative Digital Studio.' } } },
     { name: 'heading', label: { id: 'Judul besar', en: 'Main heading' }, type: 'text', localized: true, required: true, maxLength: 120, admin: { description: { id: 'Kalimat utama beranda, mis. Ide kreatif. Dampak nyata.', en: 'The main homepage line.' } } },
     { name: 'descriptor', label: { id: 'Kalimat penjelas', en: 'Supporting text' }, type: 'textarea', localized: true, maxLength: 240, admin: { description: { id: '1–2 kalimat di bawah judul tentang apa yang PAdi kerjakan (maksimal 240 karakter).', en: '1–2 sentences under the heading (up to 240 characters).' } } },

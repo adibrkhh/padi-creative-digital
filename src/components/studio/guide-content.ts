@@ -77,6 +77,7 @@ export const guideSections: GuideSection[] = [
         items: [
           'Ubah "Bahasa yang diedit" di kanan atas ke English. Website PAdi dua bahasa, jadi setiap teks punya versi Indonesia dan English.',
           'Isi ulang kolom yang berlabel "— English" (judul, kategori, ringkasan, teks tombol). Kolom tanpa label bahasa (slug, tahun, gambar) berlaku untuk kedua bahasa.',
+          'Terjemahan otomatis: setelah versi Indonesia disimpan dan Bahasa yang diedit = English, tekan "Isi dari versi Indonesia (DeepL)". Hanya kolom English yang kosong yang diisi; periksa hasilnya sebelum menyimpan. Untuk Media, tekan "Terjemahkan dari Indonesia" di bawah teks alternatif.',
           'Bila versi English belum diisi, website menampilkan versi Indonesia.',
           'Simpan atau publikasikan seperti biasa.',
         ],

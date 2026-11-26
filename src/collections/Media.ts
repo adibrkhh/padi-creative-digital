@@ -46,6 +46,8 @@ export const Media: CollectionConfig = {
         { name: 'english', label: 'English', type: 'text', required: true, maxLength: 300 },
       ],
     },
+    // T01: English alternative text from the Indonesian one (DeepL), reviewed before saving.
+    { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { pair: { from: 'alt.indonesia', to: 'alt.english' } } } } } },
     {
       name: 'visibility',
       label: { id: 'Visibilitas', en: 'Visibility' },
