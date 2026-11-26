@@ -12,6 +12,8 @@ const paths: Record<string, ReactNode> = {
   settings: <><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" /></>,
   clients: <><rect x="3.5" y="6" width="7" height="5" rx="1" /><rect x="13.5" y="6" width="7" height="5" rx="1" /><rect x="3.5" y="14" width="7" height="5" rx="1" /><rect x="13.5" y="14" width="7" height="5" rx="1" /></>,
   quote: <><path d="M5 18c2.5-1 4-3.2 4-6.5V7H5v5h3" /><path d="M14 18c2.5-1 4-3.2 4-6.5V7h-4v5h3" /></>,
+  article: <><path d="M6 3.5h9l3.5 3.5v13.5H6z" /><path d="M14.5 3.5V7.5h4M9 11h6.5M9 14.5h6.5M9 18h4" /></>,
+  tag: <><path d="M4 12.5 11.5 5H19v7.5L11.5 20 4 12.5Z" /><path d="M9 15l4-4" /></>,
   price: <><path d="M4 12.5 11.5 5H19v7.5L11.5 20 4 12.5Z" /><circle cx="15" cy="9" r="1.25" /></>,
   home: <><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10v9h12v-9" /><path d="M10 19v-5h4v5" /></>,
   roles: <><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></>,

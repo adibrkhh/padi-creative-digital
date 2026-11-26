@@ -52,7 +52,7 @@ export const guideSections: GuideSection[] = [
     title: 'Konten website',
     where: 'Menu Konten website',
     needs: 'Lihat konten (mengubah: Tulis & ubah konten; menerbitkan: Terbitkan & hapus konten)',
-    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, Layanan, Studio, Klien, Testimoni, Paket harga, Alur kerja, Media, dan Pengaturan situs (logo dan kontak). Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
+    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, Layanan, Studio, Klien, Testimoni, Paket harga, Alur kerja, Artikel, Media, dan Pengaturan situs (logo dan kontak). Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
     steps: [
       {
         title: 'Mengunggah gambar atau video (Media)',
@@ -123,6 +123,18 @@ export const guideSections: GuideSection[] = [
           'Isi rincian: Termasuk, Tidak termasuk, Tambahan opsional, serta Durasi & ketentuan. Pilih Jenis paket dan Pilar layanan di kanan.',
           'Kartu "Pilihan Kerja Sama" di beranda otomatis memakai paket Retainer dan Proyek yang terbit: daftar namanya dan harga "Mulai dari" yang paling rendah. Jika belum ada harga, kartu menampilkan "Harga berdasarkan penawaran".',
           'Urutan diatur dengan seret dan lepas di daftar paket. Halaman Harga lengkap dan formulir penawaran dibuat pada tahap berikutnya (P02).',
+        ],
+      },
+      {
+        title: 'Menulis artikel',
+        items: [
+          'Konten website → Kategori artikel: buat dulu kategorinya (mis. Pemasaran Digital), nama dalam dua bahasa dan alamat (slug).',
+          'Konten website → Artikel → Buat Baru. Dengan Bahasa yang diedit = Indonesia, isi Judul, Ringkasan, Gambar sampul (mendatar 16:10), dan Isi artikel. Di editor: pilih teks lalu gunakan toolbar untuk Subjudul (H2/H3), tebal, miring, daftar, kutipan, tautan, atau sisipkan gambar dari Media.',
+          'Di kanan: Alamat halaman (slug), Kategori, Penulis, dan "Unggulan di beranda" bila ingin tampil di Artikel Terbaru.',
+          'Baca ulang seluruh versi Indonesia, lalu centang "Sudah ditinjau (bahasa ini)". Artikel tidak bisa diterbitkan sebelum judul, ringkasan, isi, sampul, kategori terisi dan kotak ini dicentang.',
+          'Versi English: ubah Bahasa yang diedit ke English, tekan "Isi dari versi Indonesia (DeepL)" (judul, ringkasan, isi, dan SEO yang masih kosong), lalu baca dan perbaiki hasilnya. Isi Alamat halaman English, lalu centang "Sudah ditinjau" untuk English. Tanpa centang ini, artikel tidak tampil di versi English website.',
+          'Tanggal terbit terisi otomatis saat pertama diterbitkan. Beranda menampilkan 4 artikel Unggulan teratas: seret di daftar Artikel untuk mengatur urutan; yang paling atas jadi artikel utama.',
+          'Halaman daftar artikel dan halaman baca artikel di website dibuat pada tahap berikutnya (P03).',
         ],
       },
       {

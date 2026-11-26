@@ -98,7 +98,7 @@ pages as labelled drafts until reviewed.
 - Jump keys: outside a text box, G then a letter opens a page directly
   (B Beranda, C CRM, R Ringkasan konten, H Hero, K Karya, L Layanan,
   T Testimoni, M Media, P Paket harga, S Pengaturan situs, A Akun,
-  I Peran & izin, U Audit log, O Profil saya, N Panduan). The letters show
+  I Peran & izin, U Audit log, O Profil saya, N Panduan, E Artikel). The letters show
   next to each page in the search list. Desktop only: on phones and
   tablets (touch or narrower than 64rem) the keys and hints are off.
 - The search box is tall (fixed height, up to 42rem) rather than square.

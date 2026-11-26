@@ -4,7 +4,8 @@ import { useDocumentInfo, useForm, useLocale } from '@payloadcms/ui'
 import { useState } from 'react'
 import { translateDocumentAction, translateTextAction } from './translate-action'
 import type { TranslatableEntity } from './translate-fields'
-import { translatableCollections, translatableFields } from './translate-fields'
+import { richTextPlain } from '@/domain/content/article'
+import { richTextFields, translatableCollections, translatableFields } from './translate-fields'
 
 // T01 translation assist (DeepL). Fills empty English fields in the open form
 // from the Indonesian copy; the editor reviews and then saves a draft or
@@ -20,12 +21,18 @@ export function TranslateAssist({ entity, pair }: Props) {
 
   const isEmpty = (path: string) => {
     const value = getDataByPath(path)
+    if (richTextFields.includes(path)) return !richTextPlain(value)
     return typeof value !== 'string' || !value.trim()
   }
 
-  function fill(values: Record<string, string>) {
+  function fill(values: Record<string, unknown>) {
     const paths = Object.keys(values).filter(isEmpty)
-    for (const path of paths) dispatchFields({ type: 'UPDATE', path, value: values[path] })
+    for (const path of paths) {
+      // The rich-text editor only redraws when its initial value changes, so
+      // a translated body sets both (the save button still lights up).
+      if (richTextFields.includes(path)) dispatchFields({ type: 'UPDATE', path, value: values[path], initialValue: values[path] })
+      else dispatchFields({ type: 'UPDATE', path, value: values[path] })
+    }
     if (paths.length) setModified(true)
     return paths.length
   }

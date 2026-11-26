@@ -3,13 +3,14 @@
 import { can } from '@/domain/access'
 import { currentSubject, requireCmsEnabled, studioPayload } from '@/server/studio/runtime'
 import { TranslationError, translateTexts, translationErrorText } from '@/server/translation/deepl'
-import { translatableCollections, translatableFields, type TranslatableEntity } from './translate-fields'
+import { replaceRichTextTexts, richTextNodes } from '@/domain/content/article'
+import { richTextFields, translatableCollections, translatableFields, type TranslatableEntity } from './translate-fields'
 
 // T01 translation assist (Adi 2026-11-26, DeepL API Free). Returns English
 // drafts for the editor's form only: nothing is saved or published here
 // (PRD 12/19: AI translation is a draft that a person reviews and publishes).
 
-export type TranslateResult = { ok: true; values: Record<string, string> } | { ok: false; error: string }
+export type TranslateResult = { ok: true; values: Record<string, unknown> } | { ok: false; error: string }
 
 async function authorize(entity?: TranslatableEntity): Promise<string | null> {
   requireCmsEnabled()
@@ -54,14 +55,28 @@ export async function translateDocumentAction(entity: TranslatableEntity, id?: s
     source = null
   }
   if (!source) return { ok: false, error: 'Simpan dulu versi Indonesia, lalu coba lagi.' }
-  const texts = fields.map((path) => {
+  // Plain fields are one text each; a rich-text field contributes each of its
+  // text nodes and is rebuilt with the same headings, lists and links.
+  const parts = fields.map((path) => {
     const value = valueAt(source, path)
-    return typeof value === 'string' ? value : ''
+    if (richTextFields.includes(path)) return { path, rich: value, texts: richTextNodes(value).map((node) => node.text ?? '') }
+    return { path, rich: undefined, texts: [typeof value === 'string' ? value : ''] }
   })
+  const texts = parts.flatMap((part) => part.texts)
   if (!texts.some((text) => text.trim())) return { ok: false, error: 'Versi Indonesia masih kosong. Isi dan simpan dulu.' }
+  if (texts.length > 400) return { ok: false, error: 'Artikel terlalu panjang untuk diterjemahkan sekaligus. Terjemahkan per bagian secara manual.' }
   const translated = await run(texts)
   if (typeof translated === 'string') return { ok: false, error: translated }
-  return { ok: true, values: Object.fromEntries(fields.map((path, index) => [path, translated[index]]).filter(([, text]) => text)) }
+  const values: Record<string, unknown> = {}
+  let cursor = 0
+  for (const part of parts) {
+    const chunk = translated.slice(cursor, cursor + part.texts.length)
+    cursor += part.texts.length
+    if (part.rich !== undefined) {
+      if (chunk.some((text) => text)) values[part.path] = replaceRichTextTexts(part.rich, chunk)
+    } else if (chunk[0]) values[part.path] = chunk[0]
+  }
+  return { ok: true, values }
 }
 
 /** English draft for one short text (e.g. media alternative text). */

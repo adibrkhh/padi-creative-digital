@@ -1,7 +1,8 @@
 import type { ContentLocale } from '../../contracts/content-service'
+import { articleShowable } from '../../../domain/content/article'
 import { clientCategories, type ClientCategory, type ClientEntry, type Testimonial } from '../../contracts/homepage'
 import type { PackagePrice, PricingPreviewContent } from '../../contracts/homepage'
-import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioSectionContent } from '../../contracts/homepage'
+import type { ArticleTeaser, ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioSectionContent } from '../../contracts/homepage'
 
 // Payload document → homepage contract mapping (C01). Pure functions, kept
 // apart from the Payload loader so they are unit-tested without a database.
@@ -226,4 +227,29 @@ export function mapPricingPreview(docs: Array<Record<string, unknown>>, base: Pr
       return { ...card, items: ofType.map((doc) => doc.title as string), price: lowest ?? { type: 'quote_only' } }
     }),
   }
+}
+
+// ---------- C03b: Insights (articles) ----------
+// Published, featured articles in panel order: [main, supporting ×3]. A
+// language version shows only once it is filled and a person ticked
+// "reviewed" for it (PRD 10: machine translation is never shown unreviewed).
+export function mapArticles(docs: Array<Record<string, unknown>>, locale: ContentLocale): ArticleTeaser[] {
+  const teasers: ArticleTeaser[] = []
+  for (const doc of docs) {
+    if (!articleShowable(doc) || !isMedia(doc.cover)) continue
+    const cover = cardImage(doc.cover)
+    if (!cover) continue
+    const title = String(doc.title)
+    const category = doc.category && typeof doc.category === 'object' ? (doc.category as { name?: unknown }).name : undefined
+    teasers.push({
+      key: String(doc.id),
+      slug: String(doc.slug),
+      title,
+      excerpt: typeof doc.excerpt === 'string' ? doc.excerpt : '',
+      category: typeof category === 'string' ? category : '',
+      cover: { src: cover.src, alt: altText(doc.cover, locale) || title, width: cover.width ?? 1600, height: cover.height ?? 1000 },
+      demo: false,
+    })
+  }
+  return teasers.slice(0, 4)
 }

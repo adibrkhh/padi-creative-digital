@@ -43,6 +43,7 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 4 — Operations | M01 | Logo and media optimization MERGED (PR #27); homepage spacing and logo-to-top MERGED (PR #28); apply migration `20261126_032820_m01_media_optimization` to Development |
 | 4 — Operations | C02b | Clients and Testimonials MERGED (PR #29); migrations `20261126_051258_c02b_clients_testimonials` and `20261126_054352_c02b_orderable` |
 | 4 — Operations | C03a | Pricing packages plus Adi's UI/UX review MERGED (PR #30, `736ecb7`); apply migration `20261126_101038_c03a_packages` to Development |
+| 4 — Operations | C03b | Articles and categories IMPLEMENTED on `feature/c03b-articles`; awaiting review; apply migration `20261126_200000_c03b_articles` to Development (see `docs/development/C03_PRICING_ARTICLES.md`) |
 | 1 — Foundation | F05 | CRM lead schema and shared intake MERGED with P04 (PR #31, accepted by Adi 2026-11-26); apply migrations `20261126_150000_f05_crm_leads`, `20261126_170000_f05b_crm_notes` and `20261126_190000_f05c_lead_message_optional` to Development |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |

@@ -2,11 +2,11 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import type { ContentLocale } from '../../contracts/content-service'
 import type { HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
-import { mapClients, mapPricingPreview, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
+import { mapArticles, mapClients, mapPricingPreview, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
 import { homepageContentTag } from '../../cache-tags'
 
-// Payload adapter for the homepage (C01/C02a/C02b): Hero, Selected Works,
-// Services, Process, Studio, Clients and Testimonials come from the CMS (published content only); everything else, and any section the CMS has
+// Payload adapter for the homepage (C01/C02a/C02b/C03): Hero, Selected Works,
+// Services, Process, Studio, Clients, Testimonials, pricing and Insights come from the CMS (published content only); everything else, and any section the CMS has
 // not filled yet, keeps the static adapter. Mapping stays here so components
 // never see Payload types (AGENTS rule 8).
 
@@ -90,6 +90,28 @@ const loadPackages = unstable_cache(
   { tags: [homepageContentTag], revalidate: 3600 },
 )
 
+// C03b: published, featured articles (visitor access) in panel order; no
+// locale fallback, and the mapping keeps only reviewed language versions.
+const loadFeaturedArticles = unstable_cache(
+  async (locale: ContentLocale) => {
+    const cms = await payload()
+    const result = await cms.find({
+      collection: 'articles',
+      locale,
+      fallbackLocale: false,
+      draft: false,
+      depth: 1,
+      limit: 12,
+      sort: '_order',
+      where: { and: [{ featured: { equals: true } }, { _status: { equals: 'published' } }, { reviewed: { equals: true } }] },
+      overrideAccess: false,
+    })
+    return result.docs as unknown as Array<Record<string, unknown>>
+  },
+  ['cms-featured-articles'],
+  { tags: [homepageContentTag], revalidate: 3600 },
+)
+
 /** CMS-backed homepage; falls back per section when the CMS is empty or unreachable. */
 export function createPayloadHomepageContent(fallback: HomepageContentService): HomepageContentService {
   return {
@@ -123,6 +145,16 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
       const base = await fallback.getProcessSection(locale)
       try {
         return mapProcess(await loadSection('process', locale), base)
+      } catch {
+        return base
+      }
+    },
+    async getInsightsPreview(locale) {
+      const base = await fallback.getInsightsPreview(locale)
+      try {
+        // Reviewed CMS articles replace the development DEMO articles entirely.
+        const articles = mapArticles(await loadFeaturedArticles(locale), locale)
+        return articles.length ? { ...base, articles } : base
       } catch {
         return base
       }

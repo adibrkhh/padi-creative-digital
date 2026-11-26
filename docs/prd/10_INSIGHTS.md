@@ -11,6 +11,8 @@ Heading EN `Latest Insights` / ID `Artikel Terbaru`; kicker EN `Insights` / ID `
 ## CMS editorial workflow
 Localized title, slug, excerpt, body, cover/alt, category, SEO, author, publication date, status and featured ordering. **Manual Bilingual + AI Translation Assistance**: AI can propose alternate-language draft; a human must review/approve each locale before publishing. Never auto-publish AI output.
 
+Implementation (C03b, 2026-11-26, awaiting Adi's review): each language has its own "Sudah ditinjau" (reviewed) box; publishing requires a complete, reviewed Indonesian version, and an English version is shown only when filled and reviewed. Categories are a small editor-managed list (none invented). Featured order is drag-and-drop in the panel.
+
 ## Acceptance
 - Published locales serve reviewed content and correct metadata; draft/missing translation cannot surface as approved copy.
 - Manual main+three feature selection; accessible page, responsive media and links.
