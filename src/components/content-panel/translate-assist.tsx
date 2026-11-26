@@ -52,7 +52,7 @@ export function TranslateAssist({ entity, pair }: Props) {
         setMessage({ tone: 'info', text: 'Semua kolom English sudah terisi. Kosongkan kolom yang ingin diterjemahkan ulang.' })
         return
       }
-      const result = await translateDocumentAction(entity, entity === 'hero' ? undefined : (id ?? undefined), empty)
+      const result = await translateDocumentAction(entity, entity === 'projects' ? (id ?? undefined) : undefined, empty)
       if (!result.ok) return setMessage({ tone: 'error', text: result.error })
       const count = fill(result.values)
       setMessage(count
@@ -75,7 +75,7 @@ export function TranslateAssist({ entity, pair }: Props) {
       </div>
     )
   }
-  if (entity && !id && entity !== 'hero') {
+  if (entity === 'projects' && !id) {
     return (
       <div className="padi-translate">
         <p className="padi-translate-hint">Simpan dulu versi Indonesia, lalu gunakan terjemahan otomatis.</p>

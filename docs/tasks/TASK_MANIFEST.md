@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects, Panduan help centre, studio look) ACCEPTED by Adi 2026-11-25 and approved for merge (PR #23). All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects, Panduan help centre, studio look) ACCEPTED and MERGED (PR #23, `485f485`; polish PR #24, `61c07a9`). T01 (DeepL translation assist) MERGED (PR #25, `ded55fa`). C02a (Services, Process, Studio, Site settings) IMPLEMENTED on `feature/c02a-site-sections`, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -38,12 +38,21 @@ Status verified 2026-11-24 against GitHub:
   `docs/development/A02_STUDIO_POLISH.md`; awaiting Adi's review. Adjusted with Adi
   (2026-11-25): the login page and CMS activation move to the activation stage
   after F04c/F04d, because Vercel has no database credentials yet.
+- **C02a** — Site sections in the CMS (Adi, 2026-11-26): Services (four
+  fixed pillars, editable titles, summaries and per-language service lists),
+  Process (five fixed steps), Studio (introduction, people, authentic
+  portrait) and Site settings (logo, dark logo, favicon, email, WhatsApp,
+  social accounts), all starting from the approved PRD copy; homepage,
+  header, footer and favicon read the published versions with static
+  fallback. On `feature/c02a-site-sections`, see
+  `docs/development/C02_SITE_SECTIONS.md`; awaiting Adi's review. Next: C02b
+  (Clients and Testimonials, PRD 07).
 - **T01** — Translation assist (Adi, 2026-11-26: DeepL API Free). "Isi dari
   versi Indonesia (DeepL)" in Hero and Karya (English locale) and
   "Terjemahkan dari Indonesia" for Media alt text; fills only empty English
-  fields in the form, nothing saved or published automatically. On
-  `feature/t01-translation-assist`, see `docs/development/T01_TRANSLATION.md`;
-  needs `DEEPL_API_KEY` in Vercel (Adi). Awaiting review.
+  fields in the form, nothing saved or published automatically. See
+  `docs/development/T01_TRANSLATION.md`. Merged via PR #25 (`ded55fa`);
+  `DEEPL_API_KEY` set by Adi on Vercel Preview.
 - **C01** — Content panel (Adi, 2026-11-25, option A: branded Payload editor in
   Indonesian at `/studio/konten`): Hero global and Projects collection
   (bilingual, drafts/versions), media public reads, permission workflow

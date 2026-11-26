@@ -25,7 +25,11 @@ export function studioNavItems(subject: AccessSubject): StudioNavItem[] {
       { href: '/studio/konten', label: 'Ringkasan konten', icon: 'content', group: 'Konten website', exact: true },
       { href: '/studio/konten/globals/hero', label: 'Hero beranda', icon: 'hero', group: 'Konten website' },
       { href: '/studio/konten/collections/projects', label: 'Karya', icon: 'works', group: 'Konten website' },
+      { href: '/studio/konten/globals/services', label: 'Layanan', icon: 'services', group: 'Konten website' },
+      { href: '/studio/konten/globals/studio', label: 'Studio', icon: 'studio', group: 'Konten website' },
+      { href: '/studio/konten/globals/process', label: 'Alur kerja', icon: 'process', group: 'Konten website' },
       { href: '/studio/konten/collections/media', label: 'Media', icon: 'media', group: 'Konten website' },
+      { href: '/studio/konten/globals/site-settings', label: 'Pengaturan situs', icon: 'settings', group: 'Pengaturan' },
     )
   }
   if (can(subject, 'users.manage')) items.push({ href: '/studio/akun', label: 'Akun', icon: 'users', group: 'Akses & keamanan' })

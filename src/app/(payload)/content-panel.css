@@ -264,6 +264,15 @@ body {
   font-size: var(--studio-fs-h3);
 }
 
+.padi-panel-group {
+  margin: var(--studio-sp-5) 0 var(--studio-sp-3);
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-label) !important;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .padi-panel-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
@@ -354,8 +363,8 @@ a:hover > .padi-panel-icon {
   color: var(--studio-ink);
 }
 
-/* The language switch has nothing to edit on the overview page. */
-:root[data-panel-page="overview"] .app-header__localizer {
+/* The language switch changes nothing on single-language pages. */
+:root[data-panel-page="single-language"] .app-header__localizer {
   display: none !important;
 }
 

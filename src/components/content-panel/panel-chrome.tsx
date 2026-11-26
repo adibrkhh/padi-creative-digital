@@ -27,10 +27,12 @@ export function PanelChrome({ sidebar, actions }: { sidebar: ReactNode; actions:
     return () => window.cancelAnimationFrame(frame)
   }, [])
 
-  // Marks the overview page (no language switch there: nothing to edit).
+  // Pages without language versions (overview, site settings, media files):
+  // no language switch there, it would change nothing.
   useEffect(() => {
     const root = document.documentElement
-    if (pathname === '/studio/konten') root.dataset.panelPage = 'overview'
+    const singleLanguage = pathname === '/studio/konten' || pathname.startsWith('/studio/konten/globals/site-settings') || pathname.startsWith('/studio/konten/collections/media')
+    if (singleLanguage) root.dataset.panelPage = 'single-language'
     else delete root.dataset.panelPage
   }, [pathname])
 

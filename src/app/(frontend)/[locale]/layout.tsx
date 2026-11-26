@@ -10,10 +10,16 @@ import { interfaceCopy } from '@/lib/i18n/content'
 import { isLocale, locales } from '@/lib/i18n/locales'
 import '../globals.css'
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'PAdi Creative Digital',
   description: 'Independent creative digital studio.',
   robots: { index: false, follow: false },
+}
+
+// C02a: the browser icon comes from site settings when one is published.
+export async function generateMetadata(): Promise<Metadata> {
+  const { favicon } = await siteContent.getBranding()
+  return favicon ? { ...baseMetadata, icons: { icon: favicon.src } } : baseMetadata
 }
 
 export function generateStaticParams() {
@@ -24,7 +30,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const copy = interfaceCopy[locale]
-  const footer = await siteContent.getFooter(locale)
+  const [footer, branding] = await Promise.all([siteContent.getFooter(locale), siteContent.getBranding()])
 
   return (
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth">
@@ -34,9 +40,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {/* Target of the footer "Back to top" link (in-flow, unlike the sticky header). */}
           <div id="top" />
           <a className="skip-link" href="#main-content">{copy.skip}</a>
-          <Header locale={locale} />
+          <Header locale={locale} branding={branding} />
           {children}
-          <Footer content={footer} locale={locale} />
+          <Footer content={footer} locale={locale} branding={branding} />
         </ThemeProvider>
       </body>
     </html>

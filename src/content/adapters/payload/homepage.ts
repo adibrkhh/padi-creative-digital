@@ -2,11 +2,11 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import type { ContentLocale } from '../../contracts/content-service'
 import type { HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
-import { mapHero, mapProjects } from './homepage-mapping'
+import { mapHero, mapProcess, mapProjects, mapServices, mapStudio } from './homepage-mapping'
 import { homepageContentTag } from '../../cache-tags'
 
-// Payload adapter for the homepage (C01): Hero and Selected Works come from the
-// CMS (published content only); everything else, and any section the CMS has
+// Payload adapter for the homepage (C01/C02a): Hero, Selected Works, Services,
+// Process and Studio come from the CMS (published content only); everything else, and any section the CMS has
 // not filled yet, keeps the static adapter. Mapping stays here so components
 // never see Payload types (AGENTS rule 8).
 
@@ -45,6 +45,19 @@ const loadFeaturedProjects = unstable_cache(
   { tags: [homepageContentTag], revalidate: 3600 },
 )
 
+// C02a sections: published version only; no locale fallback, so an empty
+// English field falls back to the approved static English copy instead.
+const loadSection = unstable_cache(
+  async (slug: 'services' | 'process' | 'studio', locale: ContentLocale) => {
+    const cms = await payload()
+    const doc = (await cms.findGlobal({ slug, locale, fallbackLocale: false, draft: false, depth: 1, overrideAccess: true })) as unknown as Record<string, unknown>
+    // A global that was never published has no status and no content.
+    return doc?._status === 'published' ? doc : null
+  },
+  ['cms-section'],
+  { tags: [homepageContentTag], revalidate: 3600 },
+)
+
 /** CMS-backed homepage; falls back per section when the CMS is empty or unreachable. */
 export function createPayloadHomepageContent(fallback: HomepageContentService): HomepageContentService {
   return {
@@ -62,6 +75,30 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
       try {
         const projects = mapProjects(await loadFeaturedProjects(locale), locale)
         return projects.length ? { ...base, projects } : base
+      } catch {
+        return base
+      }
+    },
+    async getExpertiseSection(locale) {
+      const base = await fallback.getExpertiseSection(locale)
+      try {
+        return mapServices(await loadSection('services', locale), base)
+      } catch {
+        return base
+      }
+    },
+    async getProcessSection(locale) {
+      const base = await fallback.getProcessSection(locale)
+      try {
+        return mapProcess(await loadSection('process', locale), base)
+      } catch {
+        return base
+      }
+    },
+    async getStudioSection(locale) {
+      const base = await fallback.getStudioSection(locale)
+      try {
+        return mapStudio(await loadSection('studio', locale), locale, base)
       } catch {
         return base
       }

@@ -46,7 +46,7 @@ function demoHeroMedia(locale: ContentLocale): HeroMedia[] {
 // PRD 05 — Our Expertise. English pillar and service names are the PRD source;
 // Indonesian names and pillar summaries were approved by Adi on 2026-11-24
 // and are recorded in PRD 05.
-const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
+export const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
   id: {
     kicker: 'Keahlian',
     heading: 'Layanan Kami',
@@ -161,7 +161,7 @@ const expertiseSection: Record<ContentLocale, ExpertiseSectionContent> = {
 
 // PRD 08 — How We Work. English is the PRD source; Indonesian is the
 // translation approved by Adi on 2026-11-24 and recorded in PRD 08.
-const processSection: Record<ContentLocale, ProcessSectionContent> = {
+export const processSection: Record<ContentLocale, ProcessSectionContent> = {
   id: {
     kicker: 'Alur Kerja',
     heading: 'Cara Kami Bekerja',
@@ -217,7 +217,7 @@ function demoProjects(locale: ContentLocale): ProjectCard[] {
 // PRD 06 — The Studio. Names, roles and role descriptions follow PRD 06; the
 // introduction paragraphs are drafts (2026-11-24) pending Adi's review. Poetrie
 // is presented as Creative Partner only — never as a trained designer.
-const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> = {
+export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> = {
   id: {
     kicker: 'Tentang Kami',
     heading: 'Kenali Studio Kami',

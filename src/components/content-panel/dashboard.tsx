@@ -5,10 +5,46 @@ import { HelpLink } from '@/components/studio/help-link'
 import { StudioIcon } from '@/components/studio/icons'
 import { currentSubject } from '@/server/studio/runtime'
 
-// Content overview (C01), in place of Payload's default dashboard: the same
-// page header and cards as the studio, with what is on the site and what is
-// still a draft. Counts only; the panel itself still enforces access.
+// Content overview (C01/C02a), in place of Payload's default dashboard: the
+// same page header and cards as the studio, in homepage order, with what is
+// published, still a draft, or still the approved starting text.
 const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' })
+
+type GlobalSlug = 'hero' | 'services' | 'studio' | 'process' | 'site-settings'
+type Status = { label: string; tone: '' | ' is-warning'; updated?: string }
+
+function statusOf(doc: unknown): Status {
+  const { _status, updatedAt } = (doc ?? {}) as { _status?: string; updatedAt?: string }
+  if (_status === 'published') return { label: 'Terbit', tone: '', updated: updatedAt }
+  // Never saved: Payload reports a draft without a date; the site uses the approved text.
+  if (_status === 'draft' && updatedAt) return { label: 'Draf', tone: ' is-warning', updated: updatedAt }
+  return { label: 'Teks awal', tone: '' }
+}
+
+function SectionCard({ icon, title, description, status, href, action, empty }: {
+  icon: string
+  title: string
+  description: string
+  status: Status
+  href: string
+  action: string
+  empty: string
+}) {
+  return (
+    <article className="studio-card padi-panel-card">
+      <div className="padi-panel-card-head">
+        <StudioIcon name={icon} />
+        <h2 className="studio-card-title">{title}</h2>
+        <span className={`studio-badge${status.tone}`}>{status.label}</span>
+      </div>
+      <p className="studio-muted">{description}</p>
+      <p className="studio-muted">{status.updated ? `Terakhir diubah ${dateFormat.format(new Date(status.updated))}` : empty}</p>
+      <div className="studio-row">
+        <Link className="studio-button" href={href}>{action}</Link>
+      </div>
+    </article>
+  )
+}
 
 export async function ContentDashboard({ payload }: { payload: Payload }) {
   const subject = await currentSubject(payload)
@@ -17,15 +53,16 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
   const canPublish = can(subject, 'content.publish')
   const count = async (collection: 'projects' | 'media', where?: Record<string, unknown>) =>
     (await payload.count({ collection, where: where as never, overrideAccess: true })).totalDocs
-  const [hero, published, drafts, featured, media] = await Promise.all([
-    payload.findGlobal({ slug: 'hero', draft: true, depth: 0, overrideAccess: true }),
+  const readGlobal = (slug: GlobalSlug) => payload.findGlobal({ slug, draft: true, depth: 0, overrideAccess: true }).catch(() => null)
+  const [hero, services, studio, process, settings, published, drafts, featured, media] = await Promise.all([
+    readGlobal('hero'), readGlobal('services'), readGlobal('studio'), readGlobal('process'), readGlobal('site-settings'),
     count('projects', { _status: { equals: 'published' } }),
     count('projects', { _status: { equals: 'draft' } }),
     count('projects', { and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }] }),
     count('media'),
   ])
-  const heroStatus = (hero as { _status?: string })._status === 'published' ? 'Terbit' : 'Draf'
-  const heroUpdated = (hero as { updatedAt?: string }).updatedAt
+  const verb = canWrite ? 'Ubah' : 'Lihat'
+  const startText = 'Belum diubah: website memakai teks yang sudah disetujui di PRD.'
 
   return (
     <div className="padi-panel-page">
@@ -38,19 +75,9 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
         <HelpLink section="konten" />
       </header>
 
-      <section className="padi-panel-cards" aria-label="Bagian konten">
-        <article className="studio-card padi-panel-card">
-          <div className="padi-panel-card-head">
-            <StudioIcon name="hero" />
-            <h2 className="studio-card-title">Hero beranda</h2>
-            <span className={`studio-badge${heroStatus === 'Draf' ? ' is-warning' : ''}`}>{heroStatus}</span>
-          </div>
-          <p className="studio-muted">Judul, deskripsi, dua tombol, dan media di bagian paling atas beranda.</p>
-          <p className="studio-muted">{heroUpdated ? `Terakhir diubah ${dateFormat.format(new Date(heroUpdated))}` : 'Belum pernah diubah.'}</p>
-          <div className="studio-row">
-            <Link className="studio-button" href="/studio/konten/globals/hero">{canWrite ? 'Ubah hero' : 'Lihat hero'}</Link>
-          </div>
-        </article>
+      <h2 className="padi-panel-group">Bagian beranda (urut dari atas)</h2>
+      <section className="padi-panel-cards" aria-label="Bagian beranda">
+        <SectionCard icon="hero" title="Hero beranda" description="Judul, kalimat penjelas, dua tombol, dan galeri di bagian paling atas beranda." status={statusOf(hero)} href="/studio/konten/globals/hero" action={`${verb} hero`} empty="Belum pernah diubah." />
 
         <article className="studio-card padi-panel-card">
           <div className="padi-panel-card-head">
@@ -69,12 +96,19 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
           </div>
         </article>
 
+        <SectionCard icon="services" title="Layanan" description="Empat pilar layanan dengan ringkasan dan daftar layanannya." status={statusOf(services)} href="/studio/konten/globals/services" action={`${verb} layanan`} empty={startText} />
+        <SectionCard icon="studio" title="Studio" description="Perkenalan PAdi, Adi dan Poetrie, serta foto asli berdua." status={statusOf(studio)} href="/studio/konten/globals/studio" action={`${verb} studio`} empty={startText} />
+        <SectionCard icon="process" title="Alur kerja" description="Lima langkah cara PAdi bekerja dengan klien." status={statusOf(process)} href="/studio/konten/globals/process" action={`${verb} alur kerja`} empty={startText} />
+      </section>
+
+      <h2 className="padi-panel-group">File & pengaturan</h2>
+      <section className="padi-panel-cards" aria-label="File dan pengaturan">
         <article className="studio-card padi-panel-card">
           <div className="padi-panel-card-head">
             <StudioIcon name="media" />
             <h2 className="studio-card-title">Media</h2>
           </div>
-          <p className="studio-muted">Gambar dan video untuk hero dan karya. Isi teks alternatif dua bahasa.</p>
+          <p className="studio-muted">Gambar dan video untuk semua bagian. Isi teks alternatif dua bahasa.</p>
           <dl className="padi-panel-figures">
             <div><dt>File</dt><dd>{media}</dd></div>
           </dl>
@@ -83,6 +117,7 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
             {canWrite ? <Link className="studio-button secondary" href="/studio/konten/collections/media/create">+ Unggah</Link> : null}
           </div>
         </article>
+        <SectionCard icon="settings" title="Pengaturan situs" description="Logo, ikon tab browser, email, WhatsApp, dan media sosial." status={statusOf(settings)} href="/studio/konten/globals/site-settings" action={`${verb} pengaturan`} empty="Belum diisi: website menampilkan tulisan PAdi dan tanpa kontak." />
       </section>
     </div>
   )

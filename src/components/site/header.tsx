@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import type { SiteBranding } from '@/content/contracts/site'
+import { BrandMark } from './brand-mark'
 import type { Locale } from '@/lib/i18n/locales'
 import { interfaceCopy } from '@/lib/i18n/content'
 import { LocaleSwitcher } from './locale-switcher'
 import { ThemeSwitcher } from '../theme/theme-switcher'
 
-export function Header({ locale }: { locale: Locale }) {
+export function Header({ locale, branding }: { locale: Locale; branding?: SiteBranding }) {
   const copy = interfaceCopy[locale]
   const home = `/${locale}`
   const contactHref = `${home}/contact`
@@ -21,9 +23,7 @@ export function Header({ locale }: { locale: Locale }) {
   return (
     <header className="site-header">
       <div className="site-container header-row">
-        <Link className="brand-wordmark" href={home} aria-label={`PAdi Creative Digital — ${locale === 'id' ? 'Beranda' : 'Home'}`}>
-          <span>PAdi</span>
-        </Link>
+        <BrandMark branding={branding} locale={locale} />
 
         <nav className="desktop-navigation" aria-label={copy.navigation}>
           <ul>{navigation.map(([label, href]) => href === contactHref ? (

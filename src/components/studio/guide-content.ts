@@ -50,7 +50,7 @@ export const guideSections: GuideSection[] = [
     title: 'Konten website',
     where: 'Menu Konten website',
     needs: 'Lihat konten (mengubah: Tulis & ubah konten; menerbitkan: Terbitkan & hapus konten)',
-    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, dan Media. Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
+    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, Layanan, Studio, Alur kerja, Media, dan Pengaturan situs (logo dan kontak). Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
     steps: [
       {
         title: 'Mengunggah gambar atau video (Media)',
@@ -89,6 +89,26 @@ export const guideSections: GuideSection[] = [
           'Hero adalah bagian paling atas beranda. Ubah Teks kecil di atas judul, Judul besar, Kalimat penjelas, dan dua tombol (teks tombol + tautan, misalnya /work atau /contact).',
           'Galeri gambar/video (maksimal 3): tambah gambar/video; untuk video, isi Gambar sampul agar ada gambar sebelum video diputar.',
           'Publikasikan perubahan. Beranda diperbarui dalam beberapa detik.',
+        ],
+      },
+      {
+        title: 'Layanan, Studio, dan Alur kerja',
+        items: [
+          'Konten website → Layanan / Studio / Alur kerja. Isinya sudah terisi dengan teks yang disetujui di PRD; ubah seperlunya.',
+          'Layanan: empat pilar tetap (tidak bisa ditambah atau dihapus). Di tiap pilar, ubah nama, ringkasan, dan daftar layanan (tambah, hapus, atau seret untuk mengubah urutan). Daftar layanan diatur terpisah untuk Indonesia dan English.',
+          'Studio: ubah paragraf perkenalan dan deskripsi peran Adi dan Poetrie, lalu unggah foto asli berdua (bukan foto stok).',
+          'Alur kerja: lima langkah tetap; ubah judul dan penjelasannya.',
+          'Simpan Draf atau Publikasikan seperti biasa. Jika versi English belum diubah, website tetap memakai teks English yang disetujui.',
+        ],
+      },
+      {
+        title: 'Pengaturan situs (logo, kontak, media sosial)',
+        items: [
+          'Pengaturan → Pengaturan situs.',
+          'Logo: unggah SVG atau PNG transparan. Jika logo kurang terbaca di tema gelap, unggah juga Logo untuk tema gelap (versi terang).',
+          'Ikon tab browser: gambar persegi minimal 512 × 512 px.',
+          'Kontak: email resmi dan nomor WhatsApp format internasional (mis. +62 812 3456 7890). Media sosial: pilih platform dan isi alamat profil yang diawali https://.',
+          'Publikasikan. Logo tampil di header dan footer, kontak dan media sosial di footer. Kolom yang kosong tidak ditampilkan.',
         ],
       },
       {
