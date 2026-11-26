@@ -38,6 +38,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 1 — Foundation | A01 | CMS activation on Vercel Preview MERGED 2026-11-25 as `88469b4` (PR #21); Adi signed in on the Preview |
 | 1 — Foundation | A02 | Studio polish MERGED 2026-11-25 as `b856bd6` (PR #22) |
 | 4 — Operations | C01 | Content panel (Payload, branded, Indonesian) with Hero and Projects plus Panduan help centre and studio look ACCEPTED by Adi 2026-11-25, merged via PR #23; migration `20261125_130640_c01_content` applied to Development; Production stays static until Adi approves activation |
+| 4 — Operations | T01 | DeepL translation assist MERGED (PR #25); `DEEPL_API_KEY` on Vercel Preview |
+| 4 — Operations | C02a | Services, Process, Studio and Site settings in the CMS IMPLEMENTED on `feature/c02a-site-sections`; awaiting review; apply migration `20261126_022927_c02a_site_sections` to Development before testing the Preview |
 | 1 — Foundation | F05 | NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |

@@ -43,6 +43,21 @@ export interface SiteFooterContent {
   backToTopLabel: string
 }
 
+/** Brand marks from site settings (C02a); absent → the text wordmark. */
+export interface SiteImage {
+  src: string
+  width: number
+  height: number
+}
+
+export interface SiteBranding {
+  logo?: SiteImage
+  /** Optional light version for the dark theme. */
+  logoDark?: SiteImage
+  favicon?: SiteImage
+}
+
 export interface SiteContentService {
   getFooter(locale: ContentLocale): Promise<SiteFooterContent>
+  getBranding(): Promise<SiteBranding>
 }

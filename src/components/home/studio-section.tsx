@@ -12,7 +12,7 @@ export function StudioSection({ content }: { content: StudioSectionContent }) {
         {portrait ? (
           <figure className="studio-portrait">
             {portrait.kind === 'image' ? (
-              <Image className="studio-portrait-image" src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} sizes="(min-width: 72rem) 40vw, 100vw" />
+              <Image className="studio-portrait-image" src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} sizes="(min-width: 72rem) 40vw, 100vw" unoptimized={portrait.src.startsWith('/api/')} />
             ) : (
               <div className="studio-portrait-pending" role="img" aria-label={portrait.label}>
                 <span className="studio-pending-badge">PENDING</span>

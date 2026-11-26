@@ -42,8 +42,8 @@ export async function translateDocumentAction(entity: TranslatableEntity, id?: s
   const payload = await studioPayload()
   let source: unknown
   try {
-    source = entity === 'hero'
-      ? await payload.findGlobal({ slug: 'hero', locale: 'id', fallbackLocale: false, draft: true, depth: 0, overrideAccess: true })
+    source = entity !== 'projects'
+      ? await payload.findGlobal({ slug: entity, locale: 'id', fallbackLocale: false, draft: true, depth: 0, overrideAccess: true })
       : id === undefined
         ? null
         : await payload.findByID({ collection: entity, id, locale: 'id', fallbackLocale: false, draft: true, depth: 0, overrideAccess: true })

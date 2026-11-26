@@ -27,7 +27,7 @@ it('active F01 route graphs do not reach CMS configuration or database packages'
     // C01: the Payload homepage adapter is the one allowed bridge from public
     // pages to the CMS. It is selected only when the switch is on and loads
     // Payload lazily (checked in the content panel guard test).
-    if (file === path.resolve('src/content/adapters/payload/homepage.ts')) return
+    if (file === path.resolve('src/content/adapters/payload/homepage.ts') || file === path.resolve('src/content/adapters/payload/site.ts')) return
     for (const entry of ts.preProcessFile(readFileSync(file, 'utf8'), true, true).importedFiles) {
       const specifier = entry.fileName
       if (specifier === '@payload-config' || /^(payload|pg|pg-pool)(\/|$)/.test(specifier) || specifier.startsWith('@payloadcms/')) {
@@ -97,9 +97,12 @@ describe('C01 content panel guard', () => {
 
   it('selects the CMS homepage adapter only when the switch is on, and the adapter imports Payload lazily', () => {
     expect(readFileSync('src/content/homepage.ts', 'utf8')).toMatch(/isCmsEnabled\(\)\s*\?\s*createPayloadHomepageContent/)
-    const adapter = readFileSync('src/content/adapters/payload/homepage.ts', 'utf8')
-    expect(adapter).toMatch(/import\('@payload-config'\)/)
-    expect(adapter).not.toMatch(/^import (?!type ).*(@payload-config|from 'payload')/m)
+    expect(readFileSync('src/content/site.ts', 'utf8')).toMatch(/isCmsEnabled\(\)\s*\?\s*createPayloadSiteContent/)
+    for (const file of ['src/content/adapters/payload/homepage.ts', 'src/content/adapters/payload/site.ts']) {
+      const adapter = readFileSync(file, 'utf8')
+      expect(adapter, file).toMatch(/import\('@payload-config'\)/)
+      expect(adapter, file).not.toMatch(/^import (?!type ).*(@payload-config|from 'payload')/m)
+    }
   })
 
   it('keeps the generated import map in sync with the panel components (run `payload generate:importmap`)', () => {

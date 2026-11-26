@@ -58,4 +58,8 @@ export const staticSiteContent: SiteContentService = {
       pendingSocial: pending ? labels.pendingSocial : [],
     }
   },
+  async getBranding() {
+    // No approved logo in code: the text wordmark is shown until site settings supply one.
+    return {}
+  },
 }

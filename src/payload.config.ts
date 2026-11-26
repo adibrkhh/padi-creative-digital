@@ -6,6 +6,10 @@ import { id } from '@payloadcms/translations/languages/id'
 import { Media } from './collections/Media'
 import { Projects } from './collections/Projects'
 import { Hero } from './globals/Hero'
+import { Process } from './globals/Process'
+import { Services } from './globals/Services'
+import { SiteSettings } from './globals/SiteSettings'
+import { Studio } from './globals/Studio'
 import { isCmsEnabled } from './lib/env/cms-switch'
 import { Users } from './collections/Users'
 import { getPayloadEnvironment, isAccessMaintenanceMode, isOfficialMigrationMode } from './lib/env/payload'
@@ -59,7 +63,7 @@ export default buildConfig({
     fallback: true,
   },
   collections: [Users, Media, Projects],
-  globals: [Hero],
+  globals: [Hero, Services, Process, Studio, SiteSettings],
   plugins,
   secret: env.PAYLOAD_SECRET,
   serverURL: env.APP_URL,

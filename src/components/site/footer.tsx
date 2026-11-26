@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import type { SiteBranding } from '@/content/contracts/site'
+import { BrandMark } from './brand-mark'
 import type { SiteFooterContent } from '@/content/contracts/site'
 import { interfaceCopy } from '@/lib/i18n/content'
 import type { Locale } from '@/lib/i18n/locales'
@@ -6,7 +8,7 @@ import type { Locale } from '@/lib/i18n/locales'
 // PRD 11 Complete Studio Footer. Only approved contact methods and verified
 // social accounts render as links; PENDING items are plain text and are
 // withheld from Production by the content adapter.
-export function Footer({ content, locale }: { content: SiteFooterContent; locale: Locale }) {
+export function Footer({ content, locale, branding }: { content: SiteFooterContent; locale: Locale; branding?: SiteBranding }) {
   const copy = interfaceCopy[locale]
   const home = `/${locale}`
   const explore = [
@@ -23,9 +25,7 @@ export function Footer({ content, locale }: { content: SiteFooterContent; locale
       <div className="site-container">
         <div className="footer-top">
           <div className="footer-brand">
-            <Link className="brand-wordmark" href={home} aria-label={`PAdi Creative Digital — ${locale === 'id' ? 'Beranda' : 'Home'}`}>
-              <span>PAdi</span>
-            </Link>
+            <BrandMark branding={branding} locale={locale} />
             <p className="footer-description">{content.description}</p>
           </div>
 
