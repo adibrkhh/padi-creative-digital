@@ -220,25 +220,36 @@ export const guideSections: GuideSection[] = [
     ],
   },
   {
-    id: 'calon-klien',
-    title: 'Calon klien',
-    where: 'Menu Calon klien',
-    needs: 'Lihat leads (melihat); Kelola leads (menandai sudah dihubungi)',
-    summary: 'Semua pesan dari formulir Hubungi Kami di website, terbaru di atas. Isinya data pribadi calon klien: jangan dibagikan di luar tim.',
+    id: 'crm',
+    title: 'CRM · Calon klien',
+    where: 'Menu CRM · Calon klien',
+    needs: 'Lihat leads (melihat); Kelola leads (mengubah tahap dan menulis catatan)',
+    summary: 'Semua pesan dari formulir Hubungi Kami, dari pesan masuk sampai deal. Isinya data pribadi calon klien: jangan dibagikan di luar tim.',
     steps: [
       {
-        title: 'Menindaklanjuti pesan baru',
+        title: 'Menemukan calon klien',
         items: [
-          'Pesan baru bertanda Baru. Jumlahnya tampil di bagian atas halaman.',
-          'Tekan nomor WhatsApp untuk langsung membuka chat, atau alamat email untuk menulis email.',
-          'Setelah menghubungi, tekan Tandai sudah dihubungi. Perubahan ini tercatat (siapa dan kapan).',
+          'Tab di atas daftar menyaring per tahap: Baru, Sudah dihubungi, Dalam diskusi, Penawaran dikirim, Deal, Tidak lanjut. Angkanya menunjukkan jumlah di tiap tahap.',
+          'Kotak Cari menemukan nama, nama usaha, email, atau nomor WhatsApp.',
+          'Klik nama untuk membuka detailnya.',
+        ],
+      },
+      {
+        title: 'Menindaklanjuti',
+        items: [
+          'Di halaman detail, tekan Chat WhatsApp untuk langsung membuka percakapan.',
+          'Pilih tahap baru, tekan Simpan tahap, lalu pastikan perubahannya di jendela konfirmasi (mis. Baru → Sudah dihubungi). Tidak ada yang berubah sebelum Anda menekan Ya, ubah tahap.',
+          'Salah pilih? Setelah disimpan muncul tombol Batalkan untuk kembali ke tahap sebelumnya. Tahap juga bisa dipindah mundur kapan saja.',
+          'Tulis Catatan setelah menelepon atau rapat (mis. kebutuhan, budget, jadwal). Catatan tidak bisa diubah, jadi riwayatnya tetap utuh.',
+          'Riwayat mencatat setiap perubahan tahap: siapa dan kapan.',
         ],
       },
       {
         title: 'Yang perlu diketahui',
         items: [
-          'Pesan baru tersimpan meskipun belum ada notifikasi email; periksa halaman ini secara rutin.',
+          'Belum ada notifikasi email: periksa CRM secara rutin. Jumlah pesan baru juga tampil di Beranda.',
           'Formulir menolak spam dan membatasi 5 kiriman per 10 menit dari satu jaringan.',
+          'Jika dua orang mengubah tahap bersamaan, perubahan kedua ditolak dengan pesan agar tidak saling menimpa.',
         ],
       },
     ],

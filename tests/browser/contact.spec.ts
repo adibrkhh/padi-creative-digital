@@ -15,16 +15,27 @@ test('contact page explains, validates on the server and keeps what was typed (i
   await expect(page.getByLabel('Nama', { exact: true })).toBeFocused()
   await expect(page.getByLabel('Nama', { exact: true })).toHaveAttribute('aria-invalid', 'true')
 
+  // Instant feedback when leaving a field, and it clears once fixed.
+  await page.getByLabel('Nama', { exact: true }).fill('B')
+  await page.getByLabel('Nama', { exact: true }).blur()
+  await expect(page.locator('#name-error')).toHaveText('Nama terlalu singkat.')
   await page.getByLabel('Nama', { exact: true }).fill('Budi Uji')
+  await expect(page.locator('#name-error')).toHaveCount(0)
   await page.getByLabel('Nomor WhatsApp').fill('12')
   await page.getByLabel('Ceritakan kebutuhan Anda').fill('Butuh website untuk usaha kopi.')
   await page.getByRole('checkbox', { name: 'Pembuatan Website' }).check()
   await page.getByRole('button', { name: 'Kirim pesan' }).click()
-  await expect(page.locator('#whatsapp-error')).toContainText('nomor WhatsApp yang valid')
+  await expect(page.locator('#whatsapp-error')).toContainText('Nomor WhatsApp belum benar')
   await expect(page.getByLabel('Nama', { exact: true })).toHaveValue('Budi Uji')
   await expect(page.getByRole('checkbox', { name: 'Pembuatan Website' })).toBeChecked()
 
+  // Country code picker (Indonesia by default): only the number is typed.
+  await expect(page.getByRole('combobox', { name: 'Kode negara' })).toHaveValue('ID')
   await page.getByLabel('Nomor WhatsApp').fill('0812 3456 7890')
+  await expect(page.getByText('Nomor lengkap: +62 812 3456 7890')).toBeVisible()
+  await page.getByRole('combobox', { name: 'Kode negara' }).selectOption('SG')
+  await expect(page.getByText('Nomor lengkap: +65')).toBeVisible()
+  await page.getByRole('combobox', { name: 'Kode negara' }).selectOption('ID')
   await page.getByRole('checkbox', { name: /Saya setuju/ }).check()
   await page.waitForTimeout(3100)
   await page.getByRole('button', { name: 'Kirim pesan' }).click()

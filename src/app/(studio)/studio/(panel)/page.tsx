@@ -39,9 +39,9 @@ export default async function StudioHomePage() {
 
       {newLeads !== null ? (
         <section className={`studio-card studio-grid studio-leads-card${newLeads ? ' has-new' : ''}`} aria-labelledby="leads-heading">
-          <h2 id="leads-heading" className="studio-card-title">Calon klien</h2>
+          <h2 id="leads-heading" className="studio-card-title">CRM · Calon klien</h2>
           <p className="studio-muted">{newLeads ? <><strong>{newLeads} pesan baru</strong> dari formulir Hubungi Kami belum dihubungi.</> : 'Tidak ada pesan baru dari formulir Hubungi Kami.'}</p>
-          <div className="studio-row"><Link className={`studio-button${newLeads ? '' : ' secondary'}`} href="/studio/calon-klien">Buka calon klien</Link></div>
+          <div className="studio-row"><Link className={`studio-button${newLeads ? '' : ' secondary'}`} href="/studio/crm">Buka CRM</Link></div>
         </section>
       ) : null}
 

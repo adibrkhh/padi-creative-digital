@@ -790,7 +790,8 @@
 .studio-body input[type="password"],
 .studio-body input[type="text"],
 .studio-body input[type="search"],
-.studio-body select {
+.studio-body select,
+.studio-body textarea {
   width: 100%;
   min-height: 2.5rem;
   padding: 0.55rem 0.7rem;
@@ -1983,40 +1984,103 @@ html.theme-animating * {
   }
 }
 
-/* ---------- Calon klien (P04 lead inbox) ---------- */
-.studio-leads {
-  display: grid;
-  gap: var(--studio-sp-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.studio-lead {
-  display: grid;
-  gap: var(--studio-sp-3);
-}
-
-.studio-lead.is-new {
+/* ---------- CRM (P04 + PRD 13 pipeline) ---------- */
+.studio-leads-card.has-new {
   border-left: 3px solid var(--studio-accent);
 }
 
-.studio-lead-head {
+.studio-tabs {
+  display: flex;
+  gap: var(--studio-sp-1);
+  margin: 0 0 var(--studio-sp-4);
+  padding-bottom: var(--studio-sp-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--studio-rule);
+  scrollbar-width: thin;
+}
+
+.studio-tabs a {
+  display: inline-flex;
+  flex: none;
+  gap: var(--studio-sp-2);
+  align-items: center;
+  padding: var(--studio-sp-2) var(--studio-sp-3);
+  border-radius: var(--studio-radius);
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-small);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.studio-tabs a:hover {
+  background: var(--studio-sunken);
+  color: var(--studio-ink);
+}
+
+.studio-tabs a[aria-current="page"] {
+  background: var(--studio-sunken);
+  color: var(--studio-ink);
+  box-shadow: inset 0 -2px 0 var(--studio-accent);
+}
+
+.studio-tab-count {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--studio-rule);
+  color: var(--studio-ink);
+  font-size: var(--studio-fs-label);
+  text-align: center;
+}
+
+.studio-tab-count.is-new {
+  background: var(--studio-accent);
+  color: #fff;
+}
+
+.studio-crm-table tr.is-new td:first-child {
+  box-shadow: inset 3px 0 0 var(--studio-accent);
+}
+
+.studio-crm-name {
+  display: block;
+  color: var(--studio-ink);
+  font-weight: 600;
+}
+
+.studio-stage-badge.is-new {
+  border-color: var(--studio-accent);
+  color: var(--studio-accent);
+}
+
+.studio-stage-badge.is-won {
+  border-color: #2f7a4f;
+  color: #2f7a4f;
+}
+
+.studio-stage-badge.is-lost {
+  color: var(--studio-soft);
+}
+
+.studio-crm-notice {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--studio-sp-2) var(--studio-sp-4);
-  align-items: start;
+  gap: var(--studio-sp-3);
+  align-items: center;
   justify-content: space-between;
 }
 
-.studio-lead-head .studio-card-title,
-.studio-lead-head p {
-  margin: 0;
+.studio-crm-detail {
+  display: grid;
+  gap: var(--studio-sp-4);
+  align-items: start;
 }
 
-.studio-badge.is-new {
-  border-color: var(--studio-accent);
-  color: var(--studio-accent);
+@media (min-width: 64rem) {
+  .studio-crm-detail {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
 }
 
 .studio-lead-contact {
@@ -2047,12 +2111,176 @@ html.theme-animating * {
 .studio-lead-message {
   margin: 0;
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
-.studio-lead form {
-  justify-self: start;
+/* Stage picker: the six stages as a vertical list of choices. */
+.studio-stage-picker {
+  display: grid;
+  gap: var(--studio-sp-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.studio-leads-card.has-new {
-  border-left: 3px solid var(--studio-accent);
+.studio-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: var(--studio-sp-3);
+  align-items: start;
+  padding: var(--studio-sp-2) var(--studio-sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--studio-radius);
+  cursor: pointer;
+}
+
+.studio-stage:hover {
+  background: var(--studio-sunken);
+}
+
+.studio-stage input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.studio-stage-index {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+  font-size: var(--studio-fs-label);
+  font-weight: 700;
+}
+
+.studio-stage-text {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.studio-stage-now {
+  color: var(--studio-accent);
+  font-weight: 600;
+}
+
+.studio-stage:has(input:checked) {
+  border-color: var(--studio-ink);
+  background: var(--studio-sunken);
+}
+
+.studio-stage:has(input:checked) .studio-stage-index {
+  border-color: var(--studio-ink);
+  background: var(--studio-ink);
+  color: var(--studio-raised);
+}
+
+.studio-stage:has(input:focus-visible) {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+.studio-lead-status {
+  display: grid;
+  gap: var(--studio-sp-3);
+}
+
+.studio-notes,
+.studio-timeline {
+  display: grid;
+  gap: var(--studio-sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-notes li,
+.studio-timeline li {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: var(--studio-sp-3);
+  border-top: 1px solid var(--studio-rule);
+}
+
+.studio-notes li p {
+  margin: 0;
+}
+
+.studio-timeline li {
+  padding-left: var(--studio-sp-4);
+  border-top: 0;
+  border-left: 2px solid var(--studio-rule);
+}
+
+.studio-body textarea {
+  min-height: 5.5rem;
+  border-radius: var(--studio-radius);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* CRM search: room for the whole placeholder. */
+.studio-filter .studio-field:has(input[type="search"]) {
+  flex: 1 1 22rem;
+  max-width: 32rem;
+}
+
+/* Wide rows (the CRM stage tabs, tables) scroll inside the page instead of
+   widening it on phones. */
+.studio-main {
+  min-width: 0;
+}
+
+/* CRM list on phones: one card per enquiry (name first, then the rest in a
+   two-column grid), like the audit log. */
+@media (max-width: 47.99rem) {
+  .studio-crm-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .studio-crm-table,
+  .studio-crm-table tbody {
+    display: block;
+  }
+
+  .studio-crm-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--studio-sp-2) var(--studio-sp-3);
+    padding: var(--studio-sp-3) var(--studio-sp-4);
+    border-bottom: 1px solid var(--studio-rule);
+  }
+
+  .studio-crm-table td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .studio-crm-table td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .studio-crm-table tr.is-new td:first-child {
+    box-shadow: none;
+  }
+
+  .studio-crm-table tr.is-new {
+    box-shadow: inset 3px 0 0 var(--studio-accent);
+  }
+
+  .studio-crm-table td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--studio-soft);
+    font-size: var(--studio-fs-label);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
 }

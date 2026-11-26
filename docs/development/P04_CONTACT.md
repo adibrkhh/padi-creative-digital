@@ -10,10 +10,14 @@ pages as labelled drafts until reviewed.
 
 - `/{locale}/contact`: approved contact copy (PRD 11), the lead form, and
   the official email/WhatsApp once published in Site settings.
-- Form: Nama*, Nomor WhatsApp*, Ceritakan kebutuhan*, consent*; optional
+- Form: Nama*, Nomor WhatsApp* (country code picker, Indonesia +62 by
+  default; only the number is typed, a leading 0 or repeated code is
+  dropped, and the full number is previewed), Ceritakan kebutuhan*,
+  consent*; optional
   Nama usaha, Email, services of interest (the four PRD 05 pillars). No
   budget field until ranges are approved (PRD 13 PENDING).
-- Errors are shown per field (and announced), focus moves to the first
+- Errors are shown per field as the visitor leaves it and again before
+  sending (announced, same rules as the server), focus moves to the first
   problem, and what was typed is kept. Success ("Terima kasih…") is shown
   only after the lead is saved; no response time is promised (PRD 11).
 - `/{locale}/privacy` and `/{locale}/terms`: DRAFT pages describing what the
@@ -42,20 +46,40 @@ pages as labelled drafts until reviewed.
 - Saving requires the CMS switch (Preview). Elsewhere the form validates but
   answers "cannot send in this environment" — never a false success.
 
-## Studio
+## Studio — CRM (Adi, 2026-11-26: one menu, safe changes)
 
-- **Calon klien** (`/studio/calon-klien`, needs *Lihat leads*): newest
-  first, *Baru* badge and count, WhatsApp opens `wa.me`, email opens mail.
-  *Tandai sudah dihubungi* needs *Kelola leads* and records who and when.
-- Beranda shows a "Calon klien" card with the number of new messages.
-- Panduan has a "Calon klien" section.
-- The full pipeline (all statuses, notes, assignment, board) is O01; email
-  notification is a follow-up once Adi chooses a provider.
+- Menu **CRM · Calon klien** (`/studio/crm`, needs *Lihat leads*); the old
+  `/studio/calon-klien` address redirects here.
+- List: tabs per stage with counts (Semua, Baru, Sudah dihubungi, Dalam
+  diskusi, Penawaran dikirim, Deal, Tidak lanjut), search by name, business,
+  email or WhatsApp digits; newest first; cards on phones.
+- Detail (`/studio/crm/{id}`): contact with *Chat WhatsApp*, the message,
+  consent time, **Tahap** (stage picker), **Catatan** and **Riwayat**.
+- Guarded stage change (needs *Kelola leads*): the save button wakes only
+  after another stage is picked; a confirmation names the change
+  ("Baru → Sudah dihubungi"); after saving, **Batalkan** returns to the
+  previous stage. Stages can move back any time (PRD 13). If someone else
+  changed the stage meanwhile, the save is refused instead of overwriting.
+- Notes (needs *Kelola leads*) are permanent (no edit/delete; database
+  trigger), with author and time. Every stage change is in the history
+  with who and when.
+- Migration `20261126_170000_f05b_crm_notes` adds `crm_lead_notes`.
+- Beranda shows the number of new enquiries; Panduan has a "CRM · Calon
+  klien" section. Assignment, priority and a board view remain O01; email
+  notification follows once a provider is chosen.
+
+## Website language (Adi, 2026-11-26)
+
+- Hero and Selected Works no longer fall back to Indonesian on `/en`: an
+  empty English hero text uses the approved English copy (media still from
+  the CMS), and a project appears on `/en` once its English title is filled
+  (the Karya panel says so; DeepL assist fills it).
 
 ## Applying on Development (before testing the Preview)
 
 Run the **Database migration** workflow for Development on this branch (or
-on `main` after merge) so `20261126_150000_f05_crm_leads` is applied.
+on `main` after merge) so `20261126_150000_f05_crm_leads` and
+`20261126_170000_f05b_crm_notes` are applied.
 Default privileges already give the runtime role access to new tables.
 
 ## Checks

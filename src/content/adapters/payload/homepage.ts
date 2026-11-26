@@ -19,8 +19,10 @@ async function payload() {
 const loadHero = unstable_cache(
   async (locale: ContentLocale) => {
     const cms = await payload()
-    // Trusted server read of the published version only (drafts never reach visitors).
-    return (await cms.findGlobal({ slug: 'hero', locale, draft: false, depth: 1, overrideAccess: true })) as unknown as Record<string, unknown>
+    // Trusted server read of the published version only (drafts never reach
+    // visitors). No locale fallback: an English field left empty uses the
+    // approved English copy, never the Indonesian text.
+    return (await cms.findGlobal({ slug: 'hero', locale, fallbackLocale: false, draft: false, depth: 1, overrideAccess: true })) as unknown as Record<string, unknown>
   },
   ['cms-hero'],
   { tags: [homepageContentTag], revalidate: 3600 },
@@ -29,9 +31,12 @@ const loadHero = unstable_cache(
 const loadFeaturedProjects = unstable_cache(
   async (locale: ContentLocale) => {
     const cms = await payload()
+    // No locale fallback: a project without an English title is left out of
+    // /en instead of showing its Indonesian title there.
     const result = await cms.find({
       collection: 'projects',
       locale,
+      fallbackLocale: false,
       draft: false,
       depth: 1,
       limit: 6,

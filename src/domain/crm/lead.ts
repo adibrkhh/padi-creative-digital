@@ -3,6 +3,9 @@
 // one pipeline. No framework or database imports: easy to test and to reuse
 // if the CMS is replaced.
 import { z } from 'zod'
+import { normalizeWhatsApp } from './phone'
+
+export { composeWhatsApp, normalizeWhatsApp } from './phone'
 
 export const leadSources = ['contact', 'pricing'] as const
 export type LeadSource = (typeof leadSources)[number]
@@ -31,23 +34,6 @@ export interface LeadInput {
   email: string | null
   services: LeadServiceKey[]
   message: string
-}
-
-/**
- * Indonesian WhatsApp numbers in any common spelling (0812…, 62812…,
- * +62 812-…) become E.164 (+62812…). Other countries keep their +code.
- * Returns null when the result cannot be a phone number.
- */
-export function normalizeWhatsApp(raw: string): string | null {
-  const trimmed = raw.trim()
-  const digits = trimmed.replace(/[^\d]/g, '')
-  let e164: string
-  if (trimmed.startsWith('+')) e164 = `+${digits}`
-  else if (digits.startsWith('62')) e164 = `+${digits}`
-  else if (digits.startsWith('0')) e164 = `+62${digits.slice(1)}`
-  else if (digits.startsWith('8')) e164 = `+62${digits}`
-  else return null
-  return /^\+[1-9]\d{8,14}$/.test(e164) ? e164 : null
 }
 
 const text = (max: number) => z.string().trim().max(max)

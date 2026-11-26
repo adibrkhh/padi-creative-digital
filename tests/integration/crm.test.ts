@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { AccessSubject } from '../../src/domain/access'
 import { validateLead, type LeadInput } from '../../src/domain/crm/lead'
 import { intakeRateLimit, submitLead } from '../../src/server/crm/intake'
-import { countNewLeads, listLeads, markLeadContacted } from '../../src/server/crm/leads'
+import { addLeadNote, changeLeadStatus, countNewLeads, getLead, listLeads } from '../../src/server/crm/leads'
 
 // F05/P04 (PRD 13): a valid submission becomes exactly one New lead with its
 // event; retries never duplicate; one client is rate-limited; only crm.read
@@ -80,19 +80,45 @@ describe('CRM lead intake', () => {
     expect((await submitLead(db, lead(), { clientHash: hash('c'), idempotencyKey: randomUUID() })).ok).toBe(true)
   })
 
-  it('shows leads only with crm.read and changes status only with crm.write, recording who', async () => {
+  it('shows leads only with crm.read, filters and searches them', async () => {
     expect(await listLeads(db, subject(['content.read']))).toEqual({ ok: false, reason: 'forbidden' })
     expect(await countNewLeads(db, subject([]))).toBeNull()
-    const listed = await listLeads(db, subject(['crm.read']))
+    const listed = await listLeads(db, subject(['crm.read']), { status: 'new', query: `CI ${suffix}` })
     if (!listed.ok) throw new Error('crm.read should list')
-    const mine = listed.leads.find((row) => row.name === `CI ${suffix}`)!
-    expect(mine.status).toBe('new')
-    expect(await markLeadContacted(db, subject(['crm.read']), mine.id)).toEqual({ ok: false, reason: 'forbidden' })
-    expect(await markLeadContacted(db, subject(['crm.write']), mine.id)).toEqual({ ok: true })
-    expect(await markLeadContacted(db, subject(['crm.write']), mine.id)).toEqual({ ok: false, reason: 'not-new' })
-    expect(await markLeadContacted(db, subject(['crm.write']), '999999999')).toEqual({ ok: false, reason: 'not-found' })
-    expect(await markLeadContacted(db, subject(['crm.write']), '1; DROP TABLE crm_leads')).toEqual({ ok: false, reason: 'not-found' })
-    const { rows } = await db.query('SELECT event_type, from_status, to_status, actor_user_id FROM crm_lead_events WHERE lead_id = $1 ORDER BY id', [mine.id])
-    expect(rows.at(-1)).toEqual({ event_type: 'status-changed', from_status: 'new', to_status: 'contacted', actor_user_id: userId })
+    expect(listed.leads.length).toBeGreaterThan(0)
+    expect(listed.leads.every((row) => row.status === 'new' && row.name === `CI ${suffix}`)).toBe(true)
+    expect(listed.counts.all).toBeGreaterThanOrEqual(listed.counts.new)
+    const byPhone = await listLeads(db, subject(['crm.read']), { query: '3456 7890' })
+    expect(byPhone.ok && byPhone.leads.some((row) => row.name === `CI ${suffix}`)).toBe(true)
+    const odd = await listLeads(db, subject(['crm.read']), { query: "%' OR 1=1 --" })
+    expect(odd.ok && odd.leads.length).toBe(0)
+  })
+
+  it('changes stage only with crm.write, refuses stale changes, records who, and allows going back', async () => {
+    const listed = await listLeads(db, subject(['crm.read']), { query: `CI ${suffix}` })
+    if (!listed.ok) throw new Error('list')
+    const id = listed.leads[0].id
+    const write = subject(['crm.read', 'crm.write'])
+    expect(await changeLeadStatus(db, subject(['crm.read']), { leadId: id, to: 'contacted', expected: 'new' })).toEqual({ ok: false, reason: 'forbidden' })
+    expect(await changeLeadStatus(db, write, { leadId: id, to: 'contacted', expected: 'new' })).toEqual({ ok: true, from: 'new', to: 'contacted' })
+    // A second person still looking at "new" cannot overwrite the change.
+    expect(await changeLeadStatus(db, write, { leadId: id, to: 'lost', expected: 'new' })).toEqual({ ok: false, reason: 'stale' })
+    expect(await changeLeadStatus(db, write, { leadId: id, to: 'contacted', expected: 'contacted' })).toEqual({ ok: false, reason: 'unchanged' })
+    expect(await changeLeadStatus(db, write, { leadId: id, to: 'hacked', expected: 'contacted' })).toEqual({ ok: false, reason: 'invalid' })
+    expect(await changeLeadStatus(db, write, { leadId: '1; DROP TABLE crm_leads', to: 'won', expected: 'new' })).toEqual({ ok: false, reason: 'not-found' })
+    // Undo: back to the previous stage.
+    expect(await changeLeadStatus(db, write, { leadId: id, to: 'new', expected: 'contacted' })).toEqual({ ok: true, from: 'contacted', to: 'new' })
+
+    expect(await addLeadNote(db, subject(['crm.read']), { leadId: id, body: 'x' })).toEqual({ ok: false, reason: 'forbidden' })
+    expect(await addLeadNote(db, write, { leadId: id, body: '   ' })).toEqual({ ok: false, reason: 'empty' })
+    expect(await addLeadNote(db, write, { leadId: id, body: 'Sudah telepon, minta penawaran.' })).toEqual({ ok: true })
+
+    const detail = await getLead(db, subject(['crm.read']), id)
+    if (!detail.ok) throw new Error('detail')
+    expect(detail.lead.status).toBe('new')
+    expect(detail.events.map((event) => [event.from_status, event.to_status])).toEqual([['contacted', 'new'], ['new', 'contacted'], [null, 'new']])
+    expect(detail.events[0].actor).toBe(`crm-${suffix}@example.invalid`)
+    expect(detail.notes.map((note) => note.body)).toEqual(['Sudah telepon, minta penawaran.'])
+    expect(await getLead(db, subject([]), id)).toEqual({ ok: false, reason: 'forbidden' })
   })
 })

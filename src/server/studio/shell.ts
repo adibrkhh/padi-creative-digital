@@ -19,8 +19,9 @@ export interface StudioShell {
 
 export function studioNavItems(subject: AccessSubject): StudioNavItem[] {
   const items: StudioNavItem[] = [{ href: '/studio', label: 'Beranda', icon: 'home', exact: true }]
-  // P04: the lead inbox sits right under Beranda (it is checked daily).
-  if (can(subject, 'crm.read')) items.push({ href: '/studio/calon-klien', label: 'Calon klien', icon: 'leads' })
+  // P04: the CRM (website enquiries through to deals) sits right under
+  // Beranda, since it is checked daily.
+  if (can(subject, 'crm.read')) items.push({ href: '/studio/crm', label: 'CRM · Calon klien', icon: 'leads' })
   if (can(subject, 'content.read')) {
     // C01 content panel (Payload) at /studio/konten.
     items.push(

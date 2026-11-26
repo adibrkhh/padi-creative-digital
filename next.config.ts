@@ -5,6 +5,10 @@ const config: NextConfig = {
   agentRules: false, // Preserve the project's approved AGENTS.md verbatim.
   poweredByHeader: false,
   // F01 is a non-public scaffold, not a production website.
+  // The P04 lead inbox moved into the CRM menu; old links keep working.
+  async redirects() {
+    return [{ source: '/studio/calon-klien', destination: '/studio/crm', permanent: false }]
+  },
   async headers() {
     return [{
       source: '/:path*',

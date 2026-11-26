@@ -66,9 +66,11 @@ Status verified 2026-11-24 against GitHub:
   CRM tables outside Payload (`crm_leads`, append-only `crm_lead_events`,
   `crm_intake_attempts`), one shared intake for /contact and later the
   /pricing quotation (idempotent, rate-limited, honeypot), `/contact` with
-  the form, `/privacy` and `/terms` as labelled drafts, studio "Calon klien"
-  (crm.read; mark contacted with crm.write). Email notification and the
-  full pipeline (O01) are follow-ups. See `docs/development/P04_CONTACT.md`;
+  the form (country code picker, instant field alerts), `/privacy` and
+  `/terms` as labelled drafts, studio "CRM · Calon klien" (stage tabs,
+  search, detail with guarded stage change + undo, permanent notes,
+  history; crm.read / crm.write). Email notification, assignment and the
+  board view (O01) are follow-ups. See `docs/development/P04_CONTACT.md`;
   on `feature/p04-contact`, awaiting review.
 - **C03a** — Pricing packages (PRD 09/14, Adi 2026-11-26): "Paket harga"
   collection (type, per-language name/summary/inclusions/exclusions/add-ons/

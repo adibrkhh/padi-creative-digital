@@ -2,7 +2,8 @@
 
 import { createHash, randomUUID } from 'node:crypto'
 import { headers } from 'next/headers'
-import { looksAutomated, validateLead, type LeadValidation } from '@/domain/crm/lead'
+import { composeWhatsApp, looksAutomated, validateLead, type LeadValidation } from '@/domain/crm/lead'
+import { defaultDialCountry, findDialCountry } from '@/lib/phone/countries'
 import { isCmsEnabled } from '@/lib/env/cms-switch'
 import { submitLead, type IntakePool } from './intake'
 
@@ -10,6 +11,8 @@ import { submitLead, type IntakePool } from './intake'
 export interface ContactFormValues {
   name: string
   organization: string
+  /** ISO code of the chosen calling-code country, e.g. ID. */
+  whatsappCountry: string
   whatsapp: string
   email: string
   services: string[]
@@ -40,6 +43,7 @@ export async function submitContactForm(_previous: ContactFormState, form: FormD
   const values: ContactFormValues = {
     name: field('name'),
     organization: field('organization'),
+    whatsappCountry: (findDialCountry(form.get('whatsappCountry')) ?? defaultDialCountry).iso,
     whatsapp: field('whatsapp'),
     email: field('email'),
     services: form.getAll('services').map(String).slice(0, 8),
@@ -47,7 +51,8 @@ export async function submitContactForm(_previous: ContactFormState, form: FormD
     consent: form.get('consent') === 'yes',
   }
   const attempt = Date.now()
-  const validation = validateLead({ ...values, source: 'contact', locale: form.get('locale') })
+  const dial = (findDialCountry(values.whatsappCountry) ?? defaultDialCountry).dial
+  const validation = validateLead({ ...values, whatsapp: composeWhatsApp(dial, values.whatsapp), source: 'contact', locale: form.get('locale') })
   if (!validation.ok) return { status: 'invalid', errors: validation.errors, values, attempt }
   // Checked after validation, so a person who presses Send early still sees
   // what is missing instead of a false "sent".
