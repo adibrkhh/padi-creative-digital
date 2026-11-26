@@ -11,5 +11,10 @@ export function ContentPanelLogo() {
 
 /** Breadcrumb start (links to Ringkasan konten): a home mark, as in the studio. */
 export function ContentPanelIcon() {
-  return <span className="padi-panel-icon" aria-hidden="true"><StudioIcon name="home" /></span>
+  return (
+    <span className="padi-panel-icon">
+      <StudioIcon name="home" />
+      <span className="studio-sr-only">Ringkasan konten</span>
+    </span>
+  )
 }

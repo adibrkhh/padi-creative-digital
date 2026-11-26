@@ -1389,13 +1389,46 @@ summary {
   text-decoration: none;
 }
 
-/* C02a: uploaded logo (site settings); optional light version for dark theme. */
+/* C02a/M01: uploaded logo (site settings). Any size fits: the height is fixed
+   per size step and the width follows the logo's shape, up to a maximum. */
+.brand-logo-link {
+  --brand-logo-height: 2.25rem;
+  --brand-logo-max-width: 12rem;
+}
+
+.brand-logo-small {
+  --brand-logo-height: 1.75rem;
+}
+
+.brand-logo-large {
+  --brand-logo-height: 3rem;
+  --brand-logo-max-width: 14rem;
+}
+
+.site-footer .brand-logo-link {
+  --brand-logo-height: 3rem;
+}
+
 .brand-logo {
   display: block;
   width: auto;
-  height: 2rem;
-  max-width: 11rem;
+  height: var(--brand-logo-height);
+  max-width: var(--brand-logo-max-width);
   object-fit: contain;
+}
+
+@media (max-width: 47.99rem) {
+  .site-header .brand-logo-link {
+    --brand-logo-height: 2rem;
+  }
+
+  .site-header .brand-logo-small {
+    --brand-logo-height: 1.6rem;
+  }
+
+  .site-header .brand-logo-large {
+    --brand-logo-height: 2.5rem;
+  }
 }
 
 .brand-logo-dark {

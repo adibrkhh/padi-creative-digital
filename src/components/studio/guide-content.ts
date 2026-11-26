@@ -57,6 +57,8 @@ export const guideSections: GuideSection[] = [
         items: [
           'Konten website → Media → Buat Baru.',
           'Pilih file atau seret file ke kotak upload.',
+          'Foto besar otomatis diperkecil di browser sebelum diunggah (sisi terpanjang maksimal 2560 px, format WebP, tetap tajam). Foto asli maksimal 25 MB. Video dan file lain maksimal 4 MB per file.',
+          'Untuk logo: centang "Pangkas ruang kosong di tepi" sebelum menyimpan, dan gunakan PNG atau SVG berlatar transparan.',
           'Isi Teks alternatif Indonesia dan English: deskripsi singkat isi gambar untuk pembaca layar dan mesin pencari (contoh: "Kemasan kopi Senja warna cokelat").',
           'Visibilitas: Publik untuk gambar yang tampil di website; Privat untuk file internal tim.',
           'Tekan Simpan.',
@@ -105,10 +107,10 @@ export const guideSections: GuideSection[] = [
         title: 'Pengaturan situs (logo, kontak, media sosial)',
         items: [
           'Pengaturan → Pengaturan situs.',
-          'Logo: unggah SVG atau PNG transparan. Jika logo kurang terbaca di tema gelap, unggah juga Logo untuk tema gelap (versi terang).',
+          'Logo: unggah SVG atau PNG transparan (bukan JPG berlatar putih). Ukurannya menyesuaikan otomatis; pilih Ukuran logo di header Kecil, Sedang, atau Besar (Besar untuk logo persegi). Jika logo kurang terbaca di tema gelap, unggah juga Logo untuk tema gelap (versi terang).',
           'Ikon tab browser: gambar persegi minimal 512 × 512 px.',
           'Kontak: email resmi dan nomor WhatsApp format internasional (mis. +62 812 3456 7890). Media sosial: pilih platform dan isi alamat profil yang diawali https://.',
-          'Publikasikan. Logo tampil di header dan footer, kontak dan media sosial di footer. Kolom yang kosong tidak ditampilkan.',
+          'Publikasikan. Perubahan tampil saat halaman website dibuka atau dimuat ulang berikutnya. Logo tampil di header dan footer, kontak dan media sosial di footer. Kolom yang kosong tidak ditampilkan.',
         ],
       },
       {

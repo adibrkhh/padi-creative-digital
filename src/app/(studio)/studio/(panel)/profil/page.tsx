@@ -9,6 +9,7 @@ import { changePasswordAction, updateNameAction } from '../../actions'
 import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Profil saya' }
 
 export default async function StudioProfilePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   requireCmsEnabled()
