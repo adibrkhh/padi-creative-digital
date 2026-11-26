@@ -82,6 +82,20 @@ pages as labelled drafts until reviewed.
   klien" section. Assignment, priority and a board view remain O01; email
   notification follows once a provider is chosen.
 
+## Studio search (command palette, Adi 2026-11-26)
+
+- Search button left of the light/dark toggle in the studio and the content
+  panel; also Ctrl/⌘+K or "/". ↑ ↓ choose, Enter open, Esc or a click
+  outside close.
+- Finds pages (with descriptions and extra words such as "harga", "logo",
+  "leads"), quick actions (new project, upload media, new client,
+  testimonial or package, create account, change password, view website,
+  new enquiries) and, with *Lihat leads*, enquiries by name, business,
+  email or WhatsApp digits (server action, checks the session and
+  permission; at most six results), opening them in the CRM side panel.
+- Recently opened pages come first (kept in this browser only). Everything
+  is filtered by the account's permissions.
+
 ## Website language (Adi, 2026-11-26)
 
 - Hero and Selected Works no longer fall back to Indonesian on `/en`: an

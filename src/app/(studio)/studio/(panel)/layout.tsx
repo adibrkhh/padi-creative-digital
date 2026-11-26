@@ -5,6 +5,7 @@ import { MobileMenu } from '@/components/studio/mobile-menu'
 import { ProfileMenu } from '@/components/studio/profile-menu'
 import { SidebarFooter } from '@/components/studio/sidebar-footer'
 import { StudioNav } from '@/components/studio/studio-nav'
+import { CommandPalette } from '@/components/studio/command-palette'
 import { ThemeQuickToggle } from '@/components/studio/theme-quick-toggle'
 import { UnsavedChangesGuard } from '@/components/studio/unsaved-changes'
 import { ThemeProvider } from '@/components/theme/theme-provider'
@@ -20,7 +21,7 @@ export default async function StudioPanelLayout({ children }: { children: ReactN
   requireCmsEnabled()
   const payload = await studioPayload()
   const subject = await requireSubject(payload)
-  const { items, name, email, role, environment } = await loadStudioShell(payload, subject)
+  const { items, palette, name, email, role, environment } = await loadStudioShell(payload, subject)
 
   return (
     <ThemeProvider syncContentPanel>
@@ -44,6 +45,7 @@ export default async function StudioPanelLayout({ children }: { children: ReactN
               <span className="studio-brand-label">Studio</span>
             </Link>
             <div className="studio-topbar-actions">
+              <CommandPalette palette={palette} />
               <ThemeQuickToggle />
               <ProfileMenu name={name} email={email} role={role} logout={logoutAction} />
             </div>

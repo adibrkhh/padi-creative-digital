@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { can, type AccessSubject } from '@/domain/access'
 import type { StudioNavItem } from '@/components/studio/studio-nav'
 import { accessPool } from '@/server/access/payload-access'
+import { studioPalette, type StudioPalette } from './palette'
 import { studioEnvironmentLabel } from './runtime'
 
 // One studio shell for every workspace page (A02/C01): the studio pages and
@@ -11,6 +12,7 @@ import { studioEnvironmentLabel } from './runtime'
 // pages and actions re-check access on the server.
 export interface StudioShell {
   items: StudioNavItem[]
+  palette: StudioPalette
   name: string
   email: string
   role: string
@@ -52,8 +54,10 @@ export async function loadStudioShell(payload: Payload, subject: AccessSubject):
   const roleNames = subject.roles.length
     ? (await db.query<{ name: string }>('SELECT name FROM access_roles WHERE key = ANY($1) ORDER BY protected DESC, name', [subject.roles.map((role) => role.key)])).rows.map((row) => row.name)
     : []
+  const items = studioNavItems(subject)
   return {
-    items: studioNavItems(subject),
+    items,
+    palette: studioPalette(subject, items),
     name: account?.name || account?.email || 'Akun',
     email: account?.email ?? '',
     role: roleNames.join(', ') || 'Tanpa peran',

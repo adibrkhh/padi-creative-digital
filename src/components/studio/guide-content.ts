@@ -34,7 +34,8 @@ export const guideSections: GuideSection[] = [
         title: 'Navigasi',
         items: [
           'Menu samping: pindah halaman. Tekan judul kelompok (misalnya KONTEN WEBSITE) untuk membuka atau menutup isinya. Di HP, tekan ikon ☰ di kiri atas.',
-          'Kanan atas: ikon bulan/matahari untuk tema gelap/terang, dan menu profil (Profil saya, Ganti password, Panduan, Lihat website, Keluar).',
+          'Kanan atas: ikon kaca pembesar untuk mencari, ikon bulan/matahari untuk tema gelap/terang, dan menu profil (Profil saya, Ganti password, Panduan, Lihat website, Keluar).',
+          'Pencarian (ikon kaca pembesar, atau tekan Ctrl+K / ⌘K, atau tombol /): ketik nama menu, aksi (mis. tambah karya, unggah media), atau nama/nomor calon klien. Pilih dengan ↑ ↓ lalu Enter; Esc untuk menutup. Halaman yang terakhir dibuka muncul paling atas.',
           'Butuh bantuan? Panduan ada di menu profil kanan atas, dan setiap halaman punya tautan "Cara pakai halaman ini" di bawah judulnya.',
           '"Ciutkan menu" di kiri bawah menyisakan ikon saja; tekan lagi untuk melebarkan.',
         ],

@@ -4,6 +4,7 @@ import { logoutAction } from '@/app/(studio)/studio/actions'
 import { ProfileMenu } from '@/components/studio/profile-menu'
 import { SidebarFooter } from '@/components/studio/sidebar-footer'
 import { StudioNav } from '@/components/studio/studio-nav'
+import { CommandPalette } from '@/components/studio/command-palette'
 import { ThemeQuickToggle } from '@/components/studio/theme-quick-toggle'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { currentSubject } from '@/server/studio/runtime'
@@ -16,7 +17,7 @@ import { PanelChrome } from './panel-chrome'
 export async function ContentPanelNav({ payload }: { payload: Payload }) {
   const subject = await currentSubject(payload)
   if (!subject) return null
-  const { items, name, email, role, environment } = await loadStudioShell(payload, subject)
+  const { items, palette, name, email, role, environment } = await loadStudioShell(payload, subject)
   return (
     <ThemeProvider syncContentPanel>
       <PanelChrome
@@ -32,6 +33,7 @@ export async function ContentPanelNav({ payload }: { payload: Payload }) {
         }
         actions={
           <>
+            <CommandPalette palette={palette} />
             <ThemeQuickToggle />
             <ProfileMenu name={name} email={email} role={role} logout={logoutAction} />
           </>

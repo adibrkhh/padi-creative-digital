@@ -2403,3 +2403,186 @@ html.studio-drawer-open {
     border-left: 0;
   }
 }
+
+/* ---------- Studio search (command palette, Ctrl/⌘+K) ---------- */
+.studio-palette {
+  width: min(40rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--studio-ink);
+}
+
+.studio-palette::backdrop {
+  background: rgba(10, 10, 10, 0.45);
+}
+
+.studio-palette-box {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: min(34rem, 76vh);
+  overflow: hidden;
+  border: 1px solid var(--studio-rule);
+  border-radius: calc(var(--studio-radius) * 1.5);
+  background: var(--studio-raised);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.3);
+  font-family: var(--studio-font);
+  font-size: var(--studio-fs-body);
+}
+
+.studio-palette-search {
+  display: flex;
+  gap: var(--studio-sp-3);
+  align-items: center;
+  padding: var(--studio-sp-3) var(--studio-sp-4);
+  border-bottom: 1px solid var(--studio-rule);
+}
+
+.studio-palette-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.studio-palette-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.studio-palette kbd {
+  display: inline-grid;
+  min-width: 1.4rem;
+  place-items: center;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--studio-rule);
+  border-radius: 0.35rem;
+  background: var(--studio-paper);
+  color: var(--studio-soft);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+
+.studio-palette-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--studio-sp-2);
+}
+
+.studio-palette-section {
+  margin: var(--studio-sp-2) var(--studio-sp-2) var(--studio-sp-1);
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.studio-palette-item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  gap: var(--studio-sp-3);
+  align-items: center;
+  padding: var(--studio-sp-2);
+  border-radius: var(--studio-radius);
+  cursor: pointer;
+}
+
+.studio-palette-item.is-active {
+  background: var(--studio-sunken);
+}
+
+.studio-palette-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius);
+  background: var(--studio-paper);
+}
+
+.studio-palette-text {
+  display: grid;
+  min-width: 0;
+}
+
+.studio-palette-text strong {
+  font-weight: 600;
+}
+
+.studio-palette-text span {
+  overflow: hidden;
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-palette-enter {
+  color: var(--studio-soft);
+}
+
+.studio-palette-empty,
+.studio-palette-hint {
+  margin: 0;
+  padding: var(--studio-sp-4);
+  color: var(--studio-soft);
+  text-align: center;
+}
+
+.studio-palette-hint {
+  padding: var(--studio-sp-2);
+  font-size: var(--studio-fs-small);
+}
+
+.studio-palette-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--studio-sp-2) var(--studio-sp-4);
+  align-items: center;
+  padding: var(--studio-sp-2) var(--studio-sp-4);
+  border-top: 1px solid var(--studio-rule);
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-small);
+}
+
+.studio-palette-footer span {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.studio-palette-shortcut {
+  margin-left: auto;
+}
+
+@media (max-width: 47.99rem) {
+  .studio-palette {
+    margin-top: 1rem;
+  }
+
+  .studio-palette-footer {
+    display: none;
+  }
+}
+
+/* The palette's own box, not the studio's boxed input style. */
+.studio-body .studio-palette .studio-palette-search input[type="search"],
+.studio-palette .studio-palette-search input[type="search"] {
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+}

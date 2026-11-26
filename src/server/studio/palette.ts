@@ -1,0 +1,69 @@
+import 'server-only'
+import { can, type AccessSubject } from '@/domain/access'
+import type { StudioNavItem } from '@/components/studio/studio-nav'
+
+// Studio search (command palette): every page the account may open and the
+// common actions, with a short description and extra words people search
+// for ("harga", "logo", "leads"). Filtered by permission for clarity only;
+// pages and actions re-check access on the server.
+export interface PaletteEntry {
+  href: string
+  label: string
+  hint: string
+  icon: string
+  /** Extra search words, lower case. */
+  keywords?: string
+  /** Opens outside the studio (new tab). */
+  external?: boolean
+}
+
+export interface StudioPalette {
+  pages: PaletteEntry[]
+  actions: PaletteEntry[]
+  /** Whether the account may look up enquiries by name or number. */
+  searchLeads: boolean
+}
+
+const pageDetails: Record<string, { hint: string; keywords?: string }> = {
+  '/studio': { hint: 'Ringkasan akses dan pintasan', keywords: 'dashboard home awal' },
+  '/studio/crm': { hint: 'Pesan dari formulir Hubungi Kami sampai deal', keywords: 'leads klien prospek pesan kontak whatsapp pipeline' },
+  '/studio/konten': { hint: 'Semua bagian beranda dan statusnya', keywords: 'dashboard konten website cms' },
+  '/studio/konten/globals/hero': { hint: 'Judul besar, tombol, dan galeri teratas beranda', keywords: 'banner header judul utama' },
+  '/studio/konten/collections/projects': { hint: 'Portofolio dan Karya Pilihan beranda', keywords: 'portofolio proyek work project' },
+  '/studio/konten/globals/services': { hint: 'Empat pilar layanan dan daftarnya', keywords: 'keahlian expertise jasa' },
+  '/studio/konten/globals/studio': { hint: 'Perkenalan PAdi, Adi dan Poetrie', keywords: 'tentang kami about tim foto' },
+  '/studio/konten/collections/clients': { hint: 'Logo klien dan pengalaman', keywords: 'logo brand partner' },
+  '/studio/konten/collections/testimonials': { hint: 'Kutipan klien yang sudah disetujui', keywords: 'review ulasan kutipan' },
+  '/studio/konten/globals/process': { hint: 'Lima langkah cara kerja', keywords: 'how we work tahapan langkah' },
+  '/studio/konten/collections/media': { hint: 'Gambar dan video untuk semua bagian', keywords: 'foto gambar video upload unggah file' },
+  '/studio/konten/collections/packages': { hint: 'Paket retainer, proyek, dan harga', keywords: 'harga pricing biaya retainer' },
+  '/studio/konten/globals/site-settings': { hint: 'Logo, favicon, email, WhatsApp, media sosial', keywords: 'logo favicon kontak sosial instagram' },
+  '/studio/akun': { hint: 'Tambah dan kelola akun tim', keywords: 'user pengguna tim anggota' },
+  '/studio/akses': { hint: 'Peran dan izin akses', keywords: 'role permission hak akses' },
+  '/studio/audit': { hint: 'Riwayat perubahan akun dan izin', keywords: 'log riwayat history keamanan' },
+}
+
+export function studioPalette(subject: AccessSubject, navItems: StudioNavItem[]): StudioPalette {
+  const pages: PaletteEntry[] = navItems.map((item) => ({ href: item.href, label: item.label, icon: item.icon, hint: pageDetails[item.href]?.hint ?? '', keywords: pageDetails[item.href]?.keywords }))
+  pages.push(
+    { href: '/studio/profil', label: 'Profil saya', icon: 'user', hint: 'Nama tampilan dan password Anda', keywords: 'akun saya profile' },
+    { href: '/studio/panduan', label: 'Panduan', icon: 'help', hint: 'Cara memakai setiap menu', keywords: 'bantuan help tutorial cara' },
+  )
+  const actions: PaletteEntry[] = []
+  if (can(subject, 'crm.read')) actions.push({ href: '/studio/crm?tahap=new', label: 'Calon klien baru', icon: 'leads', hint: 'Pesan yang belum dihubungi', keywords: 'baru belum dihubungi leads' })
+  if (can(subject, 'content.write')) {
+    actions.push(
+      { href: '/studio/konten/collections/projects/create', label: 'Tambah karya', icon: 'plus', hint: 'Portofolio baru', keywords: 'buat karya baru proyek portofolio' },
+      { href: '/studio/konten/collections/media/create', label: 'Unggah media', icon: 'plus', hint: 'Gambar atau video baru', keywords: 'upload foto gambar video' },
+      { href: '/studio/konten/collections/clients/create', label: 'Tambah klien', icon: 'plus', hint: 'Logo klien baru', keywords: 'buat klien logo' },
+      { href: '/studio/konten/collections/testimonials/create', label: 'Tambah testimoni', icon: 'plus', hint: 'Kutipan klien baru', keywords: 'buat testimoni review' },
+    )
+  }
+  if (can(subject, 'pricing.write')) actions.push({ href: '/studio/konten/collections/packages/create', label: 'Tambah paket harga', icon: 'plus', hint: 'Paket retainer atau proyek baru', keywords: 'buat paket harga' })
+  if (can(subject, 'users.manage')) actions.push({ href: '/studio/akun', label: 'Buat akun', icon: 'plus', hint: 'Undang anggota tim', keywords: 'tambah user pengguna' })
+  actions.push(
+    { href: '/studio/profil#ganti-password', label: 'Ganti password', icon: 'key', hint: 'Password akun Anda', keywords: 'kata sandi keamanan' },
+    { href: '/', label: 'Lihat website', icon: 'external', hint: 'Buka website di tab baru', keywords: 'situs publik preview', external: true },
+  )
+  return { pages, actions, searchLeads: can(subject, 'crm.read') }
+}
