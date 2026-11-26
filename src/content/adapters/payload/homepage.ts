@@ -2,7 +2,7 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import type { ContentLocale } from '../../contracts/content-service'
 import type { HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
-import { mapClients, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
+import { mapClients, mapPricingPreview, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
 import { homepageContentTag } from '../../cache-tags'
 
 // Payload adapter for the homepage (C01/C02a/C02b): Hero, Selected Works,
@@ -73,6 +73,18 @@ const loadClients = unstable_cache(
   { tags: [homepageContentTag], revalidate: 3600 },
 )
 
+// C03a: published packages (visitor access), no locale fallback so an
+// untranslated package does not show Indonesian on /en.
+const loadPackages = unstable_cache(
+  async (locale: ContentLocale) => {
+    const cms = await payload()
+    const result = await cms.find({ collection: 'packages', locale, fallbackLocale: false, draft: false, depth: 0, limit: 100, sort: '_order', overrideAccess: false })
+    return result.docs as unknown as Array<Record<string, unknown>>
+  },
+  ['cms-packages'],
+  { tags: [homepageContentTag], revalidate: 3600 },
+)
+
 /** CMS-backed homepage; falls back per section when the CMS is empty or unreachable. */
 export function createPayloadHomepageContent(fallback: HomepageContentService): HomepageContentService {
   return {
@@ -106,6 +118,14 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
       const base = await fallback.getProcessSection(locale)
       try {
         return mapProcess(await loadSection('process', locale), base)
+      } catch {
+        return base
+      }
+    },
+    async getPricingPreview(locale) {
+      const base = await fallback.getPricingPreview(locale)
+      try {
+        return mapPricingPreview(await loadPackages(locale), base)
       } catch {
         return base
       }

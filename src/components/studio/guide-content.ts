@@ -50,7 +50,7 @@ export const guideSections: GuideSection[] = [
     title: 'Konten website',
     where: 'Menu Konten website',
     needs: 'Lihat konten (mengubah: Tulis & ubah konten; menerbitkan: Terbitkan & hapus konten)',
-    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, Layanan, Studio, Klien, Testimoni, Alur kerja, Media, dan Pengaturan situs (logo dan kontak). Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
+    summary: 'Panel konten mengatur isi website: Hero beranda, Karya, Layanan, Studio, Klien, Testimoni, Paket harga, Alur kerja, Media, dan Pengaturan situs (logo dan kontak). Setiap perubahan bisa disimpan dulu sebagai draf, lalu diterbitkan saat siap — pengunjung hanya melihat versi yang sudah terbit.',
     steps: [
       {
         title: 'Mengunggah gambar atau video (Media)',
@@ -111,6 +111,16 @@ export const guideSections: GuideSection[] = [
           'Logo baru bisa dipublikasikan setelah Status izin = Disetujui. Jika izin ditarik, ubah ke Ditolak / ditarik: logo langsung hilang dari website.',
           'Konten website → Testimoni: tulis kutipan persis seperti yang disetujui, nama, dan jabatan & perusahaan. Terjemahan kutipan juga perlu disetujui pemberi kutipan. Beranda menampilkan maksimal 3 testimoni.',
           'Urutan tampil diatur dengan seret dan lepas: di daftar Klien atau Testimoni, tahan ikon titik-titik di kiri baris lalu geser ke posisi yang diinginkan. Yang paling atas tampil lebih dulu; beranda menampilkan 3 testimoni teratas.',
+        ],
+      },
+      {
+        title: 'Paket harga',
+        items: [
+          'Konten website → Paket harga (perlu izin Lihat harga; mengubah dan menerbitkan perlu Ubah harga).',
+          'Isi nama paket, ringkasan singkat (selalu terlihat), lalu Cara harga: "Berdasarkan penawaran" atau "Mulai dari" dengan angka Rupiah tanpa titik (mis. 2500000 → Rp 2.500.000) dan periode (per bulan atau sekali bayar). Isi "Mulai dari" hanya untuk harga yang sudah disetujui.',
+          'Isi rincian: Termasuk, Tidak termasuk, Tambahan opsional, serta Durasi & ketentuan. Pilih Jenis paket dan Pilar layanan di kanan.',
+          'Kartu "Pilihan Kerja Sama" di beranda otomatis memakai paket Retainer dan Proyek yang terbit: daftar namanya dan harga "Mulai dari" yang paling rendah. Jika belum ada harga, kartu menampilkan "Harga berdasarkan penawaran".',
+          'Urutan diatur dengan seret dan lepas di daftar paket. Halaman Harga lengkap dan formulir penawaran dibuat pada tahap berikutnya (P02).',
         ],
       },
       {

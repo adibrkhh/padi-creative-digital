@@ -89,3 +89,29 @@ describe('CMS clients and testimonials mapping (C02b)', () => {
     expect(mapTestimonials([quote(1, 'Rapi.'), quote(2, ''), quote(3, 'Cepat.'), quote(4, 'Jelas.'), quote(5, 'Lagi.')]).map((item) => item.key)).toEqual(['1', '3', '4'])
   })
 })
+
+describe('CMS pricing preview from packages (C03a)', () => {
+  it('lists published package names per card and shows the lowest approved price', async () => {
+    const { mapPricingPreview } = await import('../../src/content/adapters/payload/homepage-mapping')
+    const { staticHomepageContent } = await import('../../src/content/adapters/static/homepage')
+    const base = await staticHomepageContent.getPricingPreview('id')
+    const mapped = mapPricingPreview([
+      { type: 'retainer', title: 'Pengelolaan Media Sosial', priceType: 'starting_from', amount: 3500000, period: 'month' },
+      { type: 'retainer', title: 'Desain Kreatif', priceType: 'starting_from', amount: 2500000, period: 'month' },
+      { type: 'retainer', title: 'Paket Kombinasi', priceType: 'quote_only', amount: 999 },
+      { type: 'a-la-carte', title: 'Desain Logo', priceType: 'starting_from', amount: 100 },
+    ], base)
+    expect(mapped.cards[0].items).toEqual(['Pengelolaan Media Sosial', 'Desain Kreatif', 'Paket Kombinasi'])
+    expect(mapped.cards[0].price).toEqual({ type: 'starting_from', amount: 2500000, currency: 'IDR', period: 'month' })
+    // No project packages yet: the approved static card stays, price on request.
+    expect(mapped.cards[1]).toEqual(base.cards[1])
+    expect(mapPricingPreview([], base)).toBe(base)
+  })
+
+  it('never turns a price on request into a number', async () => {
+    const { packagePrice } = await import('../../src/content/adapters/payload/homepage-mapping')
+    expect(packagePrice({ priceType: 'quote_only', amount: 5000000 })).toEqual({ type: 'quote_only' })
+    expect(packagePrice({ priceType: 'starting_from', amount: 0 })).toEqual({ type: 'quote_only' })
+    expect(packagePrice({ priceType: 'starting_from', amount: 1500000.4 })).toEqual({ type: 'starting_from', amount: 1500000, currency: 'IDR' })
+  })
+})

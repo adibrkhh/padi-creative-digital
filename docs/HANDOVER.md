@@ -41,7 +41,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 4 — Operations | T01 | DeepL translation assist MERGED (PR #25); `DEEPL_API_KEY` on Vercel Preview |
 | 4 — Operations | C02a | Services, Process, Studio and Site settings in the CMS MERGED (PR #26); migration `20261126_022927_c02a_site_sections` applied to Development |
 | 4 — Operations | M01 | Logo and media optimization MERGED (PR #27); homepage spacing and logo-to-top MERGED (PR #28); apply migration `20261126_032820_m01_media_optimization` to Development |
-| 4 — Operations | C02b | Clients and Testimonials IMPLEMENTED on `feature/c02b-clients-testimonials`; awaiting review; apply migration `20261126_051258_c02b_clients_testimonials` to Development before testing the Preview |
+| 4 — Operations | C02b | Clients and Testimonials MERGED (PR #29); migrations `20261126_051258_c02b_clients_testimonials` and `20261126_054352_c02b_orderable` |
+| 4 — Operations | C03a | Pricing packages IMPLEMENTED on `feature/c03a-pricing`; awaiting review; apply migration `20261126_101038_c03a_packages` to Development before testing the Preview |
 | 1 — Foundation | F05 | NOT STARTED |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |

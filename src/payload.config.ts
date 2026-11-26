@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { id } from '@payloadcms/translations/languages/id'
 import { Media } from './collections/Media'
 import { Clients } from './collections/Clients'
+import { Packages } from './collections/Packages'
 import { Projects } from './collections/Projects'
 import { Testimonials } from './collections/Testimonials'
 import { Hero } from './globals/Hero'
@@ -55,7 +56,7 @@ export default buildConfig({
     supportedLanguages: { id },
     fallbackLanguage: 'id',
     // Clearer wording for editors: the switch picks which language version is edited.
-    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten' } } },
+    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten', fallbackToDefaultLocale: 'Pakai isi versi Indonesia' } } },
   },
   localization: {
     locales: [
@@ -65,7 +66,7 @@ export default buildConfig({
     defaultLocale: 'id',
     fallback: true,
   },
-  collections: [Users, Media, Projects, Clients, Testimonials],
+  collections: [Users, Media, Projects, Clients, Testimonials, Packages],
   globals: [Hero, Services, Process, Studio, SiteSettings],
   plugins,
   // M01: image resizing and smaller WebP versions of uploads.

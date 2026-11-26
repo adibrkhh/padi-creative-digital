@@ -1,5 +1,6 @@
 import type { ContentLocale } from '../../contracts/content-service'
 import { clientCategories, type ClientCategory, type ClientEntry, type Testimonial } from '../../contracts/homepage'
+import type { PackagePrice, PricingPreviewContent } from '../../contracts/homepage'
 import type { ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioSectionContent } from '../../contracts/homepage'
 
 // Payload document → homepage contract mapping (C01). Pure functions, kept
@@ -191,4 +192,33 @@ export function mapTestimonials(docs: Array<Record<string, unknown>>): Testimoni
     .filter((doc) => typeof doc.quote === 'string' && doc.quote.trim() && typeof doc.speaker === 'string' && typeof doc.attribution === 'string')
     .slice(0, 3)
     .map((doc) => ({ key: String(doc.id), quote: doc.quote as string, speaker: doc.speaker as string, attribution: doc.attribution as string }))
+}
+
+// ---------- C03a: Pricing preview from the packages ----------
+// PRD 09 "sync homepage preview from the same source": the two approved cards
+// keep their copy; their lists are the published package names of that type
+// (in panel order) and their price is the lowest approved "starting from"
+// amount of that type, otherwise "price on request".
+
+const previewTypes = { 'monthly-retainer': 'retainer', 'custom-projects': 'project' } as const
+
+export function packagePrice(doc: Record<string, unknown>): PackagePrice {
+  if (doc.priceType === 'starting_from' && typeof doc.amount === 'number' && doc.amount > 0) {
+    return { type: 'starting_from', amount: Math.round(doc.amount), currency: 'IDR', ...(doc.period === 'month' ? { period: 'month' as const } : {}) }
+  }
+  return { type: 'quote_only' }
+}
+
+export function mapPricingPreview(docs: Array<Record<string, unknown>>, base: PricingPreviewContent): PricingPreviewContent {
+  if (!docs.length) return base
+  return {
+    ...base,
+    cards: base.cards.map((card) => {
+      const ofType = docs.filter((doc) => doc.type === previewTypes[card.key] && typeof doc.title === 'string' && doc.title.trim())
+      if (!ofType.length) return card
+      const prices = ofType.map(packagePrice).filter((price): price is Extract<PackagePrice, { type: 'starting_from' }> => price.type === 'starting_from')
+      const lowest = prices.sort((a, b) => a.amount - b.amount)[0]
+      return { ...card, items: ofType.map((doc) => doc.title as string), price: lowest ?? { type: 'quote_only' } }
+    }),
+  }
 }

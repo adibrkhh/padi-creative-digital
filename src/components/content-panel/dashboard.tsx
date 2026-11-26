@@ -51,7 +51,7 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
   if (!subject || !can(subject, 'content.read')) return null
   const canWrite = can(subject, 'content.write')
   const canPublish = can(subject, 'content.publish')
-  const count = async (collection: 'projects' | 'media' | 'clients' | 'testimonials', where?: Record<string, unknown>) =>
+  const count = async (collection: 'projects' | 'media' | 'clients' | 'testimonials' | 'packages', where?: Record<string, unknown>) =>
     (await payload.count({ collection, where: where as never, overrideAccess: true })).totalDocs
   const readGlobal = (slug: GlobalSlug) => payload.findGlobal({ slug, draft: true, depth: 0, overrideAccess: true }).catch(() => null)
   const live = { and: [{ _status: { equals: 'published' } }, { 'permission.status': { equals: 'approved' } }] }
@@ -65,6 +65,10 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
     count('clients', live), count('clients', waiting),
     count('testimonials', live), count('testimonials', waiting),
   ])
+  const canSeePricing = can(subject, 'pricing.read')
+  const [packagesLive, packagesPriced] = canSeePricing
+    ? await Promise.all([count('packages', { _status: { equals: 'published' } }), count('packages', { and: [{ _status: { equals: 'published' } }, { priceType: { equals: 'starting_from' } }] })])
+    : [0, 0]
   const verb = canWrite ? 'Ubah' : 'Lihat'
   const startText = 'Belum diubah: website memakai teks yang sudah disetujui di PRD.'
 
@@ -119,6 +123,23 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
             <Link className="studio-button secondary" href="/studio/konten/collections/testimonials">Testimoni</Link>
           </div>
         </article>
+        {canSeePricing ? (
+          <article className="studio-card padi-panel-card">
+            <div className="padi-panel-card-head">
+              <StudioIcon name="price" />
+              <h2 className="studio-card-title">Paket harga</h2>
+            </div>
+            <p className="studio-muted">Paket retainer, proyek, dan satuan. Kartu &ldquo;Pilihan Kerja Sama&rdquo; di beranda mengambil nama dan harga terendah dari sini.</p>
+            <dl className="padi-panel-figures">
+              <div><dt>Terbit</dt><dd>{packagesLive}</dd></div>
+              <div><dt>Dengan harga</dt><dd>{packagesPriced}</dd></div>
+            </dl>
+            <div className="studio-row">
+              <Link className="studio-button" href="/studio/konten/collections/packages">Buka paket</Link>
+              {can(subject, 'pricing.write') ? <Link className="studio-button secondary" href="/studio/konten/collections/packages/create">+ Paket baru</Link> : null}
+            </div>
+          </article>
+        ) : null}
         <SectionCard icon="process" title="Alur kerja" description="Lima langkah cara PAdi bekerja dengan klien." status={statusOf(process)} href="/studio/konten/globals/process" action={`${verb} alur kerja`} empty={startText} />
       </section>
 
