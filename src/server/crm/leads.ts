@@ -3,7 +3,7 @@
 // actor's permission itself (crm.read / crm.write), so a caller cannot skip
 // it. Relative imports: usable from integration tests.
 import { can, type AccessSubject } from '../../domain/access'
-import { leadStatuses, type LeadServiceKey, type LeadSource, type LeadStatus } from '../../domain/crm/lead'
+import { leadStatuses, type LeadServiceChoice, type LeadSource, type LeadStatus } from '../../domain/crm/lead'
 import type { SqlQueryable } from '../access/subject-source'
 import type { IntakePool } from './intake'
 
@@ -16,8 +16,8 @@ export interface LeadRow {
   organization: string | null
   whatsapp: string
   email: string | null
-  services: LeadServiceKey[]
-  message: string
+  services: LeadServiceChoice[]
+  message: string | null
   consent_at: Date
   created_at: Date
   updated_at: Date

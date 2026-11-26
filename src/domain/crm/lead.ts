@@ -3,9 +3,11 @@
 // one pipeline. No framework or database imports: easy to test and to reuse
 // if the CMS is replaced.
 import { z } from 'zod'
-import { normalizeWhatsApp } from './phone'
+import { emailFormatOk } from './email'
+import { normalizeWhatsApp, whatsappLooksWrong } from './phone'
 
-export { composeWhatsApp, normalizeWhatsApp } from './phone'
+export { cleanNationalNumber, composeWhatsApp, normalizeWhatsApp, whatsappLooksWrong } from './phone'
+export { emailFormatOk, suggestEmail } from './email'
 
 export const leadSources = ['contact', 'pricing'] as const
 export type LeadSource = (typeof leadSources)[number]
@@ -16,6 +18,19 @@ export type LeadStatus = (typeof leadStatuses)[number]
 /** The four approved service pillars (PRD 05), as stored on a lead. */
 export const leadServiceKeys = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media'] as const
 export type LeadServiceKey = (typeof leadServiceKeys)[number]
+
+/** What a visitor can tick: the four pillars, or "Lainnya" for anything else. */
+export const leadServiceChoices = [...leadServiceKeys, 'other'] as const
+export type LeadServiceChoice = (typeof leadServiceChoices)[number]
+
+/**
+ * The story is optional once a listed service is ticked; with only
+ * "Lainnya" it is the one way to know what is needed, so it is required.
+ */
+export const messageRequired = (services: readonly string[]) => services.length > 0 && services.every((service) => service === 'other')
+
+/** Shortest story accepted when it is required ("Butuh logo baru" is 15). */
+export const minimumMessageLength = 10
 
 /** Version of the consent sentence shown next to the checkbox (stored with the lead). */
 export const consentTextVersion = 'contact-2026-11-26'
@@ -32,8 +47,9 @@ export interface LeadInput {
   organization: string | null
   whatsapp: string
   email: string | null
-  services: LeadServiceKey[]
-  message: string
+  services: LeadServiceChoice[]
+  /** Optional once a listed service is chosen (null when left empty). */
+  message: string | null
 }
 
 const text = (max: number) => z.string().trim().max(max)
@@ -45,16 +61,14 @@ const rawLeadSchema = z.object({
   organization: text(160),
   whatsapp: text(32).min(6),
   email: text(254),
-  services: z.array(z.enum(leadServiceKeys)).max(leadServiceKeys.length),
-  message: text(3000).min(10),
+  services: z.array(z.enum(leadServiceChoices)).min(1).max(leadServiceChoices.length),
+  message: text(3000),
   consent: z.literal(true),
 })
 
 export type LeadValidation =
   | { ok: true; lead: LeadInput }
   | { ok: false; errors: Partial<Record<'name' | 'organization' | 'whatsapp' | 'email' | 'services' | 'message' | 'consent' | 'form', LeadFieldError>> }
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /** Validates and normalizes a submitted form. Never trusts the browser. */
 export function validateLead(input: Record<string, unknown>): LeadValidation {
@@ -71,7 +85,7 @@ export function validateLead(input: Record<string, unknown>): LeadValidation {
       const field = path as keyof typeof errors
       if (errors[field]) continue
       const value = typeof input[field] === 'string' ? (input[field] as string).trim() : input[field]
-      const empty = value === '' || value === undefined
+      const empty = value === '' || value === undefined || (Array.isArray(value) && value.length === 0)
       if (field === 'consent') errors.consent = 'required'
       else if (issue.code === 'too_small') errors[field] = empty ? 'required' : 'too-short'
       else if (issue.code === 'too_big') errors[field] = 'too-long'
@@ -79,10 +93,17 @@ export function validateLead(input: Record<string, unknown>): LeadValidation {
     }
   }
   const data = parsed.success ? parsed.data : null
-  const whatsapp = typeof input.whatsapp === 'string' ? normalizeWhatsApp(input.whatsapp) : null
+  const normalized = typeof input.whatsapp === 'string' ? normalizeWhatsApp(input.whatsapp) : null
+  const whatsapp = normalized && !whatsappLooksWrong(normalized) ? normalized : null
   if (!errors.whatsapp && !whatsapp) errors.whatsapp = typeof input.whatsapp === 'string' && input.whatsapp.trim() ? 'invalid' : 'required'
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
-  if (!errors.email && email && !emailPattern.test(email)) errors.email = 'invalid'
+  if (!errors.email && email && !emailFormatOk(email)) errors.email = 'invalid'
+  // The story: required only when nothing but "Lainnya" is ticked.
+  if (data && !errors.message) {
+    const story = data.message
+    if (messageRequired(data.services) && !story) errors.message = 'required'
+    else if (messageRequired(data.services) && story.length < minimumMessageLength) errors.message = 'too-short'
+  }
   if (!data || Object.keys(errors).length) return { ok: false, errors }
   return {
     ok: true,
@@ -94,7 +115,7 @@ export function validateLead(input: Record<string, unknown>): LeadValidation {
       whatsapp: whatsapp!,
       email: email || null,
       services: [...new Set(data.services)],
-      message: data.message,
+      message: data.message || null,
     },
   }
 }

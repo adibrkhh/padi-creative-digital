@@ -34,7 +34,7 @@ function lead(overrides: Record<string, unknown> = {}): LeadInput {
     locale: 'id',
     name: `CI ${suffix}`,
     organization: '',
-    whatsapp: '0812 3456 7890',
+    whatsapp: '0812 7391 4826',
     email: '',
     services: ['creative-branding'],
     message: 'Pesan uji integrasi CRM.',
@@ -67,7 +67,7 @@ describe('CRM lead intake', () => {
     expect(first).toMatchObject({ ok: true, duplicate: false })
     expect(retry).toEqual({ ok: true, leadId: (first as { leadId: string }).leadId, duplicate: true })
     const { rows } = await db.query('SELECT status, whatsapp, services, consent_version FROM crm_leads WHERE idempotency_key = $1', [key])
-    expect(rows).toEqual([{ status: 'new', whatsapp: '+6281234567890', services: ['creative-branding'], consent_version: 'contact-2026-11-26' }])
+    expect(rows).toEqual([{ status: 'new', whatsapp: '+6281273914826', services: ['creative-branding'], consent_version: 'contact-2026-11-26' }])
     const { rows: events } = await db.query('SELECT event_type, to_status FROM crm_lead_events WHERE lead_id = $1', [(first as { leadId: string }).leadId])
     expect(events).toEqual([{ event_type: 'created', to_status: 'new' }])
   })
@@ -88,7 +88,7 @@ describe('CRM lead intake', () => {
     expect(listed.leads.length).toBeGreaterThan(0)
     expect(listed.leads.every((row) => row.status === 'new' && row.name === `CI ${suffix}`)).toBe(true)
     expect(listed.counts.all).toBeGreaterThanOrEqual(listed.counts.new)
-    const byPhone = await listLeads(db, subject(['crm.read']), { query: '3456 7890' })
+    const byPhone = await listLeads(db, subject(['crm.read']), { query: '7391 4826' })
     expect(byPhone.ok && byPhone.leads.some((row) => row.name === `CI ${suffix}`)).toBe(true)
     const odd = await listLeads(db, subject(['crm.read']), { query: "%' OR 1=1 --" })
     expect(odd.ok && odd.leads.length).toBe(0)

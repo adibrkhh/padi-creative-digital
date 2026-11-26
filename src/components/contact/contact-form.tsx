@@ -2,14 +2,15 @@
 
 import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
-import { composeWhatsApp, normalizeWhatsApp } from '@/domain/crm/phone'
+import { emailFormatOk, suggestEmail } from '@/domain/crm/email'
+import { cleanNationalNumber, composeWhatsApp, normalizeWhatsApp, whatsappLooksWrong } from '@/domain/crm/phone'
 import { submitContactForm, type ContactFormState, type ContactFormValues } from '@/server/crm/contact-action'
 import { contactCopy } from '@/lib/i18n/contact'
 import type { Locale } from '@/lib/i18n/locales'
 import { defaultDialCountry, dialCountries, findDialCountry } from '@/lib/phone/countries'
 
 type FieldName = 'name' | 'organization' | 'whatsapp' | 'email' | 'services' | 'message' | 'consent'
-type FieldError = 'required' | 'too-long' | 'too-short' | 'invalid'
+type FieldError = 'required' | 'too-long' | 'too-short' | 'invalid' | 'typo'
 type Errors = Partial<Record<FieldName | 'form', FieldError>>
 
 export interface ContactServiceOption {
@@ -18,7 +19,9 @@ export interface ContactServiceOption {
 }
 
 const initialState: ContactFormState = { status: 'idle' }
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+/** The story is required only when nothing but "Lainnya" is ticked (same rule as the server). */
+const storyRequired = (services: readonly string[]) => services.length > 0 && services.every((service) => service === 'other')
 
 /** The same rules as the server, for instant feedback (the server still decides). */
 function checkField(field: FieldName, form: HTMLFormElement): FieldError | undefined {
@@ -32,14 +35,21 @@ function checkField(field: FieldName, form: HTMLFormElement): FieldError | undef
       const typed = value('whatsapp')
       if (!typed) return 'required'
       const dial = (findDialCountry(value('whatsappCountry')) ?? defaultDialCountry).dial
-      return normalizeWhatsApp(composeWhatsApp(dial, typed)) ? undefined : 'invalid'
+      const number = normalizeWhatsApp(composeWhatsApp(dial, typed))
+      return number && !whatsappLooksWrong(number) ? undefined : 'invalid'
     }
     case 'email': {
       const email = value('email')
-      return email && !emailPattern.test(email) ? 'invalid' : undefined
+      if (!email) return undefined
+      if (!emailFormatOk(email)) return 'invalid'
+      // A likely slip (gnail.com, yahoo.con) until the visitor confirms it.
+      return suggestEmail(email) && form.dataset.emailConfirmed !== email.toLowerCase() ? 'typo' : undefined
     }
+    case 'services':
+      return new FormData(form).getAll('services').length ? undefined : 'required'
     case 'message': {
       const message = value('message')
+      if (!storyRequired(new FormData(form).getAll('services').map(String))) return undefined
       return !message ? 'required' : message.length < 10 ? 'too-short' : undefined
     }
     case 'consent':
@@ -49,7 +59,7 @@ function checkField(field: FieldName, form: HTMLFormElement): FieldError | undef
   }
 }
 
-const checkedFields: FieldName[] = ['name', 'whatsapp', 'email', 'message', 'consent']
+const checkedFields: FieldName[] = ['name', 'whatsapp', 'email', 'services', 'message', 'consent']
 
 /** "+62 812 3456 7890" for the preview under the number. */
 function spaced(e164: string, dial: string): string {
@@ -131,7 +141,13 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
   const [summary, setSummary] = useState<string | null>(formError)
   const [country, setCountry] = useState((findDialCountry(values?.whatsappCountry) ?? defaultDialCountry).iso)
   const [phone, setPhone] = useState(values?.whatsapp ?? '')
+  const [phoneNotice, setPhoneNotice] = useState<string | null>(null)
+  const [email, setEmail] = useState(values?.email ?? '')
+  const [chosen, setChosen] = useState<string[]>(values?.services ?? [])
   const dial = (findDialCountry(country) ?? defaultDialCountry).dial
+  // A fix to offer for a wrong or suspicious address (gmail,com · gnail.com).
+  const emailSuggestion = errors.email ? suggestEmail(email) : null
+  const needStory = storyRequired(chosen)
   const fullNumber = phone.trim() ? normalizeWhatsApp(composeWhatsApp(dial, phone)) : null
 
   useEffect(() => {
@@ -150,10 +166,12 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
     if (!error) return null
     if (field === 'name' && error === 'too-short') return text.nameShort
     if (field === 'whatsapp' && error !== 'required') return text.errors.whatsapp
-    if (field === 'email') return text.errors.email
+    if (field === 'email') return error === 'typo' ? text.errors.emailTypo : text.errors.email
+    if (field === 'services') return text.errors.services
+    if (field === 'message' && error === 'required') return text.errors.messageNeeded
     if (field === 'consent') return text.errors.consent
     if (field === 'message' && error === 'too-short') return text.errors.message
-    return text.errors[error]
+    return error === 'typo' ? text.errors.invalid : text.errors[error]
   }
   const fieldProps = (field: FieldName, hint?: boolean) => ({
     'aria-invalid': errors[field] ? true : undefined,
@@ -244,9 +262,16 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
               maxLength={20}
               value={phone}
               {...fieldProps('whatsapp', true)}
-              onChange={(event) => setPhone(event.target.value.replace(/[^\d\s()+-]/g, ''))}
+              onChange={(event) => {
+                // The picker owns the country code: a typed +, code or leading 0 is removed, with a note why.
+                const { value, removed } = cleanNationalNumber(dial, event.target.value)
+                setPhone(value)
+                if (removed) setPhoneNotice(text.phoneRemoved[removed])
+                else if (!value) setPhoneNotice(null)
+              }}
             />
           </div>
+          {phoneNotice ? <p className="contact-note" role="status">{phoneNotice}</p> : null}
           <p className="contact-hint" id="whatsapp-hint">
             {fullNumber ? <><span className="contact-full-number">{text.fullNumber} {spaced(fullNumber, dial)}</span> · </> : null}
             {text.whatsappHint}
@@ -255,28 +280,58 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
         </div>
         <div className="contact-field">
           <label htmlFor="contact-email">{text.email} <span className="contact-optional">({text.optional})</span></label>
-          <input id="contact-email" name="email" defaultValue={values?.email} type="email" inputMode="email" autoComplete="email" maxLength={254} {...fieldProps('email')} />
+          <input id="contact-email" name="email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={254} {...fieldProps('email')} />
           {errorText('email')}
+          {emailSuggestion ? (
+            <div className="contact-suggest">
+              <p>{text.emailSuggest} <strong>{emailSuggestion}</strong>?</p>
+              <div className="contact-suggest-actions">
+                <button type="button" className="contact-suggest-use" onClick={() => {
+                  setEmail(emailSuggestion)
+                  setErrors((now) => ({ ...now, email: undefined }))
+                }}>{text.emailUse}</button>
+                {errors.email === 'typo' ? (
+                  <button type="button" className="contact-suggest-keep" onClick={(event) => {
+                    const form = event.currentTarget.form
+                    if (form) form.dataset.emailConfirmed = email.trim().toLowerCase()
+                    setErrors((now) => ({ ...now, email: undefined }))
+                  }}>{text.emailKeep}</button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
 
-      <fieldset className="contact-field contact-services" aria-describedby="services-hint">
-        <legend>{text.services} <span className="contact-optional">({text.optional})</span></legend>
+      <fieldset className={`contact-field contact-services${errors.services ? ' is-invalid' : ''}`} aria-describedby={errors.services ? 'services-hint services-error' : 'services-hint'}>
+        <legend>{text.services}</legend>
         <p className="contact-hint" id="services-hint">{text.servicesHint}</p>
         <div className="contact-chips">
           {services.map((service) => (
             <label className="contact-chip" key={service.key}>
-              <input type="checkbox" name="services" value={service.key} defaultChecked={values?.services.includes(service.key)} />
+              <input
+                type="checkbox"
+                name="services"
+                value={service.key}
+                defaultChecked={values?.services.includes(service.key)}
+                onChange={(event) => {
+                  const form = event.currentTarget.form
+                  setChosen(form ? new FormData(form).getAll('services').map(String) : [])
+                  recheck('services', form)
+                  requestAnimationFrame(() => recheck('message', form, true))
+                }}
+              />
               <span>{service.title}</span>
             </label>
           ))}
         </div>
+        {errorText('services')}
       </fieldset>
 
       <div className="contact-field">
-        <label htmlFor="contact-message">{text.message}</label>
-        <textarea id="contact-message" name="message" defaultValue={values?.message} rows={6} required maxLength={3000} {...fieldProps('message', true)} />
-        <p className="contact-hint" id="message-hint">{text.messageHint}</p>
+        <label htmlFor="contact-message">{text.message} {needStory ? null : <span className="contact-optional">({text.optional})</span>}</label>
+        <textarea id="contact-message" name="message" defaultValue={values?.message} rows={6} required={needStory} maxLength={3000} {...fieldProps('message', true)} />
+        <p className="contact-hint" id="message-hint">{needStory ? text.messageNeeded : text.messageHint}</p>
         {errorText('message')}
       </div>
 

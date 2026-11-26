@@ -90,7 +90,7 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
 
       <section className="studio-lead-section" aria-labelledby="message-heading">
         <h3 id="message-heading" className="studio-card-title">Kebutuhan</h3>
-        <p className="studio-lead-message">{lead.message}</p>
+        {lead.message ? <p className="studio-lead-message">{lead.message}</p> : <p className="studio-muted">Calon klien tidak menulis cerita; lihat layanan yang dipilih di atas.</p>}
         <p className="studio-muted">Persetujuan penyimpanan data diberikan {formatDateTime(lead.consent_at)}.</p>
       </section>
 

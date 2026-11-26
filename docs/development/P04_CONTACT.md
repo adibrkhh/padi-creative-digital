@@ -10,12 +10,22 @@ pages as labelled drafts until reviewed.
 
 - `/{locale}/contact`: approved contact copy (PRD 11), the lead form, and
   the official email/WhatsApp once published in Site settings.
-- Form: Nama*, Nomor WhatsApp* (country code picker, Indonesia +62 by
-  default; only the number is typed, a leading 0 or repeated code is
-  dropped, and the full number is previewed), Ceritakan kebutuhan*,
-  consent*; optional
-  Nama usaha, Email, services of interest (the four PRD 05 pillars). No
-  budget field until ranges are approved (PRD 13 PENDING).
+- Form (Adi, 2026-11-26 guards):
+  - Nama*; Nama usaha (optional).
+  - **Nomor WhatsApp / Telepon*** with a country code picker (Indonesia +62
+    by default). The box takes only the national number: a typed +, the
+    country code or a leading 0 is removed with a short note why; the full
+    number is previewed. Server and browser refuse impossible or made-up
+    numbers (Indonesian mobiles must start with 8 and have 9–12 digits; one
+    digit repeated 7+ times or 7+ consecutive digits are refused).
+  - Email (optional) with a strict format check (no commas, spaces, double
+    @) and a "did you mean …?" for typos of common providers (gnail.com,
+    gmail,com, yahoo.co.di, hotmial.com …): one tap to fix, or "Alamat saya
+    sudah benar" for a real but unusual address.
+  - **Layanan yang dibutuhkan*** — required: the four pillars or **Lainnya**.
+  - Ceritakan kebutuhan — optional when a listed service is ticked;
+    required (10+ characters) when only Lainnya is ticked.
+  - Consent*. No budget field until ranges are approved (PRD 13 PENDING).
 - Errors are shown per field as the visitor leaves it and again before
   sending (announced, same rules as the server), focus moves to the first
   problem, and what was typed is kept. Success ("Terima kasih…") is shown
@@ -82,8 +92,9 @@ pages as labelled drafts until reviewed.
 ## Applying on Development (before testing the Preview)
 
 Run the **Database migration** workflow for Development on this branch (or
-on `main` after merge) so `20261126_150000_f05_crm_leads` and
-`20261126_170000_f05b_crm_notes` are applied.
+on `main` after merge) so `20261126_150000_f05_crm_leads`,
+`20261126_170000_f05b_crm_notes` and
+`20261126_190000_f05c_lead_message_optional` are applied.
 Default privileges already give the runtime role access to new tables.
 
 ## Checks

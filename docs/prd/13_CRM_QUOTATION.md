@@ -5,7 +5,7 @@ Both `/pricing` quotation and `/contact` submit to one validated backend endpoin
 
 Lead schema, validation, idempotency and persistence are delivered in **Phase 1** before public form integration in Phase 3. Full pipeline UI remains Phase 4; Phase 3 forms must already create genuine persisted records and return valid success/error states.
 
-Implemented with P04 (Adi, 2026-11-26): contact form fields name, WhatsApp (normalized to E.164), message and consent required; business name, email and services optional; budget band still PENDING. Notifications start in the studio ("Calon klien" with a New count on Beranda); email notification follows once a provider is chosen and approved. Spam defense: honeypot, minimum fill time, 5 attempts per client per 10 minutes; idempotency key per form.
+Implemented with P04 (Adi, 2026-11-26): contact form fields name, WhatsApp/phone (country code picker, normalized to E.164, made-up numbers refused), at least one service (four pillars or Lainnya) and consent required; business name and email (typo suggestions) optional; the story is optional unless only Lainnya is chosen; budget band still PENDING. Notifications start in the studio ("Calon klien" with a New count on Beranda); email notification follows once a provider is chosen and approved. Spam defense: honeypot, minimum fill time, 5 attempts per client per 10 minutes; idempotency key per form.
 
 ## Pipeline
 `New` → `Contacted` → `In Discussion` → `Proposal Sent` → `Won` OR `Lost`. Admin can move between statuses with recorded audit events; flexible backtracking permitted if documented. Kanban and table/list views, assignee, notes, timestamps, filters, source and priority.

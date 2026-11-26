@@ -1,4 +1,4 @@
-import type { LeadServiceKey, LeadStatus } from '@/domain/crm/lead'
+import type { LeadServiceChoice, LeadStatus } from '@/domain/crm/lead'
 
 // Studio wording for the CRM pipeline (PRD 13 stages, in order).
 export const pipeline: { status: LeadStatus; label: string; hint: string }[] = [
@@ -12,11 +12,12 @@ export const pipeline: { status: LeadStatus; label: string; hint: string }[] = [
 
 export const statusLabel = (status: string) => pipeline.find((stage) => stage.status === status)?.label ?? status
 
-export const serviceLabels: Record<LeadServiceKey, string> = {
+export const serviceLabels: Record<LeadServiceChoice, string> = {
   'digital-marketing-growth': 'Pemasaran Digital',
   'creative-branding': 'Desain & Branding',
   'website-development': 'Website',
   'content-social-media': 'Konten & Media Sosial',
+  other: 'Lainnya',
 }
 
 /** wa.me wants digits only (no +). */

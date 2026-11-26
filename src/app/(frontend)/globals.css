@@ -2587,3 +2587,55 @@ html.menu-open .contact-fab {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* Gentle note when the number box removed a typed +, code or leading 0. */
+.contact-note {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--focus);
+  background: color-mix(in srgb, var(--focus) 8%, transparent);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+/* "Did you mean …?" for a likely email typo. */
+.contact-suggest {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--enso) 40%, transparent);
+  background: color-mix(in srgb, var(--enso) 6%, transparent);
+  font-size: 0.9rem;
+}
+
+.contact-suggest p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-suggest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.contact-suggest-actions button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.contact-suggest-actions .contact-suggest-use {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.contact-services.is-invalid .contact-chip span {
+  border-color: color-mix(in srgb, var(--enso) 55%, transparent);
+}

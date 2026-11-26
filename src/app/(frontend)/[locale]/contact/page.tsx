@@ -23,7 +23,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
     homepageContent.getExpertiseSection(locale),
     siteContent.getFooter(locale),
   ])
-  const services = expertise.pillars.map((pillar) => ({ key: pillar.key, title: pillar.title }))
+  const services = [...expertise.pillars.map((pillar) => ({ key: pillar.key, title: pillar.title })), { key: 'other', title: text.other }]
 
   return (
     <main id="main-content" className="contact-page">

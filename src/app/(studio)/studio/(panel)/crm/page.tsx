@@ -36,15 +36,19 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
       </header>
     )
   }
-  const listHref = ({ status = stage, open }: { status?: string; open?: string } = {}) => {
-    const search = new URLSearchParams()
-    if (status) search.set('tahap', status)
-    if (query) search.set('cari', query)
-    if (open) search.set('lihat', open)
-    const text = search.toString()
+  // Builds a list address. A field left out keeps its current value; null
+  // clears it ("Semua" clears the stage, "Hapus pencarian" the search).
+  const listHref = ({ status, search, open }: { status?: string | null; search?: string | null; open?: string } = {}) => {
+    const params = new URLSearchParams()
+    const nextStage = status === undefined ? stage : status
+    const nextSearch = search === undefined ? query : search
+    if (nextStage) params.set('tahap', nextStage)
+    if (nextSearch) params.set('cari', nextSearch)
+    if (open) params.set('lihat', open)
+    const text = params.toString()
     return text ? `/studio/crm?${text}` : '/studio/crm'
   }
-  const tabHref = (status?: string) => listHref({ status })
+  const tabHref = (status: string | null) => listHref({ status })
   const context = { tahap: stage, cari: query || undefined }
   // "Batalkan" right after a change: back to the stage it came from.
   const undoFrom = opened?.ok && params.status === 'changed' && params.from && params.from !== opened.lead.status ? params.from : null
@@ -61,7 +65,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
       </header>
 
       <nav className="studio-tabs" aria-label="Tahap">
-        <Link href={tabHref()} aria-current={!stage ? 'page' : undefined}>Semua <span className="studio-tab-count">{result.counts.all}</span></Link>
+        <Link href={tabHref(null)} aria-current={!stage ? 'page' : undefined}>Semua <span className="studio-tab-count">{result.counts.all}</span></Link>
         {pipeline.map((item) => (
           <Link key={item.status} href={tabHref(item.status)} aria-current={stage === item.status ? 'page' : undefined}>
             {item.label} <span className={`studio-tab-count${item.status === 'new' && result.counts.new ? ' is-new' : ''}`}>{result.counts[item.status]}</span>
@@ -75,7 +79,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
           <input name="cari" type="search" defaultValue={query} placeholder="Nama, usaha, email, atau nomor WhatsApp" />
         </label>
         <button className="studio-button secondary" type="submit">Cari</button>
-        {query ? <Link className="studio-button secondary" href={tabHref(stage)}>Hapus pencarian</Link> : null}
+        {query ? <Link className="studio-button secondary" href={listHref({ search: null })}>Hapus pencarian</Link> : null}
       </form>
 
       {result.leads.length ? (
