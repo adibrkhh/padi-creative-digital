@@ -68,7 +68,7 @@ export default async function StudioHomePage() {
       {can(subject, 'content.read') ? (
         <section className="studio-card studio-grid" aria-labelledby="content-heading">
           <h2 id="content-heading" className="studio-card-title">Konten website</h2>
-          <p className="studio-muted">Ubah Hero beranda dan Karya, unggah media, simpan sebagai draf, lalu terbitkan. {can(subject, 'content.publish') ? 'Anda bisa menerbitkan perubahan.' : 'Perubahan Anda disimpan sebagai draf dan diterbitkan oleh admin.'}</p>
+          <p className="studio-muted">Ubah isi website (hero, karya, layanan, klien, paket harga, dan lainnya), simpan sebagai draf, lalu terbitkan. {can(subject, 'content.publish') ? 'Anda bisa menerbitkan perubahan.' : 'Perubahan Anda disimpan sebagai draf dan diterbitkan oleh admin.'}</p>
           <div className="studio-row"><Link className="studio-button" href="/studio/konten">Buka panel konten</Link></div>
         </section>
       ) : null}

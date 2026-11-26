@@ -56,7 +56,7 @@ export default buildConfig({
     supportedLanguages: { id },
     fallbackLanguage: 'id',
     // Clearer wording for editors: the switch picks which language version is edited.
-    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten', fallbackToDefaultLocale: 'Pakai isi versi Indonesia' } } },
+    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten', fallbackToDefaultLocale: 'Pakai isi versi Indonesia', noResultsFound: 'Belum ada isi.', noResultsDescription: 'Belum ada yang dibuat, atau tidak ada yang cocok dengan pencarian dan filter di atas.', untitled: 'Belum berjudul', selectValue: 'Pilih salah satu' } } },
   },
   localization: {
     locales: [
