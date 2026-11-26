@@ -53,7 +53,7 @@ export default buildConfig({
     supportedLanguages: { id },
     fallbackLanguage: 'id',
     // Clearer wording for editors: the switch picks which language version is edited.
-    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan' } } },
+    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten' } } },
   },
   localization: {
     locales: [

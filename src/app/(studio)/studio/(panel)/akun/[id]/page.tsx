@@ -15,6 +15,7 @@ import { resetPasswordAction, setOverrideAction, setUserActiveAction, setUserRol
 import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Kelola akun' }
 
 const blockText = {
   owner: 'Akun pemilik dilindungi. Pemulihan hanya lewat workflow GitHub "Account owner".',

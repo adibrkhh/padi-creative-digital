@@ -6,6 +6,7 @@ import { SystemTheme } from '@/components/studio/system-theme'
 import { loginAction } from '../actions'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Masuk' }
 
 const errors: Record<string, string> = {
   '1': 'Email atau password salah. Silakan coba lagi.',

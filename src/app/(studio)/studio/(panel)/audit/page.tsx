@@ -6,6 +6,7 @@ import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studi
 import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Audit log' }
 
 const actionLabels: Record<string, string> = {
   'owner.bootstrapped': 'Akun pemilik dibuat',

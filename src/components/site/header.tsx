@@ -23,7 +23,7 @@ export function Header({ locale, branding }: { locale: Locale; branding?: SiteBr
   return (
     <header className="site-header">
       <div className="site-container header-row">
-        <BrandMark branding={branding} locale={locale} />
+        <BrandMark branding={branding} locale={locale} priority />
 
         <nav className="desktop-navigation" aria-label={copy.navigation}>
           <ul>{navigation.map(([label, href]) => href === contactHref ? (

@@ -12,6 +12,7 @@ import { createAccountAction } from '../../actions'
 import { HelpLink } from '@/components/studio/help-link'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Akun' }
 
 const blockText = { owner: 'Dilindungi', self: 'Akun Anda', higher: 'Akses lebih tinggi' } as const
 
