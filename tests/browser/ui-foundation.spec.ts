@@ -233,3 +233,14 @@ test('theme boot remains warning-free across locale navigation', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   expect(issues).toEqual([])
 })
+
+test('pages that are not built yet show the branded 404 in the visitor language', async ({ page }) => {
+  for (const [path, heading, home] of [['/id/contact', 'Halaman ini belum tersedia.', 'Kembali ke beranda'], ['/en/work/anything', 'This page is not available yet.', 'Back to home']] as const) {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await expect(page.getByRole('link', { name: home })).toHaveAttribute('href', path.slice(0, 3))
+    await expect(page.locator('.site-header')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+})

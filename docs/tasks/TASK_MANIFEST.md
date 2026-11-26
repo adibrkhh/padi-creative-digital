@@ -69,6 +69,17 @@ Status verified 2026-11-24 against GitHub:
   packages. The full `/pricing` page with quotation stays P02. On
   `feature/c03a-pricing`, see `docs/development/C03_PRICING_ARTICLES.md`;
   awaiting review. Next: C03b (articles).
+  The same PR carries Adi's UI/UX review (2026-11-26): studio/panel
+  sidebar folds into groups (Profil saya and Panduan moved to the profile
+  menu), shared margins and bar heights across studio and panel, tablet
+  menu button in the panel, phone save buttons wrap, clearer primary
+  actions; website: wide logos no longer push the page off phone screens,
+  compact phone layout (works in two columns, short article list,
+  swipeable pricing cards, landscape media), a proper phone menu (sheet,
+  Close/×, closes on outside tap/Escape/link), a floating contact button on
+  phones/tablets (PRD 02), a branded bilingual 404 for pages not built yet,
+  localized meta description with language alternates, and baseline
+  security headers (PRD 17; full Content-Security-Policy is a follow-up).
 - **T01** — Translation assist (Adi, 2026-11-26: DeepL API Free). "Isi dari
   versi Indonesia (DeepL)" in Hero and Karya (English locale) and
   "Terjemahkan dari Indonesia" for Media alt text; fills only empty English
