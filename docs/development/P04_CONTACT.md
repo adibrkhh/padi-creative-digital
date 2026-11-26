@@ -103,8 +103,11 @@ pages as labelled drafts until reviewed.
   tablets (touch or narrower than 64rem) the keys and hints are off.
 - The search box is tall (fixed height, up to 42rem) rather than square.
 - Every pop-up blurs what is behind it (8px, like Payload's own modals):
-  search, confirmations, the CRM side panel, the content panel's phone
-  menu and the website's phone menu.
+  search, confirmations, the CRM side panel, the studio and content panel
+  phone/tablet menus and the website's phone menu.
+- Studio phone/tablet menu (below 60rem): the menu button opens the
+  sidebar as a full-height drawer from the left over the blurred page, the
+  same as the content panel (replaces the small drop-down).
 
 ## Website language (Adi, 2026-11-26)
 

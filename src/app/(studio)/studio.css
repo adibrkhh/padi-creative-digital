@@ -334,8 +334,7 @@
   margin-left: auto;
 }
 
-.studio-icon-button,
-.studio-menu > summary {
+.studio-icon-button {
   display: inline-grid;
   width: 2.25rem;
   height: 2.25rem;
@@ -348,30 +347,52 @@
   list-style: none;
 }
 
-.studio-icon-button:hover,
-.studio-menu > summary:hover {
+.studio-icon-button:hover {
   background: var(--studio-sunken);
 }
 
-.studio-menu > summary::-webkit-details-marker {
-  display: none;
+/* Phones and tablets: the menu button opens the sidebar as a full-height
+   drawer over the blurred page, like the content panel (Adi 2026-11-26). */
+@media (max-width: 59.99rem) {
+  :root[data-studio-nav="open"] {
+    overflow: hidden;
+  }
+
+  :root[data-studio-nav="open"] .studio-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    width: min(17rem, 85vw);
+    padding: 1.25rem 1rem;
+    overflow: hidden;
+    border-right: 1px solid var(--studio-rule);
+    background: var(--studio-raised);
+    box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.18);
+  }
+
+  :root[data-studio-nav="open"] .studio-sidebar .studio-collapse {
+    display: none;
+  }
+
+  .studio-nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    border: 0;
+    background: rgba(10, 10, 10, 0.35);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+  }
 }
 
-.studio-menu {
-  position: relative;
-}
-
-.studio-menu-panel {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  z-index: 30;
-  width: min(18rem, calc(100vw - 2.5rem));
-  padding: 0.75rem;
-  border: 1px solid var(--studio-rule);
-  border-radius: 0.6rem;
-  background: var(--studio-raised);
-  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.18);
+@media (min-width: 60rem) {
+  .studio-nav-backdrop {
+    display: none;
+  }
 }
 
 /* Account menu */
@@ -524,7 +545,7 @@
     background: var(--studio-raised);
   }
 
-  .studio-menu,
+  .studio-menu-button,
   .studio-topbar-brand {
     display: none;
   }
@@ -1473,7 +1494,6 @@ html.theme-animating * {
 .studio-table-wrap,
 .studio-dialog,
 .studio-profile-menu,
-.studio-menu-panel,
 .studio-notice,
 .studio-loading .studio-skeleton.is-card {
   border-radius: var(--studio-radius-lg);
@@ -1486,7 +1506,6 @@ html.theme-animating * {
 
 .studio-button,
 .studio-icon-button,
-.studio-menu > summary,
 .studio-body input[type="email"],
 .studio-body input[type="text"],
 .studio-body input[type="search"],

@@ -36,10 +36,8 @@ export default async function StudioPanelLayout({ children }: { children: ReactN
         </aside>
         <div className="studio-column">
           <header className="studio-topbar">
-            {/* Phones: brand and a compact menu; desktop shows the sidebar. */}
-            <MobileMenu>
-              <StudioNav items={items} label="Navigasi studio (ponsel)" />
-            </MobileMenu>
+            {/* Phones and tablets: brand and a menu button that opens the sidebar as a drawer. */}
+            <MobileMenu />
             <Link className="studio-brand studio-topbar-brand" href="/studio">
               <span className="studio-brand-mark">PAdi</span>
               <span className="studio-brand-label">Studio</span>
