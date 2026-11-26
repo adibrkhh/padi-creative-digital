@@ -2585,8 +2585,64 @@ html.studio-drawer-open {
    tablets (touch, or narrower than 64rem) do not show them. */
 @media (max-width: 63.99rem), not ((hover: hover) and (pointer: fine)) {
   .studio-palette-footer,
-  .studio-palette-jump {
+  .studio-palette-jump,
+  .studio-palette-enter,
+  .studio-palette-search kbd {
     display: none;
+  }
+
+  /* Compact touch list, like app search sheets: smaller rows and icons,
+     more results on screen. Tap outside the box to close. */
+  .studio-palette-search {
+    padding: var(--studio-sp-2) var(--studio-sp-3);
+  }
+
+  .studio-palette-list {
+    padding: var(--studio-sp-1) var(--studio-sp-2) var(--studio-sp-2);
+  }
+
+  .studio-palette-section {
+    margin: var(--studio-sp-3) var(--studio-sp-2) var(--studio-sp-1);
+    font-size: 0.68rem;
+  }
+
+  .studio-palette-item {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: var(--studio-sp-2);
+    min-height: 2.75rem;
+    padding: 0.35rem var(--studio-sp-2);
+  }
+
+  /* No keyboard selection on touch: only the tapped row lights up. */
+  .studio-palette-item.is-active {
+    background: transparent;
+  }
+
+  .studio-palette-item:active {
+    background: var(--studio-sunken);
+  }
+
+  .studio-palette-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .studio-palette-text strong {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+
+  .studio-palette-text span {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .studio-palette-box {
+    max-height: calc(100dvh - 6rem);
   }
 }
 
