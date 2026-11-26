@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { can } from '@/domain/access'
+import { CrmSearchInput } from '@/components/studio/crm-search-input'
 import { HelpLink } from '@/components/studio/help-link'
 import { LeadDetail, leadNotices } from '@/components/studio/lead-detail'
 import { LeadDrawer } from '@/components/studio/lead-drawer'
@@ -76,7 +77,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
       <form className="studio-filter" method="get" role="search">
         {stage ? <input type="hidden" name="tahap" value={stage} /> : null}
         <label className="studio-field">Cari
-          <input name="cari" type="search" defaultValue={query} placeholder="Nama, usaha, email, atau nomor WhatsApp" />
+          <CrmSearchInput key={query} defaultValue={query} clearHref={listHref({ search: null })} />
         </label>
         <button className="studio-button secondary" type="submit">Cari</button>
         {query ? <Link className="studio-button secondary" href={listHref({ search: null })}>Hapus pencarian</Link> : null}

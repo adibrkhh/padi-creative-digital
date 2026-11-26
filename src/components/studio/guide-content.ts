@@ -230,7 +230,7 @@ export const guideSections: GuideSection[] = [
         title: 'Menemukan calon klien',
         items: [
           'Tab di atas daftar menyaring per tahap: Baru, Sudah dihubungi, Dalam diskusi, Penawaran dikirim, Deal, Tidak lanjut. Angkanya menunjukkan jumlah di tiap tahap.',
-          'Kotak Cari menemukan nama, nama usaha, email, atau nomor WhatsApp.',
+          'Kotak Cari menemukan nama, nama usaha, email, atau nomor WhatsApp. Tekan × di kotak (atau Hapus pencarian) untuk kembali menampilkan semua.',
           'Klik nama untuk membuka detailnya di panel samping, tanpa meninggalkan daftar. Tutup dengan tombol ×, tombol Esc, atau klik di luar panel.',
         ],
       },
