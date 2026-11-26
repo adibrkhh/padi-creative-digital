@@ -1982,3 +1982,77 @@ html.theme-animating * {
     min-height: 62px;
   }
 }
+
+/* ---------- Calon klien (P04 lead inbox) ---------- */
+.studio-leads {
+  display: grid;
+  gap: var(--studio-sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-lead {
+  display: grid;
+  gap: var(--studio-sp-3);
+}
+
+.studio-lead.is-new {
+  border-left: 3px solid var(--studio-accent);
+}
+
+.studio-lead-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--studio-sp-2) var(--studio-sp-4);
+  align-items: start;
+  justify-content: space-between;
+}
+
+.studio-lead-head .studio-card-title,
+.studio-lead-head p {
+  margin: 0;
+}
+
+.studio-badge.is-new {
+  border-color: var(--studio-accent);
+  color: var(--studio-accent);
+}
+
+.studio-lead-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--studio-sp-2) var(--studio-sp-5);
+  margin: 0;
+}
+
+.studio-lead-contact div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.studio-lead-contact dt {
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.studio-lead-contact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio-lead-message {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.studio-lead form {
+  justify-self: start;
+}
+
+.studio-leads-card.has-new {
+  border-left: 3px solid var(--studio-accent);
+}

@@ -7,6 +7,7 @@ import * as migration_20261126_032820_m01_media_optimization from './20261126_03
 import * as migration_20261126_051258_c02b_clients_testimonials from './20261126_051258_c02b_clients_testimonials';
 import * as migration_20261126_054352_c02b_orderable from './20261126_054352_c02b_orderable';
 import * as migration_20261126_101038_c03a_packages from './20261126_101038_c03a_packages';
+import * as migration_20261126_150000_f05_crm_leads from './20261126_150000_f05_crm_leads';
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20261126_101038_c03a_packages.up,
     down: migration_20261126_101038_c03a_packages.down,
     name: '20261126_101038_c03a_packages'
+  },
+  {
+    up: migration_20261126_150000_f05_crm_leads.up,
+    down: migration_20261126_150000_f05_crm_leads.down,
+    name: '20261126_150000_f05_crm_leads',
   },
 ];
