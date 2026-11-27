@@ -8,6 +8,6 @@ test-results/
 .env*
 !.env.example
 .vercel/
-work/
+/work/
 *.log
 .DS_Store
