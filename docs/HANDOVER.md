@@ -60,7 +60,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 3 — Dedicated pages | P04 | Contact page with working lead form, draft legal pages, studio CRM and studio search MERGED (PR #31, accepted by Adi 2026-11-26; see `docs/development/P04_CONTACT.md`) |
 | 4 — Operations | O01 | CRM board, person responsible, priority, filters MERGED (PR #36, `2499055`), migrated on Development (see `docs/development/O01_CRM.md`) |
 | 4 — Operations | O02, O03 | Each NOT STARTED (O02 email needs a provider decision) |
-| 5 — QA/pre-launch | Q02a | Technical SEO (sitemap, robots, JSON-LD, indexing switch) IMPLEMENTED on `feature/q02-seo`; awaiting review (see `docs/development/Q02_SEO.md`) |
+| 5 — QA/pre-launch | Q02a | Technical SEO (sitemap, robots, JSON-LD, indexing switch) MERGED (PR #37, `b09839c`) |
+| 5 — QA/pre-launch | Q02b | Content-Security-Policy and robots header IMPLEMENTED on `feature/q02-csp`; awaiting review (see `docs/development/Q02_SEO.md`) |
 | 5 — QA/pre-launch | Q01, rest of Q02, Q03 | NOT STARTED |
 
 Phase 1 is partially complete; phases 2–5 have not started. Deliverables and dependencies remain in the task manifest; no PRD scope is changed by this handover.
