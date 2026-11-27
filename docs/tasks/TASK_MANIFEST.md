@@ -76,6 +76,12 @@ Status verified 2026-11-24 against GitHub:
   phone/tablet menu as a full-height drawer. See
   `docs/development/P04_CONTACT.md`. Accepted by Adi 2026-11-26, merged via
   PR #31.
+- **Q02a** — Technical SEO (PRD 17, Adi 2026-11-27): noindex and a
+  closed robots.txt until the launch switch (`SITE_INDEXING=1` on
+  Production), sitemap with both languages and x-default, metadataBase and
+  canonical/Open Graph, JSON-LD for Organization, Article and CreativeWork
+  (never for DEMO). See `docs/development/Q02_SEO.md`; on
+  `feature/q02-seo`, awaiting review.
 - **P02** — Pricing page and quotation (PRD 09/13, Adi 2026-11-27):
   `/pricing` with retainer, project, à la carte (when published) and custom
   sections, package cards with expandable details, approved lists as price
