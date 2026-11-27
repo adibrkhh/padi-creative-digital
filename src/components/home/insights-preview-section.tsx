@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ArticleTeaser, InsightsPreviewContent } from '@/content/contracts/homepage'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // PRD 10: one main and up to three supporting featured articles in manual
 // order (Adi, 2026-11-25); missing slots collapse and the section is omitted
@@ -19,7 +20,7 @@ export function InsightsPreviewSection({ content, locale }: { content: InsightsP
           width={article.cover.width}
           height={article.cover.height}
           sizes={variant === 'main' ? '(min-width: 48rem) 55vw, 100vw' : '(min-width: 48rem) 33vw, 100vw'}
-          unoptimized={article.cover.src.endsWith('.svg')}
+          unoptimized={skipImageOptimization(article.cover.src)}
         />
         {article.demo ? <span className="demo-badge">DEMO</span> : null}
       </div>

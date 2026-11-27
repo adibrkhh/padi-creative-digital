@@ -57,7 +57,12 @@ export function createPayloadWorkContent(fallback: WorkContentService): WorkCont
         const index = list.findIndex((card) => card.slug === slug)
         const next = list.length > 1 && index >= 0 ? list[(index + 1) % list.length] : undefined
         const project = mapWorkDetail(doc, locale, next ? { slug: next.slug, title: next.title } : undefined)
-        return project ? { kind: 'found', project } : { kind: 'missing' }
+        if (!project) return { kind: 'missing' }
+        // The other language's version, when it is published and complete (for
+        // the language switcher and hreflang; never a link to a missing page).
+        const other: ContentLocale = locale === 'id' ? 'en' : 'id'
+        const translated = cards(await loadProjects(other), other).some((card) => card.slug === slug)
+        return { kind: 'found', project: translated ? { ...project, alternate: { locale: other, slug } } : project }
       } catch {
         return fallback.getProject(locale, slug)
       }

@@ -22,8 +22,7 @@ const baseMetadata: Metadata = {
   openGraph: { siteName: 'PAdi Creative Digital', type: 'website' },
 }
 
-// Localized description (the approved brand descriptor), language
-// alternates, and the browser icon from site settings when published (C02a).
+// Localized description (the approved brand descriptor) and the browser icon from site settings when published (C02a).
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return baseMetadata
@@ -31,7 +30,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     ...baseMetadata,
     description: footer.description,
-    alternates: { canonical: `/${locale}`, languages: { id: '/id', en: '/en', 'x-default': '/id' } },
     openGraph: { ...baseMetadata.openGraph, locale: locale === 'id' ? 'id_ID' : 'en_US', description: footer.description },
     ...(favicon ? { icons: { icon: favicon.src } } : {}),
   }

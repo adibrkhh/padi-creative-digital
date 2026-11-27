@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { clientCategories, type ClientCategory, type ClientsSectionContent } from '@/content/contracts/homepage'
+import { skipImageOptimization } from '@/lib/media-src'
 
 type Filter = 'all' | ClientCategory
 
@@ -57,10 +58,10 @@ export function ClientsSection({ content }: { content: ClientsSectionContent }) 
               <li className="client-tile" key={client.key} data-category={client.category}>
                 {client.url ? (
                   <a className="client-link" href={client.url} target="_blank" rel="noopener noreferrer">
-                    <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={client.logo.src.endsWith('.svg') || client.logo.src.startsWith('/api/')} />
+                    <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={skipImageOptimization(client.logo.src)} />
                   </a>
                 ) : (
-                  <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={client.logo.src.endsWith('.svg') || client.logo.src.startsWith('/api/')} />
+                  <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={skipImageOptimization(client.logo.src)} />
                 )}
                 <span className="client-category">{content.categoryLabels[client.category]}</span>
                 {client.demo ? <span className="demo-badge">DEMO</span> : null}

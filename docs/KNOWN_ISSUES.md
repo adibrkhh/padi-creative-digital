@@ -1,0 +1,52 @@
+# Known issues and limitations
+
+Status 2026-11-27. "Blocker" means the site should not be launched
+publicly before it is resolved.
+
+## Launch blockers (decisions or content from Adi)
+
+| # | Item | Why it blocks | Where it shows |
+| --- | --- | --- | --- |
+| 1 | Official domain and business email | Canonical URLs, sitemap, contact and legal pages need them | `APP_URL`, footer, `/privacy` |
+| 2 | WhatsApp, social accounts, address, legal details | Not invented (AGENTS rule 4); footer and contact show nothing on Production until entered | Site settings |
+| 3 | Approved logo, favicon, founder photo | Header uses the text wordmark; without an uploaded favicon browsers get a 404 for `/favicon.ico` and show no tab icon; studio portrait slot is empty on Production | Site settings, Studio |
+| 4 | Real projects, articles, client logos, testimonials (with permission) | Production hides all DEMO content, so `/work` and `/insights` would be empty | Content panel |
+| 5 | Prices | Packages show "price on request" until approved | Pricing packages |
+| 6 | Legal review of Privacy and Terms (retention period, governing law, rights address) | Pages are labelled DRAFT and contain PENDING lines | `src/lib/i18n/legal.ts` |
+| 7 | Production database, R2 token, secret; CMS activation approval | Production runs the static adapter only (`cms-switch.ts`); migration and owner workflows have no `production` target yet | [DEPLOYMENT.md](DEPLOYMENT.md) C–E |
+
+## Engineering limitations
+
+| Item | Detail | Plan |
+| --- | --- | --- |
+| No email notification for new enquiries (O02) | Enquiries appear in the CRM only (unread marker) | Needs the email provider decision; no paid service without approval |
+| No automatic lead retention | Leads stay until deleted; the retention period is PENDING | Implement once Adi decides the period |
+| No staging environment | Buckets exist; no staging database or Vercel environment | Optional; Preview covers review today |
+| `script-src 'unsafe-inline'` in the CSP | Next.js and Payload emit inline scripts; nonces would make every page dynamic | Foreign scripts and frames are still blocked |
+| Unreviewed English article text via `/api/articles?locale=en` | The website shows English only when "reviewed" is ticked, but the REST API returns the published document's English fields | Low risk (content intended for publication); restrict with a field rule if needed |
+| Dev-server warning "Encountered a script tag while rendering React component" | React development warning during client navigation (seen in tests that navigate between pages; most likely the JSON-LD data scripts or the theme boot script). Production builds strip React development warnings | Cosmetic; pre-existing |
+| Lead history can be deleted at database level | Triggers block editing lead history, but DELETE stays allowed so deleting a lead (e.g. a privacy deletion request) removes its history. The app has no delete action for history or notes | Optional hardening: allow deletes only through the lead cascade (new migration, needs approval) |
+| "Compiled with warnings" on cold production builds | Appears on every build without cache, also on the unchanged base commit; Next.js does not print the text; the build succeeds | Investigate with the next dependency upgrade |
+| Dev-server browser tests can time out on a cold start | First compile of a route can reload the page or delay hydration; seen in 2 of 3 full runs of this pass, never in production-build runs | Tests already wait for `networkidle`; run again or warm the server |
+| Payload API `GET /api/access` and `/api/users/me` | Standard Payload endpoints; they reveal the permission shape, not data | Accepted |
+
+## Dependency audit (`npm audit --omit=dev`, 2026-11-27)
+
+| Advisory | Severity | Path | Assessment |
+| --- | --- | --- | --- |
+| esbuild dev-server CORS (GHSA-67mh-4wv8-2f99) | moderate (5 entries) | `@payloadcms/db-postgres` → `drizzle-kit` → `@esbuild-kit/*` → `esbuild@0.18` | Only the esbuild **serve** feature is affected; the app never runs it. See [development/F01_SECURITY_EXCEPTION.md](development/F01_SECURITY_EXCEPTION.md). No compatible fix upstream. |
+| happy-dom import alias / SSRF (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8) | high (3 entries) | `@payloadcms/richtext-lexical` → `@lexical/headless` → `happy-dom@20` | Used only by Lexical's HTML-to-rich-text converter (`@lexical/headless/dom`). The project never converts HTML (no import of that converter in `src/`) and the production server bundle does not contain happy-dom. The fix is happy-dom 21, outside the range Lexical accepts; `npm audit fix --force` would downgrade the editor. Re-check on each Payload upgrade. |
+
+Neither advisory is reachable in this application today. Both stay listed
+until upstream ships compatible fixes; this is an assessment, not Adi's
+formal security exception for the happy-dom finding (to be approved).
+
+## Testing gaps
+
+| Gap | Reason |
+| --- | --- |
+| Images from the real R2 bucket under the new CSP | Needs the Vercel Preview (no R2 access from the test sandbox); Adi to check on PR #38 / this branch |
+| Safari (macOS/iOS) | Automated tests run Chromium only; Adi reviews on a Mac |
+| Lighthouse scores | Not run; a local Playwright measurement is in [TESTING_REPORT.md](TESTING_REPORT.md) |
+| Screen reader walkthrough | Automated checks only (names, labels, alt, headings) |
+| Email delivery | Not built (O02) |

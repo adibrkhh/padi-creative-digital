@@ -9,6 +9,7 @@ import { workContent } from '@/content/work'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
 import { workCopy } from '@/lib/i18n/work'
 import { absoluteUrl, JsonLd } from '@/lib/seo'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // P01 (PRD 04): one project as Visual Showcase (media-led) or Case Study
 // (challenge, approach, what we did, outcome when filled), with services,
@@ -26,10 +27,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { project } = result
   const title = project.seo.title ?? project.title
   const description = project.seo.description ?? project.summary
+  // hreflang lists only the language versions that exist.
+  const languages: Record<string, string> = { [locale]: `/${locale}/work/${project.slug}` }
+  if (project.alternate) languages[project.alternate.locale] = `/${project.alternate.locale}/work/${project.alternate.slug}`
+  languages['x-default'] = languages.id ?? languages[locale]
   return {
     title: `${title} · PAdi Creative Digital`,
     description,
-    alternates: { canonical: `/${locale}/work/${project.slug}`, languages: { id: `/id/work/${project.slug}`, en: `/en/work/${project.slug}`, 'x-default': `/id/work/${project.slug}` } },
+    alternates: { canonical: `/${locale}/work/${project.slug}`, languages },
     openGraph: { title, description, images: [{ url: project.poster.src, width: project.poster.width, height: project.poster.height, alt: project.poster.alt }] },
   }
 }
@@ -42,7 +47,7 @@ function Media({ item, priority = false }: { item: WorkMedia; priority?: boolean
           <source src={item.src} type={item.type} />
         </video>
       ) : (
-        <Image className="project-media" src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(min-width: 72rem) 68rem, 100vw" priority={priority} unoptimized={item.src.endsWith('.svg') || item.src.startsWith('/api/')} />
+        <Image className="project-media" src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(min-width: 72rem) 68rem, 100vw" priority={priority} unoptimized={skipImageOptimization(item.src)} />
       )}
       {item.caption ? <figcaption>{item.caption}</figcaption> : null}
     </figure>

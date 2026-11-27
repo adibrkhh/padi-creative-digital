@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import type { StudioSectionContent } from '@/content/contracts/homepage'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // PRD 06: studio-first introduction, both founders represented together with
 // small role labels. Only an authentic portrait may be shown; until it exists a
@@ -12,7 +13,7 @@ export function StudioSection({ content }: { content: StudioSectionContent }) {
         {portrait ? (
           <figure className="studio-portrait">
             {portrait.kind === 'image' ? (
-              <Image className="studio-portrait-image" src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} sizes="(min-width: 72rem) 40vw, 100vw" unoptimized={portrait.src.startsWith('/api/')} />
+              <Image className="studio-portrait-image" src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} sizes="(min-width: 72rem) 40vw, 100vw" unoptimized={skipImageOptimization(portrait.src)} />
             ) : (
               <div className="studio-portrait-pending" role="img" aria-label={portrait.label}>
                 <span className="studio-pending-badge">PENDING</span>

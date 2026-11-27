@@ -15,20 +15,21 @@ interface OverrideRow { permission: string; effect: OverrideEffect }
  * Payload user alone never grants any permission.
  */
 export async function loadAccessSubject(db: SqlQueryable, userId: number): Promise<AccessSubject> {
-  const [account, roles, overrides] = await Promise.all([
-    db.query<AccountRow>('SELECT active, protected_owner FROM access_accounts WHERE user_id = $1', [userId]),
-    db.query<RoleRow>(
-      `SELECT r.key, r.protected, array_remove(array_agg(p.permission), NULL) AS permissions
-         FROM access_user_roles ur
-         JOIN access_roles r ON r.id = ur.role_id
-         LEFT JOIN access_role_permissions p ON p.role_id = r.id
-        WHERE ur.user_id = $1
-        GROUP BY r.id
-        ORDER BY r.key`,
-      [userId],
-    ),
-    db.query<OverrideRow>('SELECT permission, effect FROM access_user_overrides WHERE user_id = $1 ORDER BY permission', [userId]),
-  ])
+  // One query at a time: `db` may be a single transaction client (account
+  // administration, CRM assignment), which must not run queries in parallel
+  // (deprecated in pg 8, an error in pg 9).
+  const account = await db.query<AccountRow>('SELECT active, protected_owner FROM access_accounts WHERE user_id = $1', [userId])
+  const roles = await db.query<RoleRow>(
+    `SELECT r.key, r.protected, array_remove(array_agg(p.permission), NULL) AS permissions
+       FROM access_user_roles ur
+       JOIN access_roles r ON r.id = ur.role_id
+       LEFT JOIN access_role_permissions p ON p.role_id = r.id
+      WHERE ur.user_id = $1
+      GROUP BY r.id
+      ORDER BY r.key`,
+    [userId],
+  )
+  const overrides = await db.query<OverrideRow>('SELECT permission, effect FROM access_user_overrides WHERE user_id = $1 ORDER BY permission', [userId])
   const row = account.rows[0]
   return {
     userId,

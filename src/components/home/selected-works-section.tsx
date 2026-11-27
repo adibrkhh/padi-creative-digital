@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { SelectedWorksContent } from '@/content/contracts/homepage'
 import { VideoPreview } from './video-preview'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // PRD 04: 4–6 featured projects in an editorial asymmetric grid with minimal
 // cards (visual, always-visible title and category, optional year). The title
@@ -45,7 +46,7 @@ export function SelectedWorksSection({ content, locale }: { content: SelectedWor
                     height={project.poster.height}
                     sizes="(min-width: 72rem) 50vw, (min-width: 48rem) 50vw, 100vw"
                     // SVGs and CMS media (redirected to signed storage URLs) are served as-is.
-                unoptimized={project.poster.src.endsWith('.svg') || project.poster.src.startsWith('/api/')}
+                unoptimized={skipImageOptimization(project.poster.src)}
                   />
                 )}
                 {project.demo ? <span className="demo-badge">DEMO</span> : null}

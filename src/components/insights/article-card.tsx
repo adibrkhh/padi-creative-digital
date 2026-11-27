@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ArticleSummary } from '@/content/contracts/insights'
 import { formatArticleDate } from '@/lib/i18n/insights'
 import type { Locale } from '@/lib/i18n/locales'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // One article in the /insights list and under "Related articles": the same
 // card as the homepage preview (16:10 cover, category, title, excerpt), plus
@@ -20,7 +21,7 @@ export function ArticleCard({ article, locale, readLabel, headingLevel = 2 }: { 
           width={article.cover.width}
           height={article.cover.height}
           sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw"
-          unoptimized={article.cover.src.endsWith('.svg')}
+          unoptimized={skipImageOptimization(article.cover.src)}
         />
         {article.demo ? <span className="demo-badge">DEMO</span> : null}
       </div>
