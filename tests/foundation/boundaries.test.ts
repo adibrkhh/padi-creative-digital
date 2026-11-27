@@ -28,7 +28,7 @@ it('active F01 route graphs do not reach CMS configuration or database packages'
     // pages to the CMS. It is selected only when the switch is on and loads
     // Payload lazily (checked in the content panel guard test).
     // P03: the Insights adapter is the same kind of bridge for the article pages.
-    if (['homepage', 'site', 'insights', 'work'].some((name) => file === path.resolve(`src/content/adapters/payload/${name}.ts`))) return
+    if (['homepage', 'site', 'insights', 'work', 'pricing'].some((name) => file === path.resolve(`src/content/adapters/payload/${name}.ts`))) return
     // P04: the contact form's server action is the bridge to the CRM tables.
     // It loads the studio runtime lazily, only when the switch is on (checked
     // in the CRM intake guard test below).
@@ -105,7 +105,8 @@ describe('C01 content panel guard', () => {
     expect(readFileSync('src/content/site.ts', 'utf8')).toMatch(/isCmsEnabled\(\)\s*\?\s*createPayloadSiteContent/)
     expect(readFileSync('src/content/insights.ts', 'utf8')).toMatch(/isCmsEnabled\(\)\s*\?\s*createPayloadInsightsContent/)
     expect(readFileSync('src/content/work.ts', 'utf8')).toMatch(/isCmsEnabled\(\)\s*\?\s*createPayloadWorkContent/)
-    for (const file of ['src/content/adapters/payload/homepage.ts', 'src/content/adapters/payload/site.ts', 'src/content/adapters/payload/insights.ts', 'src/content/adapters/payload/work.ts']) {
+    expect(readFileSync('src/content/pricing.ts', 'utf8')).toMatch(/isCmsEnabled\(\)\s*\?\s*createPayloadPricingContent/)
+    for (const file of ['src/content/adapters/payload/homepage.ts', 'src/content/adapters/payload/site.ts', 'src/content/adapters/payload/insights.ts', 'src/content/adapters/payload/work.ts', 'src/content/adapters/payload/pricing.ts']) {
       const adapter = readFileSync(file, 'utf8')
       expect(adapter, file).toMatch(/import\('@payload-config'\)/)
       expect(adapter, file).not.toMatch(/^import (?!type ).*(@payload-config|from 'payload')/m)

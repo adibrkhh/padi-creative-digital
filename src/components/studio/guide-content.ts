@@ -125,7 +125,9 @@ export const guideSections: GuideSection[] = [
           'Isi nama paket, ringkasan singkat (selalu terlihat), lalu Cara harga: "Berdasarkan penawaran" atau "Mulai dari" dengan angka Rupiah tanpa titik (mis. 2500000 → Rp 2.500.000) dan periode (per bulan atau sekali bayar). Isi "Mulai dari" hanya untuk harga yang sudah disetujui.',
           'Isi rincian: Termasuk, Tidak termasuk, Tambahan opsional, serta Durasi & ketentuan. Pilih Jenis paket dan Pilar layanan di kanan.',
           'Kartu "Pilihan Kerja Sama" di beranda otomatis memakai paket Retainer dan Proyek yang terbit: daftar namanya dan harga "Mulai dari" yang paling rendah. Jika belum ada harga, kartu menampilkan "Harga berdasarkan penawaran".',
-          'Urutan diatur dengan seret dan lepas di daftar paket. Halaman Harga lengkap dan formulir penawaran dibuat pada tahap berikutnya (P02).',
+          'Urutan diatur dengan seret dan lepas di daftar paket.',
+          'Halaman Harga (/pricing) mengelompokkan paket terbit per Jenis paket (Layanan bulanan, Proyek, Layanan satuan, Solusi khusus). Ringkasan selalu terlihat; Termasuk, Tidak termasuk, Tambahan opsional, dan Durasi & ketentuan ada di "Lihat rincian". Tombol "Pilih paket ini" mengisi pilihan paket di formulir penawaran. Selama belum ada paket terbit, halaman menampilkan daftar layanan yang sudah disetujui dengan "Harga berdasarkan penawaran".',
+          'Isi Pilar layanan agar tautan "Lihat harga layanan" di bagian Layanan beranda langsung menuju paket yang tepat, dan layanannya tercentang otomatis di formulir.',
         ],
       },
       {
@@ -241,7 +243,7 @@ export const guideSections: GuideSection[] = [
     title: 'CRM · Calon klien',
     where: 'Menu CRM · Calon klien',
     needs: 'Lihat leads (melihat); Kelola leads (mengubah tahap dan menulis catatan)',
-    summary: 'Semua pesan dari formulir Hubungi Kami, dari pesan masuk sampai deal. Isinya data pribadi calon klien: jangan dibagikan di luar tim.',
+    summary: 'Semua pesan dari formulir Hubungi Kami dan permintaan penawaran dari halaman Harga (tertulis "Penawaran" beserta paket yang dipilih), dari pesan masuk sampai deal. Isinya data pribadi calon klien: jangan dibagikan di luar tim.',
     steps: [
       {
         title: 'Menemukan calon klien',

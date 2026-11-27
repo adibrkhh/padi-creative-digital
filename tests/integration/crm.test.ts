@@ -72,6 +72,18 @@ describe('CRM lead intake', () => {
     expect(events).toEqual([{ event_type: 'created', to_status: 'new' }])
   })
 
+  it('records a quotation from /pricing with its source and chosen package (P02)', async () => {
+    const key = randomUUID()
+    const quotation = lead({ source: 'pricing', package: 'Layanan Bulanan (Retainer)', message: '' })
+    expect(quotation).toMatchObject({ source: 'pricing', package: 'Layanan Bulanan (Retainer)', message: null })
+    await submitLead(db, quotation, { clientHash: hash('p'), idempotencyKey: key })
+    const { rows } = await db.query('SELECT source, package, message FROM crm_leads WHERE idempotency_key = $1', [key])
+    expect(rows).toEqual([{ source: 'pricing', package: 'Layanan Bulanan (Retainer)', message: null }])
+    // A contact-page lead has no package.
+    expect(lead().package).toBeNull()
+    await expect(db.query("UPDATE crm_leads SET package = '' WHERE idempotency_key = $1", [key])).rejects.toMatchObject({ code: '23514' })
+  })
+
   it('limits one client to a few attempts per window, without affecting others', async () => {
     for (let index = 0; index < intakeRateLimit.attempts; index += 1) {
       expect((await submitLead(db, lead(), { clientHash: hash('b'), idempotencyKey: randomUUID() })).ok).toBe(true)

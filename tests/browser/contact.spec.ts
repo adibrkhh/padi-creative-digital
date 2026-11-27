@@ -69,6 +69,9 @@ test('contact page explains, validates on the server and keeps what was typed (i
 
 test('the story is optional with a listed service and required with only "Lainnya" (id)', async ({ page }) => {
   await page.goto('/id/contact')
+  // The label follows React state: wait until the page is interactive (a slow
+  // dev server can still be hydrating when the first box is ticked).
+  await page.waitForLoadState('networkidle')
   const story = page.locator('label[for="contact-message"]')
   await page.getByRole('checkbox', { name: 'Lainnya' }).check()
   await expect(story).not.toContainText('opsional')

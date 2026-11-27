@@ -1,5 +1,5 @@
 // CRM lead intake rules (F05, PRD 13/15). Pure functions shared by the
-// contact page now and the pricing quotation later (P02), so both forms feed
+// contact page and the pricing quotation (P02), so both forms feed
 // one pipeline. No framework or database imports: easy to test and to reuse
 // if the CMS is replaced.
 import { z } from 'zod'
@@ -50,6 +50,8 @@ export interface LeadInput {
   services: LeadServiceChoice[]
   /** Optional once a listed service is chosen (null when left empty). */
   message: string | null
+  /** P02: package chosen on /pricing (its name, resolved on the server), or null. */
+  package: string | null
 }
 
 const text = (max: number) => z.string().trim().max(max)
@@ -63,6 +65,7 @@ const rawLeadSchema = z.object({
   email: text(254),
   services: z.array(z.enum(leadServiceChoices)).min(1).max(leadServiceChoices.length),
   message: text(3000),
+  package: text(160).optional(),
   consent: z.literal(true),
 })
 
@@ -116,6 +119,7 @@ export function validateLead(input: Record<string, unknown>): LeadValidation {
       email: email || null,
       services: [...new Set(data.services)],
       message: data.message || null,
+      package: data.package || null,
     },
   }
 }
