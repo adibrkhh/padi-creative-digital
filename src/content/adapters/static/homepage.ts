@@ -195,9 +195,9 @@ const selectedWorksCopy: Record<ContentLocale, Omit<SelectedWorksContent, 'proje
 // Six clearly fictional DEMO projects (PRD 19 seed plan) in a manual featured
 // order. Categories use the approved PRD 05 pillars; no clients, years or
 // results are invented. Two carry DEMO preview videos for the smart preview.
-const demoProjectPillars = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media', 'creative-branding', 'website-development'] as const
+export const demoProjectPillars = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media', 'creative-branding', 'website-development'] as const
 
-function demoProjects(locale: ContentLocale): ProjectCard[] {
+export function demoProjects(locale: ContentLocale): ProjectCard[] {
   const pillarTitles = Object.fromEntries(expertiseSection[locale].pillars.map((pillar) => [pillar.key, pillar.title]))
   return demoProjectPillars.map((pillar, index) => {
     const number = String(index + 1).padStart(2, '0')

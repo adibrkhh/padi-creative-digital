@@ -59,6 +59,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  await db.query("DELETE FROM projects WHERE slug LIKE 'p01-%'").catch(() => {})
   await db.query("DELETE FROM clients WHERE name LIKE 'C02b %'").catch(() => {})
   await db.query("DELETE FROM testimonials WHERE speaker LIKE 'C02b %'").catch(() => {})
   await db.query('DELETE FROM media WHERE id = $1', [logoId]).catch(() => {})
@@ -86,6 +87,19 @@ describe('C02b clients and testimonials', () => {
     const internal = await payload.find({ collection: 'clients', draft: true, where: { name: { like: suffix } }, ...as('editor') })
     expect(internal.docs.map((doc) => doc.name).sort()).toEqual([`C02b draft ${suffix}`, `C02b live ${suffix}`])
     expect((internal.docs.find((doc) => doc.name === `C02b live ${suffix}`) as { permission?: { notes?: string } }).permission?.notes).toBe('Disetujui lewat email pemilik')
+  })
+
+  it('names a project client to visitors only when that client is approved and published (P01)', async () => {
+    const pending = await payload.create({ collection: 'clients', data: { ...client('p01-pending', 'pending'), _status: 'draft' }, draft: true, ...as('admin') })
+    const approved = await payload.create({ collection: 'clients', data: { ...client('p01-approved', 'approved'), _status: 'published' }, ...as('admin') })
+    const project = (name: string, clientId: number | string) => ({ title: `P01 ${name}`, category: 'Branding', poster: logoId, slug: `p01-${name}-${suffix}`, client: clientId, template: 'case' as const, services: ['creative-branding' as const], caseStudy: { challenge: 'Tantangan uji.' }, _status: 'published' as const })
+    await payload.create({ collection: 'projects', data: project('hidden', pending.id), locale: 'id', ...as('admin') })
+    await payload.create({ collection: 'projects', data: project('shown', approved.id), locale: 'id', ...as('admin') })
+    const seen = await payload.find({ collection: 'projects', locale: 'id', depth: 1, where: { slug: { like: `p01-` } }, ...anonymous })
+    const byName = Object.fromEntries(seen.docs.map((doc) => [doc.title, doc.client]))
+    expect(typeof byName['P01 hidden']).not.toBe('object')
+    expect((byName['P01 shown'] as { name?: string }).name).toBe(`C02b p01-approved ${suffix}`)
+    expect(seen.docs.find((doc) => doc.title === 'P01 shown')?.caseStudy?.challenge).toBe('Tantangan uji.')
   })
 
   it('lets only publishers publish and keeps withdrawn consent off the site', async () => {

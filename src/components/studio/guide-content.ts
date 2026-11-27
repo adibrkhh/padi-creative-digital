@@ -73,7 +73,10 @@ export const guideSections: GuideSection[] = [
           'Isi Judul, Kategori, dan Ringkasan dalam bahasa yang sedang aktif (lihat "Bahasa yang diedit" di kanan atas).',
           'Gambar utama: Pilih dari yang sudah ada (Media) atau Buat Baru untuk mengunggah langsung.',
           'Di samping kanan: isi Alamat (slug) dengan huruf kecil dan tanda hubung, Tahun, Tampilan halaman, centang "Unggulan di beranda" bila ingin tampil di beranda, dan Urutan (angka kecil tampil lebih dulu).',
-          'Simpan Draf untuk menyimpan tanpa menampilkan, atau Publikasikan perubahan untuk menampilkan di website.',
+          'Halaman karya (/work/alamat): Tampilan halaman Visual Showcase menonjolkan gambar; Case Study menambah bagian Tantangan, Pendekatan, Yang kami kerjakan, dan Hasil (isi hanya yang benar dan disetujui klien; bagian kosong tidak tampil).',
+          'Galeri karya: tambah gambar atau video untuk halaman karya, seret untuk mengurutkan, beri keterangan bila perlu. Tanpa galeri, halaman memakai Gambar utama. Video tidak berputar sendiri.',
+          'Di kanan: pilih Layanan (dipakai sebagai filter di halaman Portofolio) dan Klien bila ada. Nama klien hanya tampil jika izin logonya Disetujui dan sudah terbit.',
+          'Simpan Draf untuk menyimpan tanpa menampilkan, atau Publikasikan perubahan untuk menampilkan di website. Semua karya terbit tampil di halaman Portofolio; yang Unggulan juga di beranda.',
         ],
       },
       {
