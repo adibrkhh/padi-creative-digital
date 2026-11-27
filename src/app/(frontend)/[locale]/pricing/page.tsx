@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const copy = pricingCopy[locale]
-  return { title: `${copy.title} · PAdi Creative Digital`, description: copy.metaDescription, alternates: { canonical: `/${locale}/pricing`, languages: { id: '/id/pricing', en: '/en/pricing' } } }
+  return { title: `${copy.metaTitle} · PAdi Creative Digital`, description: copy.metaDescription, alternates: { canonical: `/${locale}/pricing`, languages: { id: '/id/pricing', en: '/en/pricing' } } }
 }
 
 function PackageCard({ entry, locale, labels, anchors }: { entry: PricingPackage; locale: Locale; labels: Parameters<typeof formatPackagePrice>[2]; anchors: string[] }) {
@@ -86,7 +86,10 @@ export default async function PricingPage({ params, searchParams }: { params: Pr
   const sections = packageTypes.map((type) => ({ type, entries: packages.filter((entry) => entry.type === type) }))
   const cardsByType = Object.fromEntries(sections.map(({ type, entries }) => [type, entries.map((entry) => ({ entry, anchors: anchorsFor(entry) }))]))
   const leftoverAnchors = expertise.pillars.map((pillar) => pillar.key).filter((key) => !anchored.has(key))
+  // Custom Solutions and the quotation form are one closing section (no
+  // repeated call to action); the other sections show when they have content.
   const visible = sections.filter(({ type, entries }) => entries.length || type === 'retainer' || type === 'project' || type === 'custom')
+  const custom = cardsByType.custom ?? []
 
   return (
     <main id="main-content" className="insights-page pricing-page site-container">
@@ -97,12 +100,11 @@ export default async function PricingPage({ params, searchParams }: { params: Pr
 
       <nav className="insights-filter" aria-label={copy.sectionsLabel}>
         <ul>
-          {visible.map(({ type }) => <li key={type}><a href={`#${type}`}>{copy.sections[type].title}</a></li>)}
-          <li><a href="#quotation">{copy.quotationTitle}</a></li>
+          {visible.map(({ type }) => <li key={type}><a href={type === 'custom' ? '#quotation' : `#${type}`}>{copy.sections[type].title}</a></li>)}
         </ul>
       </nav>
 
-      {visible.map(({ type, entries }) => {
+      {visible.filter(({ type }) => type !== 'custom').map(({ type, entries }) => {
         const previewCard = preview.cards.find((card) => card.key === previewKeyFor[type])
         const intro = copy.sections[type].intro || previewCard?.summary || ''
         return (
@@ -123,17 +125,24 @@ export default async function PricingPage({ params, searchParams }: { params: Pr
                 <ul className="pricing-items">{previewCard.items.map((item) => <li key={item}>{item}</li>)}</ul>
                 <Link className="hero-cta pricing-cta" href={`/${locale}/pricing?package=${previewCard.key}#quotation`} prefetch={false}>{previewCard.ctaLabel}</Link>
               </div>
-            ) : (
-              <p><a className="editorial-link" href="#quotation"><span className="header-cta-label">{copy.request}</span> <span aria-hidden="true">→</span></a></p>
-            )}
+            ) : null}
           </section>
         )
       })}
 
       <section className="price-section price-quotation" id="quotation" aria-labelledby="quotation-heading">
+        <span id="custom" className="price-anchor" aria-hidden="true" />
+        <header className="price-section-header">
+          <h2 className="price-section-title" id="quotation-heading">{copy.sections.custom.title}</h2>
+          <p className="insights-page-intro">{copy.sections.custom.intro}</p>
+        </header>
+        {custom.length ? (
+          <ul className="price-grid price-custom-grid">
+            {custom.map(({ entry, anchors }) => <PackageCard key={entry.key} entry={entry} locale={locale} labels={preview} anchors={anchors} />)}
+          </ul>
+        ) : null}
         <div className="contact-card">
-          <h2 className="contact-form-title" id="quotation-heading">{copy.quotationTitle}</h2>
-          <p className="contact-hint">{copy.quotationIntro}</p>
+          <h3 className="contact-form-title">{copy.quotationTitle}</h3>
           <ContactForm
             key={selected ?? 'none'}
             locale={locale}

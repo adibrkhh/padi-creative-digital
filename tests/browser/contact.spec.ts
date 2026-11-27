@@ -10,6 +10,8 @@ test('contact page explains, validates on the server and keeps what was typed (i
   await expect(page.locator('main').getByRole('link', { name: 'Kebijakan Privasi' })).toHaveAttribute('href', '/id/privacy')
   await expect(page.locator('.contact-fab')).toHaveCount(0)
 
+  // The checks below need the form to be interactive (hydrated).
+  await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: 'Kirim pesan' }).click()
   await expect(page.locator('.contact-form-error')).toHaveText('Ada isian yang perlu diperbaiki.')
   await expect(page.locator('#services-error')).toHaveText('Pilih minimal satu layanan, atau Lainnya.')

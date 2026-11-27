@@ -5,8 +5,13 @@ import { expect, test } from '@playwright/test'
 
 test('pricing page shows the sections, price on request and fits the screen', async ({ page }) => {
   await page.goto('/id/pricing')
-  await expect(page.getByRole('heading', { level: 1, name: 'Harga' })).toBeVisible()
-  for (const name of ['Layanan Bulanan (Retainer)', 'Proyek', 'Solusi Khusus']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Harga Layanan Kreatif & Digital' })).toBeVisible()
+  await expect(page).toHaveTitle(/^Harga Jasa Digital Marketing, Branding & Website/)
+  for (const name of ['Layanan Bulanan (Retainer)', 'Proyek Sesuai Kebutuhan', 'Solusi Khusus']) await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
+  // Custom Solutions and the form are one section: no second, repeated call to action.
+  await expect(page.locator('#quotation').getByRole('heading', { level: 2 })).toHaveText('Solusi Khusus')
+  await expect(page.locator('#quotation form')).toHaveCount(1)
+  await expect(page.locator('h2', { hasText: 'Minta penawaran' })).toHaveCount(0)
   await expect(page.locator('#retainer').getByText('Harga berdasarkan penawaran')).toBeVisible()
   await expect(page.locator('#retainer')).toContainText('Pengelolaan Media Sosial')
   // No invented amount anywhere.

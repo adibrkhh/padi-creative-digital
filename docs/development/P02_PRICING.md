@@ -6,9 +6,15 @@ prices). Adi: "sudah migrate, lanjut" (2026-11-27).
 
 ## Page `/{locale}/pricing`
 
-- Sections from PRD 09: **Layanan Bulanan (Retainer)**, **Proyek**,
-  **Layanan Satuan** (only when packages exist) and **Solusi Khusus**, with
-  a section jump row and the quotation form at `#quotation`.
+- Sections from PRD 09: **Layanan Bulanan (Retainer)**, **Proyek Sesuai
+  Kebutuhan**, **Layanan Satuan** (only when packages exist) and **Solusi
+  Khusus**, with a section jump row. Solusi Khusus closes the page and holds
+  the quotation form (`#quotation`, also `#custom`): one call to action
+  instead of a separate "Minta penawaran" section (Adi's review, 2026-11-27).
+- SEO (same review): H1 "Harga Layanan Kreatif & Digital" / "Pricing for
+  Creative & Digital Services", title "Harga Jasa Digital Marketing,
+  Branding & Website" / "Digital Marketing, Branding & Website Pricing",
+  a descriptive meta description, canonical and hreflang.
 - Cards per published package (studio "Paket harga"): name, price
   (*Mulai dari Rp…* only for an approved starting price, otherwise *Harga
   berdasarkan penawaran*), the always-visible summary and **Lihat rincian**
@@ -24,8 +30,8 @@ prices). Adi: "sudah migrate, lanjut" (2026-11-27).
 - `?package=monthly-retainer|custom-projects|<package id>#quotation` (the
   homepage cards and the page's own buttons) preselects the package; an
   unknown key selects nothing.
-- Drafted copy awaiting review: the page intro, the à la carte and custom
-  descriptions and the quotation intro.
+- Drafted copy awaiting review: H1, title and description, the page intro and
+  the à la carte and custom descriptions.
 
 ## Quotation
 

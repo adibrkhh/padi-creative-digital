@@ -3297,10 +3297,15 @@ html.menu-open .contact-fab {
 }
 
 .price-quotation {
-  max-width: 48rem;
   padding-bottom: 1rem;
 }
 
-.price-quotation .contact-hint {
-  margin-bottom: 1.25rem;
+/* Custom Solutions closes the page: its intro, any custom packages, then the
+   quotation form in one place. */
+.price-quotation .contact-card {
+  max-width: 48rem;
+}
+
+.price-custom-grid {
+  margin-bottom: clamp(1.5rem, 3vw, 2rem);
 }
