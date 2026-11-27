@@ -9,12 +9,17 @@ import { ThemeProvider } from '@/components/theme/theme-provider'
 import { siteContent } from '@/content/site'
 import { interfaceCopy } from '@/lib/i18n/content'
 import { isLocale, locales } from '@/lib/i18n/locales'
+import { isIndexingEnabled, siteOrigin } from '@/lib/seo'
 import '../globals.css'
 
+// Q02: absolute URLs for canonical and Open Graph; noindex everywhere until
+// the launch switch (SITE_INDEXING=1 on Production) is turned on.
 const baseMetadata: Metadata = {
+  metadataBase: new URL(siteOrigin()),
   title: 'PAdi Creative Digital',
   description: 'Independent creative digital studio.',
-  robots: { index: false, follow: false },
+  robots: isIndexingEnabled() ? { index: true, follow: true } : { index: false, follow: false },
+  openGraph: { siteName: 'PAdi Creative Digital', type: 'website' },
 }
 
 // Localized description (the approved brand descriptor), language
@@ -26,7 +31,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     ...baseMetadata,
     description: footer.description,
-    alternates: { languages: { id: '/id', en: '/en' } },
+    alternates: { canonical: `/${locale}`, languages: { id: '/id', en: '/en', 'x-default': '/id' } },
+    openGraph: { ...baseMetadata.openGraph, locale: locale === 'id' ? 'id_ID' : 'en_US', description: footer.description },
     ...(favicon ? { icons: { icon: favicon.src } } : {}),
   }
 }

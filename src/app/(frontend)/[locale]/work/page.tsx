@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const copy = workCopy[locale]
-  return { title: `${copy.title} · PAdi Creative Digital`, description: copy.intro, alternates: { canonical: `/${locale}/work`, languages: { id: '/id/work', en: '/en/work' } } }
+  return { title: `${copy.title} · PAdi Creative Digital`, description: copy.intro, alternates: { canonical: `/${locale}/work`, languages: { id: '/id/work', en: '/en/work', 'x-default': '/id/work' } } }
 }
 
 export default async function WorkPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ service?: string | string[] }> }) {

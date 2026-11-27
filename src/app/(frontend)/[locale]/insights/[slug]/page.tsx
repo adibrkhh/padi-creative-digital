@@ -8,6 +8,7 @@ import { ArticleCard } from '@/components/insights/article-card'
 import { insightsContent } from '@/content/insights'
 import { formatArticleDate, insightsCopy } from '@/lib/i18n/insights'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
+import { absoluteUrl, JsonLd } from '@/lib/seo'
 
 // P03 (PRD 10): one article: category, title, author and date, cover, the
 // structured body and related articles. Each language has its own slug; a
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const description = article.seo.description ?? (article.excerpt || undefined)
   const languages: Record<string, string> = { [locale]: `/${locale}/insights/${article.slug}` }
   if (article.alternate) languages[article.alternate.locale] = `/${article.alternate.locale}/insights/${article.alternate.slug}`
+  languages['x-default'] = languages.id ?? languages[locale]
   return {
     title: `${title} · PAdi Creative Digital`,
     description,
@@ -48,6 +50,21 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
 
   return (
     <main id="main-content" className="article-page">
+      {article.demo ? null : (
+        <JsonLd data={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: article.seo.title ?? article.title,
+          description: article.seo.description ?? (article.excerpt || undefined),
+          image: absoluteUrl(article.cover.src),
+          url: absoluteUrl(`/${locale}/insights/${article.slug}`),
+          inLanguage: locale,
+          ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
+          ...(article.author ? { author: { '@type': 'Person', name: article.author } } : {}),
+          ...(article.category ? { articleSection: article.category } : {}),
+          publisher: { '@type': 'Organization', name: 'PAdi Creative Digital', url: absoluteUrl(`/${locale}`) },
+        }} />
+      )}
       <article className="article-container">
         <Link className="article-back" href={`/${locale}/insights`} prefetch={false}>← {copy.back}</Link>
         {article.demo ? <p className="legal-draft" role="note">{copy.demoNotice}</p> : null}

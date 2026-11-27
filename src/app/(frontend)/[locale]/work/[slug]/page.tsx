@@ -8,6 +8,7 @@ import { homepageContent } from '@/content/homepage'
 import { workContent } from '@/content/work'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
 import { workCopy } from '@/lib/i18n/work'
+import { absoluteUrl, JsonLd } from '@/lib/seo'
 
 // P01 (PRD 04): one project as Visual Showcase (media-led) or Case Study
 // (challenge, approach, what we did, outcome when filled), with services,
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: `${title} · PAdi Creative Digital`,
     description,
-    alternates: { canonical: `/${locale}/work/${project.slug}`, languages: { id: `/id/work/${project.slug}`, en: `/en/work/${project.slug}` } },
+    alternates: { canonical: `/${locale}/work/${project.slug}`, languages: { id: `/id/work/${project.slug}`, en: `/en/work/${project.slug}`, 'x-default': `/id/work/${project.slug}` } },
     openGraph: { title, description, images: [{ url: project.poster.src, width: project.poster.width, height: project.poster.height, alt: project.poster.alt }] },
   }
 }
@@ -61,6 +62,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
 
   return (
     <main id="main-content" className="project-page">
+      {project.demo ? null : (
+        <JsonLd data={{
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: project.title,
+          description: project.seo.description ?? project.summary,
+          image: absoluteUrl(project.poster.src),
+          url: absoluteUrl(`/${locale}/work/${project.slug}`),
+          inLanguage: locale,
+          ...(project.year ? { dateCreated: project.year } : {}),
+          creator: { '@type': 'Organization', name: 'PAdi Creative Digital', url: absoluteUrl(`/${locale}`) },
+        }} />
+      )}
       <article>
         <div className="project-container">
           <Link className="article-back" href={`/${locale}/work`} prefetch={false}>← {copy.back}</Link>

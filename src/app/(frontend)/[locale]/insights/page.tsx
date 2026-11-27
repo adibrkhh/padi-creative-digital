@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: `${copy.title} · PAdi Creative Digital`,
     description: copy.intro,
-    alternates: { canonical: `/${locale}/insights`, languages: { id: '/id/insights', en: '/en/insights' } },
+    alternates: { canonical: `/${locale}/insights`, languages: { id: '/id/insights', en: '/en/insights', 'x-default': '/id/insights' } },
   }
 }
 

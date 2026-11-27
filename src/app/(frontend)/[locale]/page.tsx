@@ -9,12 +9,14 @@ import { ProcessSection } from '@/components/home/process-section'
 import { SelectedWorksSection } from '@/components/home/selected-works-section'
 import { StudioSection } from '@/components/home/studio-section'
 import { homepageContent } from '@/content/homepage'
+import { siteContent } from '@/content/site'
+import { absoluteUrl, JsonLd } from '@/lib/seo'
 import { isLocale } from '@/lib/i18n/locales'
 
 export default async function LocaleHomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [hero, works, expertise, studio, clients, process, pricing, insights, contact] = await Promise.all([
+  const [hero, works, expertise, studio, clients, process, pricing, insights, contact, footer, branding] = await Promise.all([
     homepageContent.getHeroSection(locale),
     homepageContent.getSelectedWorks(locale),
     homepageContent.getExpertiseSection(locale),
@@ -24,10 +26,24 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
     homepageContent.getPricingPreview(locale),
     homepageContent.getInsightsPreview(locale),
     homepageContent.getContactCta(locale),
+    siteContent.getFooter(locale),
+    siteContent.getBranding(),
   ])
+  // Q02 (PRD 17): who the site belongs to. Only approved facts: the name, the
+  // approved description, the uploaded logo and verified social accounts.
+  const organization = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'PAdi Creative Digital',
+    url: absoluteUrl(`/${locale}`),
+    description: footer.description,
+    ...(branding.logo ? { logo: absoluteUrl(branding.logo.src) } : {}),
+    ...(footer.socialAccounts.length ? { sameAs: footer.socialAccounts.map((account) => account.href) } : {}),
+  }
 
   return (
     <main id="main-content">
+      <JsonLd data={organization} />
       {/* PRD 00 order: Hero, Selected Works, Expertise, Studio, Clients, Process,
           Pricing, Insights, Contact CTA; the Footer is site-wide (layout). */}
       <HeroSection content={hero} locale={locale} />
