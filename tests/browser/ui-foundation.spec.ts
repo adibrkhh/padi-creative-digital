@@ -244,3 +244,13 @@ test('pages that are not built yet show the branded 404 in the visitor language'
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   }
 })
+
+test('the saved theme applies before any Next.js script runs (no light flash)', async ({ page }) => {
+  // Block the framework scripts: the inline boot script in <head> must still
+  // set the saved theme on the very first paint.
+  await page.route('**/_next/static/**/*.js', (route) => route.abort())
+  await page.addInitScript(() => localStorage.setItem('padi-theme', 'dark'))
+  await page.goto('/en', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'dark')
+})

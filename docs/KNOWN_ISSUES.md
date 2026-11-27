@@ -27,7 +27,7 @@ publicly before it is resolved.
 | Dev-server warning "Encountered a script tag while rendering React component" | React development warning during client navigation (seen in tests that navigate between pages; most likely the JSON-LD data scripts or the theme boot script). Production builds strip React development warnings | Cosmetic; pre-existing |
 | Lead history can be deleted at database level | Triggers block editing lead history, but DELETE stays allowed so deleting a lead (e.g. a privacy deletion request) removes its history. The app has no delete action for history or notes | Optional hardening: allow deletes only through the lead cascade (new migration, needs approval) |
 | "Compiled with warnings" on cold production builds | Appears on every build without cache, also on the unchanged base commit; Next.js does not print the text; the build succeeds | Investigate with the next dependency upgrade |
-| Dev-server browser tests can time out on a cold start | First compile of a route can reload the page or delay hydration; seen in 2 of 3 full runs of this pass, never in production-build runs | Tests already wait for `networkidle`; run again or warm the server |
+| Dev-server browser tests on a cold start | Fixed: `tests/browser/global-setup.ts` warms up every route before the tests; the theme boot script is inline in `<head>` so the theme no longer waits for the Next.js runtime (this caused the CI failure on #39 and a light flash for dark-theme visitors) | — |
 | Payload API `GET /api/access` and `/api/users/me` | Standard Payload endpoints; they reveal the permission shape, not data | Accepted |
 
 ## Dependency audit (`npm audit --omit=dev`, 2026-11-27)

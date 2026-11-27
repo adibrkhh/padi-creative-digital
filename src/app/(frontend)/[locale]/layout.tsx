@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { ContactFab } from '@/components/site/contact-fab'
@@ -11,6 +10,7 @@ import { interfaceCopy } from '@/lib/i18n/content'
 import { isLocale, locales } from '@/lib/i18n/locales'
 import { isIndexingEnabled, siteOrigin } from '@/lib/seo'
 import '../globals.css'
+import { siteThemeBoot } from '@/lib/theme-boot'
 
 // Q02: absolute URLs for canonical and Open Graph; noindex everywhere until
 // the launch switch (SITE_INDEXING=1 on Production) is turned on.
@@ -47,7 +47,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 
   return (
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth">
-      <head><Script src="/theme-init.js" strategy="beforeInteractive" /></head>
+      <head>
+        {/* Runs before the first paint (see src/lib/theme-boot.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: siteThemeBoot }} />
+      </head>
       <body>
         <ThemeProvider>
           {/* Target of the footer "Back to top" link (in-flow, unlike the sticky header). */}
