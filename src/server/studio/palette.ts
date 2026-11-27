@@ -37,6 +37,8 @@ const pageDetails: Record<string, { hint: string; keywords?: string; jump?: stri
   '/studio/konten/collections/clients': { hint: 'Logo klien dan pengalaman', keywords: 'logo brand partner' },
   '/studio/konten/collections/testimonials': { hint: 'Kutipan klien yang sudah disetujui', keywords: 'review ulasan kutipan', jump: 'T' },
   '/studio/konten/globals/process': { hint: 'Lima langkah cara kerja', keywords: 'how we work tahapan langkah' },
+  '/studio/konten/collections/articles': { hint: 'Blog dua bahasa dan Artikel Terbaru beranda', keywords: 'blog insights tulisan berita post', jump: 'E' },
+  '/studio/konten/collections/article-categories': { hint: 'Kategori untuk artikel', keywords: 'kategori blog topik tag' },
   '/studio/konten/collections/media': { hint: 'Gambar dan video untuk semua bagian', keywords: 'foto gambar video upload unggah file', jump: 'M' },
   '/studio/konten/collections/packages': { hint: 'Paket retainer, proyek, dan harga', keywords: 'harga pricing biaya retainer', jump: 'P' },
   '/studio/konten/globals/site-settings': { hint: 'Logo, favicon, email, WhatsApp, media sosial', keywords: 'logo favicon kontak sosial instagram', jump: 'S' },
@@ -57,6 +59,7 @@ export function studioPalette(subject: AccessSubject, navItems: StudioNavItem[])
     actions.push(
       { href: '/studio/konten/collections/projects/create', label: 'Tambah karya', icon: 'plus', hint: 'Portofolio baru', keywords: 'buat karya baru proyek portofolio' },
       { href: '/studio/konten/collections/media/create', label: 'Unggah media', icon: 'plus', hint: 'Gambar atau video baru', keywords: 'upload foto gambar video' },
+      { href: '/studio/konten/collections/articles/create', label: 'Tulis artikel', icon: 'plus', hint: 'Artikel baru (draf)', keywords: 'buat artikel blog tulisan baru post' },
       { href: '/studio/konten/collections/clients/create', label: 'Tambah klien', icon: 'plus', hint: 'Logo klien baru', keywords: 'buat klien logo' },
       { href: '/studio/konten/collections/testimonials/create', label: 'Tambah testimoni', icon: 'plus', hint: 'Kutipan klien baru', keywords: 'buat testimoni review' },
     )

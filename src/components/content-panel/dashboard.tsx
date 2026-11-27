@@ -51,7 +51,7 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
   if (!subject || !can(subject, 'content.read')) return null
   const canWrite = can(subject, 'content.write')
   const canPublish = can(subject, 'content.publish')
-  const count = async (collection: 'projects' | 'media' | 'clients' | 'testimonials' | 'packages', where?: Record<string, unknown>) =>
+  const count = async (collection: 'projects' | 'media' | 'clients' | 'testimonials' | 'packages' | 'articles', where?: Record<string, unknown>) =>
     (await payload.count({ collection, where: where as never, overrideAccess: true })).totalDocs
   const readGlobal = (slug: GlobalSlug) => payload.findGlobal({ slug, draft: true, depth: 0, overrideAccess: true }).catch(() => null)
   const live = { and: [{ _status: { equals: 'published' } }, { 'permission.status': { equals: 'approved' } }] }
@@ -64,6 +64,12 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
     count('media'),
     count('clients', live), count('clients', waiting),
     count('testimonials', live), count('testimonials', waiting),
+  ])
+  // C03b: articles live, waiting (draft or not reviewed) and featured on the homepage.
+  const [articlesLive, articlesDraft, articlesFeatured] = await Promise.all([
+    count('articles', { _status: { equals: 'published' } }),
+    count('articles', { _status: { equals: 'draft' } }),
+    count('articles', { and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }] }),
   ])
   const canSeePricing = can(subject, 'pricing.read')
   const [packagesLive, packagesPriced] = canSeePricing
@@ -141,6 +147,22 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
           </article>
         ) : null}
         <SectionCard icon="process" title="Alur kerja" description="Lima langkah cara PAdi bekerja dengan klien." status={statusOf(process)} href="/studio/konten/globals/process" action={`${verb} alur kerja`} empty={startText} />
+        <article className="studio-card padi-panel-card">
+          <div className="padi-panel-card-head">
+            <StudioIcon name="article" />
+            <h2 className="studio-card-title">Artikel</h2>
+          </div>
+          <p className="studio-muted">Blog dua bahasa. Artikel terbit, sudah ditinjau, dan bertanda Unggulan tampil di Artikel Terbaru beranda (maksimal 4).</p>
+          <dl className="padi-panel-figures">
+            <div><dt>Terbit</dt><dd>{articlesLive}</dd></div>
+            <div><dt>Draf</dt><dd>{articlesDraft}</dd></div>
+            <div><dt>Di beranda</dt><dd>{Math.min(articlesFeatured, 4)}</dd></div>
+          </dl>
+          <div className="studio-row">
+            <Link className="studio-button" href="/studio/konten/collections/articles">Buka artikel</Link>
+            {canWrite ? <Link className="studio-button secondary" href="/studio/konten/collections/articles/create">+ Artikel baru</Link> : null}
+          </div>
+        </article>
       </section>
 
       <h2 className="padi-panel-group">File & pengaturan</h2>

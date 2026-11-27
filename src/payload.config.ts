@@ -4,6 +4,9 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { id } from '@payloadcms/translations/languages/id'
+import { lexicalEditor, BlockquoteFeature, BoldFeature, FixedToolbarFeature, HeadingFeature, HorizontalRuleFeature, InlineToolbarFeature, ItalicFeature, LinkFeature, OrderedListFeature, ParagraphFeature, UnderlineFeature, UnorderedListFeature, UploadFeature } from '@payloadcms/richtext-lexical'
+import { ArticleCategories } from './collections/ArticleCategories'
+import { Articles } from './collections/Articles'
 import { Media } from './collections/Media'
 import { Clients } from './collections/Clients'
 import { Packages } from './collections/Packages'
@@ -56,7 +59,26 @@ export default buildConfig({
     supportedLanguages: { id },
     fallbackLanguage: 'id',
     // Clearer wording for editors: the switch picks which language version is edited.
-    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten', fallbackToDefaultLocale: 'Pakai isi versi Indonesia', noResultsFound: 'Belum ada isi.', noResultsDescription: 'Belum ada yang dibuat, atau tidak ada yang cocok dengan pencarian dan filter di atas.', untitled: 'Belum berjudul', selectValue: 'Pilih salah satu' } } },
+    translations: { id: { general: { locale: 'Bahasa yang diedit', locales: 'Bahasa', localeToPublish: 'Bahasa yang diterbitkan', dashboard: 'Ringkasan konten', fallbackToDefaultLocale: 'Pakai isi versi Indonesia', noResultsFound: 'Belum ada isi.', noResultsDescription: 'Belum ada yang dibuat, atau tidak ada yang cocok dengan pencarian dan filter di atas.', untitled: 'Belum berjudul', selectValue: 'Pilih salah satu' },
+      // The rich-text editor (C03b) ships no Indonesian labels: provide them.
+      lexical: {
+        general: { placeholder: 'Mulai menulis, atau ketik / untuk perintah…', slashMenuBasicGroupLabel: 'Dasar', slashMenuListGroupLabel: 'Daftar', toolbarItemsActive: '{{count}} aktif' },
+        paragraph: { label: 'Paragraf', label2: 'Teks biasa' },
+        heading: { label: 'Subjudul {{headingLevel}}' },
+        blockquote: { label: 'Kutipan' },
+        orderedList: { label: 'Daftar bernomor' },
+        unorderedList: { label: 'Daftar berpoin' },
+        checklist: { label: 'Daftar centang' },
+        link: { label: 'Tautan', loadingWithEllipsis: 'Memuat…' },
+        upload: { label: 'Gambar dari Media' },
+        relationship: { label: 'Tautan ke konten' },
+        horizontalRule: { label: 'Garis pemisah' },
+        indent: { decreaseLabel: 'Kurangi indentasi', increaseLabel: 'Tambah indentasi' },
+        align: { alignCenterLabel: 'Rata tengah', alignJustifyLabel: 'Rata kanan-kiri', alignLeftLabel: 'Rata kiri', alignRightLabel: 'Rata kanan' },
+        blocks: { label: 'Blok', inlineBlocks: { create: 'Buat {{label}}', edit: 'Ubah {{label}}', label: 'Blok sebaris', remove: 'Hapus {{label}}' } },
+        textState: { defaultStyle: 'Gaya bawaan' },
+      },
+    } },
   },
   localization: {
     locales: [
@@ -66,7 +88,26 @@ export default buildConfig({
     defaultLocale: 'id',
     fallback: true,
   },
-  collections: [Users, Media, Projects, Clients, Testimonials, Packages],
+  collections: [Users, Media, Projects, Clients, Testimonials, Packages, Articles, ArticleCategories],
+  // C03b: article body editor with a short, editorial set of tools
+  // (subheadings, emphasis, lists, quotes, links, images from Media).
+  editor: lexicalEditor({
+    features: () => [
+      ParagraphFeature(),
+      HeadingFeature({ enabledHeadingSizes: ['h2', 'h3'] }),
+      BoldFeature(),
+      ItalicFeature(),
+      UnderlineFeature(),
+      UnorderedListFeature(),
+      OrderedListFeature(),
+      BlockquoteFeature(),
+      LinkFeature({ enabledCollections: ['articles', 'projects'] }),
+      UploadFeature({ collections: { media: { fields: [] } } }),
+      HorizontalRuleFeature(),
+      FixedToolbarFeature(),
+      InlineToolbarFeature(),
+    ],
+  }),
   globals: [Hero, Services, Process, Studio, SiteSettings],
   plugins,
   // M01: image resizing and smaller WebP versions of uploads.

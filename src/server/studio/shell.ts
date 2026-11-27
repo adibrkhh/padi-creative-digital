@@ -35,6 +35,9 @@ export function studioNavItems(subject: AccessSubject): StudioNavItem[] {
       { href: '/studio/konten/collections/clients', label: 'Klien', icon: 'clients', group: 'Konten website' },
       { href: '/studio/konten/collections/testimonials', label: 'Testimoni', icon: 'quote', group: 'Konten website' },
       { href: '/studio/konten/globals/process', label: 'Alur kerja', icon: 'process', group: 'Konten website' },
+      // C03b: articles and their categories.
+      { href: '/studio/konten/collections/articles', label: 'Artikel', icon: 'article', group: 'Konten website' },
+      { href: '/studio/konten/collections/article-categories', label: 'Kategori artikel', icon: 'tag', group: 'Konten website' },
       { href: '/studio/konten/collections/media', label: 'Media', icon: 'media', group: 'Konten website' },
       { href: '/studio/konten/globals/site-settings', label: 'Pengaturan situs', icon: 'settings', group: 'Pengaturan' },
     )
