@@ -3,6 +3,7 @@ import { ValidationError } from 'payload'
 import { allow } from '../server/access/payload-access'
 import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../server/access/content-access'
 import { articleReadyToPublish, type ArticleDraft } from '../domain/content/article'
+import { previewLink, previewLocale } from '../lib/preview-path'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -36,6 +37,8 @@ export const Articles: CollectionConfig = {
   slug: 'articles',
   labels: { singular: { id: 'Artikel', en: 'Article' }, plural: { id: 'Artikel', en: 'Articles' } },
   admin: {
+    // C04: "Pratinjau" opens the page with this draft (editors only).
+    preview: (doc, { locale }) => (typeof doc?.slug === 'string' && doc.slug ? previewLink(`/${previewLocale(locale)}/insights/${doc.slug}`) : null),
     hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'featured', 'publishedAt', '_status'],

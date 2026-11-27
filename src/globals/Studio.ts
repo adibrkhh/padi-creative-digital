@@ -1,6 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 import { studioCopy } from '../content/adapters/static/homepage'
 import { contentGlobalBase, sectionHeading, startWith, translateAssist } from './shared'
+import { previewLink, previewLocale } from '../lib/preview-path'
 
 // PRD 06 The Studio (C02a): introduction, the two people and an authentic
 // portrait. Poetrie is presented as Creative Partner only (PRD 06).
@@ -31,6 +32,8 @@ export const Studio: GlobalConfig = {
   slug: 'studio',
   label: { id: 'Studio', en: 'Studio' },
   admin: {
+    // C04: "Pratinjau" opens the page with this draft (editors only).
+    preview: (_doc, { locale }) => previewLink(`/${previewLocale(locale)}#studio`),
     ...contentGlobalBase.admin,
     description: {
       id: 'Bagian "Kenali Studio Kami" di beranda: perkenalan PAdi, Adi dan Poetrie, serta foto asli berdua. Gunakan foto asli, bukan foto stok.',

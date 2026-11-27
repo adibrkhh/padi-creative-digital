@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { allow } from '../server/access/payload-access'
 import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../server/access/content-access'
 import { servicePillarKeys } from '../content/contracts/homepage'
+import { previewLink, previewLocale } from '../lib/preview-path'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -20,6 +21,8 @@ export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: { id: 'Karya', en: 'Project' }, plural: { id: 'Karya', en: 'Projects' } },
   admin: {
+    // C04: "Pratinjau" opens the page with this draft (editors only).
+    preview: (doc, { locale }) => (typeof doc?.slug === 'string' && doc.slug ? previewLink(`/${previewLocale(locale)}/work/${doc.slug}`) : null),
     hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'featured', 'order', '_status'],

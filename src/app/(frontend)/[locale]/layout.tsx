@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import { ContactFab } from '@/components/site/contact-fab'
 import { Footer } from '@/components/site/footer'
 import { Header } from '@/components/site/header'
+import { PreviewBanner } from '@/components/site/preview-banner'
 import { ThemeProvider } from '@/components/theme/theme-provider'
+import { isContentPreview } from '@/content/preview'
 import { siteContent } from '@/content/site'
 import { interfaceCopy } from '@/lib/i18n/content'
 import { isLocale, locales } from '@/lib/i18n/locales'
@@ -43,7 +45,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const copy = interfaceCopy[locale]
-  const [footer, branding] = await Promise.all([siteContent.getFooter(locale), siteContent.getBranding()])
+  const [footer, branding, preview] = await Promise.all([siteContent.getFooter(locale), siteContent.getBranding(), isContentPreview()])
 
   return (
     <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth">
@@ -56,6 +58,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {/* Target of the footer "Back to top" link (in-flow, unlike the sticky header). */}
           <div id="top" />
           <a className="skip-link" href="#main-content">{copy.skip}</a>
+          {preview ? <PreviewBanner locale={locale} /> : null}
           <Header locale={locale} branding={branding} />
           {children}
           <Footer content={footer} locale={locale} branding={branding} />

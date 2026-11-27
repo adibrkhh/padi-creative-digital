@@ -3309,3 +3309,50 @@ html.menu-open .contact-fab {
 .price-custom-grid {
   margin-bottom: clamp(1.5rem, 3vw, 2rem);
 }
+
+/* C04 draft preview: a clear, in-flow notice above the header while an
+   editor previews unpublished drafts. */
+.preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding: 0.6rem var(--page-gutter);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.preview-banner p {
+  margin: 0;
+}
+
+.preview-banner strong {
+  margin-right: 0.35rem;
+  color: var(--enso);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.preview-banner-exit {
+  flex: none;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
+  border-radius: 999px;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.preview-banner-exit:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.preview-banner-exit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

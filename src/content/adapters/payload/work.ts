@@ -1,8 +1,7 @@
 import 'server-only'
-import { unstable_cache } from 'next/cache'
 import type { ContentLocale } from '../../contracts/content-service'
 import type { WorkCard, WorkContentService } from '../../contracts/work'
-import { homepageContentTag } from '../../cache-tags'
+import { publishedOrDraft } from './preview'
 import { mapWorkCard, mapWorkDetail } from './work-mapping'
 
 // Payload adapter for the Work pages (P01). Visitor access only: published
@@ -15,25 +14,18 @@ async function payload() {
   return getPayload({ config })
 }
 
-const loadProjects = unstable_cache(
-  async (locale: ContentLocale) => {
-    const cms = await payload()
-    const result = await cms.find({ collection: 'projects', locale, fallbackLocale: false, draft: false, depth: 1, limit: 200, sort: 'order', where: { _status: { equals: 'published' } }, overrideAccess: false })
-    return result.docs as unknown as Array<Record<string, unknown>>
-  },
-  ['cms-work-list'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+const loadProjects = publishedOrDraft('cms-work-list', async (draft, locale: ContentLocale) => {
+  const cms = await payload()
+  // Preview (C04): every project's latest draft, including unpublished ones.
+  const result = await cms.find({ collection: 'projects', locale, fallbackLocale: false, draft, depth: 1, limit: 200, sort: 'order', ...(draft ? {} : { where: { _status: { equals: 'published' } } }), overrideAccess: draft })
+  return result.docs as unknown as Array<Record<string, unknown>>
+})
 
-const loadProject = unstable_cache(
-  async (locale: ContentLocale, slug: string) => {
-    const cms = await payload()
-    const result = await cms.find({ collection: 'projects', locale, fallbackLocale: false, draft: false, depth: 2, limit: 1, where: { and: [{ _status: { equals: 'published' } }, { slug: { equals: slug } }] }, overrideAccess: false })
-    return (result.docs[0] ?? null) as unknown as Record<string, unknown> | null
-  },
-  ['cms-work-project'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+const loadProject = publishedOrDraft('cms-work-project', async (draft, locale: ContentLocale, slug: string) => {
+  const cms = await payload()
+  const result = await cms.find({ collection: 'projects', locale, fallbackLocale: false, draft, depth: 2, limit: 1, where: draft ? { slug: { equals: slug } } : { and: [{ _status: { equals: 'published' } }, { slug: { equals: slug } }] }, overrideAccess: draft })
+  return (result.docs[0] ?? null) as unknown as Record<string, unknown> | null
+})
 
 const cards = (docs: Array<Record<string, unknown>>, locale: ContentLocale) =>
   docs.map((doc) => mapWorkCard(doc, locale)).filter((card): card is WorkCard => Boolean(card))

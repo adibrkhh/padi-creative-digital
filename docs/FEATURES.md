@@ -70,6 +70,9 @@ Article categories, Media.
 - Drag and drop sets the order of clients, testimonials, packages,
   articles and categories; projects use an order number (lower first).
 - Publishing refreshes the website on the next page load.
+- **Pratinjau** (C04): opens the real page with the latest drafts, for
+  editors with `content.read`; a "Mode pratinjau" bar marks it, and it ends
+  with "Keluar pratinjau" or when the studio session ends.
 
 ## Not built yet
 

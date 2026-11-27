@@ -233,10 +233,10 @@ export function mapPricingPreview(docs: Array<Record<string, unknown>>, base: Pr
 // Published, featured articles in panel order: [main, supporting ×3]. A
 // language version shows only once it is filled and a person ticked
 // "reviewed" for it (PRD 10: machine translation is never shown unreviewed).
-export function mapArticles(docs: Array<Record<string, unknown>>, locale: ContentLocale): ArticleTeaser[] {
+export function mapArticles(docs: Array<Record<string, unknown>>, locale: ContentLocale, { requireReviewed = true }: { requireReviewed?: boolean } = {}): ArticleTeaser[] {
   const teasers: ArticleTeaser[] = []
   for (const doc of docs) {
-    if (!articleShowable(doc) || !isMedia(doc.cover)) continue
+    if (!articleShowable(doc, { requireReviewed }) || !isMedia(doc.cover)) continue
     const cover = cardImage(doc.cover)
     if (!cover) continue
     const title = String(doc.title)

@@ -1,6 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 import { allow } from '../server/access/payload-access'
 import { guardPublish, revalidateHomepage } from '../server/access/content-access'
+import { previewLink, previewLocale } from '../lib/preview-path'
 
 const pathPattern = /^\/[a-z0-9\-/]*$/
 
@@ -28,6 +29,8 @@ export const Hero: GlobalConfig = {
   slug: 'hero',
   label: { id: 'Hero beranda', en: 'Homepage hero' },
   admin: {
+    // C04: "Pratinjau" opens the page with this draft (editors only).
+    preview: (_doc, { locale }) => previewLink(`/${previewLocale(locale)}`),
     group: { id: 'Konten website', en: 'Website content' },
     hideAPIURL: true,
     description: {

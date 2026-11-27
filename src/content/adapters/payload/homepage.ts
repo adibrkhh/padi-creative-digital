@@ -1,9 +1,8 @@
 import 'server-only'
-import { unstable_cache } from 'next/cache'
 import type { ContentLocale } from '../../contracts/content-service'
 import type { HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
 import { mapArticles, mapClients, mapPricingPreview, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
-import { homepageContentTag } from '../../cache-tags'
+import { isPayloadPreview, publishedOrDraft } from './preview'
 
 // Payload adapter for the homepage (C01/C02a/C02b/C03): Hero, Selected Works,
 // Services, Process, Studio, Clients, Testimonials, pricing and Insights come from the CMS (published content only); everything else, and any section the CMS has
@@ -15,102 +14,83 @@ async function payload() {
   return getPayload({ config })
 }
 
-// Cached per locale; editors' changes refresh the tag (content-access hooks).
-const loadHero = unstable_cache(
-  async (locale: ContentLocale) => {
-    const cms = await payload()
-    // Trusted server read of the published version only (drafts never reach
-    // visitors). No locale fallback: an English field left empty uses the
-    // approved English copy, never the Indonesian text.
-    return (await cms.findGlobal({ slug: 'hero', locale, fallbackLocale: false, draft: false, depth: 1, overrideAccess: true })) as unknown as Record<string, unknown>
-  },
-  ['cms-hero'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+// Published content through the shared cache (editors' changes refresh the
+// tag), or the latest drafts for an authorized editor's preview (C04).
+const loadHero = publishedOrDraft('cms-hero', async (draft, locale: ContentLocale) => {
+  const cms = await payload()
+  // Trusted server read of the published version only (drafts reach only an
+  // authorized preview). No locale fallback: an English field left empty
+  // uses the approved English copy, never the Indonesian text.
+  return (await cms.findGlobal({ slug: 'hero', locale, fallbackLocale: false, draft, depth: 1, overrideAccess: true })) as unknown as Record<string, unknown>
+})
 
-const loadFeaturedProjects = unstable_cache(
-  async (locale: ContentLocale) => {
-    const cms = await payload()
-    // No locale fallback: a project without an English title is left out of
-    // /en instead of showing its Indonesian title there.
-    const result = await cms.find({
-      collection: 'projects',
-      locale,
-      fallbackLocale: false,
-      draft: false,
-      depth: 1,
-      limit: 6,
-      sort: 'order',
-      where: { and: [{ featured: { equals: true } }, { _status: { equals: 'published' } }] },
-      overrideAccess: false,
-    })
-    return result.docs as unknown as Array<Record<string, unknown>>
-  },
-  ['cms-featured-projects'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+const loadFeaturedProjects = publishedOrDraft('cms-featured-projects', async (draft, locale: ContentLocale) => {
+  const cms = await payload()
+  // No locale fallback: a project without an English title is left out of
+  // /en instead of showing its Indonesian title there.
+  const result = await cms.find({
+    collection: 'projects',
+    locale,
+    fallbackLocale: false,
+    draft,
+    depth: 1,
+    limit: 6,
+    sort: 'order',
+    where: draft ? { featured: { equals: true } } : { and: [{ featured: { equals: true } }, { _status: { equals: 'published' } }] },
+    overrideAccess: draft,
+  })
+  return result.docs as unknown as Array<Record<string, unknown>>
+})
 
-// C02a sections: published version only; no locale fallback, so an empty
-// English field falls back to the approved static English copy instead.
-const loadSection = unstable_cache(
-  async (slug: 'services' | 'process' | 'studio', locale: ContentLocale) => {
-    const cms = await payload()
-    const doc = (await cms.findGlobal({ slug, locale, fallbackLocale: false, draft: false, depth: 1, overrideAccess: true })) as unknown as Record<string, unknown>
-    // A global that was never published has no status and no content.
-    return doc?._status === 'published' ? doc : null
-  },
-  ['cms-section'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+// C02a sections: published version only (or the latest draft in preview); no
+// locale fallback, so an empty English field falls back to the approved
+// static English copy instead.
+const loadSection = publishedOrDraft('cms-section', async (draft, slug: 'services' | 'process' | 'studio', locale: ContentLocale) => {
+  const cms = await payload()
+  const doc = (await cms.findGlobal({ slug, locale, fallbackLocale: false, draft, depth: 1, overrideAccess: true })) as unknown as Record<string, unknown>
+  // A global that was never saved has no status and no content.
+  return doc?._status === 'published' || (draft && doc?._status === 'draft') ? doc : null
+})
 
 // C02b: visitor access (overrideAccess false) returns published entries with
 // approved permission only; the permission record itself is never read.
-const loadClients = unstable_cache(
-  async (locale: ContentLocale) => {
-    const cms = await payload()
-    const [clients, testimonials] = await Promise.all([
-      cms.find({ collection: 'clients', locale, draft: false, depth: 1, limit: 48, sort: '_order', overrideAccess: false }),
-      cms.find({ collection: 'testimonials', locale, fallbackLocale: false, draft: false, depth: 0, limit: 3, sort: '_order', overrideAccess: false }),
-    ])
-    return { clients: clients.docs as unknown as Array<Record<string, unknown>>, testimonials: testimonials.docs as unknown as Array<Record<string, unknown>> }
-  },
-  ['cms-clients'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+// Not previewed: an entry must be approved and published to appear at all.
+const loadClients = publishedOrDraft('cms-clients', async (_draft, locale: ContentLocale) => {
+  const cms = await payload()
+  const [clients, testimonials] = await Promise.all([
+    cms.find({ collection: 'clients', locale, draft: false, depth: 1, limit: 48, sort: '_order', overrideAccess: false }),
+    cms.find({ collection: 'testimonials', locale, fallbackLocale: false, draft: false, depth: 0, limit: 3, sort: '_order', overrideAccess: false }),
+  ])
+  return { clients: clients.docs as unknown as Array<Record<string, unknown>>, testimonials: testimonials.docs as unknown as Array<Record<string, unknown>> }
+})
 
-// C03a: published packages (visitor access), no locale fallback so an
-// untranslated package does not show Indonesian on /en.
-const loadPackages = unstable_cache(
-  async (locale: ContentLocale) => {
-    const cms = await payload()
-    const result = await cms.find({ collection: 'packages', locale, fallbackLocale: false, draft: false, depth: 0, limit: 100, sort: '_order', overrideAccess: false })
-    return result.docs as unknown as Array<Record<string, unknown>>
-  },
-  ['cms-packages'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+// C03a: published packages (visitor access), or every package's latest draft
+// in preview; no locale fallback so an untranslated package does not show
+// Indonesian on /en.
+const loadPackages = publishedOrDraft('cms-packages', async (draft, locale: ContentLocale) => {
+  const cms = await payload()
+  const result = await cms.find({ collection: 'packages', locale, fallbackLocale: false, draft, depth: 0, limit: 100, sort: '_order', overrideAccess: draft })
+  return result.docs as unknown as Array<Record<string, unknown>>
+})
 
 // C03b: published, featured articles (visitor access) in panel order; no
-// locale fallback, and the mapping keeps only reviewed language versions.
-const loadFeaturedArticles = unstable_cache(
-  async (locale: ContentLocale) => {
-    const cms = await payload()
-    const result = await cms.find({
-      collection: 'articles',
-      locale,
-      fallbackLocale: false,
-      draft: false,
-      depth: 1,
-      limit: 12,
-      sort: '_order',
-      where: { and: [{ featured: { equals: true } }, { _status: { equals: 'published' } }, { reviewed: { equals: true } }] },
-      overrideAccess: false,
-    })
-    return result.docs as unknown as Array<Record<string, unknown>>
-  },
-  ['cms-featured-articles'],
-  { tags: [homepageContentTag], revalidate: 3600 },
-)
+// locale fallback, and the mapping keeps only reviewed language versions
+// (in preview also unreviewed drafts, so they can be reviewed in place).
+const loadFeaturedArticles = publishedOrDraft('cms-featured-articles', async (draft, locale: ContentLocale) => {
+  const cms = await payload()
+  const result = await cms.find({
+    collection: 'articles',
+    locale,
+    fallbackLocale: false,
+    draft,
+    depth: 1,
+    limit: 12,
+    sort: '_order',
+    where: draft ? { featured: { equals: true } } : { and: [{ featured: { equals: true } }, { _status: { equals: 'published' } }, { reviewed: { equals: true } }] },
+    overrideAccess: draft,
+  })
+  return result.docs as unknown as Array<Record<string, unknown>>
+})
 
 /** CMS-backed homepage; falls back per section when the CMS is empty or unreachable. */
 export function createPayloadHomepageContent(fallback: HomepageContentService): HomepageContentService {
@@ -153,7 +133,7 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
       const base = await fallback.getInsightsPreview(locale)
       try {
         // Reviewed CMS articles replace the development DEMO articles entirely.
-        const articles = mapArticles(await loadFeaturedArticles(locale), locale)
+        const articles = mapArticles(await loadFeaturedArticles(locale), locale, { requireReviewed: !(await isPayloadPreview()) })
         return articles.length ? { ...base, articles } : base
       } catch {
         return base

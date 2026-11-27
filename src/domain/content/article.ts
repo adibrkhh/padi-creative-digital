@@ -72,8 +72,9 @@ export function articleReadyToPublish(article: ArticleDraft): PublishProblem[] {
 /**
  * Whether an article may be shown in a language: the version is filled
  * (title, slug, body, cover) and a person ticked "reviewed" for it (an
- * unreviewed machine translation never reaches visitors).
+ * unreviewed machine translation never reaches visitors). An editor's
+ * draft preview (C04) skips only the "reviewed" requirement.
  */
-export function articleShowable(article: ArticleDraft): boolean {
-  return filled(article.title) && filled(article.slug) && article.reviewed === true && Boolean(article.cover) && Boolean(richTextPlain(article.body))
+export function articleShowable(article: ArticleDraft, { requireReviewed = true }: { requireReviewed?: boolean } = {}): boolean {
+  return filled(article.title) && filled(article.slug) && (!requireReviewed || article.reviewed === true) && Boolean(article.cover) && Boolean(richTextPlain(article.body))
 }

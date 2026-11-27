@@ -2,6 +2,7 @@ import type { Field, GlobalConfig } from 'payload'
 import { expertiseSection } from '../content/adapters/static/homepage'
 import type { ServicePillarKey } from '../content/contracts/homepage'
 import { contentGlobalBase, sectionHeading, startWith, translateAssist } from './shared'
+import { previewLink, previewLocale } from '../lib/preview-path'
 
 // PRD 05 Our Expertise (C02a). The four approved pillars are fixed fields:
 // they cannot be added or removed (their keys link to the Pricing sections);
@@ -54,6 +55,8 @@ export const Services: GlobalConfig = {
   slug: 'services',
   label: { id: 'Layanan', en: 'Services' },
   admin: {
+    // C04: "Pratinjau" opens the page with this draft (editors only).
+    preview: (_doc, { locale }) => previewLink(`/${previewLocale(locale)}#expertise`),
     ...contentGlobalBase.admin,
     description: {
       id: 'Bagian "Layanan Kami" di beranda: empat pilar layanan PAdi, masing-masing dengan ringkasan dan daftar layanan. Empat pilar ini tetap; isinya bisa diubah.',
