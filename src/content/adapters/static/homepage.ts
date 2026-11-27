@@ -347,9 +347,9 @@ const insightsCopy: Record<ContentLocale, Omit<InsightsPreviewContent, 'articles
 // Four DEMO articles (PRD 19 seed plan; main + three supporting). Clearly
 // fictional: no invented authors, dates, advice or results; one category per
 // PRD 05 pillar.
-const demoArticlePillars = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media'] as const
+export const demoArticlePillars = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media'] as const
 
-function demoArticles(locale: ContentLocale): ArticleTeaser[] {
+export function demoArticles(locale: ContentLocale): ArticleTeaser[] {
   const pillarTitles = Object.fromEntries(expertiseSection[locale].pillars.map((pillar) => [pillar.key, pillar.title]))
   return demoArticlePillars.map((pillar, index) => {
     const number = String(index + 1).padStart(2, '0')

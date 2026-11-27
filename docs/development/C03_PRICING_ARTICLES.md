@@ -71,7 +71,7 @@ recommended next task on 2026-11-26.
   whose language version is reviewed, in panel order. Reviewed CMS articles
   replace the development DEMO articles; with none, the DEMO set stays in
   development/staging and the section stays hidden in Production. Cards
-  link to `/insights/[slug]`, which P03 builds.
+  link to `/insights/[slug]` (P03, `docs/development/P03_INSIGHTS.md`).
 - **Studio:** sidebar *Artikel* and *Kategori artikel*; search entries
   (G then E jumps to Artikel), quick action *Tulis artikel*; an Artikel card
   on Ringkasan konten; Panduan section "Menulis artikel".

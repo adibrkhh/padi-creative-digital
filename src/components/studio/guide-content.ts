@@ -134,7 +134,7 @@ export const guideSections: GuideSection[] = [
           'Baca ulang seluruh versi Indonesia, lalu centang "Sudah ditinjau (bahasa ini)". Artikel tidak bisa diterbitkan sebelum judul, ringkasan, isi, sampul, kategori terisi dan kotak ini dicentang.',
           'Versi English: ubah Bahasa yang diedit ke English, tekan "Isi dari versi Indonesia (DeepL)" (judul, ringkasan, isi, dan SEO yang masih kosong), lalu baca dan perbaiki hasilnya. Isi Alamat halaman English, lalu centang "Sudah ditinjau" untuk English. Tanpa centang ini, artikel tidak tampil di versi English website.',
           'Tanggal terbit terisi otomatis saat pertama diterbitkan. Beranda menampilkan 4 artikel Unggulan teratas: seret di daftar Artikel untuk mengatur urutan; yang paling atas jadi artikel utama.',
-          'Halaman daftar artikel dan halaman baca artikel di website dibuat pada tahap berikutnya (P03).',
+          'Di website: Artikel (/insights) menampilkan semua artikel terbit yang sudah ditinjau, terbaru di atas, dengan filter kategori (hanya kategori yang punya artikel). Halaman baca menampilkan kategori, judul, ringkasan, penulis, tanggal, sampul, isi, dan 3 artikel terkait. Saat pengunjung mengganti bahasa di halaman artikel, website membuka versi bahasa lain dengan alamatnya sendiri.',
         ],
       },
       {
