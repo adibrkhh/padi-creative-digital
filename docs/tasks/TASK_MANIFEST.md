@@ -1,6 +1,6 @@
 # Task Manifest — AI Agent Execution Queue
 
-**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects, Panduan help centre, studio look) ACCEPTED and MERGED (PR #23, `485f485`; polish PR #24, `61c07a9`). T01 (DeepL translation assist) MERGED (PR #25, `ded55fa`). C02a (Services, Process, Studio, Site settings) MERGED (PR #26, `86af1bb`). M01 (logo and media optimization) MERGED (PR #27, `22e069d`). Homepage spacing and logo-to-top fix MERGED (PR #28, `95b604a`). C02b (Clients and Testimonials) MERGED (PR #29, `4acb6db`). C03a (pricing packages) and Adi's UI/UX review MERGED (PR #30, `736ecb7`). F05 + P04 (lead intake, contact page, draft legal pages, studio CRM, studio search) ACCEPTED by Adi 2026-11-26 and MERGED (PR #31). C03b (articles and categories in the CMS, homepage Insights from reviewed articles) IMPLEMENTED on `feature/c03b-articles`, AWAITING REVIEW. P03 (/insights index and article pages) IMPLEMENTED on `feature/p03-insights` (stacked on C03b), AWAITING REVIEW. P01 (/work list and project pages, project gallery/services/client/case study) IMPLEMENTED on `feature/p01-work` (stacked on P03), AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
+**F01 status: ACCEPTED. F02: MERGED (PR #4, `76efd1f`, 2026-11-25; CMS dormant); Development database connected and migrated, R2 buckets provisioned. F03: ACCEPTED AND MERGED (PR #3). H06: ACCEPTED FOR UI STAGE (PR #5, merged to `main` 2026-11-25 as `6688152`; CMS connection pending). H03: ACCEPTED FOR UI STAGE (PR #6, merged to `main` 2026-11-25 as `9c56289`). H01: ACCEPTED FOR UI STAGE (PR #7, merged to `main` 2026-11-25 as `d8390ef`). H02: ACCEPTED FOR UI STAGE (PR #8, merged to `main` 2026-11-25 as `687ae8b`). H04: ACCEPTED FOR UI STAGE (PR #9, merged to `main` 2026-11-25 as `ecdb708`). H05: ACCEPTED FOR UI STAGE (PR #10, merged to `main` 2026-11-25 as `4d30833`). H07: ACCEPTED FOR UI STAGE (PR #11, merged to `main` 2026-11-25 as `c7ae2be`). H08: ACCEPTED FOR UI STAGE (PR #12, merged to `main` 2026-11-25 as `12e91f9`). H09: ACCEPTED FOR UI STAGE (PR #13, merged to `main` 2026-11-25 as `507466c`). F04: F04a MERGED (PR #17) and applied to Development; F04b MERGED (PR #18) and applied to Development; F04c MERGED (PR #19); F04d MERGED (PR #20), owner bootstrapped on Development. A01 (CMS activation on Preview) MERGED (PR #21, `88469b4`) and verified on Preview by Adi (login works). A02 (studio polish) MERGED (PR #22, `b856bd6`). C01 (content panel: Hero and Projects, Panduan help centre, studio look) ACCEPTED and MERGED (PR #23, `485f485`; polish PR #24, `61c07a9`). T01 (DeepL translation assist) MERGED (PR #25, `ded55fa`). C02a (Services, Process, Studio, Site settings) MERGED (PR #26, `86af1bb`). M01 (logo and media optimization) MERGED (PR #27, `22e069d`). Homepage spacing and logo-to-top fix MERGED (PR #28, `95b604a`). C02b (Clients and Testimonials) MERGED (PR #29, `4acb6db`). C03a (pricing packages) and Adi's UI/UX review MERGED (PR #30, `736ecb7`). F05 + P04 (lead intake, contact page, draft legal pages, studio CRM, studio search) ACCEPTED by Adi 2026-11-26 and MERGED (PR #31). C03b (articles in the CMS) MERGED (PR #32, `4ee0c90`); P03 (/insights pages) MERGED (PR #33, `8110eab`); P01 (/work pages) MERGED (PR #34, `a378a6b`); all accepted by Adi 2026-11-27 and migrated on Development. P02 (/pricing with quotation) IMPLEMENTED on `feature/p02-pricing`, AWAITING REVIEW. All other tasks: NOT STARTED.** Do not treat PRD completion as implementation. Each task must be approved individually and verified against linked PRDs.
 
 Status verified 2026-11-24 against GitHub:
 
@@ -76,20 +76,29 @@ Status verified 2026-11-24 against GitHub:
   phone/tablet menu as a full-height drawer. See
   `docs/development/P04_CONTACT.md`. Accepted by Adi 2026-11-26, merged via
   PR #31.
+- **P02** — Pricing page and quotation (PRD 09/13, Adi 2026-11-27):
+  `/pricing` with retainer, project, à la carte (when published) and custom
+  sections, package cards with expandable details, approved lists as price
+  on request until packages exist, pillar anchors, and the quotation form
+  (`?package=` preselects) saved through the shared intake as source
+  `pricing` with the chosen package on the lead (migration
+  `20261127_100000_p02_lead_package`); the CRM shows source and package.
+  See `docs/development/P02_PRICING.md`; on `feature/p02-pricing`, awaiting
+  review.
 - **P01** — Work pages (PRD 04, Adi 2026-11-27 "lanjut"): projects gain a
   gallery, service pillars, optional client (name shown only when
   approved), Case Study sections and SEO; `/work` lists every published
   project with a service filter; `/work/[slug]` shows Visual Showcase or
   Case Study with next project and a contact link. Migration
-  `20261127_024424_p01_work`. See `docs/development/P01_WORK.md`; on
-  `feature/p01-work`, stacked on P03, awaiting review.
+  `20261127_024424_p01_work`. See `docs/development/P01_WORK.md`. Merged
+  via PR #34 (`a378a6b`), accepted by Adi 2026-11-27.
 - **P03** — Insights pages (PRD 10/17, Adi 2026-11-27 "okay lanjut"):
   `/insights` (newest first, category filter, pages of 9, compact phone
   list) and `/insights/[slug]` (category, title, author/date, cover, safe
   structured body, three related articles, per-language slugs with
   redirect and hreflang). DEMO articles only outside Production. See
-  `docs/development/P03_INSIGHTS.md`; on `feature/p03-insights`, stacked on
-  C03b, awaiting review.
+  `docs/development/P03_INSIGHTS.md`. Merged via PR #33 (`8110eab`),
+  accepted by Adi 2026-11-27.
 - **C03b** — Articles (PRD 10/12/15, Adi 2026-11-26 "lanjut sesuai
   saranmu"): "Artikel" and "Kategori artikel" collections; per-language
   title/excerpt/rich-text body/SEO/slug with a "Sudah ditinjau" box;
@@ -97,16 +106,15 @@ Status verified 2026-11-24 against GitHub:
   shows only once reviewed; DeepL fills English drafts including the body;
   the homepage "Artikel Terbaru" uses up to four featured, reviewed
   articles. Adds `@payloadcms/richtext-lexical` 3.93.0. `/insights` pages
-  stay P03. See `docs/development/C03_PRICING_ARTICLES.md`; on
-  `feature/c03b-articles`, awaiting review.
+  stay P03. See `docs/development/C03_PRICING_ARTICLES.md`. Merged via PR
+  #32 (`4ee0c90`), accepted by Adi 2026-11-27.
 - **C03a** — Pricing packages (PRD 09/14, Adi 2026-11-26): "Paket harga"
   collection (type, per-language name/summary/inclusions/exclusions/add-ons/
   terms, price on request or approved starting price in IDR, period,
   pillar, drag-and-drop order); only "Ubah harga" (pricing.write) changes or
   publishes; the homepage "Pilihan Kerja Sama" cards follow the published
-  packages. The full `/pricing` page with quotation stays P02. On
-  `feature/c03a-pricing`, see `docs/development/C03_PRICING_ARTICLES.md`;
-  awaiting review. Next: C03b (articles).
+  packages. The full `/pricing` page with quotation is P02. See
+  `docs/development/C03_PRICING_ARTICLES.md`; merged via PR #30.
   The same PR carries Adi's UI/UX review (2026-11-26): studio/panel
   sidebar folds into groups (Profil saya and Panduan moved to the profile
   menu), shared margins and bar heights across studio and panel, tablet

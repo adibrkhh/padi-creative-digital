@@ -17,8 +17,10 @@ export const leadNotices: Record<string, { tone: 'ok' | 'error'; text: string }>
   failed: { tone: 'error', text: 'Perubahan belum tersimpan. Coba lagi.' },
 }
 
-function describeEvent(event: Pick<LeadEventRow, 'event_type' | 'from_status' | 'to_status'>) {
-  if (event.event_type === 'created') return 'Pesan masuk dari formulir Hubungi Kami'
+const sourceLabel = (source: LeadRow['source']) => (source === 'pricing' ? 'Permintaan penawaran dari halaman Harga' : 'Pesan masuk dari formulir Hubungi Kami')
+
+function describeEvent(event: Pick<LeadEventRow, 'event_type' | 'from_status' | 'to_status'>, source: LeadRow['source']) {
+  if (event.event_type === 'created') return sourceLabel(source)
   if (event.event_type === 'status-changed') return `Tahap: ${statusLabel(event.from_status ?? '')} → ${statusLabel(event.to_status ?? '')}`
   return event.event_type
 }
@@ -55,7 +57,7 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
         <p className="studio-kicker">Calon klien</p>
         <h2 className="studio-lead-detail-title" id="lead-drawer-title">{lead.name}</h2>
         <p className="studio-muted">
-          {lead.organization ? `${lead.organization} · ` : ''}Masuk {formatDateTime(lead.created_at)} · versi {lead.locale === 'en' ? 'English' : 'Indonesia'}
+          {lead.organization ? `${lead.organization} · ` : ''}{lead.source === 'pricing' ? 'Dari halaman Harga' : 'Dari Hubungi Kami'} · Masuk {formatDateTime(lead.created_at)} · versi {lead.locale === 'en' ? 'English' : 'Indonesia'}
           {' '}<span className={`studio-badge studio-stage-badge is-${lead.status}`}>{statusLabel(lead.status)}</span>
         </p>
       </header>
@@ -80,6 +82,7 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
         <dl className="studio-lead-contact">
           <div><dt>WhatsApp</dt><dd>{formatWhatsApp(lead.whatsapp)}</dd></div>
           {lead.email ? <div><dt>Email</dt><dd><a href={`mailto:${lead.email}`}>{lead.email}</a></dd></div> : null}
+          {lead.package ? <div><dt>Paket</dt><dd>{lead.package}</dd></div> : null}
           <div><dt>Layanan</dt><dd>{lead.services.length ? lead.services.map((key) => serviceLabels[key] ?? key).join(', ') : 'Belum dipilih'}</dd></div>
         </dl>
         <div className="studio-row">
@@ -130,7 +133,7 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
         <ol className="studio-timeline">
           {events.map((event) => (
             <li key={event.id}>
-              <span>{describeEvent(event)}</span>
+              <span>{describeEvent(event, lead.source)}</span>
               <span className="studio-muted">{event.actor ?? (event.event_type === 'created' ? 'Website' : 'akun yang sudah dihapus')} · {formatDateTime(event.created_at)}</span>
             </li>
           ))}

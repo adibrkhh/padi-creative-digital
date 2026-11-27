@@ -18,6 +18,8 @@ export interface LeadRow {
   email: string | null
   services: LeadServiceChoice[]
   message: string | null
+  /** P02: package chosen on /pricing. */
+  package: string | null
   consent_at: Date
   created_at: Date
   updated_at: Date
@@ -41,7 +43,7 @@ export interface LeadNoteRow {
 
 const isStatus = (value: unknown): value is LeadStatus => typeof value === 'string' && (leadStatuses as readonly string[]).includes(value)
 const isLeadId = (value: string) => /^[1-9]\d{0,18}$/.test(value)
-const leadColumns = 'id::text AS id, source, locale, status, name, organization, whatsapp, email, services, message, consent_at, created_at, updated_at'
+const leadColumns = 'id::text AS id, source, locale, status, name, organization, whatsapp, email, services, message, package, consent_at, created_at, updated_at'
 
 export type LeadListResult =
   | { ok: true; leads: LeadRow[]; counts: Record<LeadStatus | 'all', number> }

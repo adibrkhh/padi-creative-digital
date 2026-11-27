@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { composeWhatsApp, looksAutomated, validateLead, type LeadValidation } from '@/domain/crm/lead'
 import { defaultDialCountry, findDialCountry } from '@/lib/phone/countries'
 import { isCmsEnabled } from '@/lib/env/cms-switch'
+import { packageChoices } from '@/content/pricing'
 import { submitLead, type IntakePool } from './intake'
 
 /** What the visitor typed, returned so a failed send never empties the form. */
@@ -17,6 +18,8 @@ export interface ContactFormValues {
   email: string
   services: string[]
   message: string
+  /** P02: key of the package chosen in the quotation form ('' for none). */
+  package: string
   consent: boolean
 }
 
@@ -48,11 +51,17 @@ export async function submitContactForm(_previous: ContactFormState, form: FormD
     email: field('email'),
     services: form.getAll('services').map(String).slice(0, 8),
     message: field('message'),
+    package: field('package').slice(0, 64),
     consent: form.get('consent') === 'yes',
   }
   const attempt = Date.now()
   const dial = (findDialCountry(values.whatsappCountry) ?? defaultDialCountry).dial
-  const validation = validateLead({ ...values, whatsapp: composeWhatsApp(dial, values.whatsapp), source: 'contact', locale: form.get('locale') })
+  // P02: the same form on /pricing is a quotation request. Its package is
+  // stored by name, looked up on the server from a known key only.
+  const source = form.get('source') === 'pricing' ? 'pricing' : 'contact'
+  const locale = form.get('locale') === 'en' ? 'en' : 'id'
+  const chosenPackage = source === 'pricing' && values.package ? (await packageChoices(locale)).find((choice) => choice.key === values.package)?.label : undefined
+  const validation = validateLead({ ...values, whatsapp: composeWhatsApp(dial, values.whatsapp), source, locale: form.get('locale'), package: chosenPackage ?? '' })
   if (!validation.ok) return { status: 'invalid', errors: validation.errors, values, attempt }
   // Checked after validation, so a person who presses Send early still sees
   // what is missing instead of a false "sent".

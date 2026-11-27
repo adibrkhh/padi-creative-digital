@@ -71,7 +71,16 @@ function spaced(e164: string, dial: string): string {
 // as the visitor leaves it (and everything before sending), keeps what was
 // typed, prevents double sends (one idempotency key per form) and moves focus
 // to the first problem or to the thank-you message.
-export function ContactForm({ locale, services }: { locale: Locale; services: ContactServiceOption[] }) {
+/** P02: the same form on /pricing, sent as a quotation with a chosen package. */
+export interface QuotationOptions {
+  packages: Array<{ key: string; label: string }>
+  /** Package picked on a card (`?package=`), if any. */
+  selected?: string
+  /** Services ticked to start with (the chosen package's pillar). */
+  defaultServices?: string[]
+}
+
+export function ContactForm({ locale, services, quotation }: { locale: Locale; services: ContactServiceOption[]; quotation?: QuotationOptions }) {
   const text = contactCopy[locale]
   const [state, action, pending] = useActionState(submitContactForm, initialState)
   const doneRef = useRef<HTMLDivElement>(null)
@@ -109,6 +118,7 @@ export function ContactForm({ locale, services }: { locale: Locale; services: Co
       key={'attempt' in state ? state.attempt : 'first'}
       locale={locale}
       services={services}
+      quotation={quotation}
       action={action}
       pending={pending}
       session={session}
@@ -125,9 +135,10 @@ export function ContactForm({ locale, services }: { locale: Locale; services: Co
   )
 }
 
-function ContactFormBody({ locale, services, action, pending, session, serverErrors, values, formError }: {
+function ContactFormBody({ locale, services, quotation, action, pending, session, serverErrors, values, formError }: {
   locale: Locale
   services: ContactServiceOption[]
+  quotation?: QuotationOptions
   action: (form: FormData) => void
   pending: boolean
   session: React.RefObject<{ startedAt: number; key: string }>
@@ -143,7 +154,8 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
   const [phone, setPhone] = useState(values?.whatsapp ?? '')
   const [phoneNotice, setPhoneNotice] = useState<string | null>(null)
   const [email, setEmail] = useState(values?.email ?? '')
-  const [chosen, setChosen] = useState<string[]>(values?.services ?? [])
+  const startServices = values?.services ?? quotation?.defaultServices ?? []
+  const [chosen, setChosen] = useState<string[]>(startServices)
   const dial = (findDialCountry(country) ?? defaultDialCountry).dial
   // A fix to offer for a wrong or suspicious address (gmail,com · gnail.com).
   const emailSuggestion = errors.email ? suggestEmail(email) : null
@@ -206,6 +218,7 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
       }}
     >
       <input type="hidden" name="locale" value={locale} />
+      {quotation ? <input type="hidden" name="source" value="pricing" /> : null}
       <input type="hidden" name="startedAt" defaultValue="0" />
       <input type="hidden" name="idempotencyKey" defaultValue="" />
       {/* Left empty by people; bots that fill every field are ignored. */}
@@ -303,6 +316,16 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
         </div>
       </div>
 
+      {quotation ? (
+        <div className="contact-field">
+          <label htmlFor="contact-package">{text.packageLabel}</label>
+          <select id="contact-package" className="contact-select" name="package" defaultValue={values?.package ?? quotation.selected ?? ''}>
+            <option value="">{text.packageNone}</option>
+            {quotation.packages.map((choice) => <option key={choice.key} value={choice.key}>{choice.label}</option>)}
+          </select>
+        </div>
+      ) : null}
+
       <fieldset className={`contact-field contact-services${errors.services ? ' is-invalid' : ''}`} aria-describedby={errors.services ? 'services-hint services-error' : 'services-hint'}>
         <legend>{text.services}</legend>
         <p className="contact-hint" id="services-hint">{text.servicesHint}</p>
@@ -313,7 +336,7 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
                 type="checkbox"
                 name="services"
                 value={service.key}
-                defaultChecked={values?.services.includes(service.key)}
+                defaultChecked={startServices.includes(service.key)}
                 onChange={(event) => {
                   const form = event.currentTarget.form
                   setChosen(form ? new FormData(form).getAll('services').map(String) : [])
@@ -353,7 +376,7 @@ function ContactFormBody({ locale, services, action, pending, session, serverErr
       </div>
 
       <button className="hero-cta contact-submit" type="submit" disabled={pending} aria-disabled={pending}>
-        {pending ? text.sending : text.submit}
+        {pending ? text.sending : quotation ? text.submitQuotation : text.submit}
       </button>
     </form>
   )

@@ -39,11 +39,11 @@ export async function submitLead(
     await db.query(`DELETE FROM crm_intake_attempts WHERE created_at < now() - interval '1 day'`)
 
     const { rows: [created] } = await db.query<{ id: string }>(
-      `INSERT INTO crm_leads (source, locale, name, organization, whatsapp, email, services, message, consent_at, consent_version, idempotency_key)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now(), $9, $10)
+      `INSERT INTO crm_leads (source, locale, name, organization, whatsapp, email, services, message, package, consent_at, consent_version, idempotency_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now(), $10, $11)
        ON CONFLICT (idempotency_key) DO NOTHING
        RETURNING id::text AS id`,
-      [lead.source, lead.locale, lead.name, lead.organization, lead.whatsapp, lead.email, lead.services, lead.message, consentTextVersion, idempotencyKey],
+      [lead.source, lead.locale, lead.name, lead.organization, lead.whatsapp, lead.email, lead.services, lead.message, lead.package, consentTextVersion, idempotencyKey],
     )
     if (!created) {
       // The same form was sent twice (double click, retry): one lead only.

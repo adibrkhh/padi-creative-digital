@@ -37,7 +37,7 @@ describe('F05 lead rules (PRD 13)', () => {
     const result = validateLead({ ...valid, email: ' Budi@Example.COM ', services: ['website-development', 'website-development'] })
     expect(result).toEqual({
       ok: true,
-      lead: { source: 'contact', locale: 'id', name: 'Budi Uji', organization: null, whatsapp: '+6281273914826', email: 'budi@example.com', services: ['website-development'], message: 'Butuh website toko online.' },
+      lead: { source: 'contact', locale: 'id', name: 'Budi Uji', organization: null, whatsapp: '+6281273914826', email: 'budi@example.com', services: ['website-development'], message: 'Butuh website toko online.', package: null },
     })
   })
 

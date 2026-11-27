@@ -96,7 +96,10 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
                     <Link className="studio-crm-name" href={listHref({ open: lead.id })} scroll={false}>{lead.name}</Link>
                     <span className="studio-muted studio-break">{[lead.organization, formatWhatsApp(lead.whatsapp)].filter(Boolean).join(' · ')}</span>
                   </td>
-                  <td data-label="Layanan">{lead.services.length ? lead.services.map((key) => serviceLabels[key] ?? key).join(', ') : <span className="studio-muted">—</span>}</td>
+                  <td data-label="Layanan">
+                    {lead.services.length ? lead.services.map((key) => serviceLabels[key] ?? key).join(', ') : <span className="studio-muted">—</span>}
+                    {lead.source === 'pricing' ? <span className="studio-muted studio-break">Penawaran{lead.package ? `: ${lead.package}` : ''}</span> : null}
+                  </td>
                   <td data-label="Tahap"><span className={`studio-badge studio-stage-badge is-${lead.status}`}>{statusLabel(lead.status)}</span></td>
                   <td data-label="Masuk">{formatDateTime(lead.created_at)}</td>
                 </tr>
@@ -107,7 +110,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
       ) : (
         <div className="studio-card">
           <p className="studio-muted">
-            {query || stage ? 'Tidak ada calon klien yang cocok.' : 'Belum ada pesan. Pesan dari halaman Hubungi Kami akan muncul di sini.'}
+            {query || stage ? 'Tidak ada calon klien yang cocok.' : 'Belum ada pesan. Pesan dari halaman Hubungi Kami dan permintaan penawaran dari halaman Harga akan muncul di sini.'}
           </p>
         </div>
       )}
