@@ -2685,3 +2685,159 @@ html.studio-drawer-open {
   background: transparent;
   box-shadow: none;
 }
+
+/* ---------- O01 CRM: list/board switch, filters, board, priority ---------- */
+.studio-crm-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--studio-sp-3);
+}
+
+.studio-segmented {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+  background: var(--studio-raised);
+}
+
+.studio-segmented a {
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  color: var(--studio-soft);
+  font-size: var(--studio-fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.studio-segmented a[aria-current="page"] {
+  background: var(--studio-ink);
+  color: var(--studio-paper);
+}
+
+.studio-crm-filters .studio-field:not(:has(input[type="search"])) {
+  min-width: 10rem;
+  flex: 0 1 12rem;
+}
+
+.studio-priority.is-high {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+  color: #fff;
+}
+
+.studio-priority.is-low {
+  color: var(--studio-soft);
+}
+
+.studio-board {
+  display: grid;
+  grid-auto-columns: minmax(15rem, 1fr);
+  grid-auto-flow: column;
+  gap: var(--studio-sp-3);
+  overflow-x: auto;
+  padding-bottom: var(--studio-sp-3);
+  overscroll-behavior-x: contain;
+}
+
+/* Wide screens: all six stages side by side, no sideways scrolling. */
+@media (min-width: 90rem) {
+  .studio-board {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  :root[data-studio-sidebar="collapsed"] .studio-board {
+    gap: var(--studio-sp-3);
+  }
+}
+
+.studio-board-column {
+  display: grid;
+  align-content: start;
+  gap: var(--studio-sp-2);
+  min-width: 0;
+  padding: var(--studio-sp-3);
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius-lg);
+  background: var(--studio-sunken);
+}
+
+.studio-board-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--studio-fs-body);
+}
+
+.studio-board-cards {
+  display: grid;
+  gap: var(--studio-sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-board-card {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: var(--studio-sp-3);
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius);
+  background: var(--studio-raised);
+  font-size: var(--studio-fs-small);
+  overflow-wrap: anywhere;
+}
+
+.studio-board-card.is-open {
+  border-color: var(--studio-ink);
+}
+
+/* The name link covers the whole card. */
+.studio-board-card .studio-crm-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.studio-board-card:hover {
+  border-color: color-mix(in srgb, var(--studio-ink) 40%, var(--studio-rule));
+}
+
+.studio-board-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.3rem;
+}
+
+.studio-board-empty {
+  margin: 0;
+  font-size: var(--studio-fs-small);
+}
+
+.studio-lead-owner {
+  display: grid;
+  gap: var(--studio-sp-3);
+}
+
+@media (min-width: 40rem) {
+  .studio-lead-owner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.studio-inline-form {
+  display: flex;
+  gap: var(--studio-sp-2);
+  align-items: end;
+}
+
+.studio-inline-form .studio-field {
+  flex: 1;
+  min-width: 0;
+}

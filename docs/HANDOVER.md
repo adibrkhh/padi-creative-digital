@@ -46,7 +46,7 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 4 — Operations | C03b | Articles and categories MERGED (PR #32, `4ee0c90`), migrated on Development |
 | 3 — Dedicated pages | P03 | `/insights` and article pages MERGED (PR #33, `8110eab`) |
 | 3 — Dedicated pages | P01 | `/work` and project pages MERGED (PR #34, `a378a6b`), migrated on Development |
-| 3 — Dedicated pages | P02 | `/pricing` with quotation IMPLEMENTED on `feature/p02-pricing`; awaiting review; apply migration `20261127_100000_p02_lead_package` to Development (see `docs/development/P02_PRICING.md`) |
+| 3 — Dedicated pages | P02 | `/pricing` with quotation MERGED (PR #35, `790cf69`), migrated on Development |
 | 1 — Foundation | F05 | CRM lead schema and shared intake MERGED with P04 (PR #31, accepted by Adi 2026-11-26); apply migrations `20261126_150000_f05_crm_leads`, `20261126_170000_f05b_crm_notes` and `20261126_190000_f05c_lead_message_optional` to Development |
 | 2 — Homepage | H06 | UI stage ACCEPTED 2026-11-24 at `5b94aed` (PR #5, merged to `main` 2026-11-25 as `6688152`); CMS connection pending |
 | 2 — Homepage | H03 | UI stage ACCEPTED 2026-11-24 at `563e943` (PR #6, merged to `main` 2026-11-25 as `9c56289`) |
@@ -58,7 +58,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 2 — Homepage | H08 | UI stage ACCEPTED 2026-11-25 at `bdbd9fc` (PR #12, merged to `main` 2026-11-25 as `12e91f9`) |
 | 2 — Homepage | H09 | UI stage ACCEPTED 2026-11-25 at `97339ce` (PR #13, merged to `main` 2026-11-25 as `507466c`) |
 | 3 — Dedicated pages | P04 | Contact page with working lead form, draft legal pages, studio CRM and studio search MERGED (PR #31, accepted by Adi 2026-11-26; see `docs/development/P04_CONTACT.md`) |
-| 4 — Operations | O01, O02, O03 | Each NOT STARTED |
+| 4 — Operations | O01 | CRM board, person responsible, priority, filters IMPLEMENTED on `feature/o01-crm`; awaiting review; apply migration `20261127_120000_o01_crm_assignment` to Development (see `docs/development/O01_CRM.md`) |
+| 4 — Operations | O02, O03 | Each NOT STARTED (O02 email needs a provider decision) |
 | 5 — QA/pre-launch | Q01, Q02, Q03 | Each NOT STARTED |
 
 Phase 1 is partially complete; phases 2–5 have not started. Deliverables and dependencies remain in the task manifest; no PRD scope is changed by this handover.

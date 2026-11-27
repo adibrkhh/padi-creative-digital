@@ -1,5 +1,6 @@
-import type { LeadEventRow, LeadNoteRow, LeadRow } from '@/server/crm/leads'
-import { formatDateTime, formatWhatsApp, serviceLabels, statusLabel, whatsappLink } from './crm-labels'
+import type { LeadEventRow, LeadNoteRow, LeadRow, TeamMember } from '@/server/crm/leads'
+import { CrmContextInputs, type CrmContext } from './crm-context'
+import { formatDateTime, formatWhatsApp, priorityLabels, serviceLabels, statusLabel, whatsappLink } from './crm-labels'
 import { LeadStatusForm } from './lead-status-form'
 
 export const leadNotices: Record<string, { tone: 'ok' | 'error'; text: string }> = {
@@ -15,41 +16,46 @@ export const leadNotices: Record<string, { tone: 'ok' | 'error'; text: string }>
   'note-forbidden': { tone: 'error', text: 'Akun Anda tidak memiliki izin Kelola leads.' },
   'note-not-found': { tone: 'error', text: 'Calon klien tidak ditemukan.' },
   failed: { tone: 'error', text: 'Perubahan belum tersimpan. Coba lagi.' },
+  assigned: { tone: 'ok', text: 'Penanggung jawab disimpan.' },
+  'assign-invalid': { tone: 'error', text: 'Akun itu tidak bisa dipilih (tidak aktif atau tidak punya izin Lihat leads).' },
+  'assign-forbidden': { tone: 'error', text: 'Akun Anda tidak memiliki izin Kelola leads.' },
+  'assign-not-found': { tone: 'error', text: 'Calon klien tidak ditemukan.' },
+  prioritized: { tone: 'ok', text: 'Prioritas disimpan.' },
+  'priority-invalid': { tone: 'error', text: 'Prioritas tidak dikenal.' },
+  'priority-forbidden': { tone: 'error', text: 'Akun Anda tidak memiliki izin Kelola leads.' },
+  'priority-not-found': { tone: 'error', text: 'Calon klien tidak ditemukan.' },
 }
 
 const sourceLabel = (source: LeadRow['source']) => (source === 'pricing' ? 'Permintaan penawaran dari halaman Harga' : 'Pesan masuk dari formulir Hubungi Kami')
 
-function describeEvent(event: Pick<LeadEventRow, 'event_type' | 'from_status' | 'to_status'>, source: LeadRow['source']) {
+function describeEvent(event: Pick<LeadEventRow, 'event_type' | 'from_status' | 'to_status' | 'details'>, source: LeadRow['source']) {
   if (event.event_type === 'created') return sourceLabel(source)
+  if (event.event_type === 'assigned') return typeof event.details?.name === 'string' ? `Penanggung jawab: ${event.details.name}` : 'Penanggung jawab dilepas'
+  if (event.event_type === 'priority-changed') return `Prioritas: ${priorityLabels[String(event.details?.from) as keyof typeof priorityLabels] ?? '—'} → ${priorityLabels[String(event.details?.to) as keyof typeof priorityLabels] ?? '—'}`
   if (event.event_type === 'status-changed') return `Tahap: ${statusLabel(event.from_status ?? '')} → ${statusLabel(event.to_status ?? '')}`
   return event.event_type
 }
 
 type Action = (formData: FormData) => Promise<void>
 
-/** Keeps the list's tab and search when an action returns to the list. */
-function ListContext({ context }: { context: { tahap?: string; cari?: string } }) {
-  return (
-    <>
-      {context.tahap ? <input type="hidden" name="tahap" value={context.tahap} /> : null}
-      {context.cari ? <input type="hidden" name="cari" value={context.cari} /> : null}
-    </>
-  )
-}
+const ListContext = CrmContextInputs
 
 // One enquiry: contact, message, stage (guarded change with undo), notes and
 // history. Shown in the CRM side panel; viewing needs crm.read, changes need
 // crm.write (the server checks both again).
-export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, context, changeStatus, addNote }: {
+export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, context, team, changeStatus, addNote, assign, setPriority }: {
   lead: LeadRow
   events: LeadEventRow[]
   notes: LeadNoteRow[]
   canWrite: boolean
   notice?: { tone: 'ok' | 'error'; text: string }
   undoFrom: string | null
-  context: { tahap?: string; cari?: string }
+  context: CrmContext
+  team: TeamMember[]
   changeStatus: Action
   addNote: Action
+  assign: Action
+  setPriority: Action
 }) {
   return (
     <div className="studio-lead-detail">
@@ -57,7 +63,7 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
         <p className="studio-kicker">Calon klien</p>
         <h2 className="studio-lead-detail-title" id="lead-drawer-title">{lead.name}</h2>
         <p className="studio-muted">
-          {lead.organization ? `${lead.organization} · ` : ''}{lead.source === 'pricing' ? 'Dari halaman Harga' : 'Dari Hubungi Kami'} · Masuk {formatDateTime(lead.created_at)} · versi {lead.locale === 'en' ? 'English' : 'Indonesia'}
+          {lead.organization ? `${lead.organization} · ` : ''}{lead.source === 'pricing' ? 'Dari halaman Harga' : 'Dari Hubungi Kami'} · Prioritas {priorityLabels[lead.priority].toLowerCase()} · Masuk {formatDateTime(lead.created_at)} · versi {lead.locale === 'en' ? 'English' : 'Indonesia'}
           {' '}<span className={`studio-badge studio-stage-badge is-${lead.status}`}>{statusLabel(lead.status)}</span>
         </p>
       </header>
@@ -95,6 +101,37 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
         <h3 id="message-heading" className="studio-card-title">Kebutuhan</h3>
         {lead.message ? <p className="studio-lead-message">{lead.message}</p> : <p className="studio-muted">Calon klien tidak menulis cerita; lihat layanan yang dipilih di atas.</p>}
         <p className="studio-muted">Persetujuan penyimpanan data diberikan {formatDateTime(lead.consent_at)}.</p>
+      </section>
+
+      <section className="studio-lead-section" aria-labelledby="owner-heading">
+        <h3 id="owner-heading" className="studio-card-title">Penanggung jawab & prioritas</h3>
+        {canWrite ? (
+          <div className="studio-lead-owner">
+            <form action={assign} className="studio-inline-form">
+              <ListContext context={context} />
+              <input type="hidden" name="leadId" value={lead.id} />
+              <label className="studio-field">Penanggung jawab
+                <select name="assignee" defaultValue={lead.assignee_id ?? ''}>
+                  <option value="">Belum ada</option>
+                  {team.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+                </select>
+              </label>
+              <button className="studio-button secondary small" type="submit">Simpan</button>
+            </form>
+            <form action={setPriority} className="studio-inline-form">
+              <ListContext context={context} />
+              <input type="hidden" name="leadId" value={lead.id} />
+              <label className="studio-field">Prioritas
+                <select name="priority" defaultValue={lead.priority}>
+                  {(['high', 'normal', 'low'] as const).map((key) => <option key={key} value={key}>{priorityLabels[key]}</option>)}
+                </select>
+              </label>
+              <button className="studio-button secondary small" type="submit">Simpan</button>
+            </form>
+          </div>
+        ) : (
+          <p>{lead.assignee ? <>Penanggung jawab: <strong>{lead.assignee}</strong></> : 'Belum ada penanggung jawab'} · Prioritas <strong>{priorityLabels[lead.priority]}</strong></p>
+        )}
       </section>
 
       <section className="studio-lead-section" aria-labelledby="stage-heading">
