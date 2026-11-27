@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const copy = pricingCopy[locale]
-  return { title: `${copy.metaTitle} · PAdi Creative Digital`, description: copy.metaDescription, alternates: { canonical: `/${locale}/pricing`, languages: { id: '/id/pricing', en: '/en/pricing' } } }
+  return { title: `${copy.metaTitle} · PAdi Creative Digital`, description: copy.metaDescription, alternates: { canonical: `/${locale}/pricing`, languages: { id: '/id/pricing', en: '/en/pricing', 'x-default': '/id/pricing' } } }
 }
 
 function PackageCard({ entry, locale, labels, anchors }: { entry: PricingPackage; locale: Locale; labels: Parameters<typeof formatPackagePrice>[2]; anchors: string[] }) {
