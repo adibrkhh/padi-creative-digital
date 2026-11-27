@@ -54,7 +54,13 @@ export function studioPalette(subject: AccessSubject, navItems: StudioNavItem[])
     { href: '/studio/panduan', label: 'Panduan', icon: 'help', hint: 'Cara memakai setiap menu', keywords: 'bantuan help tutorial cara', jump: 'N' },
   )
   const actions: PaletteEntry[] = []
-  if (can(subject, 'crm.read')) actions.push({ href: '/studio/crm?tahap=new', label: 'Calon klien baru', icon: 'leads', hint: 'Pesan yang belum dihubungi', keywords: 'baru belum dihubungi leads' })
+  if (can(subject, 'crm.read')) {
+    actions.push(
+      { href: '/studio/crm?tahap=new', label: 'Calon klien baru', icon: 'leads', hint: 'Pesan yang belum dihubungi', keywords: 'baru belum dihubungi leads' },
+      { href: '/studio/crm?pj=me', label: 'Calon klien saya', icon: 'leads', hint: 'Yang menjadi tanggung jawab Anda', keywords: 'saya penanggung jawab assigned milik' },
+      { href: '/studio/crm?tampilan=papan', label: 'Papan CRM', icon: 'leads', hint: 'Semua tahap berdampingan (kanban)', keywords: 'papan kanban board pipeline' },
+    )
+  }
   if (can(subject, 'content.write')) {
     actions.push(
       { href: '/studio/konten/collections/projects/create', label: 'Tambah karya', icon: 'plus', hint: 'Portofolio baru', keywords: 'buat karya baru proyek portofolio' },

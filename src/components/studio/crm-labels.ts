@@ -10,6 +10,9 @@ export const pipeline: { status: LeadStatus; label: string; hint: string }[] = [
   { status: 'lost', label: 'Tidak lanjut', hint: 'Tidak jadi, atau tidak ada kabar.' },
 ]
 
+/** O01 priorities, most urgent first. */
+export const priorityLabels = { high: 'Tinggi', normal: 'Normal', low: 'Rendah' } as const
+
 export const statusLabel = (status: string) => pipeline.find((stage) => stage.status === status)?.label ?? status
 
 export const serviceLabels: Record<LeadServiceChoice, string> = {

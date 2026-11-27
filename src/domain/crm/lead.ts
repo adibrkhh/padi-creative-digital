@@ -15,6 +15,10 @@ export type LeadSource = (typeof leadSources)[number]
 export const leadStatuses = ['new', 'contacted', 'in_discussion', 'proposal_sent', 'won', 'lost'] as const
 export type LeadStatus = (typeof leadStatuses)[number]
 
+/** O01: how urgent a lead is for the team (PRD 13). */
+export const leadPriorities = ['high', 'normal', 'low'] as const
+export type LeadPriority = (typeof leadPriorities)[number]
+
 /** The four approved service pillars (PRD 05), as stored on a lead. */
 export const leadServiceKeys = ['digital-marketing-growth', 'creative-branding', 'website-development', 'content-social-media'] as const
 export type LeadServiceKey = (typeof leadServiceKeys)[number]

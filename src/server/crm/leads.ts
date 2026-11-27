@@ -3,7 +3,8 @@
 // actor's permission itself (crm.read / crm.write), so a caller cannot skip
 // it. Relative imports: usable from integration tests.
 import { can, type AccessSubject } from '../../domain/access'
-import { leadStatuses, type LeadServiceChoice, type LeadSource, type LeadStatus } from '../../domain/crm/lead'
+import { leadPriorities, leadSources, leadStatuses, type LeadPriority, type LeadServiceChoice, type LeadSource, type LeadStatus } from '../../domain/crm/lead'
+import { loadAccessSubject } from '../access/subject-source'
 import type { SqlQueryable } from '../access/subject-source'
 import type { IntakePool } from './intake'
 
@@ -20,6 +21,10 @@ export interface LeadRow {
   message: string | null
   /** P02: package chosen on /pricing. */
   package: string | null
+  /** O01: person responsible (id and display name), and priority. */
+  assignee_id: string | null
+  assignee: string | null
+  priority: LeadPriority
   consent_at: Date
   created_at: Date
   updated_at: Date
@@ -30,6 +35,8 @@ export interface LeadEventRow {
   event_type: string
   from_status: LeadStatus | null
   to_status: LeadStatus | null
+  /** O01: { name } for 'assigned', { from, to } for 'priority-changed'. */
+  details: Record<string, unknown>
   actor: string | null
   created_at: Date
 }
@@ -43,29 +50,47 @@ export interface LeadNoteRow {
 
 const isStatus = (value: unknown): value is LeadStatus => typeof value === 'string' && (leadStatuses as readonly string[]).includes(value)
 const isLeadId = (value: string) => /^[1-9]\d{0,18}$/.test(value)
-const leadColumns = 'id::text AS id, source, locale, status, name, organization, whatsapp, email, services, message, package, consent_at, created_at, updated_at'
+const leadColumns = `l.id::text AS id, l.source, l.locale, l.status, l.name, l.organization, l.whatsapp, l.email, l.services, l.message, l.package,
+  l.assignee_user_id::text AS assignee_id, coalesce(au.name, au.email) AS assignee, l.priority, l.consent_at, l.created_at, l.updated_at`
+const leadFrom = 'crm_leads l LEFT JOIN users au ON au.id = l.assignee_user_id'
+const isPriority = (value: unknown): value is LeadPriority => typeof value === 'string' && (leadPriorities as readonly string[]).includes(value)
+const isSource = (value: unknown): value is LeadSource => typeof value === 'string' && (leadSources as readonly string[]).includes(value)
 
 export type LeadListResult =
   | { ok: true; leads: LeadRow[]; counts: Record<LeadStatus | 'all', number> }
   | { ok: false; reason: 'forbidden' }
 
-/** Leads newest first, optionally by status and a search over name, business, WhatsApp and email. */
-export async function listLeads(
-  db: SqlQueryable,
-  actor: AccessSubject,
-  { status, query, limit = 200 }: { status?: string; query?: string; limit?: number } = {},
-): Promise<LeadListResult> {
+export interface LeadFilters {
+  status?: string
+  query?: string
+  /** 'contact' | 'pricing' */
+  source?: string
+  /** 'me', 'none' or a user id */
+  assignee?: string
+  priority?: string
+  limit?: number
+}
+
+/**
+ * Leads newest first, optionally by status, source, person responsible and
+ * priority, and a search over name, business, WhatsApp and email.
+ */
+export async function listLeads(db: SqlQueryable, actor: AccessSubject, { status, query, source, assignee, priority, limit = 200 }: LeadFilters = {}): Promise<LeadListResult> {
   if (!can(actor, 'crm.read')) return { ok: false, reason: 'forbidden' }
   const search = (query ?? '').trim().slice(0, 80)
   const pattern = search ? `%${search.replace(/[\\%_]/g, (character) => `\\${character}`)}%` : null
   const digits = search.replace(/\D/g, '')
+  const assigneeFilter = assignee === 'me' ? String(actor.userId) : assignee === 'none' ? 'none' : assignee && /^[1-9]\d{0,9}$/.test(assignee) ? assignee : null
   const [{ rows: leads }, { rows: grouped }] = await Promise.all([
     db.query<LeadRow>(
-      `SELECT ${leadColumns} FROM crm_leads
-        WHERE ($1::text IS NULL OR status = $1)
-          AND ($2::text IS NULL OR name ILIKE $2 OR organization ILIKE $2 OR email ILIKE $2 OR ($3::text <> '' AND whatsapp LIKE '%' || $3 || '%'))
-        ORDER BY created_at DESC, id DESC LIMIT $4`,
-      [isStatus(status) ? status : null, pattern, digits.length >= 4 ? digits : '', Math.min(Math.max(limit, 1), 500)],
+      `SELECT ${leadColumns} FROM ${leadFrom}
+        WHERE ($1::text IS NULL OR l.status = $1)
+          AND ($2::text IS NULL OR l.name ILIKE $2 OR l.organization ILIKE $2 OR l.email ILIKE $2 OR ($3::text <> '' AND l.whatsapp LIKE '%' || $3 || '%'))
+          AND ($5::text IS NULL OR l.source = $5)
+          AND ($6::text IS NULL OR ($6 = 'none' AND l.assignee_user_id IS NULL) OR l.assignee_user_id::text = $6)
+          AND ($7::text IS NULL OR l.priority = $7)
+        ORDER BY l.created_at DESC, l.id DESC LIMIT $4`,
+      [isStatus(status) ? status : null, pattern, digits.length >= 4 ? digits : '', Math.min(Math.max(limit, 1), 500), isSource(source) ? source : null, assigneeFilter, isPriority(priority) ? priority : null],
     ),
     db.query<{ status: LeadStatus; count: string }>('SELECT status, count(*)::text AS count FROM crm_leads GROUP BY status'),
   ])
@@ -93,9 +118,9 @@ export async function getLead(db: SqlQueryable, actor: AccessSubject, leadId: st
   if (!can(actor, 'crm.read')) return { ok: false, reason: 'forbidden' }
   if (!isLeadId(leadId)) return { ok: false, reason: 'not-found' }
   const [{ rows: [lead] }, { rows: events }, { rows: notes }] = await Promise.all([
-    db.query<LeadRow>(`SELECT ${leadColumns} FROM crm_leads WHERE id = $1`, [leadId]),
+    db.query<LeadRow>(`SELECT ${leadColumns} FROM ${leadFrom} WHERE l.id = $1`, [leadId]),
     db.query<LeadEventRow>(
-      `SELECT e.id::text AS id, e.event_type, e.from_status, e.to_status, coalesce(u.name, u.email) AS actor, e.created_at
+      `SELECT e.id::text AS id, e.event_type, e.from_status, e.to_status, e.details, coalesce(u.name, u.email) AS actor, e.created_at
          FROM crm_lead_events e LEFT JOIN users u ON u.id = e.actor_user_id
         WHERE e.lead_id = $1 ORDER BY e.created_at DESC, e.id DESC`,
       [leadId],
@@ -170,4 +195,95 @@ export async function addLeadNote(db: SqlQueryable, actor: AccessSubject, { lead
     [leadId, actor.userId, text],
   )
   return rows.length ? { ok: true } : { ok: false, reason: 'not-found' }
+}
+
+export interface TeamMember {
+  id: string
+  name: string
+}
+
+/** O01: accounts that may be made responsible for a lead (active, with crm.read). */
+export async function listCrmTeam(db: SqlQueryable, actor: AccessSubject): Promise<TeamMember[]> {
+  if (!can(actor, 'crm.read')) return []
+  const { rows } = await db.query<{ id: number; name: string }>(
+    `SELECT u.id, coalesce(u.name, u.email) AS name FROM users u JOIN access_accounts a ON a.user_id = u.id WHERE a.active ORDER BY lower(coalesce(u.name, u.email))`,
+  )
+  const members: TeamMember[] = []
+  for (const row of rows) {
+    if (can(await loadAccessSubject(db, row.id), 'crm.read')) members.push({ id: String(row.id), name: row.name })
+  }
+  return members
+}
+
+export type AssignResult = { ok: true; changed: boolean } | { ok: false; reason: 'forbidden' | 'not-found' | 'invalid' }
+
+/**
+ * O01: makes a team member responsible for a lead (or nobody), recorded as
+ * an 'assigned' event with the name at that time. Only accounts that may
+ * read leads can be chosen.
+ */
+export async function assignLead(pool: IntakePool, actor: AccessSubject, { leadId, assignee }: { leadId: string; assignee: string }): Promise<AssignResult> {
+  if (!can(actor, 'crm.write')) return { ok: false, reason: 'forbidden' }
+  if (!isLeadId(leadId)) return { ok: false, reason: 'not-found' }
+  const target = assignee === '' ? null : /^[1-9]\d{0,9}$/.test(assignee) ? Number(assignee) : NaN
+  if (Number.isNaN(target)) return { ok: false, reason: 'invalid' }
+  const db = await pool.connect()
+  try {
+    let name: string | null = null
+    if (target !== null) {
+      const { rows: [user] } = await db.query<{ name: string }>('SELECT coalesce(u.name, u.email) AS name FROM users u JOIN access_accounts a ON a.user_id = u.id WHERE u.id = $1 AND a.active', [target])
+      if (!user || !can(await loadAccessSubject(db, target), 'crm.read')) return { ok: false, reason: 'invalid' }
+      name = user.name
+    }
+    await db.query('BEGIN')
+    const { rows: [lead] } = await db.query<{ assignee_user_id: number | null }>('SELECT assignee_user_id FROM crm_leads WHERE id = $1 FOR UPDATE', [leadId])
+    if (!lead) {
+      await db.query('ROLLBACK')
+      return { ok: false, reason: 'not-found' }
+    }
+    if ((lead.assignee_user_id ?? null) === target) {
+      await db.query('ROLLBACK')
+      return { ok: true, changed: false }
+    }
+    await db.query('UPDATE crm_leads SET assignee_user_id = $2, updated_at = now() WHERE id = $1', [leadId, target])
+    await db.query(`INSERT INTO crm_lead_events (lead_id, actor_user_id, event_type, details) VALUES ($1, $2, 'assigned', $3)`, [leadId, actor.userId, JSON.stringify({ name })])
+    await db.query('COMMIT')
+    return { ok: true, changed: true }
+  } catch (error) {
+    await db.query('ROLLBACK').catch(() => {})
+    throw error
+  } finally {
+    db.release()
+  }
+}
+
+export type PriorityResult = { ok: true; changed: boolean } | { ok: false; reason: 'forbidden' | 'not-found' | 'invalid' }
+
+/** O01: sets a lead's priority, recorded as a 'priority-changed' event. */
+export async function setLeadPriority(pool: IntakePool, actor: AccessSubject, { leadId, priority }: { leadId: string; priority: string }): Promise<PriorityResult> {
+  if (!can(actor, 'crm.write')) return { ok: false, reason: 'forbidden' }
+  if (!isLeadId(leadId)) return { ok: false, reason: 'not-found' }
+  if (!isPriority(priority)) return { ok: false, reason: 'invalid' }
+  const db = await pool.connect()
+  try {
+    await db.query('BEGIN')
+    const { rows: [lead] } = await db.query<{ priority: LeadPriority }>('SELECT priority FROM crm_leads WHERE id = $1 FOR UPDATE', [leadId])
+    if (!lead) {
+      await db.query('ROLLBACK')
+      return { ok: false, reason: 'not-found' }
+    }
+    if (lead.priority === priority) {
+      await db.query('ROLLBACK')
+      return { ok: true, changed: false }
+    }
+    await db.query('UPDATE crm_leads SET priority = $2, updated_at = now() WHERE id = $1', [leadId, priority])
+    await db.query(`INSERT INTO crm_lead_events (lead_id, actor_user_id, event_type, details) VALUES ($1, $2, 'priority-changed', $3)`, [leadId, actor.userId, JSON.stringify({ from: lead.priority, to: priority })])
+    await db.query('COMMIT')
+    return { ok: true, changed: true }
+  } catch (error) {
+    await db.query('ROLLBACK').catch(() => {})
+    throw error
+  } finally {
+    db.release()
+  }
 }

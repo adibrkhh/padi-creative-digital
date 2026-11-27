@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { AccessSubject } from '../../src/domain/access'
 import { validateLead, type LeadInput } from '../../src/domain/crm/lead'
 import { intakeRateLimit, submitLead } from '../../src/server/crm/intake'
-import { addLeadNote, changeLeadStatus, countNewLeads, getLead, listLeads } from '../../src/server/crm/leads'
+import { addLeadNote, assignLead, changeLeadStatus, countNewLeads, getLead, listCrmTeam, listLeads, setLeadPriority } from '../../src/server/crm/leads'
 
 // F05/P04 (PRD 13): a valid submission becomes exactly one New lead with its
 // event; retries never duplicate; one client is rate-limited; only crm.read
@@ -132,5 +132,57 @@ describe('CRM lead intake', () => {
     expect(detail.events[0].actor).toBe(`crm-${suffix}@example.invalid`)
     expect(detail.notes.map((note) => note.body)).toEqual(['Sudah telepon, minta penawaran.'])
     expect(await getLead(db, subject([]), id)).toEqual({ ok: false, reason: 'forbidden' })
+  })
+
+  it('assigns a person responsible and a priority, filters by them, and records both (O01)', async () => {
+    // A team member who may read leads, and one who may not.
+    const { rows: [member] } = await db.query<{ id: number }>("INSERT INTO users (email, name) VALUES ($1, 'Poetrie Uji') RETURNING id", [`crm-member-${suffix}@example.invalid`])
+    const { rows: [outsider] } = await db.query<{ id: number }>('INSERT INTO users (email) VALUES ($1) RETURNING id', [`crm-outsider-${suffix}@example.invalid`])
+    await db.query('INSERT INTO access_accounts (user_id) VALUES ($1), ($2)', [member.id, outsider.id])
+    await db.query("INSERT INTO access_user_roles (user_id, role_id) SELECT $1, id FROM access_roles WHERE key = 'admin'", [member.id])
+    await db.query("INSERT INTO access_user_roles (user_id, role_id) SELECT $1, id FROM access_roles WHERE key = 'editor'", [outsider.id])
+    try {
+      const read = subject(['crm.read'])
+      const write = subject(['crm.read', 'crm.write'])
+      const team = await listCrmTeam(db, read)
+      expect(team.map((entry) => entry.name)).toContain('Poetrie Uji')
+      expect(team.map((entry) => entry.id)).not.toContain(String(outsider.id))
+      expect(await listCrmTeam(db, subject([]))).toEqual([])
+
+      const created = await submitLead(db, lead({ name: `CI ${suffix}` }), { clientHash: hash('o'), idempotencyKey: randomUUID() })
+      const id = (created as { leadId: string }).leadId
+      expect(await assignLead(db, read, { leadId: id, assignee: String(member.id) })).toEqual({ ok: false, reason: 'forbidden' })
+      expect(await assignLead(db, write, { leadId: id, assignee: String(outsider.id) })).toEqual({ ok: false, reason: 'invalid' })
+      expect(await assignLead(db, write, { leadId: id, assignee: 'x' })).toEqual({ ok: false, reason: 'invalid' })
+      expect(await assignLead(db, write, { leadId: id, assignee: String(member.id) })).toEqual({ ok: true, changed: true })
+      expect(await assignLead(db, write, { leadId: id, assignee: String(member.id) })).toEqual({ ok: true, changed: false })
+      expect(await setLeadPriority(db, write, { leadId: id, priority: 'urgent' })).toEqual({ ok: false, reason: 'invalid' })
+      expect(await setLeadPriority(db, write, { leadId: id, priority: 'high' })).toEqual({ ok: true, changed: true })
+
+      const byOwner = await listLeads(db, read, { assignee: String(member.id), priority: 'high', query: suffix })
+      expect(byOwner.ok && byOwner.leads.map((row) => [row.id, row.assignee, row.priority])).toEqual([[id, 'Poetrie Uji', 'high']])
+      const unassigned = await listLeads(db, read, { assignee: 'none', query: suffix, limit: 500 })
+      expect(unassigned.ok && unassigned.leads.some((row) => row.id === id)).toBe(false)
+      const fromPricing = await listLeads(db, read, { source: 'pricing', query: suffix, limit: 500 })
+      expect(fromPricing.ok && fromPricing.leads.every((row) => row.source === 'pricing')).toBe(true)
+
+      // Unassign, then history shows both changes with who did them.
+      expect(await assignLead(db, write, { leadId: id, assignee: '' })).toEqual({ ok: true, changed: true })
+      const detail = await getLead(db, read, id)
+      if (!detail.ok) throw new Error('detail')
+      expect(detail.lead.assignee).toBeNull()
+      expect(detail.events.slice(0, 3).map((event) => [event.event_type, event.details])).toEqual([
+        ['assigned', { name: null }],
+        ['priority-changed', { from: 'normal', to: 'high' }],
+        ['assigned', { name: 'Poetrie Uji' }],
+      ])
+      // Deleting the account keeps the lead (responsible person cleared).
+      await assignLead(db, write, { leadId: id, assignee: String(member.id) })
+      await db.query('DELETE FROM users WHERE id = $1', [member.id])
+      const after = await getLead(db, read, id)
+      expect(after.ok && after.lead.assignee_id).toBeNull()
+    } finally {
+      await db.query('DELETE FROM users WHERE id = ANY($1)', [[member.id, outsider.id]])
+    }
   })
 })

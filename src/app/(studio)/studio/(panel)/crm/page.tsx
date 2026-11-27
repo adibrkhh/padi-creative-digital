@@ -4,29 +4,37 @@ import { CrmSearchInput } from '@/components/studio/crm-search-input'
 import { HelpLink } from '@/components/studio/help-link'
 import { LeadDetail, leadNotices } from '@/components/studio/lead-detail'
 import { LeadDrawer } from '@/components/studio/lead-drawer'
-import { formatDateTime, formatWhatsApp, pipeline, serviceLabels, statusLabel } from '@/components/studio/crm-labels'
+import type { CrmContext } from '@/components/studio/crm-context'
+import { formatDateTime, formatWhatsApp, pipeline, priorityLabels, serviceLabels, statusLabel } from '@/components/studio/crm-labels'
 import { accessPool } from '@/server/access/payload-access'
-import { getLead, listLeads } from '@/server/crm/leads'
+import { getLead, listCrmTeam, listLeads, type LeadRow } from '@/server/crm/leads'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
-import { addLeadNoteAction, changeLeadStatusAction } from './actions'
+import { addLeadNoteAction, assignLeadAction, changeLeadStatusAction, setLeadPriorityAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'CRM' }
 
-// CRM (P04 + PRD 13 pipeline): every enquiry from the website in one place,
-// filtered by stage and searchable. Contact details are personal data: only
-// crm.read sees this page (checked again in the query).
+// CRM (P04 + O01, PRD 13 pipeline): every enquiry from the website in one
+// place, as a list or a board by stage, filtered by stage, source, person
+// responsible and priority, and searchable. Contact details are personal
+// data: only crm.read sees this page (checked again in the query).
 export default async function StudioCrmPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   requireCmsEnabled()
   const payload = await studioPayload()
   const actor = await requireSubject(payload)
   const params = await searchParams
-  const stage = pipeline.some((item) => item.status === params.tahap) ? params.tahap : undefined
+  const board = params.tampilan === 'papan'
+  // On the board every stage is a column, so the stage tab does not apply.
+  const stage = !board && pipeline.some((item) => item.status === params.tahap) ? params.tahap : undefined
   const query = (params.cari ?? '').slice(0, 80)
+  const source = params.sumber === 'contact' || params.sumber === 'pricing' ? params.sumber : undefined
+  const owner = params.pj && /^(me|none|[1-9]\d{0,9})$/.test(params.pj) ? params.pj : undefined
+  const priority = params.prioritas === 'high' || params.prioritas === 'normal' || params.prioritas === 'low' ? params.prioritas : undefined
   const db = accessPool(payload)
-  const [result, opened] = await Promise.all([
-    listLeads(db, actor, { status: stage, query }),
+  const [result, opened, team] = await Promise.all([
+    listLeads(db, actor, { status: stage, query, source, assignee: owner, priority, limit: board ? 500 : 200 }),
     params.lihat ? getLead(db, actor, params.lihat) : Promise.resolve(null),
+    listCrmTeam(db, actor),
   ])
   if (!result.ok) {
     return (
@@ -37,22 +45,25 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
       </header>
     )
   }
-  // Builds a list address. A field left out keeps its current value; null
+  const context: CrmContext = { tahap: stage, cari: query || undefined, sumber: source, pj: owner, prioritas: priority, tampilan: board ? 'papan' : undefined }
+  // Builds a list address. A key left out keeps its current value; null
   // clears it ("Semua" clears the stage, "Hapus pencarian" the search).
-  const listHref = ({ status, search, open }: { status?: string | null; search?: string | null; open?: string } = {}) => {
-    const params = new URLSearchParams()
-    const nextStage = status === undefined ? stage : status
-    const nextSearch = search === undefined ? query : search
-    if (nextStage) params.set('tahap', nextStage)
-    if (nextSearch) params.set('cari', nextSearch)
-    if (open) params.set('lihat', open)
-    const text = params.toString()
+  const listHref = (changes: Partial<Record<keyof CrmContext, string | null>> & { open?: string } = {}) => {
+    const next = new URLSearchParams()
+    for (const key of ['tahap', 'cari', 'sumber', 'pj', 'prioritas', 'tampilan'] as const) {
+      const value = key in changes ? changes[key] : context[key]
+      if (value) next.set(key, value)
+    }
+    if (changes.open) next.set('lihat', changes.open)
+    const text = next.toString()
     return text ? `/studio/crm?${text}` : '/studio/crm'
   }
-  const tabHref = (status: string | null) => listHref({ status })
-  const context = { tahap: stage, cari: query || undefined }
+  const filtered = Boolean(query || source || owner || priority)
   // "Batalkan" right after a change: back to the stage it came from.
   const undoFrom = opened?.ok && params.status === 'changed' && params.from && params.from !== opened.lead.status ? params.from : null
+  const isOpen = (lead: LeadRow) => opened?.ok && opened.lead.id === lead.id
+  const ownerLabel = (lead: LeadRow) => lead.assignee ?? 'Belum ada'
+  const priorityBadge = (lead: LeadRow) => (lead.priority === 'normal' ? null : <span className={`studio-badge studio-priority is-${lead.priority}`}>{priorityLabels[lead.priority]}</span>)
 
   return (
     <>
@@ -60,40 +71,103 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
         <p className="studio-kicker">CRM</p>
         <h1>Calon klien</h1>
         <p className="studio-muted">
-          Semua pesan dari formulir Hubungi Kami, dari masuk sampai deal. {result.counts.new ? <strong>{result.counts.new} baru belum dihubungi.</strong> : 'Tidak ada pesan baru.'} Data ini bersifat pribadi: jangan dibagikan di luar tim.
+          Semua pesan dari formulir Hubungi Kami dan permintaan penawaran dari halaman Harga, dari masuk sampai deal. {result.counts.new ? <strong>{result.counts.new} baru belum dihubungi.</strong> : 'Tidak ada pesan baru.'} Data ini bersifat pribadi: jangan dibagikan di luar tim.
         </p>
         <HelpLink section="crm" />
       </header>
 
-      <nav className="studio-tabs" aria-label="Tahap">
-        <Link href={tabHref(null)} aria-current={!stage ? 'page' : undefined}>Semua <span className="studio-tab-count">{result.counts.all}</span></Link>
-        {pipeline.map((item) => (
-          <Link key={item.status} href={tabHref(item.status)} aria-current={stage === item.status ? 'page' : undefined}>
-            {item.label} <span className={`studio-tab-count${item.status === 'new' && result.counts.new ? ' is-new' : ''}`}>{result.counts[item.status]}</span>
-          </Link>
-        ))}
-      </nav>
+      <div className="studio-crm-toolbar">
+        <nav className="studio-segmented" aria-label="Tampilan">
+          <Link href={listHref({ tampilan: null })} aria-current={!board ? 'page' : undefined}>Daftar</Link>
+          <Link href={listHref({ tampilan: 'papan', tahap: null })} aria-current={board ? 'page' : undefined}>Papan</Link>
+        </nav>
+      </div>
 
-      <form className="studio-filter" method="get" role="search">
+      {!board ? (
+        <nav className="studio-tabs" aria-label="Tahap">
+          <Link href={listHref({ tahap: null })} aria-current={!stage ? 'page' : undefined}>Semua <span className="studio-tab-count">{result.counts.all}</span></Link>
+          {pipeline.map((item) => (
+            <Link key={item.status} href={listHref({ tahap: item.status })} aria-current={stage === item.status ? 'page' : undefined}>
+              {item.label} <span className={`studio-tab-count${item.status === 'new' && result.counts.new ? ' is-new' : ''}`}>{result.counts[item.status]}</span>
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+
+      <form className="studio-filter studio-crm-filters" method="get" role="search">
         {stage ? <input type="hidden" name="tahap" value={stage} /> : null}
+        {board ? <input type="hidden" name="tampilan" value="papan" /> : null}
         <label className="studio-field">Cari
-          <CrmSearchInput key={query} defaultValue={query} clearHref={listHref({ search: null })} />
+          <CrmSearchInput key={query} defaultValue={query} clearHref={listHref({ cari: null })} />
         </label>
-        <button className="studio-button secondary" type="submit">Cari</button>
-        {query ? <Link className="studio-button secondary" href={listHref({ search: null })}>Hapus pencarian</Link> : null}
+        <label className="studio-field">Sumber
+          <select name="sumber" defaultValue={source ?? ''}>
+            <option value="">Semua</option>
+            <option value="contact">Hubungi Kami</option>
+            <option value="pricing">Halaman Harga</option>
+          </select>
+        </label>
+        <label className="studio-field">Penanggung jawab
+          <select name="pj" defaultValue={owner ?? ''}>
+            <option value="">Semua</option>
+            <option value="me">Saya</option>
+            <option value="none">Belum ada</option>
+            {team.filter((member) => member.id !== String(actor.userId)).map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+          </select>
+        </label>
+        <label className="studio-field">Prioritas
+          <select name="prioritas" defaultValue={priority ?? ''}>
+            <option value="">Semua</option>
+            <option value="high">Tinggi</option>
+            <option value="normal">Normal</option>
+            <option value="low">Rendah</option>
+          </select>
+        </label>
+        <button className="studio-button secondary" type="submit">Terapkan</button>
+        {filtered ? <Link className="studio-button secondary" href={listHref({ cari: null, sumber: null, pj: null, prioritas: null })}>Hapus filter</Link> : null}
       </form>
 
-      {result.leads.length ? (
+      {board ? (
+        <div className="studio-board" aria-label="Papan tahap calon klien">
+          {pipeline.map((column) => {
+            const leads = result.leads.filter((lead) => lead.status === column.status)
+            return (
+              <section key={column.status} className="studio-board-column" aria-labelledby={`board-${column.status}`}>
+                <h2 id={`board-${column.status}`} className="studio-board-title">
+                  <span className={`studio-badge studio-stage-badge is-${column.status}`}>{column.label}</span>
+                  <span className="studio-tab-count">{leads.length}</span>
+                </h2>
+                {leads.length ? (
+                  <ul className="studio-board-cards">
+                    {leads.map((lead) => (
+                      <li key={lead.id} className={`studio-board-card${isOpen(lead) ? ' is-open' : ''}`}>
+                        <Link className="studio-crm-name" href={listHref({ open: lead.id })} scroll={false}>{lead.name}</Link>
+                        {lead.organization ? <span className="studio-muted">{lead.organization}</span> : null}
+                        <span className="studio-muted">{lead.services.map((key) => serviceLabels[key] ?? key).join(', ')}</span>
+                        {lead.source === 'pricing' ? <span className="studio-muted">Penawaran{lead.package ? `: ${lead.package}` : ''}</span> : null}
+                        <span className="studio-board-meta">
+                          {priorityBadge(lead)}
+                          <span className="studio-muted">{ownerLabel(lead)} · {formatDateTime(lead.created_at)}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="studio-muted studio-board-empty">Kosong</p>}
+              </section>
+            )
+          })}
+        </div>
+      ) : result.leads.length ? (
         <div className="studio-table-wrap">
           <table className="studio-table studio-crm-table">
             <thead>
-              <tr><th scope="col">Calon klien</th><th scope="col">Layanan</th><th scope="col">Tahap</th><th scope="col">Masuk (WIB)</th></tr>
+              <tr><th scope="col">Calon klien</th><th scope="col">Layanan</th><th scope="col">Tahap</th><th scope="col">Penanggung jawab</th><th scope="col">Masuk (WIB)</th></tr>
             </thead>
             <tbody>
               {result.leads.map((lead) => (
-                <tr key={lead.id} className={[lead.status === 'new' ? 'is-new' : '', opened?.ok && opened.lead.id === lead.id ? 'is-open' : ''].filter(Boolean).join(' ') || undefined}>
+                <tr key={lead.id} className={[lead.status === 'new' ? 'is-new' : '', isOpen(lead) ? 'is-open' : ''].filter(Boolean).join(' ') || undefined}>
                   <td data-label="Calon klien">
-                    <Link className="studio-crm-name" href={listHref({ open: lead.id })} scroll={false}>{lead.name}</Link>
+                    <Link className="studio-crm-name" href={listHref({ open: lead.id })} scroll={false}>{lead.name}</Link> {priorityBadge(lead)}
                     <span className="studio-muted studio-break">{[lead.organization, formatWhatsApp(lead.whatsapp)].filter(Boolean).join(' · ')}</span>
                   </td>
                   <td data-label="Layanan">
@@ -101,6 +175,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
                     {lead.source === 'pricing' ? <span className="studio-muted studio-break">Penawaran{lead.package ? `: ${lead.package}` : ''}</span> : null}
                   </td>
                   <td data-label="Tahap"><span className={`studio-badge studio-stage-badge is-${lead.status}`}>{statusLabel(lead.status)}</span></td>
+                  <td data-label="Penanggung jawab">{lead.assignee ?? <span className="studio-muted">Belum ada</span>}</td>
                   <td data-label="Masuk">{formatDateTime(lead.created_at)}</td>
                 </tr>
               ))}
@@ -110,7 +185,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
       ) : (
         <div className="studio-card">
           <p className="studio-muted">
-            {query || stage ? 'Tidak ada calon klien yang cocok.' : 'Belum ada pesan. Pesan dari halaman Hubungi Kami dan permintaan penawaran dari halaman Harga akan muncul di sini.'}
+            {filtered || stage ? 'Tidak ada calon klien yang cocok.' : 'Belum ada pesan. Pesan dari halaman Hubungi Kami dan permintaan penawaran dari halaman Harga akan muncul di sini.'}
           </p>
         </div>
       )}
@@ -126,8 +201,11 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
               notice={leadNotices[params.status ?? '']}
               undoFrom={undoFrom}
               context={context}
+              team={team}
               changeStatus={changeLeadStatusAction}
               addNote={addLeadNoteAction}
+              assign={assignLeadAction}
+              setPriority={setLeadPriorityAction}
             />
           ) : (
             <div className="studio-lead-detail">

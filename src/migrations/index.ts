@@ -13,6 +13,7 @@ import * as migration_20261126_190000_f05c_lead_message_optional from './2026112
 import * as migration_20261126_200000_c03b_articles from './20261126_200000_c03b_articles';
 import * as migration_20261127_024424_p01_work from './20261127_024424_p01_work';
 import * as migration_20261127_100000_p02_lead_package from './20261127_100000_p02_lead_package';
+import * as migration_20261127_120000_o01_crm_assignment from './20261127_120000_o01_crm_assignment';
 
 export const migrations = [
   {
@@ -89,5 +90,10 @@ export const migrations = [
     up: migration_20261127_100000_p02_lead_package.up,
     down: migration_20261127_100000_p02_lead_package.down,
     name: '20261127_100000_p02_lead_package',
+  },
+  {
+    up: migration_20261127_120000_o01_crm_assignment.up,
+    down: migration_20261127_120000_o01_crm_assignment.down,
+    name: '20261127_120000_o01_crm_assignment',
   },
 ];

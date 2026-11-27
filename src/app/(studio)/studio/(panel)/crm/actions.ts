@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { pipeline } from '@/components/studio/crm-labels'
 import { accessPool } from '@/server/access/payload-access'
 import type { IntakePool } from '@/server/crm/intake'
-import { addLeadNote, changeLeadStatus } from '@/server/crm/leads'
+import { addLeadNote, assignLead, changeLeadStatus, setLeadPriority } from '@/server/crm/leads'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 
 // CRM actions. The server re-checks the session and crm.write; the panel
@@ -14,10 +14,14 @@ import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studi
 // Every value put in the URL is validated or encoded first.
 function backToPanel(formData: FormData, leadId: string, extra: Record<string, string>): string {
   const search = new URLSearchParams()
-  const tahap = String(formData.get('tahap') ?? '')
-  if (pipeline.some((stage) => stage.status === tahap)) search.set('tahap', tahap)
-  const cari = String(formData.get('cari') ?? '').slice(0, 80)
+  const value = (key: string) => String(formData.get(key) ?? '')
+  if (pipeline.some((stage) => stage.status === value('tahap'))) search.set('tahap', value('tahap'))
+  const cari = value('cari').slice(0, 80)
   if (cari) search.set('cari', cari)
+  if (['contact', 'pricing'].includes(value('sumber'))) search.set('sumber', value('sumber'))
+  if (/^(me|none|[1-9]\d{0,9})$/.test(value('pj'))) search.set('pj', value('pj'))
+  if (['high', 'normal', 'low'].includes(value('prioritas'))) search.set('prioritas', value('prioritas'))
+  if (value('tampilan') === 'papan') search.set('tampilan', 'papan')
   if (/^[1-9]\d{0,18}$/.test(leadId)) search.set('lihat', leadId)
   for (const [key, value] of Object.entries(extra)) search.set(key, value)
   return `/studio/crm?${search.toString()}`
@@ -44,4 +48,28 @@ export async function addLeadNoteAction(formData: FormData) {
   const result = await addLeadNote(accessPool(payload), actor, { leadId, body: String(formData.get('body') ?? '') })
   revalidatePath('/studio/crm')
   redirect(backToPanel(formData, leadId, { status: result.ok ? 'noted' : `note-${result.reason}` }))
+}
+
+export async function assignLeadAction(formData: FormData) {
+  requireCmsEnabled()
+  const payload = await studioPayload()
+  const actor = await requireSubject(payload)
+  const leadId = String(formData.get('leadId') ?? '')
+  const pool = (payload.db as unknown as { pool?: IntakePool }).pool
+  if (!pool) redirect(backToPanel(formData, leadId, { status: 'failed' }))
+  const result = await assignLead(pool, actor, { leadId, assignee: String(formData.get('assignee') ?? '') })
+  revalidatePath('/studio/crm')
+  redirect(backToPanel(formData, leadId, { status: result.ok ? 'assigned' : `assign-${result.reason}` }))
+}
+
+export async function setLeadPriorityAction(formData: FormData) {
+  requireCmsEnabled()
+  const payload = await studioPayload()
+  const actor = await requireSubject(payload)
+  const leadId = String(formData.get('leadId') ?? '')
+  const pool = (payload.db as unknown as { pool?: IntakePool }).pool
+  if (!pool) redirect(backToPanel(formData, leadId, { status: 'failed' }))
+  const result = await setLeadPriority(pool, actor, { leadId, priority: String(formData.get('priority') ?? '') })
+  revalidatePath('/studio/crm')
+  redirect(backToPanel(formData, leadId, { status: result.ok ? 'prioritized' : `priority-${result.reason}` }))
 }
