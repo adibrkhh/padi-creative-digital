@@ -1,0 +1,51 @@
+import type { Locale } from './locales'
+
+// P01 Work pages. Interface labels follow the approved homepage wording
+// (PRD 04); the intro line and "similar project" prompt are drafted
+// (2026-11-27) and await Adi's review.
+export const workCopy = {
+  id: {
+    title: 'Portofolio',
+    intro: 'Pilihan karya PAdi di bidang pemasaran digital, branding, website, dan konten.',
+    all: 'Semua',
+    filters: 'Filter layanan',
+    empty: 'Belum ada karya yang diterbitkan.',
+    emptyFilter: 'Belum ada karya untuk layanan ini.',
+    showAll: 'Lihat semua proyek',
+    view: 'Lihat detail proyek',
+    back: 'Semua karya',
+    client: 'Klien',
+    services: 'Layanan',
+    year: 'Tahun',
+    challenge: 'Tantangan',
+    approach: 'Pendekatan',
+    solution: 'Yang kami kerjakan',
+    outcome: 'Hasil',
+    next: 'Proyek berikutnya',
+    ctaHeading: 'Punya proyek serupa?',
+    ctaButton: 'Diskusikan Proyek',
+    demoNotice: 'DEMO · Proyek contoh untuk pengembangan; tidak tampil di website resmi.',
+  },
+  en: {
+    title: 'Work',
+    intro: 'Selected PAdi work across digital marketing, branding, websites and content.',
+    all: 'All',
+    filters: 'Filter by service',
+    empty: 'No work has been published yet.',
+    emptyFilter: 'No work for this service yet.',
+    showAll: 'View all work',
+    view: 'View project',
+    back: 'All work',
+    client: 'Client',
+    services: 'Services',
+    year: 'Year',
+    challenge: 'Challenge',
+    approach: 'Approach',
+    solution: 'What we did',
+    outcome: 'Outcome',
+    next: 'Next project',
+    ctaHeading: 'Have a similar project?',
+    ctaButton: 'Discuss a Project',
+    demoNotice: 'DEMO · Sample project for development; never shown on the live website.',
+  },
+} as const satisfies Record<Locale, Record<string, string>>
