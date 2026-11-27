@@ -8,6 +8,7 @@ test('work list shows every project, filters by service and fits the screen', as
   const cards = page.locator('.work-list .work-card')
   await expect(cards).toHaveCount(6)
   const filter = page.getByRole('navigation', { name: 'Filter layanan' })
+  await page.waitForLoadState('networkidle')
   await filter.getByRole('link', { name: 'Pembuatan Website' }).click()
   await expect(page).toHaveURL(/\/id\/work\?service=website-development/, { timeout: 30_000 })
   await expect(cards).toHaveCount(2)
@@ -18,6 +19,8 @@ test('work list shows every project, filters by service and fits the screen', as
 
 test('project pages show Visual Showcase and Case Study, next project and the contact CTA', async ({ page }) => {
   await page.goto('/en/work')
+  // Click once the page is interactive (a slow dev server may still be hydrating).
+  await page.waitForLoadState('networkidle')
   await page.getByRole('link', { name: 'DEMO · Sample Project 02' }).click()
   await expect(page).toHaveURL(/\/en\/work\/demo-project-02$/, { timeout: 30_000 })
   await expect(page.getByRole('heading', { level: 1, name: 'DEMO · Sample Project 02' })).toBeVisible()

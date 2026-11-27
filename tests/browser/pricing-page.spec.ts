@@ -23,6 +23,8 @@ test('pricing page shows the sections, price on request and fits the screen', as
 
 test('a card or homepage link preselects the package in the quotation form', async ({ page }) => {
   await page.goto('/id/pricing')
+  // Click once the page is interactive (a slow dev server may still be hydrating).
+  await page.waitForLoadState('networkidle')
   await page.locator('#project').getByRole('link', { name: 'Diskusikan proyek Anda' }).click()
   await expect(page).toHaveURL(/\/id\/pricing\?package=custom-projects#quotation$/, { timeout: 30_000 })
   await expect(page.locator('#contact-package')).toHaveValue('custom-projects')

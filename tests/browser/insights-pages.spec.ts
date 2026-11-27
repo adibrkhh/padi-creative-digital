@@ -9,6 +9,7 @@ test('insights index lists articles, filters by category and fits the screen', a
   await expect(cards).toHaveCount(4)
   const filter = page.getByRole('navigation', { name: 'Kategori artikel' })
   await expect(filter.getByRole('link', { name: 'Semua' })).toHaveAttribute('aria-current', 'page')
+  await page.waitForLoadState('networkidle')
   await filter.getByRole('link').nth(2).click()
   await expect(page).toHaveURL(/\/id\/insights\?category=/, { timeout: 30_000 })
   await expect(cards).toHaveCount(1)
@@ -21,6 +22,8 @@ test('insights index lists articles, filters by category and fits the screen', a
 
 test('article page shows the labelled DEMO article, body and related articles', async ({ page }) => {
   await page.goto('/en/insights')
+  // Click once the page is interactive (a slow dev server may still be hydrating).
+  await page.waitForLoadState('networkidle')
   await page.getByRole('link', { name: 'DEMO · Sample Article Title 01' }).click()
   // The dev server compiles the article route on first use: allow it time.
   await expect(page).toHaveURL(/\/en\/insights\/demo-article-01$/, { timeout: 30_000 })

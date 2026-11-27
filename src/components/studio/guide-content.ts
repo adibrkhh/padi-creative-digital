@@ -242,7 +242,7 @@ export const guideSections: GuideSection[] = [
     id: 'crm',
     title: 'CRM · Calon klien',
     where: 'Menu CRM · Calon klien',
-    needs: 'Lihat leads (melihat); Kelola leads (mengubah tahap dan menulis catatan)',
+    needs: 'Lihat leads (melihat); Kelola leads (mengubah tahap, penanggung jawab, prioritas, dan menulis catatan)',
     summary: 'Semua pesan dari formulir Hubungi Kami dan permintaan penawaran dari halaman Harga (tertulis "Penawaran" beserta paket yang dipilih), dari pesan masuk sampai deal. Isinya data pribadi calon klien: jangan dibagikan di luar tim.',
     steps: [
       {
@@ -251,6 +251,8 @@ export const guideSections: GuideSection[] = [
           'Tab di atas daftar menyaring per tahap: Baru, Sudah dihubungi, Dalam diskusi, Penawaran dikirim, Deal, Tidak lanjut. Angkanya menunjukkan jumlah di tiap tahap.',
           'Kotak Cari menemukan nama, nama usaha, email, atau nomor WhatsApp. Tekan × di kotak (atau Hapus pencarian) untuk kembali menampilkan semua.',
           'Klik nama untuk membuka detailnya di panel samping, tanpa meninggalkan daftar. Tutup dengan tombol ×, tombol Esc, atau klik di luar panel.',
+          'Daftar / Papan (kanan atas): Papan menampilkan enam kolom tahap berdampingan, satu kartu per calon klien. Klik kartu untuk membuka detailnya.',
+          'Filter Sumber (Hubungi Kami atau Halaman Harga), Penanggung jawab (Saya, Belum ada, atau anggota tim), dan Prioritas, lalu tekan Terapkan. Hapus filter mengembalikan semuanya.',
         ],
       },
       {
@@ -260,7 +262,8 @@ export const guideSections: GuideSection[] = [
           'Pilih tahap baru, tekan Simpan tahap, lalu pastikan perubahannya di jendela konfirmasi (mis. Baru → Sudah dihubungi). Tidak ada yang berubah sebelum Anda menekan Ya, ubah tahap.',
           'Salah pilih? Setelah disimpan muncul tombol Batalkan untuk kembali ke tahap sebelumnya. Tahap juga bisa dipindah mundur kapan saja.',
           'Tulis Catatan setelah menelepon atau rapat (mis. kebutuhan, budget, jadwal). Catatan tidak bisa diubah, jadi riwayatnya tetap utuh.',
-          'Riwayat mencatat setiap perubahan tahap: siapa dan kapan.',
+          'Penanggung jawab & prioritas: pilih anggota tim yang menangani calon klien ini dan prioritasnya (Tinggi, Normal, Rendah), lalu Simpan. Hanya akun aktif dengan izin Lihat leads yang bisa dipilih. Prioritas Tinggi ditandai merah di daftar dan papan.',
+          'Riwayat mencatat setiap perubahan tahap, penanggung jawab, dan prioritas: siapa dan kapan.',
         ],
       },
       {
