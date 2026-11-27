@@ -55,7 +55,9 @@ export function MobileMenu({ menuLabel, closeLabel, children }: { menuLabel: str
   }, [open])
 
   return (
-    <details className="mobile-menu" ref={ref}>
+    // `open` is native state: a tap before hydration (slow phones) opens the
+    // menu without React, so its attribute may differ from the server HTML.
+    <details className="mobile-menu" ref={ref} suppressHydrationWarning>
       <summary aria-label={open ? closeLabel : menuLabel}>
         <span className="mobile-menu-label">{open ? closeLabel : menuLabel}</span>
         <span className="mobile-menu-icon" aria-hidden="true"><span /><span /></span>
