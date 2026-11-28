@@ -2,7 +2,7 @@
 
 Verified: 2026-11-27 (phase table and current-state summary; older sections below are historical snapshots). This is a snapshot; recheck GitHub before continuing.
 
-**Current state (2026-11-27):** `main` at `b09839c` holds everything through Q02a. Q02b (CSP) is PR #38 on `feature/q02-csp`, CI green, awaiting Adi's Preview check and merge approval. Z01 finalization (audit, three bug fixes, final docs) exists only as uncommitted local changes on `feature/z01-finalization` in the agent's session until Adi authorizes a commit and push; nothing of Z01 is on GitHub yet. Launch status and blockers: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [DEPLOYMENT.md](DEPLOYMENT.md). Project overview: [README](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md).
+**Current state (2026-11-27):** `main` at `b09839c` holds everything through Q02a. Q02b (CSP) is PR #38 on `feature/q02-csp`, CI green, awaiting Adi's Preview check and merge approval. Z01 finalization is PR #39 (stacked on #38). C04 Draft Preview is on `feature/c04-draft-preview` (stacked on #39). Remaining build order agreed with Adi: C04 → Q01 (axe accessibility tests, dev/staging seed) → O03 check → Q03 (Production switch, workflow targets, retention OFF by default) → O02 (Resend). Content comes after the build. Launch status and blockers: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [DEPLOYMENT.md](DEPLOYMENT.md). Project overview: [README](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Project and authority
 
@@ -64,7 +64,8 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 4 — Operations | O02, O03 | Each NOT STARTED (O02 email needs a provider decision) |
 | 5 — QA/pre-launch | Q02a | Technical SEO (sitemap, robots, JSON-LD, indexing switch) MERGED (PR #37, `b09839c`) |
 | 5 — QA/pre-launch | Q02b | Content-Security-Policy and robots header IMPLEMENTED on `feature/q02-csp`; awaiting review (see `docs/development/Q02_SEO.md`) |
-| 5 — QA/pre-launch | Z01 | Finalization audit, fixes and docs: implemented locally on `feature/z01-finalization`, not committed (awaiting Adi's instruction) |
+| 5 — QA/pre-launch | Z01 | Finalization audit, fixes and docs: PR #39 |
+| 4 — Operations | C04 | Draft Preview (PRD 12): `feature/c04-draft-preview`, awaiting review |
 | 5 — QA/pre-launch | Q01, rest of Q02, Q03 | Q01 partly covered by Z01 (automated crawl, accessibility basics, regression); remaining: Safari and screen-reader review, Lighthouse, privacy/legal review, Production readiness (see DEPLOYMENT.md) |
 
 Phases 1–4 are implemented except O02 (email) and O03 checks; phase 5 is in progress. Deliverables and dependencies remain in the task manifest; no PRD scope is changed by this handover.

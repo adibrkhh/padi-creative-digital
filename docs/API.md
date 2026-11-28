@@ -74,6 +74,16 @@ All account and role changes write `access_audit_events`.
 | --- | --- |
 | `translateDocumentAction`, `translateTextAction` | `content.write` (`pricing.write` for packages). Fills empty English fields in the form only; nothing is saved or published. Needs `DEEPL_API_KEY`. |
 
+## Draft preview (C04)
+
+| Path | Behaviour |
+| --- | --- |
+| `GET /studio/pratinjau?path=/id/...` | Signed in with `content.read`: turns on draft mode and redirects to the page. Without a session: redirect to sign-in. Invalid `path` (not a public `/id` or `/en` page): 400. |
+| `GET /studio/pratinjau/keluar?path=/id/...` | Turns draft mode off and returns to the page (or `/`). |
+
+Each previewed request re-checks the studio session and `content.read`;
+the draft-mode cookie alone shows nothing unpublished.
+
 ## SEO endpoints
 
 | Path | Content |

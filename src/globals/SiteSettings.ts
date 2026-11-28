@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { contentGlobalBase } from './shared'
+import { previewLink, previewLocale } from '../lib/preview-path'
 
 // Site settings (C02a, PRD 11/12): logo, browser icon, approved contact
 // methods and verified social accounts. Empty entries never render (AGENTS
@@ -18,6 +19,8 @@ export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: { id: 'Pengaturan situs', en: 'Site settings' },
   admin: {
+    // C04: "Pratinjau" opens the page with this draft (editors only).
+    preview: (_doc, { locale }) => previewLink(`/${previewLocale(locale)}`),
     ...contentGlobalBase.admin,
     group: { id: 'Pengaturan', en: 'Settings' },
     description: {

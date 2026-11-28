@@ -160,6 +160,16 @@ export const guideSections: GuideSection[] = [
           'Editor biasanya hanya bisa Simpan Draf; Admin/Super Admin yang menerbitkan.',
         ],
       },
+      {
+        title: 'Melihat draf sebelum terbit (Pratinjau)',
+        items: [
+          'Simpan draf dulu, lalu tekan tombol Pratinjau di bagian atas formulir. Halaman website terbuka di tab baru dengan isi draf terbaru.',
+          'Selama pratinjau, bar hitam "Mode pratinjau" tampil di atas halaman. Pengunjung tidak melihat draf ini.',
+          'Tekan "Keluar pratinjau" untuk kembali ke versi yang sudah terbit. Pratinjau juga berakhir otomatis saat Anda keluar dari studio.',
+          'Artikel yang belum dicentang "Sudah ditinjau" tetap bisa dipratinjau, supaya bisa dibaca ulang langsung di halamannya.',
+          'Tombol Pratinjau tidak tampil di versi English jika alamat halaman (slug) English belum diisi.',
+        ],
+      },
     ],
     tips: [
       'Gambar tidak tampil di website? Pastikan Visibilitas media = Publik dan Karya sudah dipublikasikan (bukan draf).',

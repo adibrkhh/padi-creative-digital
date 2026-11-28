@@ -135,8 +135,8 @@ const categoryOf = (doc: Doc): ArticleCategoryLink | null => {
 }
 
 /** A published document -> list card, or null when this language version may not be shown. */
-export function mapArticleSummary(doc: Doc, locale: ContentLocale): ArticleSummary | null {
-  if (!articleShowable(doc) || !isMedia(doc.cover)) return null
+export function mapArticleSummary(doc: Doc, locale: ContentLocale, { requireReviewed = true }: { requireReviewed?: boolean } = {}): ArticleSummary | null {
+  if (!articleShowable(doc, { requireReviewed }) || !isMedia(doc.cover)) return null
   const cover = cardImage(doc.cover)
   if (!cover) return null
   const title = String(doc.title)

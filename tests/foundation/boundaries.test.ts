@@ -28,7 +28,8 @@ it('active F01 route graphs do not reach CMS configuration or database packages'
     // pages to the CMS. It is selected only when the switch is on and loads
     // Payload lazily (checked in the content panel guard test).
     // P03: the Insights adapter is the same kind of bridge for the article pages.
-    if (['homepage', 'site', 'insights', 'work', 'pricing'].some((name) => file === path.resolve(`src/content/adapters/payload/${name}.ts`))) return
+    // C04: the draft-preview check (session re-checked, Payload loaded lazily).
+    if (['homepage', 'site', 'insights', 'work', 'pricing', 'preview'].some((name) => file === path.resolve(`src/content/adapters/payload/${name}.ts`))) return
     // P04: the contact form's server action is the bridge to the CRM tables.
     // It loads the studio runtime lazily, only when the switch is on (checked
     // in the CRM intake guard test below).

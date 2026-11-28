@@ -4,6 +4,7 @@ import { servicePillarKeys } from '../content/contracts/homepage'
 import { can } from '../domain/access'
 import { allow, subjectForRequest } from '../server/access/payload-access'
 import { revalidateHomepage } from '../server/access/content-access'
+import { previewLink, previewLocale } from '../lib/preview-path'
 
 // PRD 09 Hybrid Pricing (C03a). Prices are business decisions: only accounts
 // with "Ubah harga" (pricing.write) change or publish them (PRD 14: Poetrie
@@ -41,6 +42,8 @@ export const Packages: CollectionConfig = {
   slug: 'packages',
   labels: { singular: { id: 'Paket harga', en: 'Package' }, plural: { id: 'Paket harga', en: 'Packages' } },
   admin: {
+    // C04: "Pratinjau" opens the page with this draft (editors only).
+    preview: (_doc, { locale }) => previewLink(`/${previewLocale(locale)}/pricing`),
     hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'type', 'priceType', '_status'],
