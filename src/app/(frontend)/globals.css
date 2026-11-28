@@ -60,6 +60,17 @@ body {
   transition: background-color 180ms ease, color 180ms ease;
 }
 
+/* Left-aligned paragraphs with even line lengths and no single word left
+   alone on the last line (Adi, 2026-11-28: preferred over justified text,
+   which leaves uneven gaps in narrow columns). Browsers without support keep
+   normal wrapping. Headings keep their approved line breaks. */
+p,
+dd,
+figcaption,
+blockquote {
+  text-wrap: pretty;
+}
+
 a {
   color: inherit;
   text-decoration-thickness: 0.08em;

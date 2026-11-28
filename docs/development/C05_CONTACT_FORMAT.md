@@ -86,3 +86,17 @@ Follow-up after Adi's review of the Preview the same day:
 - Axe: 0 issues on the homepage and /contact in both languages, light and
   dark, with the icons.
 - Studio regression all green. `test:production`: 211.
+
+## Paragraph wrapping
+
+Adi asked whether the footer description should be justified, and chose
+the recommendation instead (2026-11-28):
+
+- Paragraphs stay left-aligned. Justified text leaves uneven gaps in narrow
+  columns and on phones, and WCAG 1.4.8 advises against it.
+- Paragraphs, descriptions, captions and quotes now use
+  `text-wrap: pretty`: line lengths are evened out and no single word is
+  left alone on the last line. On a phone, the footer text no longer ends
+  with "digital." on its own line.
+- Headings keep their approved line breaks.
+- Browsers without support keep normal wrapping.
