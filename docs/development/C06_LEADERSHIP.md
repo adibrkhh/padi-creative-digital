@@ -12,22 +12,28 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 
 - Header "03 / The Leadership" (ID "03 / Kepemimpinan") and the serif
   heading "The minds behind the vision." (ID "Sosok di balik visi kami."),
-  the introduction paragraphs next to it, and a large thin circle in the
-  background.
-- One card per person, the active one in the middle:
-  - white (raised paper) card, rounded, soft shadow;
-  - portrait in black and white, or the initial while no photo exists;
-  - large faint number "01", role, serif uppercase name, script signature,
-    one or two sentence bio;
-  - "Read bio ↗" opens the full bio inside the card (only when a full bio
-    is filled in);
-  - LinkedIn and email icons (only when filled in).
-- The other card peeks at the side: 90 % size, 50 % opacity, grayscale.
-  Clicking it makes it active.
-- Below: ← arrow, "01 • 02", → arrow. Arrow keys work while focus is in
-  the carousel, and phones and tablets can swipe.
+  with the introduction paragraphs next to it.
+- A large thin circle behind the active card.
+- **One portrait card per person**, the active one in the middle (revised
+  the same day after Adi's second mockup, a vertical card):
+  - the photo on top, in black and white, or the initial until a photo
+    exists;
+  - the name in serif uppercase, with a faint "01" on the same line;
+  - the role, a script signature and a one or two sentence bio;
+  - at the bottom, "Read bio ↗" on the left and small icons on the right
+    (LinkedIn, personal social accounts, email);
+  - each button or icon appears only when it is filled in.
+- **"Read bio"** opens a pop-up on the same page:
+  - it shows the photo, role, name, the full bio and the same icons;
+  - the page behind is dimmed and blurred and does not scroll;
+  - it closes with ×, Escape or a click outside, and focus returns to the
+    button.
+- **The other card waits at the side**: 90 % size, 50 % opacity,
+  grayscale. Clicking it makes it active. On desktop it is fully visible;
+  on tablets and phones it peeks in from the edge.
+- **Navigation**: ← arrow, "01 • 02", → arrow. Arrow keys work while
+  focus is in the carousel, and phones and tablets can swipe.
 - The slide takes 700 ms (ease-in-out); with reduced motion it is instant.
-- Phone: photo above the text. Tablet and desktop: photo left, text right.
 
 ## Adaptations to the mockup
 
@@ -41,11 +47,16 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 ## Content panel (Studio)
 
 Per person (Adi, Poetrie): display name, role, short bio (on the card),
-**Foto potret**, **Bio lengkap**, **Profil LinkedIn** (must be a
-linkedin.com address), **Email**. The couple photo field is hidden; its
-data stays in the database. Migration `20261128_090116_c06_leadership`
-adds the columns (Development needs the **Database migration** workflow
-after merge).
+**Foto potret**, **Bio lengkap** (pop-up), **Profil LinkedIn** (must be a
+linkedin.com address), **Email** and **Media sosial pribadi** (Instagram,
+TikTok, Facebook, YouTube, Behance, Dribbble, X, Threads; https only). The
+couple photo field is hidden; its data stays in the database.
+
+Two migrations: `20261128_090116_c06_leadership` (columns) and
+`20261128_094409_c06b_leader_socials` (social account tables). Development
+needs the **Database migration** workflow before the new code reads it.
+New tables get their permissions from the migration role's default
+privileges (F02 connection guide), as before.
 
 The kicker and heading defaults changed. A database that already saved the
 Studio section keeps its stored texts; change them in the panel if needed.
@@ -56,23 +67,32 @@ Studio section keeps its stored texts; change them in the panel if needed.
   group "1 of 2: Adi"; a polite live region announces the new card.
 - The inactive card is `inert` (not reachable with Tab); the arrows are
   real buttons with names and are disabled at the ends.
-- "Read bio" has `aria-expanded`/`aria-controls`; icon links have names
-  ("Adi on LinkedIn", "Email Adi").
+- "Read bio" opens a modal `<dialog>` named after the person; icon links
+  have names ("Adi on LinkedIn", "Adi on Instagram", "Email Adi").
 
 ## Checks
 
-- `npm run check`: lint, typecheck, 235 unit tests (mapping of photo, bio
-  and links; invalid LinkedIn/email addresses are dropped; nothing is
-  invented in the static content).
-- PostgreSQL migration test (18 migrations, 106 foreign keys): apply,
-  no-op, rollback, re-apply. Run locally on PostgreSQL 16 with the version
-  guard removed; CI runs it on PostgreSQL 17.
+- `npm run check`: lint, typecheck, 235 unit tests (photo, bio, links and
+  social accounts; invalid addresses and unknown platforms are dropped;
+  nothing is invented in the static content).
+- PostgreSQL migration test (19 migrations, 110 foreign keys, table list):
+  apply, no-op, rollback, re-apply. Run locally on PostgreSQL 16 with the
+  version guard removed; CI runs it on PostgreSQL 17.
 - Payload integration: 54.
 - Browser (`homepage-studio.spec.ts`, desktop/tablet/phone): arrows, keys,
   side card, live announcement, inert inactive card; axe on every public
   page in light and dark themes.
-- End to end on a production build with the CMS (17 checks): a
-  non-LinkedIn address is refused; photo, bio, LinkedIn and email appear
-  after publishing; "Read bio" opens; empty fields show no buttons; swipe
-  on tablet and phone; no horizontal overflow; axe clean in light and dark;
-  reduced motion has no slide animation.
+- End to end on a production build with the CMS (25 checks): invalid
+  LinkedIn refused; photo, bio, LinkedIn, Instagram and email appear; the
+  pop-up opens without leaving the page, ignores arrow keys, closes with
+  Escape, ×, or a click outside, and returns focus; swipe on tablet and
+  phone; axe clean in light and dark; reduced motion.
+- Size sweep, light and dark, with a 900-character bio: 320, 360, 375,
+  390, 414, 600, 768, 820, 1024, 1180, 1280, 1366, 1440, 1920 and phone
+  landscape 844×390. Checks: no page overflow, active card fully visible,
+  nothing outside the card or cut, name and number do not overlap, arrows
+  do not cover the card, the side card is visible, the pop-up fits the
+  screen and is centred. All clean.
+- Found and fixed during the sweep: the pop-up sat in the top-left corner
+  (the global reset removed the dialog's automatic centring); icons
+  wrapped to a second row on 390 px phones.

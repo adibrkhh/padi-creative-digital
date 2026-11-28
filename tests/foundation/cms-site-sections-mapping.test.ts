@@ -36,7 +36,10 @@ describe('CMS site sections mapping (C02a)', () => {
     const mapped = mapStudio({
       intro1: 'Intro CMS',
       intro2: '',
-      adi: { description: 'Adi CMS', photo: image('adi.png'), bio: '  Longer bio.  ', linkedin: 'https://www.linkedin.com/in/example', email: 'adi@example.invalid' },
+      adi: {
+        description: 'Adi CMS', photo: image('adi.png'), bio: '  Longer bio.  ', linkedin: 'https://www.linkedin.com/in/example', email: 'adi@example.invalid',
+        socials: [{ platform: 'instagram', url: 'https://www.instagram.com/example' }, { platform: 'myspace', url: 'https://myspace.example' }, { platform: 'x', url: 'http://x.com/example' }],
+      },
       poetrie: { photo: { id: 3 }, linkedin: 'https://evil.example/linkedin.com', email: 'not-an-email' },
     }, 'en', fallback)
     expect(mapped.paragraphs).toEqual(['Intro CMS', studioCopy.en.paragraphs[1]])
@@ -44,6 +47,7 @@ describe('CMS site sections mapping (C02a)', () => {
     expect(mapped.people[0]).toMatchObject({
       key: 'adi', name: 'Adi', description: 'Adi CMS', bio: 'Longer bio.', linkedin: 'https://www.linkedin.com/in/example', email: 'adi@example.invalid',
       photo: { src: '/api/media/file/adi.png', alt: 'Alt EN adi.png', width: 400, height: 120 },
+      socials: [{ platform: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/example' }],
     })
     expect(mapped.people[1]).toEqual(studioCopy.en.people[1])
     expect(mapStudio(null, 'en', fallback)).toBe(fallback)

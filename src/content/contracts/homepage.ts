@@ -119,6 +119,8 @@ export interface StudioPerson {
   bio?: string
   linkedin?: string
   email?: string
+  /** C06b: other personal accounts, shown as small icons. */
+  socials?: Array<{ platform: string; label: string; href: string }>
 }
 
 /** C06 carousel controls; {index}, {total} and {name} are filled in. */
@@ -132,6 +134,8 @@ export interface StudioCarouselLabels {
   closeBio: string
   linkedin: string
   email: string
+  /** e.g. "{name} on {platform}". */
+  social: string
 }
 
 export interface StudioSectionContent {

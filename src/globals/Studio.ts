@@ -2,6 +2,10 @@ import type { Field, GlobalConfig } from 'payload'
 import { studioCopy } from '../content/adapters/static/homepage'
 import { contentGlobalBase, sectionHeading, startWith, translateAssist } from './shared'
 import { previewLink, previewLocale } from '../lib/preview-path'
+import { socialLabels, socialPlatforms } from './SiteSettings'
+
+// C06b: personal accounts besides LinkedIn (which has its own field).
+const personalPlatforms = socialPlatforms.filter((platform) => platform !== 'linkedin')
 
 // PRD 06 The Studio (C02a): introduction, the two people and an authentic
 // portrait. Poetrie is presented as Creative Partner only (PRD 06).
@@ -38,7 +42,7 @@ const person = (name: 'adi' | 'poetrie', label: string): Field => {
         type: 'textarea',
         localized: true,
         maxLength: 900,
-        admin: { description: { id: 'Tampil saat pengunjung menekan "Baca bio". Kosongkan untuk menyembunyikan tombolnya.', en: 'Shown with "Read bio". Leave empty to hide the button.' } },
+        admin: { description: { id: 'Tampil di jendela pop-up saat pengunjung menekan "Baca bio". Kosongkan untuk menyembunyikan tombolnya.', en: 'Shown in a pop-up with "Read bio". Leave empty to hide the button.' } },
       },
       {
         name: 'linkedin',
@@ -51,6 +55,18 @@ const person = (name: 'adi' | 'poetrie', label: string): Field => {
         name: 'email',
         label: { id: 'Email (opsional)', en: 'Email (optional)' },
         type: 'email',
+      },
+      {
+        name: 'socials',
+        label: { id: 'Media sosial pribadi (opsional)', en: 'Personal social accounts (optional)' },
+        labels: { singular: { id: 'Akun', en: 'Account' }, plural: { id: 'Akun', en: 'Accounts' } },
+        type: 'array',
+        maxRows: personalPlatforms.length,
+        admin: { description: { id: 'Tampil sebagai ikon kecil di kartu, di samping LinkedIn dan email.', en: 'Shown as small icons on the card.' }, components: { RowLabel: '@/components/content-panel/row-label#TitleRowLabel' } },
+        fields: [
+          { name: 'platform', label: { id: 'Platform', en: 'Platform' }, type: 'select', required: true, options: personalPlatforms.map((value) => ({ value, label: socialLabels[value] })) },
+          { name: 'url', label: { id: 'Alamat profil', en: 'Profile URL' }, type: 'text', required: true, maxLength: 200, validate: (value: unknown) => /^https:\/\/[^\s]+$/.test(String(value ?? '')) || 'Awali dengan https://' },
+        ],
       },
     ],
   }

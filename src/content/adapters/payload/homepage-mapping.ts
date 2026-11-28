@@ -2,7 +2,7 @@ import type { ContentLocale } from '../../contracts/content-service'
 import { articleShowable } from '../../../domain/content/article'
 import { clientCategories, type ClientCategory, type ClientEntry, type Testimonial } from '../../contracts/homepage'
 import type { PackagePrice, PricingPreviewContent } from '../../contracts/homepage'
-import type { ArticleTeaser, ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioSectionContent } from '../../contracts/homepage'
+import type { ArticleTeaser, ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioPerson, StudioSectionContent } from '../../contracts/homepage'
 
 // Payload document → homepage contract mapping (C01). Pure functions, kept
 // apart from the Payload loader so they are unit-tested without a database.
@@ -159,6 +159,16 @@ const linkedinPattern = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const optional = (value: unknown, pattern?: RegExp) => (typeof value === 'string' && value.trim() && (!pattern || pattern.test(value.trim())) ? value.trim() : undefined)
 
+const personalPlatforms: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', behance: 'Behance', dribbble: 'Dribbble', x: 'X', threads: 'Threads' }
+
+function personSocials(value: unknown): StudioPerson['socials'] {
+  if (!Array.isArray(value)) return undefined
+  const socials = value
+    .filter((entry): entry is { platform: string; url: string } => typeof entry?.platform === 'string' && entry.platform in personalPlatforms && typeof entry?.url === 'string' && /^https:\/\/\S+$/.test(entry.url))
+    .map((entry) => ({ platform: entry.platform, label: personalPlatforms[entry.platform], href: entry.url }))
+  return socials.length ? socials : undefined
+}
+
 export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSectionContent): StudioSectionContent {
   if (!doc) return fallback
   const paragraphs = [text(doc.intro1, fallback.paragraphs[0] ?? ''), text(doc.intro2, fallback.paragraphs[1] ?? '')].filter(Boolean)
@@ -175,6 +185,7 @@ export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSecti
       bio: optional(source?.bio) ?? person.bio,
       linkedin: optional(source?.linkedin, linkedinPattern) ?? person.linkedin,
       email: optional(source?.email, emailPattern) ?? person.email,
+      socials: personSocials(source?.socials),
     }
   })
   return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people }

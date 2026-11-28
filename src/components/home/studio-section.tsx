@@ -7,7 +7,6 @@ import { LeadershipCarousel } from './leadership-carousel'
 export function StudioSection({ content, number }: { content: StudioSectionContent; number?: string }) {
   return (
     <section className="home-section studio-section" id="studio" aria-labelledby="studio-heading">
-      <span className="leaders-circle" aria-hidden="true" />
       <div className="site-container">
         <div className="leaders-intro">
           <div>

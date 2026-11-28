@@ -236,9 +236,10 @@ export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photo
       next: 'Profil berikutnya',
       show: 'Tampilkan profil {name}',
       readBio: 'Baca bio',
-      closeBio: 'Tutup bio',
+      closeBio: 'Tutup',
       linkedin: 'LinkedIn {name}',
       email: 'Email {name}',
+      social: '{platform} {name}',
     },
   },
   en: {
@@ -259,9 +260,10 @@ export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photo
       next: 'Next profile',
       show: 'Show {name}\'s profile',
       readBio: 'Read bio',
-      closeBio: 'Close bio',
+      closeBio: 'Close',
       linkedin: '{name} on LinkedIn',
       email: 'Email {name}',
+      social: '{name} on {platform}',
     },
   },
 }
