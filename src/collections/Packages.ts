@@ -5,6 +5,7 @@ import { can } from '../domain/access'
 import { allow, subjectForRequest } from '../server/access/payload-access'
 import { revalidateHomepage } from '../server/access/content-access'
 import { previewLink, previewLocale } from '../lib/preview-path'
+import { returnAfterCreate } from './return-after-create'
 
 // PRD 09 Hybrid Pricing (C03a). Prices are business decisions: only accounts
 // with "Ubah harga" (pricing.write) change or publish them (PRD 14: Poetrie
@@ -64,6 +65,7 @@ export const Packages: CollectionConfig = {
   },
   hooks: { beforeChange: [checkPrice], afterChange: [revalidateHomepage], afterDelete: [revalidateHomepage as never] },
   fields: [
+    returnAfterCreate(true),
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'packages' } } } } },
     { name: 'title', label: { id: 'Nama paket', en: 'Package name' }, type: 'text', localized: true, required: true, maxLength: 80, admin: { description: { id: 'Mis. Pengelolaan Media Sosial.', en: 'E.g. Social Media Management.' } } },
     { name: 'summary', label: { id: 'Ringkasan singkat', en: 'Short summary' }, type: 'textarea', localized: true, required: true, maxLength: 240, admin: { description: { id: 'Selalu terlihat di kartu paket (1–2 kalimat).', en: 'Always visible on the card.' } } },

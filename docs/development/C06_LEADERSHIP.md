@@ -136,6 +136,11 @@ Studio section keeps its stored texts; change them in the panel if needed.
 - Date fields (article publication date, permission date) open the calendar
   in a layer above the page, so the narrow sidebar cannot cut it off, with a
   "Hari ini" button.
+- After creating an entry the panel returns to its list (Adi): article
+  categories and media after the first save; collections with drafts only
+  once published ("Simpan Draf" keeps the work open, e.g. to add the
+  English version); never inside a side drawer, so "+ new category" from an
+  article keeps the article open; saving an existing entry stays open.
 - The featured article on the homepage keeps long titles calmer: a smaller
   size with balanced lines.
 - Article categories are created once in "Kategori artikel" and then only

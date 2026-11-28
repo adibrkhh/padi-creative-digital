@@ -3,6 +3,7 @@ import { clientCategories } from '../content/contracts/homepage'
 import { allow } from '../server/access/payload-access'
 import { guardPublish, revalidateHomepage } from '../server/access/content-access'
 import { permissionField, readApprovedOrInternal, requireApprovedToPublish } from './consent'
+import { returnAfterCreate } from './return-after-create'
 
 // PRD 07 Clients & Experience (C02b): logos by attribution category. Founder
 // experience is never presented as studio work; logos need documented permission.
@@ -31,6 +32,7 @@ export const Clients: CollectionConfig = {
   // Drag and drop in the list sets the homepage order (Payload `orderable`).
   orderable: true,
   fields: [
+    returnAfterCreate(true),
     { name: 'name', label: { id: 'Nama klien / brand', en: 'Client / brand name' }, type: 'text', required: true, maxLength: 80, admin: { description: { id: 'Dipakai sebagai teks alternatif logo.', en: 'Used as the logo alternative text.' } } },
     {
       name: 'logo',

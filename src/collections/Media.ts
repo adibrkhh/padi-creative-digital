@@ -3,6 +3,7 @@ import { can } from '../domain/access'
 import { allow, subjectForRequest } from '../server/access/payload-access'
 import { storageVisibilities } from '../storage/object-storage'
 import { subjectFromTrim } from '../domain/content/portrait-frame'
+import { returnAfterCreate } from './return-after-create'
 
 export function validateStorageKey(value: null | string | undefined) {
   if (value === null || value === undefined || value === '') return true
@@ -67,6 +68,7 @@ export const Media: CollectionConfig = {
     defaultColumns: ['filename', 'visibility', 'updatedAt'],
   },
   fields: [
+    returnAfterCreate(),
     {
       name: 'alt',
       type: 'group',

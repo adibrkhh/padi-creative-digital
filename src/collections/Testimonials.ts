@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { allow } from '../server/access/payload-access'
 import { guardPublish, revalidateHomepage } from '../server/access/content-access'
 import { permissionField, readApprovedOrInternal, requireApprovedToPublish } from './consent'
+import { returnAfterCreate } from './return-after-create'
 
 // PRD 07 Selected Testimonials (C02b): real quotes only, with documented
 // consent; the homepage shows up to three published, approved quotes and
@@ -31,6 +32,7 @@ export const Testimonials: CollectionConfig = {
   // Drag and drop in the list sets the homepage order (Payload `orderable`).
   orderable: true,
   fields: [
+    returnAfterCreate(true),
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'testimonials' } } } } },
     {
       name: 'quote',

@@ -1,3 +1,4 @@
+import { ReturnAfterCreate as ReturnAfterCreate_cfeeb5a938dc2d6d2e9e68b546ae9d2e } from '@/components/content-panel/return-after-create'
 import { TranslateAssist as TranslateAssist_2ac8f5e42c56015092ff374d573a0c22 } from '@/components/content-panel/translate-assist'
 import { SlugField as SlugField_f9faf4fdbaf12ec99dc3d2c592fbf2ed } from '@/components/content-panel/slug-field'
 import { TitleRowLabel as TitleRowLabel_f9bce9b6fec9c8d4bc460741552456b9 } from '@/components/content-panel/row-label'
@@ -26,6 +27,7 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/content-panel/return-after-create#ReturnAfterCreate": ReturnAfterCreate_cfeeb5a938dc2d6d2e9e68b546ae9d2e,
   "@/components/content-panel/translate-assist#TranslateAssist": TranslateAssist_2ac8f5e42c56015092ff374d573a0c22,
   "@/components/content-panel/slug-field#SlugField": SlugField_f9faf4fdbaf12ec99dc3d2c592fbf2ed,
   "@/components/content-panel/row-label#TitleRowLabel": TitleRowLabel_f9bce9b6fec9c8d4bc460741552456b9,

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { allow } from '../server/access/payload-access'
+import { returnAfterCreate } from './return-after-create'
 import { revalidateHomepage } from '../server/access/content-access'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -27,6 +28,8 @@ export const ArticleCategories: CollectionConfig = {
   hooks: { afterChange: [revalidateHomepage], afterDelete: [revalidateHomepage as never] },
   orderable: true,
   fields: [
+    // Back to the list once a new category is created (Adi, 2026-11-28).
+    returnAfterCreate(),
     { name: 'name', label: { id: 'Nama kategori', en: 'Name' }, type: 'text', localized: true, required: true, maxLength: 60 },
     {
       name: 'slug',

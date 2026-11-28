@@ -3,6 +3,7 @@ import { allow } from '../server/access/payload-access'
 import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../server/access/content-access'
 import { servicePillarKeys } from '../content/contracts/homepage'
 import { previewLink, previewLocale } from '../lib/preview-path'
+import { returnAfterCreate } from './return-after-create'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -40,6 +41,7 @@ export const Projects: CollectionConfig = {
   hooks: { beforeChange: [guardPublish], afterChange: [revalidateHomepage], afterDelete: [revalidateHomepage as never] },
   defaultSort: 'order',
   fields: [
+    returnAfterCreate(true),
     // T01: English drafts from the Indonesian copy (DeepL), reviewed before publishing.
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'projects' } } } } },
     { name: 'title', label: { id: 'Judul', en: 'Title' }, type: 'text', localized: true, required: true, maxLength: 120 },

@@ -20,7 +20,7 @@ describe('minimal Media collection', () => {
       .filter((field) => field.type !== 'ui')
       .map((field) => 'name' in field ? field.name : undefined)
     expect(declaredNames).toEqual(['alt', 'trimEdges', 'subject', 'visibility', 'storageKey'])
-    expect(Media.fields.filter((field) => field.type === 'ui').map((field) => 'name' in field ? field.name : undefined)).toEqual(['translateAssist'])
+    expect(Media.fields.filter((field) => field.type === 'ui').map((field) => 'name' in field ? field.name : undefined)).toEqual(['returnAfterCreate', 'translateAssist'])
     expect(declaredNames).not.toEqual(expect.arrayContaining([
       'id', 'filename', 'mimeType', 'filesize', 'width', 'height', 'createdAt', 'updatedAt',
     ]))

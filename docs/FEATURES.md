@@ -62,6 +62,10 @@ Article categories, Media.
   in from the title or name as it is typed (a hand-written slug is kept;
   "Isi dari judul" refreshes it). Date fields open a calendar above the
   page with a "Hari ini" button.
+- After creating an entry the panel returns to its list: categories and
+  media at once, entries with drafts (articles, projects, packages, clients,
+  testimonials) once published (a draft stays open). Never from a side
+  drawer (e.g. "+ new category" inside an article); editing stays open.
 - Portraits uploaded to Media are framed alike on the website (C06d); the
   logo trim option sits in a closed "Khusus logo" section.
 - Drafts, versions (collections keep up to 25 per document), publish;

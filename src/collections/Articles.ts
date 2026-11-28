@@ -5,6 +5,7 @@ import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../serv
 import { articleReadyToPublish, type ArticleDraft } from '../domain/content/article'
 import { previewLink, previewLocale } from '../lib/preview-path'
 import { datePickerAdmin } from '../components/content-panel/date-picker'
+import { returnAfterCreate } from './return-after-create'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -62,6 +63,7 @@ export const Articles: CollectionConfig = {
   orderable: true,
   defaultSort: '-publishedAt',
   fields: [
+    returnAfterCreate(true),
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'articles' } } } } },
     { name: 'title', label: { id: 'Judul', en: 'Title' }, type: 'text', localized: true, required: true, maxLength: 140 },
     {
