@@ -1,0 +1,58 @@
+# Lead retention (Q03; Adi 2026-11-27: built configurable and OFF until the
+# retention period is decided after legal review). The period is the
+# GitHub Environment variable LEAD_RETENTION_DAYS; while it is empty the run
+# reads and deletes nothing. "dry-run" only counts; "apply" deletes leads
+# without activity for longer than the period, with their notes and history,
+# and records one audit event with counts only. Production deletes only
+# with the confirmation "production". No schedule yet: after the legal
+# review a schedule can be added here (see docs/development/Q03_PRODUCTION.md).
+name: Lead retention
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment
+        type: choice
+        required: true
+        options: [development, staging, production]
+      mode:
+        description: dry-run only counts; apply deletes
+        type: choice
+        required: true
+        default: dry-run
+        options: [dry-run, apply]
+      confirm:
+        description: To delete on production, type the word production
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: lead-retention-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  retention:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lead retention (${{ inputs.mode }} on ${{ inputs.target }})
+        env:
+          APP_ENV: ${{ inputs.target }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LEAD_RETENTION_DAYS: ${{ vars.LEAD_RETENTION_DAYS }}
+          TARGET: ${{ inputs.target }}
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$MODE" = "apply" ]; then
+            npm run --silent crm:retention -- --target="$TARGET" --apply --confirm="$CONFIRM"
+          else
+            npm run --silent crm:retention -- --target="$TARGET"
+          fi

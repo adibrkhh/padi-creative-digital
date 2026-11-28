@@ -25,6 +25,7 @@
     "db:migrate": "node scripts/run-payload-migration.mjs migrate",
     "db:migrate:down": "node scripts/run-payload-migration.mjs migrate:down",
     "seed:demo": "node scripts/seed-demo.mjs",
+    "crm:retention": "node scripts/lead-retention.mjs",
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {

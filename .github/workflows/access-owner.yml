@@ -1,7 +1,8 @@
 # Manual owner bootstrap/recovery (F04d; AGENTS rule 13; PRD 14/19). Uses
 # only the GitHub Environment named by `target`; values are never logged.
 # The schema-owning DATABASE_MIGRATION_URL is used because the runtime role
-# cannot write the auth tables. Production is not offered here.
+# cannot write the auth tables. Production (Q03) runs only when the
+# confirmation field reads exactly "production".
 name: Account owner
 on:
   workflow_dispatch:
@@ -10,7 +11,12 @@ on:
         description: Environment
         type: choice
         required: true
-        options: [development, staging]
+        options: [development, staging, production]
+      confirm:
+        description: For production only, type the word production
+        type: string
+        required: false
+        default: ''
       action:
         description: bootstrap creates the owner once; recover resets password, unlocks and ends sessions
         type: choice
@@ -42,6 +48,15 @@ jobs:
           OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
           ACTION: ${{ inputs.action }}
           TARGET: ${{ inputs.target }}
+          CONFIRM: ${{ inputs.confirm }}
           NEXT_TELEMETRY_DISABLED: '1'
           PAYLOAD_TELEMETRY_DISABLED: '1'
-        run: npm run --silent access:owner -- "$ACTION" "$TARGET"
+        run: |
+          extra=""
+          if [ "$TARGET" = "production" ]; then
+            if [ "$CONFIRM" != "production" ]; then
+              echo "Production needs the confirmation field to read: production" && exit 1
+            fi
+            extra="confirm-production"
+          fi
+          npm run --silent access:owner -- "$ACTION" "$TARGET" $extra

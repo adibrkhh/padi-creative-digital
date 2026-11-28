@@ -20,7 +20,7 @@ publicly before it is resolved.
 | Item | Detail | Plan |
 | --- | --- | --- |
 | No email notification for new enquiries (O02) | Enquiries appear in the CRM only (unread marker) | Needs the email provider decision; no paid service without approval |
-| No automatic lead retention | Leads stay until deleted (one person's data can be deleted on request since O03); the retention period is PENDING | Q03: built OFF until Adi decides the period |
+| Lead retention is off | Leads stay until deleted (one person's data can be deleted on request since O03); the **Lead retention** workflow exists but runs only once `LEAD_RETENTION_DAYS` is set | Set the period after the legal review (Q03) |
 | No staging environment | Buckets exist; no staging database or Vercel environment | Optional; Preview covers review today |
 | `script-src 'unsafe-inline'` in the CSP | Next.js and Payload emit inline scripts; nonces would make every page dynamic | Foreign scripts and frames are still blocked |
 | Unreviewed English article text via `/api/articles?locale=en` | The website shows English only when "reviewed" is ticked, but the REST API returns the published document's English fields | Low risk (content intended for publication); restrict with a field rule if needed |

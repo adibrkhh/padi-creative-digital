@@ -15,7 +15,8 @@ never its value.
 | --- | --- | --- | --- |
 | `APP_ENV` | CMS | `development`, `staging` or `production`. Separate from `NODE_ENV` (previews also build in production mode). | CMS, DEMO switch, migration guard |
 | `APP_URL` | CMS; SEO | Origin only (`https://host`); HTTPS outside development. Used for canonical URLs, sitemap and Open Graph; Vercel's own URL is the fallback on Preview. | Payload `serverURL`, SEO |
-| `CMS_ENABLED` | No | `1` turns on the CMS, studio and API. **Ignored on Production** until activation is approved (`src/lib/env/cms-switch.ts`). | Selection points, studio |
+| `CMS_ENABLED` | No | `1` turns on the CMS, studio and API. On Production it also needs `CMS_PRODUCTION_APPROVED` (`src/lib/env/cms-switch.ts`). | Selection points, studio |
+| `CMS_PRODUCTION_APPROVED` | Production CMS only | `1` = Adi approved opening the CMS on Production. Leave empty until launch step E. | CMS switch |
 | `PAYLOAD_SECRET` | CMS | At least 32 characters, unique per environment. Signs sessions. | Payload |
 | `DATABASE_URL` | CMS | PostgreSQL URL of the least-privilege runtime role (pooled). TLS required outside development (`sslmode=require` or stricter). | Runtime |
 | `DATABASE_MIGRATION_URL` | Migrations only | Direct URL of the role that owns the schema. Only `npm run db:migrate*` reads it; never set on Vercel. | Migration runner |
@@ -35,6 +36,12 @@ never its value.
 | --- | --- |
 | `SITE_INDEXING` | `1` allows indexing **only** together with `VERCEL_ENV=production`. Leave empty until launch. |
 | `VERCEL_ENV` | Set by Vercel (`production`, `preview`, `development`); not set by hand. |
+
+## Lead retention (GitHub Environment variable, not Vercel)
+
+| Variable | Rule |
+| --- | --- |
+| `LEAD_RETENTION_DAYS` | Days without activity before a lead may be deleted (30–3650). Empty = off. Set only after the legal review; see [development/Q03_PRODUCTION.md](development/Q03_PRODUCTION.md). |
 
 ## Optional
 

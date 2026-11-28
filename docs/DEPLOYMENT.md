@@ -53,16 +53,22 @@ Each step needs Adi's approval. Order matters.
       `DATABASE_URL`, `PAYLOAD_SECRET`, `APP_ENV=production`, `APP_URL`,
       `R2_*`.
 
-### C. Code change (agent, reviewed pull request)
+### C. Production safeguards (built in Q03; nothing to change in code)
 
-- [ ] Allow the CMS on Production: `src/lib/env/cms-switch.ts` returns
-      `false` on Production today. Replace that guard with an explicit,
-      approved switch, and adjust `tests/foundation/cms-switch.test.ts`.
-- [ ] Add `production` to the target choices of the **Database migration**
-      and **Account owner** workflows (`.github/workflows/db-migrate.yml`,
-      `access-owner.yml`; today they offer only `development` and
-      `staging`), passing `--confirm-production` / `confirm-production`
-      only for that target.
+The switches below exist and are **off** by default. Details:
+[development/Q03_PRODUCTION.md](development/Q03_PRODUCTION.md).
+
+- [ ] In the GitHub Environment `production`, add Adi as a **required
+      reviewer**, so every Production workflow run waits for approval.
+- [ ] The **Database migration** and **Account owner** workflows offer the
+      target `production`; it runs only when the `confirm` box says
+      exactly `production`.
+- [ ] The CMS on Production needs both `CMS_ENABLED=1` **and**
+      `CMS_PRODUCTION_APPROVED=1` (step E). Without the second one the
+      site keeps serving the static content.
+- [ ] Lead retention (**Lead retention** workflow) stays off until the
+      legal review in A sets a period; then set the repository/Environment
+      variable `LEAD_RETENTION_DAYS`, run `dry-run` first, then `apply`.
 
 ### D. Database and owner
 
@@ -75,6 +81,7 @@ Each step needs Adi's approval. Order matters.
 ### E. Vercel Production variables
 
 - [ ] `APP_ENV=production`, `APP_URL=https://<domain>`, `CMS_ENABLED=1`,
+      `CMS_PRODUCTION_APPROVED=1` (Adi's approval to open the CMS),
       `DATABASE_URL`, `PAYLOAD_SECRET`, `R2_ENVIRONMENT=production`,
       `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
       optional `DEEPL_API_KEY`. Leave `SITE_INDEXING` empty for now.
@@ -106,7 +113,8 @@ Each step needs Adi's approval. Order matters.
 - **Code:** Vercel → Deployments → previous Production deployment →
   "Promote to Production" (instant).
 - **Indexing:** remove `SITE_INDEXING` and redeploy.
-- **CMS:** remove `CMS_ENABLED` on Production; the site falls back to the
-  static content (no DEMO on Production).
+- **CMS:** remove `CMS_PRODUCTION_APPROVED` (or `CMS_ENABLED`) on
+  Production and redeploy; the site falls back to the static content (no
+  DEMO on Production).
 - **Database:** restore the Neon branch made before the migration; `down`
   migrations exist for schema rollback.
