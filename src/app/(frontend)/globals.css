@@ -6,7 +6,8 @@
   --paper-raised: #fdfbf6;
   --ink: #141414;
   --ink-soft: #57534e;
-  --muted: #77736e;
+  /* Q01: darkened from #77736e (4.2:1) to meet WCAG AA 4.5:1 on paper and form surfaces. */
+  --muted: #6b6762;
   --rule: color-mix(in srgb, var(--ink) 17%, transparent);
   --enso: #c92727;
   --enso-strong: #a91f1f;
@@ -196,6 +197,12 @@ summary {
   display: none;
 }
 
+/* Q01: the track is keyboard-focusable where it scrolls (phones). */
+.hero-track:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
 .hero-slide {
   position: relative;
   flex: 0 0 86%;
@@ -222,7 +229,9 @@ summary {
   top: 0.75rem;
   left: 0.75rem;
   padding: 0.25rem 0.5rem;
-  background: var(--enso);
+  /* Q01: the deep enso red in both themes (white text 5.5:1; the dark
+     theme's lighter enso gave 3.4:1). */
+  background: #c92727;
   color: #fff;
   font-size: 0.65rem;
   font-weight: 700;
@@ -2413,6 +2422,8 @@ html.menu-open .contact-fab {
 
 .contact-consent a {
   color: var(--ink);
+  /* Q01: underlined so the link does not rely on colour alone. */
+  text-decoration-line: underline;
   text-decoration-color: var(--enso);
   text-underline-offset: 0.2em;
 }

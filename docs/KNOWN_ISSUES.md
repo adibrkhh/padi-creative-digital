@@ -28,6 +28,7 @@ publicly before it is resolved.
 | Lead history can be deleted at database level | Triggers block editing lead history, but DELETE stays allowed so deleting a lead (e.g. a privacy deletion request) removes its history. The app has no delete action for history or notes | Optional hardening: allow deletes only through the lead cascade (new migration, needs approval) |
 | "Compiled with warnings" on cold production builds | Appears on every build without cache, also on the unchanged base commit; Next.js does not print the text; the build succeeds | Investigate with the next dependency upgrade |
 | Dev-server browser tests on a cold start | Fixed: `tests/browser/global-setup.ts` warms up every route before the tests; the theme boot script is inline in `<head>` so the theme no longer waits for the Next.js runtime (this caused the CI failure on #39 and a light flash for dark-theme visitors) | — |
+| Content panel accessibility (Payload internals) | Axe finds 20 elements inside Payload's own components: unnamed popup/toolbar buttons, unlabeled react-select and date inputs, focusable `aria-hidden` dropdown indicators, the document tabs list, the editor's input name. Public site and studio have none | Report upstream to Payload; editors only, not visitors |
 | Payload API `GET /api/access` and `/api/users/me` | Standard Payload endpoints; they reveal the permission shape, not data | Accepted |
 
 ## Dependency audit (`npm audit --omit=dev`, 2026-11-27)
@@ -48,5 +49,5 @@ formal security exception for the happy-dom finding (to be approved).
 | Images from the real R2 bucket under the new CSP | Needs the Vercel Preview (no R2 access from the test sandbox); Adi to check on PR #38 / this branch |
 | Safari (macOS/iOS) | Automated tests run Chromium only; Adi reviews on a Mac |
 | Lighthouse scores | Not run; a local Playwright measurement is in [TESTING_REPORT.md](TESTING_REPORT.md) |
-| Screen reader walkthrough | Automated checks only (names, labels, alt, headings) |
+| Screen reader walkthrough | Automated axe checks (WCAG 2.1 A/AA) on every public page type; manual screen-reader review still to do |
 | Email delivery | Not built (O02) |

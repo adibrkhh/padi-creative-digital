@@ -1,0 +1,42 @@
+# Demo CRM data (Q01, PRD 12): ten fictional, DEMO-labelled leads for trying
+# the CRM on Development or Staging. Credentials come only from the GitHub
+# Environment named by `target`; none are logged. Production is not offered
+# and the script refuses it as well.
+name: Demo data
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment to run against
+        type: choice
+        required: true
+        options: [development, staging]
+      action:
+        description: status only counts; seed adds missing demo leads; remove deletes them
+        type: choice
+        required: true
+        default: status
+        options: [status, seed, remove]
+permissions:
+  contents: read
+concurrency:
+  group: demo-data-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  demo-data:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Demo data (${{ inputs.action }} on ${{ inputs.target }})
+        env:
+          APP_ENV: ${{ inputs.target }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TARGET: ${{ inputs.target }}
+          ACTION: ${{ inputs.action }}
+        run: npm run seed:demo -- "$ACTION" --target="$TARGET"
