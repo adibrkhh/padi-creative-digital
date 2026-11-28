@@ -21,6 +21,8 @@ test('Leadership carousel moves with arrows, keys and the side card (en)', async
   const second = section.getByRole('group', { name: '2 of 2: Poetrie' })
   const previous = section.getByRole('button', { name: 'Previous profile' })
   const next = section.getByRole('button', { name: 'Next profile' })
+  // Click once React has hydrated the carousel (a slow dev server may still be hydrating).
+  await expect(section.getByRole('region', { name: 'Founder profiles' })).toHaveAttribute('data-hydrated', '')
   await expect(first).toHaveAttribute('data-active', 'true')
   await expect(previous).toHaveAttribute('aria-disabled', 'true')
   // The inactive card cannot be tabbed into.

@@ -62,7 +62,14 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
   const [bioPerson, setBioPerson] = useState<StudioPerson | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const swipeStart = useRef<number | null>(null)
+  const region = useRef<HTMLDivElement>(null)
   const total = people.length
+
+  // Marks the carousel as interactive once React has hydrated it (tests wait
+  // for this; a click before hydration would be lost).
+  useEffect(() => {
+    region.current?.setAttribute('data-hydrated', '')
+  }, [])
 
   useEffect(() => {
     const element = dialog.current
@@ -95,7 +102,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
   // Ends use aria-disabled (not disabled) so a focused arrow keeps focus.
   return (
     <>
-      <div className="leaders" role="region" aria-roledescription="carousel" aria-label={labels.carousel} onKeyDown={onKeyDown}>
+      <div ref={region} className="leaders" role="region" aria-roledescription="carousel" aria-label={labels.carousel} onKeyDown={onKeyDown}>
         <div className="leaders-viewport" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipeStart.current = null }}>
           <div className="leaders-track" style={{ '--leader-active': active } as CSSProperties}>
             {people.map((person, index) => {
