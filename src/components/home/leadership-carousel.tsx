@@ -7,12 +7,12 @@ import type { StudioCarouselLabels, StudioPerson } from '@/content/contracts/hom
 import { ContactIcon } from '@/components/site/contact-icon'
 import { skipImageOptimization } from '@/lib/media-src'
 
-// C06 "Fluid Interactive Carousel" (Adi, 2026-11-28). Portrait cards like the
-// approved mockup: the active card sits in the middle, the other one waits at
-// the side (smaller, faded, grayscale) and activates on click. Arrow buttons,
-// arrow keys and a swipe move between cards; the slide is 700 ms, instant
-// with reduced motion. "Read bio" opens the full bio in a pop-up (the short
-// bio while no full bio is written, so every card matches the mockup).
+// C06 "Fluid Interactive Carousel" (Adi, 2026-11-28). The active card sits
+// in the middle, the other one waits at the side (smaller, faded, grayscale)
+// and activates on click. Arrow buttons, arrow keys and a swipe move between
+// cards and go round; the slide is 700 ms, instant with reduced motion.
+// Every card has the same size whatever its text; "Read bio" opens the full
+// bio in a pop-up (the short bio while no full bio is written).
 const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
 const pad = (value: number) => String(value).padStart(2, '0')
 
@@ -81,8 +81,9 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
     return () => document.documentElement.classList.remove('leader-dialog-open')
   }, [bioPerson])
 
+  // The arrows, keys and swipe go round: after the last card comes the first.
   const go = (index: number) => {
-    const next = Math.max(0, Math.min(total - 1, index))
+    const next = ((index % total) + total) % total
     if (next === active) return
     setActive(next)
     setAnnouncement(fill(labels.slide, { index: next + 1, total, name: people[next].name }))
@@ -100,7 +101,6 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
     if (Math.abs(distance) > 48) go(active + (distance < 0 ? 1 : -1))
   }
 
-  // Ends use aria-disabled (not disabled) so a focused arrow keeps focus.
   return (
     <>
       <div ref={region} className="leaders" role="region" aria-roledescription="carousel" aria-label={labels.carousel} onKeyDown={onKeyDown}>
@@ -124,11 +124,12 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
                     </div>
                     <div className="leader-body">
                       <div className="leader-head">
-                        <h3 className="leader-name">{person.name}</h3>
+                        <h3 className="leader-name" title={person.name}>{person.name}</h3>
                         <span className="leader-index" data-index={pad(index + 1)} aria-hidden="true" />
                       </div>
                       <p className="leader-role">{person.role}</p>
-                      <p className="leader-signature" aria-hidden="true">{person.name}</p>
+                      {/* Clamped by CSS so every card keeps the same size; the
+                          full text is in the "Read bio" pop-up. */}
                       <p className="leader-description">{person.description}</p>
                       <div className="leader-actions">
                         <button type="button" className="leader-bio-toggle" aria-haspopup="dialog" onClick={() => setBioPerson(person)}>
@@ -150,7 +151,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
 
         {total > 1 ? (
           <div className="leaders-nav">
-            <button type="button" className="leaders-arrow" aria-label={labels.previous} aria-disabled={active === 0} onClick={() => go(active - 1)}>
+            <button type="button" className="leaders-arrow" aria-label={labels.previous} onClick={() => go(active - 1)}>
               <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.5} />
             </button>
             <p className="leaders-count" aria-hidden="true">
@@ -161,7 +162,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
                 </span>
               ))}
             </p>
-            <button type="button" className="leaders-arrow" aria-label={labels.next} aria-disabled={active === total - 1} onClick={() => go(active + 1)}>
+            <button type="button" className="leaders-arrow" aria-label={labels.next} onClick={() => go(active + 1)}>
               <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
             </button>
           </div>
@@ -188,7 +189,6 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
             <div className="leader-dialog-body">
               <p className="leader-role">{bioPerson.role}</p>
               <h3 className="leader-name" id="leader-dialog-name">{bioPerson.name}</h3>
-              <p className="leader-signature" aria-hidden="true">{bioPerson.name}</p>
               {/* Until a full bio is written, the pop-up shows the short one. */}
               <p className="leader-bio">{bioPerson.bio ?? bioPerson.description}</p>
               <PersonLinks person={bioPerson} labels={labels} />

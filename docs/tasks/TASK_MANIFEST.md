@@ -76,17 +76,19 @@ Status verified 2026-11-24 against GitHub:
   phone/tablet menu as a full-height drawer. See
   `docs/development/P04_CONTACT.md`. Accepted by Adi 2026-11-26, merged via
   PR #31.
-- **C06** — Leadership carousel (Adi 2026-11-28, "Fluid Interactive
-  Carousel" mockup): the homepage Studio section becomes "03 / The
-  Leadership" with one vertical portrait card per person (photo in black
-  and white or initials, name with "01", role, signature, short bio,
-  "Read bio" pop-up, LinkedIn, personal social accounts, email), the other
-  card waiting at the side, arrows, "01 • 02", click/keys/swipe, 700 ms
-  slide (none with reduced motion). New per-person CMS fields: photo, full
-  bio, LinkedIn, email, social accounts; the couple portrait is hidden.
-  Kicker/heading copy drafted, pending Adi's review. Migrations
-  `20261128_090116_c06_leadership`, `20261128_094409_c06b_leader_socials`.
-  Checked at 15 sizes in light and dark. See
+- **C06** — People carousel (Adi 2026-11-28, "Fluid Interactive Carousel"
+  mockups): the homepage Studio section becomes "Tentang Kami / About Us",
+  "Orang-orang di balik PAdi Creative Digital.", with one card per person
+  (portrait card on phones and tablets, landscape card on desktop; photo in
+  black and white or initials, name with "01", role, short bio, "Read bio"
+  pop-up, LinkedIn, personal social accounts, email). Cards keep one size
+  whatever the text; the other card waits at the side; arrows go round,
+  "01 • 02", click/keys/swipe, 700 ms slide (none with reduced motion). New
+  per-person CMS fields: photo, full bio, LinkedIn, email, social accounts;
+  the couple portrait is hidden. Copy drafted, pending Adi's review.
+  Migrations `20261128_090116_c06_leadership`,
+  `20261128_094409_c06b_leader_socials`. Checked at 21 sizes in light and
+  dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
 - **C05** — WhatsApp format and icons (Adi 2026-11-28, BCA footer as
   reference): any spelling saved as +62 811 1003 8368, shown on the site

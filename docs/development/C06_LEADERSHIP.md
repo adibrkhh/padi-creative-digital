@@ -10,9 +10,10 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 
 ## What the visitor sees
 
-- Header "03 / About Us" (ID "03 / Tentang Kami") and the serif heading
-  "The people behind PAdi." (ID "Orang-orang di balik PAdi."), with the
-  introduction paragraphs next to it. (First drafted as "The Leadership" /
+- Label "About Us" (ID "Tentang Kami", no number), the serif heading "The
+  people behind PAdi Creative Digital." (ID "Orang-orang di balik PAdi
+  Creative Digital.") and the introduction under it, in one left-aligned
+  column. (First drafted as "The Leadership" /
   "The minds behind the vision."; Adi asked to keep the original "Tentang
   Kami" idea and a personal introduction, so the copy was rewritten.)
 - A large thin circle behind the active card.
@@ -24,7 +25,7 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
   - the photo on top, in black and white, or the initial until a photo
     exists;
   - the name in serif uppercase, with a faint "01" on the same line;
-  - the role, a script signature and a one or two sentence bio;
+  - the role and the short bio (no signature, Adi 2026-11-28);
   - at the bottom, "Read bio ↗" on the left and small icons on the right
     (LinkedIn, personal social accounts, email);
   - each button or icon appears only when it is filled in.
@@ -36,8 +37,13 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 - **The other card waits at the side**: 90 % size, 50 % opacity,
   grayscale. Clicking it makes it active. On desktop it is fully visible;
   on tablets and phones it peeks in from the edge.
-- **Navigation**: ← arrow, "01 • 02", → arrow. Arrow keys work while
-  focus is in the carousel, and phones and tablets can swipe.
+- **Navigation**: ← arrow, "01 • 02", → arrow. The arrows, arrow keys and
+  swipe go round: after the last card comes the first again. Phones and
+  tablets can swipe.
+- **Every card has the same size**, whatever its text: names are cut to
+  two lines (one on desktop) and the short bio to four lines with "…"; the
+  full text is in the pop-up. More people can be added without changing
+  the card.
 - The slide takes 700 ms (ease-in-out); with reduced motion it is instant.
 
 ## Adaptations to the mockup
@@ -46,7 +52,7 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 | --- | --- | --- |
 | Stock portraits | Authentic photos uploaded in the CMS; initials until then, with a PENDING mark in development and Preview only | AGENTS rule 4, PRD 06 |
 | "Founder & Co-Founder" | Adi: Founder & Digital Strategist; Poetrie: Creative Partner (editable) | PRD 06: do not claim roles Poetrie does not hold |
-| Hand-written signature | The person's name in a script font, hidden from screen readers | No real signature has been supplied |
+| Hand-written signature | Left out (Adi: the space goes to the description) | No real signature has been supplied |
 | Colours | Project tokens (paper, ink, enso red), light and dark themes | Japanese Editorial Light identity |
 
 ## Content panel (Studio)
@@ -92,9 +98,12 @@ Studio section keeps its stored texts; change them in the panel if needed.
   pop-up opens without leaving the page, ignores arrow keys, closes with
   Escape, ×, or a click outside, and returns focus; swipe on tablet and
   phone; axe clean in light and dark; reduced motion.
-- Size sweep, light and dark, with a 900-character bio: 320, 360, 375,
-  390, 414, 600, 768, 820, 1024, 1180, 1280, 1366, 1440, 1920 and phone
-  landscape 844×390. Checks: no page overflow, active card fully visible,
+- Size sweep, light and dark, with a 40-character name, a 200-character
+  short bio and a 900-character full bio: 320, 360, 375, 390, 414, 600,
+  768, 820, 1024, 1036, 1100, 1152, 1180, 1200, 1280, 1366, 1440, 1536,
+  1680, 1920 and phone landscape 844×390. Also checked: both cards have
+  the same height, and on desktop the text never makes the card taller
+  than its photo. Checks: no page overflow, active card fully visible,
   nothing outside the card or cut, name and number do not overlap, arrows
   do not cover the card, the side card is visible, the pop-up fits the
   screen and is centred. All clean.

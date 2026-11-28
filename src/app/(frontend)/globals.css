@@ -647,18 +647,21 @@ summary {
   gap: 1.5rem;
 }
 
-.leaders-number {
-  color: var(--muted);
-}
-
+/* One left-aligned column: label, a heading that may run wide, and the
+   introduction right under it (Adi, 2026-11-28). */
 .leaders-title {
-  max-width: 13ch;
+  max-width: 18ch;
+  text-wrap: balance;
 }
 
 .studio-paragraphs {
-  max-width: 36rem;
+  max-width: 42rem;
   color: var(--ink-soft);
   font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+}
+
+.studio-paragraphs p:last-child {
+  margin-bottom: 0;
 }
 
 .studio-paragraphs p {
@@ -675,9 +678,9 @@ summary {
 /* A large, thin enso-like circle behind the active card (decoration only). */
 .leaders::before {
   position: absolute;
-  top: 42%;
+  top: 50%;
   left: 50%;
-  width: clamp(24rem, 56vw, 42rem);
+  width: clamp(22rem, 46vw, 38rem);
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--enso) 24%, transparent);
   border-radius: 50%;
@@ -795,6 +798,7 @@ summary {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   padding: 1rem 0.375rem 0;
 }
 
@@ -806,8 +810,12 @@ summary {
 }
 
 .leader-name {
+  display: -webkit-box;
   min-width: 0;
   margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-family: var(--font-editorial);
   font-size: clamp(1.5rem, 2.2vw, 1.85rem);
   font-weight: 400;
@@ -839,20 +847,17 @@ summary {
   text-transform: uppercase;
 }
 
-.leader-signature {
-  margin: 0.35rem 0 0;
-  color: var(--ink-soft);
-  font-family: "Snell Roundhand", "Apple Chancery", "Segoe Script", "Brush Script MT", cursive;
-  font-size: 1.5rem;
-  font-style: italic;
-  line-height: 1.25;
-}
-
+/* Long texts are clamped so every card keeps the same size; the full text
+   is in the "Read bio" pop-up. */
 .leader-description {
-  margin: 0.4rem 0 0;
+  display: -webkit-box;
+  margin: 0.75rem 0 0;
+  overflow: hidden;
   color: var(--ink-soft);
   font-size: 0.92rem;
   line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 
 .leader-actions {
@@ -952,15 +957,10 @@ summary {
   transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 
-.leaders-arrow:not([aria-disabled="true"]):hover {
+.leaders-arrow:hover {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
-}
-
-.leaders-arrow[aria-disabled="true"] {
-  opacity: 0.35;
-  cursor: default;
 }
 
 .leaders-count {
@@ -1130,32 +1130,26 @@ html.leader-dialog-open {
     font-size: clamp(2rem, 2.8vw, 2.75rem);
   }
 
-  .leader-role {
-    margin-top: 0.75rem;
-    font-size: 0.75rem;
+  /* The square photo sets the card height; one-line name and role and four
+     lines of text always fit inside it. */
+  .leader-name {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .leader-signature {
+  .leader-role {
     margin-top: 0.75rem;
-    font-size: 2rem;
+    overflow: hidden;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .leader-description {
     margin-top: 1rem;
     font-size: 1rem;
     line-height: 1.65;
-  }
-}
-
-@media (min-width: 72rem) {
-  .leaders-intro {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: end;
-    column-gap: clamp(3rem, 7vw, 7rem);
-  }
-
-  .leaders-intro .studio-paragraphs p:last-child {
-    margin-bottom: 0;
   }
 }
 

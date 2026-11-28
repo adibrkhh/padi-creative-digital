@@ -220,7 +220,7 @@ export function demoProjects(locale: ContentLocale): ProjectCard[] {
 export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photoPendingLabel'>> = {
   id: {
     kicker: 'Tentang Kami',
-    heading: 'Orang-orang di balik PAdi.',
+    heading: 'Orang-orang di balik PAdi Creative Digital.',
     paragraphs: [
       'PAdi Creative Digital dijalankan langsung oleh para pendirinya. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
       'Kenali lebih dekat siapa mereka dan peran masing-masing dalam setiap proyek.',
@@ -244,7 +244,7 @@ export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photo
   },
   en: {
     kicker: 'About Us',
-    heading: 'The people behind PAdi.',
+    heading: 'The people behind PAdi Creative Digital.',
     paragraphs: [
       'PAdi Creative Digital is run by its founders. The name comes from Poetrie and Adi, the two people behind it, yet its meaning reaches beyond the initials.',
       'Get to know who they are and the role each of them plays in every project.',
