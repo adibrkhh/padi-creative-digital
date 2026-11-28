@@ -28,7 +28,7 @@ Object.assign(process.env, {
 let payload: Payload
 const db = new pg.Pool({ connectionString: adminUrl })
 const suffix = randomBytes(4).toString('hex')
-const users: Record<'admin' | 'editor' | 'viewer', Record<string, unknown>> = {} as never
+const users: Record<'admin' | 'editor' | 'viewer' | 'system', Record<string, unknown>> = {} as never
 const createdUsers: number[] = []
 
 async function makeUser(key: keyof typeof users, role: string) {
@@ -51,6 +51,9 @@ beforeAll(async () => {
   await makeUser('admin', 'admin')
   await makeUser('editor', 'editor')
   await makeUser('viewer', 'viewer')
+  // O03: an Admin who was given "Pengaturan sistem" by an override.
+  await makeUser('system', 'admin')
+  await db.query("INSERT INTO access_user_overrides (user_id, permission, effect) VALUES ($1, 'system.manage', 'allow')", [Number(users.system.id)])
 })
 
 afterAll(async () => {
@@ -88,11 +91,15 @@ describe('C02a site sections', () => {
     await expect(payload.updateGlobal({ slug: 'process', data: { heading: 'Alur', discover: { title: '', description: '' }, _status: 'published' }, locale: 'id', ...as('admin') })).rejects.toThrow()
   })
 
-  it('validates site contact data and lets publishers publish it', async () => {
-    await expect(payload.updateGlobal({ slug: 'site-settings', data: { whatsapp: 'bukan nomor', _status: 'published' }, ...as('admin') })).rejects.toThrow()
-    await expect(payload.updateGlobal({ slug: 'site-settings', data: { socials: [{ platform: 'instagram', url: 'http://insecure.example' }], _status: 'published' }, ...as('admin') })).rejects.toThrow()
-    await forbidden(payload.updateGlobal({ slug: 'site-settings', data: { email: 'halo@example.invalid', _status: 'published' }, ...as('editor') }))
-    await payload.updateGlobal({ slug: 'site-settings', data: { email: 'halo@example.invalid', whatsapp: '+62 812 0000 0000', socials: [{ platform: 'instagram', url: 'https://instagram.com/example' }], _status: 'published' }, ...as('admin') })
+  it('lets only "Pengaturan sistem" change site settings, and validates them (O03)', async () => {
+    // Admin (Poetrie by default) and Editor may read but not change system settings.
+    await forbidden(payload.updateGlobal({ slug: 'site-settings', data: { email: 'halo@example.invalid', _status: 'published' }, ...as('admin') }))
+    await forbidden(payload.updateGlobal({ slug: 'site-settings', data: { email: 'halo@example.invalid' }, draft: true, ...as('editor') }))
+    expect(await payload.findGlobal({ slug: 'site-settings', ...as('admin') })).toBeTruthy()
+    await expect(payload.updateGlobal({ slug: 'site-settings', data: { whatsapp: 'bukan nomor', _status: 'published' }, ...as('system') })).rejects.toThrow()
+    await expect(payload.updateGlobal({ slug: 'site-settings', data: { socials: [{ platform: 'instagram', url: 'http://insecure.example' }], _status: 'published' }, ...as('system') })).rejects.toThrow()
+    // Granted through Peran & izin (here an override), no code change needed.
+    await payload.updateGlobal({ slug: 'site-settings', data: { email: 'halo@example.invalid', whatsapp: '+62 812 0000 0000', socials: [{ platform: 'instagram', url: 'https://instagram.com/example' }], _status: 'published' }, ...as('system') })
     const settings = await payload.findGlobal({ slug: 'site-settings', draft: false, overrideAccess: true })
     expect(settings.email).toBe('halo@example.invalid')
     await forbidden(payload.findGlobal({ slug: 'site-settings', ...anonymous }))

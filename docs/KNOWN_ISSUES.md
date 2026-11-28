@@ -20,7 +20,7 @@ publicly before it is resolved.
 | Item | Detail | Plan |
 | --- | --- | --- |
 | No email notification for new enquiries (O02) | Enquiries appear in the CRM only (unread marker) | Needs the email provider decision; no paid service without approval |
-| No automatic lead retention | Leads stay until deleted; the retention period is PENDING | Implement once Adi decides the period |
+| No automatic lead retention | Leads stay until deleted (one person's data can be deleted on request since O03); the retention period is PENDING | Q03: built OFF until Adi decides the period |
 | No staging environment | Buckets exist; no staging database or Vercel environment | Optional; Preview covers review today |
 | `script-src 'unsafe-inline'` in the CSP | Next.js and Payload emit inline scripts; nonces would make every page dynamic | Foreign scripts and frames are still blocked |
 | Unreviewed English article text via `/api/articles?locale=en` | The website shows English only when "reviewed" is ticked, but the REST API returns the published document's English fields | Low risk (content intended for publication); restrict with a field rule if needed |
@@ -28,7 +28,7 @@ publicly before it is resolved.
 | Lead history can be deleted at database level | Triggers block editing lead history, but DELETE stays allowed so deleting a lead (e.g. a privacy deletion request) removes its history. The app has no delete action for history or notes | Optional hardening: allow deletes only through the lead cascade (new migration, needs approval) |
 | "Compiled with warnings" on cold production builds | Appears on every build without cache, also on the unchanged base commit; Next.js does not print the text; the build succeeds | Investigate with the next dependency upgrade |
 | Dev-server browser tests on a cold start | Fixed: `tests/browser/global-setup.ts` warms up every route before the tests; the theme boot script is inline in `<head>` so the theme no longer waits for the Next.js runtime (this caused the CI failure on #39 and a light flash for dark-theme visitors) | — |
-| Content panel accessibility (Payload internals) | Axe finds 20 elements inside Payload's own components: unnamed popup/toolbar buttons, unlabeled react-select and date inputs, focusable `aria-hidden` dropdown indicators, the document tabs list, the editor's input name. Public site and studio have none | Report upstream to Payload; editors only, not visitors |
+| Content panel accessibility (Payload internals) | Axe finds 20–24 elements (depending on the data shown) inside Payload's own components: unnamed popup/toolbar buttons, unlabeled react-select and date inputs, focusable `aria-hidden` dropdown indicators, the document tabs list, the editor's input name. Public site and studio have none | Report upstream to Payload; editors only, not visitors |
 | Payload API `GET /api/access` and `/api/users/me` | Standard Payload endpoints; they reveal the permission shape, not data | Accepted |
 
 ## Dependency audit (`npm audit --omit=dev`, 2026-11-27)

@@ -8,6 +8,8 @@ export const permissionKeys = [
   'pricing.write',
   'crm.read',
   'crm.write',
+  // O03: copy or permanently delete one person's CRM data (privacy requests).
+  'crm.delete',
   'users.manage',
   'roles.manage',
   'system.manage',

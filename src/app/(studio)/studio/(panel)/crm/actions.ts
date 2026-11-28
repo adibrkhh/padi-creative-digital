@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { pipeline } from '@/components/studio/crm-labels'
 import { accessPool } from '@/server/access/payload-access'
 import type { IntakePool } from '@/server/crm/intake'
-import { addLeadNote, assignLead, changeLeadStatus, setLeadPriority } from '@/server/crm/leads'
+import { addLeadNote, assignLead, changeLeadStatus, deleteLead, setLeadPriority } from '@/server/crm/leads'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
 
 // CRM actions. The server re-checks the session and crm.write; the panel
@@ -72,4 +72,22 @@ export async function setLeadPriorityAction(formData: FormData) {
   const result = await setLeadPriority(pool, actor, { leadId, priority: String(formData.get('priority') ?? '') })
   revalidatePath('/studio/crm')
   redirect(backToPanel(formData, leadId, { status: result.ok ? 'prioritized' : `priority-${result.reason}` }))
+}
+
+/** O03: permanently deletes one enquiry (privacy request); needs crm.delete. */
+export async function deleteLeadAction(formData: FormData) {
+  requireCmsEnabled()
+  const payload = await studioPayload()
+  const actor = await requireSubject(payload)
+  const leadId = String(formData.get('leadId') ?? '')
+  const pool = (payload.db as unknown as { pool?: IntakePool }).pool
+  if (!pool) redirect(backToPanel(formData, leadId, { status: 'failed' }))
+  const result = await deleteLead(pool, actor, { leadId, confirmName: String(formData.get('confirmName') ?? '') })
+  revalidatePath('/studio/crm')
+  if (result.ok) {
+    // The panel closes: the enquiry no longer exists.
+    const back = new URL(backToPanel(formData, '', { status: 'deleted' }), 'http://studio.local')
+    redirect(`${back.pathname}${back.search}`)
+  }
+  redirect(backToPanel(formData, leadId, { status: `delete-${result.reason}` }))
 }

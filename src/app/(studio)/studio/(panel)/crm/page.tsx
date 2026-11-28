@@ -9,7 +9,7 @@ import { formatDateTime, formatWhatsApp, pipeline, priorityLabels, serviceLabels
 import { accessPool } from '@/server/access/payload-access'
 import { getLead, listCrmTeam, listLeads, type LeadRow } from '@/server/crm/leads'
 import { requireCmsEnabled, requireSubject, studioPayload } from '@/server/studio/runtime'
-import { addLeadNoteAction, assignLeadAction, changeLeadStatusAction, setLeadPriorityAction } from './actions'
+import { addLeadNoteAction, assignLeadAction, changeLeadStatusAction, deleteLeadAction, setLeadPriorityAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'CRM' }
@@ -75,6 +75,10 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
         </p>
         <HelpLink section="crm" />
       </header>
+
+      {params.status === 'deleted' && !opened ? (
+        <div className="studio-notice is-ok studio-crm-notice" role="status"><span>Data calon klien sudah dihapus permanen. Kejadiannya tercatat di Audit log.</span></div>
+      ) : null}
 
       <div className="studio-crm-toolbar">
         <nav className="studio-segmented" aria-label="Tampilan">
@@ -198,6 +202,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
               events={opened.events}
               notes={opened.notes}
               canWrite={can(actor, 'crm.write')}
+              canDelete={can(actor, 'crm.delete')}
               notice={leadNotices[params.status ?? '']}
               undoFrom={undoFrom}
               context={context}
@@ -206,6 +211,7 @@ export default async function StudioCrmPage({ searchParams }: { searchParams: Pr
               addNote={addLeadNoteAction}
               assign={assignLeadAction}
               setPriority={setLeadPriorityAction}
+              deleteLead={deleteLeadAction}
             />
           ) : (
             <div className="studio-lead-detail">

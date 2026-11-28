@@ -22,6 +22,8 @@ const actionLabels: Record<string, string> = {
   'user.suspended': 'Akun dinonaktifkan',
   'user.password-changed': 'Password diganti',
   'user.password-reset': 'Password diatur ulang',
+  'lead.exported': 'Data calon klien disalin',
+  'lead.deleted': 'Data calon klien dihapus permanen',
 }
 
 type Details = Record<string, unknown>
@@ -63,6 +65,9 @@ function describeChange(action: string, details: Details, roleName: (key: string
       return ['Semua sesi akun ini diakhiri']
     case 'user.password-changed':
       return ['Sesi di perangkat lain diakhiri']
+    case 'lead.exported':
+    case 'lead.deleted':
+      return [`Sumber: ${details.source === 'pricing' ? 'halaman Harga' : 'Hubungi Kami'}`, ...(typeof details.received === 'string' ? [`Masuk: ${details.received}`] : [])]
     default:
       return []
   }
@@ -73,6 +78,7 @@ const filters = {
   akun: { label: 'Akun', match: (action: string) => action.startsWith('user.') || action.startsWith('owner.') },
   peran: { label: 'Peran & izin', match: (action: string) => action.startsWith('role.') || action.startsWith('user.override') || action === 'user.roles-changed' },
   password: { label: 'Password', match: (action: string) => action.includes('password') || action === 'owner.recovered' },
+  data: { label: 'Data calon klien', match: (action: string) => action.startsWith('lead.') },
 } as const
 type FilterKey = keyof typeof filters
 
@@ -109,7 +115,7 @@ export default async function StudioAuditPage({ searchParams }: { searchParams: 
       <header className="studio-page-header">
         <p className="studio-kicker">Audit log</p>
         <h1>Audit log</h1>
-        <p className="studio-muted">Riwayat perubahan akun, peran, izin, dan password (maksimal 100 terbaru per filter). Catatan tidak bisa diubah atau dihapus, dan password tidak pernah dicatat.</p>
+        <p className="studio-muted">Riwayat perubahan akun, peran, izin, dan password, serta permintaan data calon klien (maksimal 100 terbaru per filter). Catatan tidak bisa diubah atau dihapus, dan password tidak pernah dicatat.</p>
         <HelpLink section="audit" />
       </header>
       <form className="studio-filter" method="get">
@@ -127,7 +133,9 @@ export default async function StudioAuditPage({ searchParams }: { searchParams: 
             {events.length ? events.map((event) => {
               const target = event.target_type === 'user'
                 ? (emails.get(String(event.target_id)) ?? 'akun yang sudah dihapus')
-                : `Peran ${roleName(String(event.target_id))}`
+                : event.target_type === 'crm_lead'
+                  ? `Calon klien #${String(event.target_id)}`
+                  : `Peran ${roleName(String(event.target_id))}`
               const by = event.actor_user_id === null ? 'Sistem (GitHub workflow)' : (emails.get(String(event.actor_user_id)) ?? 'akun yang sudah dihapus')
               const lines = describeChange(String(event.action), (event.details ?? {}) as Details, roleName)
               return (
