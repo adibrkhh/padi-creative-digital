@@ -160,8 +160,16 @@ describe('access-control migration matches the domain defaults', () => {
 
   it('seeds exactly the default roles and their permissions', () => {
     const pairs = [...migration.matchAll(/\('([a-z-]+)', '([a-z]+\.[a-z]+)'\)/g)].map(([, key, permission]) => `${key}:${permission}`).sort()
-    const expected = defaultRoles.flatMap((definition) => definition.permissions.map((permission) => `${definition.key}:${permission}`)).sort()
+    // Permissions added after F04a are granted by their own migrations.
+    const laterGrants: Record<string, string> = { 'super-admin:crm.delete': 'src/migrations/20261128_090000_o03_crm_delete.ts' }
+    const expected = defaultRoles.flatMap((definition) => definition.permissions.map((permission) => `${definition.key}:${permission}`)).filter((pair) => !(pair in laterGrants)).sort()
     expect(pairs).toEqual(expected)
+    for (const [pair, file] of Object.entries(laterGrants)) {
+      const [role, permission] = pair.split(':')
+      const later = readFileSync(file, 'utf8')
+      expect(later).toContain(`'${permission}'`)
+      expect(later).toContain(`r.key = '${role}'`)
+    }
     for (const definition of defaultRoles) expect(migration).toContain(`('${definition.key}', '${definition.name}', ${definition.protected})`)
   })
 

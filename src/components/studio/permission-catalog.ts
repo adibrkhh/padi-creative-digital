@@ -10,6 +10,7 @@ export const permissionLabels: Record<Permission, string> = {
   'pricing.write': 'Ubah harga',
   'crm.read': 'Lihat leads',
   'crm.write': 'Kelola leads',
+  'crm.delete': 'Salin & hapus data leads',
   'users.manage': 'Kelola akun',
   'roles.manage': 'Kelola peran & izin',
   'system.manage': 'Pengaturan sistem',
@@ -19,7 +20,7 @@ export const permissionLabels: Record<Permission, string> = {
 export const permissionGroups: { title: string; permissions: Permission[] }[] = [
   { title: 'Konten', permissions: ['content.read', 'content.write', 'content.publish'] },
   { title: 'Harga', permissions: ['pricing.read', 'pricing.write'] },
-  { title: 'Leads (CRM)', permissions: ['crm.read', 'crm.write'] },
+  { title: 'Leads (CRM)', permissions: ['crm.read', 'crm.write', 'crm.delete'] },
   { title: 'Administrasi', permissions: ['users.manage', 'roles.manage', 'audit.read', 'system.manage'] },
 ]
 

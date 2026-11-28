@@ -2738,6 +2738,11 @@ html.studio-drawer-open {
   color: #fff;
 }
 
+/* Q01/O03: the dark theme's lighter accent needs dark text (7.3:1; white was 2.7:1). */
+:root[data-theme="dark"] .studio-priority.is-high {
+  color: #0d0d0c;
+}
+
 .studio-priority.is-low {
   color: var(--studio-soft);
 }

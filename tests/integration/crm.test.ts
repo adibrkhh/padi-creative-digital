@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { AccessSubject } from '../../src/domain/access'
 import { validateLead, type LeadInput } from '../../src/domain/crm/lead'
 import { intakeRateLimit, submitLead } from '../../src/server/crm/intake'
-import { addLeadNote, assignLead, changeLeadStatus, countNewLeads, getLead, listCrmTeam, listLeads, setLeadPriority } from '../../src/server/crm/leads'
+import { addLeadNote, assignLead, changeLeadStatus, copyLeadData, countNewLeads, deleteLead, getLead, listCrmTeam, listLeads, setLeadPriority } from '../../src/server/crm/leads'
 
 // F05/P04 (PRD 13): a valid submission becomes exactly one New lead with its
 // event; retries never duplicate; one client is rate-limited; only crm.read
@@ -53,7 +53,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await db.query('DELETE FROM crm_leads WHERE name = $1', [`CI ${suffix}`])
   await db.query("DELETE FROM crm_intake_attempts WHERE client_hash LIKE $1", [`${suffix}%`])
-  await db.query('DELETE FROM users WHERE id = $1', [userId])
+  // An account that appears in the append-only audit log (O03 test) stays.
+  await db.query('DELETE FROM users WHERE id = $1', [userId]).catch(() => {})
   await db.end()
 })
 
@@ -184,5 +185,38 @@ describe('CRM lead intake', () => {
     } finally {
       await db.query('DELETE FROM users WHERE id = ANY($1)', [[member.id, outsider.id]])
     }
+  })
+
+  it('copies and permanently deletes one person\'s data only with crm.delete, and audits without personal data (O03)', async () => {
+    const created = await submitLead(db, lead({ name: `CI ${suffix}`, email: `hapus-${suffix}@example.invalid` }), { clientHash: hash('d'), idempotencyKey: randomUUID() })
+    const id = (created as { leadId: string }).leadId
+    const manager = subject(['crm.read', 'crm.write'])
+    const privacy = subject(['crm.read', 'crm.delete'])
+    await addLeadNote(db, subject(['crm.read', 'crm.write']), { leadId: id, body: 'Catatan uji O03.' })
+
+    // crm.write (Admin by default) can do neither.
+    expect(await copyLeadData(db, manager, id)).toEqual({ ok: false, reason: 'forbidden' })
+    expect(await deleteLead(db, manager, { leadId: id, confirmName: `CI ${suffix}` })).toEqual({ ok: false, reason: 'forbidden' })
+    expect(await copyLeadData(db, privacy, 'x')).toEqual({ ok: false, reason: 'not-found' })
+
+    const copy = await copyLeadData(db, privacy, id)
+    if (!copy.ok) throw new Error('copy')
+    expect(copy.copy.enquiry).toMatchObject({ id, name: `CI ${suffix}`, email: `hapus-${suffix}@example.invalid` })
+    expect(copy.copy.notes.map((note) => note.body)).toEqual(['Catatan uji O03.'])
+    expect(copy.copy.history[0].event_type).toBe('created')
+
+    // A wrong name deletes nothing.
+    expect(await deleteLead(db, privacy, { leadId: id, confirmName: 'orang lain' })).toEqual({ ok: false, reason: 'mismatch' })
+    expect((await getLead(db, privacy, id)).ok).toBe(true)
+    expect(await deleteLead(db, privacy, { leadId: id, confirmName: `  CI ${suffix} ` })).toEqual({ ok: true })
+    expect(await getLead(db, privacy, id)).toEqual({ ok: false, reason: 'not-found' })
+    const { rows: leftovers } = await db.query('SELECT (SELECT count(*) FROM crm_lead_events WHERE lead_id = $1)::int AS events, (SELECT count(*) FROM crm_lead_notes WHERE lead_id = $1)::int AS notes', [id])
+    expect(leftovers[0]).toEqual({ events: 0, notes: 0 })
+
+    // Both actions are in the audit log, with no name, email or message.
+    const { rows: audit } = await db.query("SELECT action, details::text AS details FROM access_audit_events WHERE target_type = 'crm_lead' AND target_id = $1 ORDER BY id", [id])
+    expect(audit.map((row) => row.action)).toEqual(['lead.exported', 'lead.deleted'])
+    for (const row of audit) expect(row.details).not.toMatch(new RegExp(`${suffix}|example\\.invalid|Pesan uji`))
+    await db.query("DELETE FROM access_audit_events WHERE target_type = 'crm_lead' AND target_id = $1", [id]).catch(() => {})
   })
 })

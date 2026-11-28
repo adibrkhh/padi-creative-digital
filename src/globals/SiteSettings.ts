@@ -1,5 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { contentGlobalBase } from './shared'
+import { allow } from '../server/access/payload-access'
+import { revalidateHomepage } from '../server/access/content-access'
 import { previewLink, previewLocale } from '../lib/preview-path'
 
 // Site settings (C02a, PRD 11/12): logo, browser icon, approved contact
@@ -16,6 +18,17 @@ const imageOnly = { mimeType: { contains: 'image' } }
 
 export const SiteSettings: GlobalConfig = {
   ...contentGlobalBase,
+  // O03 (PRD 14, Adi 2026-11-28): logo, contact details and social accounts
+  // are system settings. Content readers may read them; only "Pengaturan
+  // sistem" (system.manage) saves or publishes them. Adi can grant it to
+  // another role in Peran & izin without code changes.
+  access: {
+    read: allow('content.read'),
+    readVersions: allow('content.read'),
+    update: allow('system.manage'),
+  },
+  // No content.publish check: system.manage alone decides, for drafts and publishing.
+  hooks: { afterChange: [revalidateHomepage] },
   slug: 'site-settings',
   label: { id: 'Pengaturan situs', en: 'Site settings' },
   admin: {
@@ -24,7 +37,7 @@ export const SiteSettings: GlobalConfig = {
     ...contentGlobalBase.admin,
     group: { id: 'Pengaturan', en: 'Settings' },
     description: {
-      id: 'Logo, ikon tab browser, kontak, dan media sosial yang tampil di seluruh website. Kolom yang kosong tidak ditampilkan.',
+      id: 'Logo, ikon tab browser, kontak, dan media sosial yang tampil di seluruh website. Kolom yang kosong tidak ditampilkan. Mengubah dan menerbitkan butuh izin Pengaturan sistem.',
       en: 'Logo, browser icon, contact details and social accounts used across the site. Empty fields are not shown.',
     },
   },

@@ -40,6 +40,7 @@ CreativeWork; never for DEMO); sitemap; noindex until launch.
 | Sign-in | Email and password, show password, lock after 5 failures (15 min), suspended accounts refused | — |
 | Beranda | Overview cards for the areas you may use | signed in |
 | CRM | List or board (six stages), stage tabs, search, filters (source, person, priority) kept in the address, side panel with details, stage change with undo, notes, person responsible, priority, history | `crm.read` / `crm.write` |
+| Privacy requests (O03) | Copy one person's data (JSON) or delete it permanently (name typed to confirm), audited without personal data | `crm.delete` |
 | Akun | Create accounts with initial password and roles, suspend/activate, reset password, per-user permission overrides | `users.manage` |
 | Peran & izin | Edit roles and their permissions (Super Admin protected) | `roles.manage` |
 | Audit log | Access and account changes | `audit.read` |
@@ -52,7 +53,7 @@ phones; every pop-up blurs the background; unsaved-change warnings.
 
 ## Content panel (`/studio/konten`, Payload)
 
-Indonesian, branded like the studio. Edits: Hero, Services, Process,
+Indonesian, branded like the studio. Site settings need `system.manage` to change (O03). Edits: Hero, Services, Process,
 Studio, Site settings (logo, dark logo, favicon, email, WhatsApp, social
 accounts), Projects, Clients, Testimonials, Pricing packages, Articles,
 Article categories, Media.

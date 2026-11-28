@@ -287,3 +287,85 @@ export async function setLeadPriority(pool: IntakePool, actor: AccessSubject, { 
     db.release()
   }
 }
+
+// ---------- O03: privacy requests (PRD 14/17) ----------
+// A person may ask for a copy of their data or for its deletion (the draft
+// Privacy Policy promises both). Only crm.delete may do either; each action
+// is written to the audit log with the lead number and when, never the
+// person's data.
+
+/** Everything stored about one enquiry, for a copy handed to that person. */
+export interface LeadDataCopy {
+  exportedAt: string
+  enquiry: Omit<LeadRow, 'assignee_id'>
+  notes: Array<{ body: string; author: string | null; created_at: Date }>
+  history: Array<{ event_type: string; from_status: string | null; to_status: string | null; created_at: Date }>
+}
+
+export type LeadCopyResult = { ok: true; copy: LeadDataCopy } | { ok: false; reason: 'forbidden' | 'not-found' }
+
+async function auditLead(db: SqlQueryable, actor: AccessSubject, action: 'lead.exported' | 'lead.deleted', leadId: string, details: Record<string, string>) {
+  await db.query(
+    'INSERT INTO access_audit_events (actor_user_id, action, target_type, target_id, details) VALUES ($1, $2, $3, $4, $5)',
+    [actor.userId, action, 'crm_lead', leadId, JSON.stringify(details)],
+  )
+}
+
+export async function copyLeadData(pool: IntakePool, actor: AccessSubject, leadId: string): Promise<LeadCopyResult> {
+  if (!can(actor, 'crm.delete')) return { ok: false, reason: 'forbidden' }
+  if (!isLeadId(leadId)) return { ok: false, reason: 'not-found' }
+  const db = await pool.connect()
+  try {
+    const { rows: [lead] } = await db.query<LeadRow>(`SELECT ${leadColumns} FROM ${leadFrom} WHERE l.id = $1`, [leadId])
+    if (!lead) return { ok: false, reason: 'not-found' }
+    const { rows: notes } = await db.query<{ body: string; author: string | null; created_at: Date }>(
+      `SELECT n.body, coalesce(u.name, u.email) AS author, n.created_at FROM crm_lead_notes n LEFT JOIN users u ON u.id = n.author_user_id WHERE n.lead_id = $1 ORDER BY n.created_at, n.id`,
+      [leadId],
+    )
+    const { rows: history } = await db.query<{ event_type: string; from_status: string | null; to_status: string | null; created_at: Date }>(
+      'SELECT event_type, from_status, to_status, created_at FROM crm_lead_events WHERE lead_id = $1 ORDER BY created_at, id',
+      [leadId],
+    )
+    await auditLead(db, actor, 'lead.exported', leadId, { source: lead.source })
+    // The internal account id of the person responsible is not the requester's data.
+    const enquiry: Omit<LeadRow, 'assignee_id'> & { assignee_id?: string | null } = { ...lead }
+    delete enquiry.assignee_id
+    return { ok: true, copy: { exportedAt: new Date().toISOString(), enquiry, notes, history } }
+  } finally {
+    db.release()
+  }
+}
+
+export type DeleteLeadResult = { ok: true } | { ok: false; reason: 'forbidden' | 'not-found' | 'mismatch' }
+
+/**
+ * Permanently deletes one enquiry with its notes and history. The person
+ * must type the enquiry's name exactly (confirmation against mistakes). The
+ * audit event keeps only the lead number, source and enquiry date.
+ */
+export async function deleteLead(pool: IntakePool, actor: AccessSubject, { leadId, confirmName }: { leadId: string; confirmName: string }): Promise<DeleteLeadResult> {
+  if (!can(actor, 'crm.delete')) return { ok: false, reason: 'forbidden' }
+  if (!isLeadId(leadId)) return { ok: false, reason: 'not-found' }
+  const db = await pool.connect()
+  try {
+    await db.query('BEGIN')
+    const { rows: [lead] } = await db.query<{ name: string; source: string; created_at: Date }>('SELECT name, source, created_at FROM crm_leads WHERE id = $1 FOR UPDATE', [leadId])
+    if (!lead) {
+      await db.query('ROLLBACK')
+      return { ok: false, reason: 'not-found' }
+    }
+    if (confirmName.trim() !== lead.name.trim()) {
+      await db.query('ROLLBACK')
+      return { ok: false, reason: 'mismatch' }
+    }
+    await db.query('DELETE FROM crm_leads WHERE id = $1', [leadId])
+    await auditLead(db, actor, 'lead.deleted', leadId, { source: lead.source, received: lead.created_at.toISOString().slice(0, 10) })
+    await db.query('COMMIT')
+    return { ok: true }
+  } catch (error) {
+    await db.query('ROLLBACK').catch(() => {})
+    throw error
+  } finally {
+    db.release()
+  }
+}

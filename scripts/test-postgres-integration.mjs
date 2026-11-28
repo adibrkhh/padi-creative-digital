@@ -192,7 +192,11 @@ try {
   }
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Payload users table must remain empty.')
   if (await scalar(admin, "SELECT count(*) FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'name'") !== '1') throw new Error('Users name column missing.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '16') throw new Error('Expected sixteen applied migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '17') throw new Error('Expected seventeen applied migrations.')
+  // O03: the stored Super Admin role holds the new crm.delete permission; no other role does.
+  if (await scalar(admin, "SELECT string_agg(r.key, ',') FROM access_role_permissions p JOIN access_roles r ON r.id = p.role_id WHERE p.permission = 'crm.delete'") !== 'super-admin') {
+    throw new Error('Expected crm.delete on the Super Admin role only.')
+  }
   if (await scalar(admin, "SELECT enum_range(NULL::enum_media_visibility)::text") !== '{private,public}') {
     throw new Error('Unexpected Media visibility enum.')
   }
@@ -213,7 +217,7 @@ try {
   const expectedRoles = [
     { key: 'admin', protected: false, permissions: 6 },
     { key: 'editor', protected: false, permissions: 2 },
-    { key: 'super-admin', protected: true, permissions: 11 },
+    { key: 'super-admin', protected: true, permissions: 12 },
     { key: 'viewer', protected: false, permissions: 1 },
   ]
   if (JSON.stringify(roles) !== JSON.stringify(expectedRoles)) throw new Error(`Unexpected default roles: ${JSON.stringify(roles)}`)
@@ -269,7 +273,7 @@ try {
   }
 
   runMigration('migrate')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '16') throw new Error('Second apply was not a no-op.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '17') throw new Error('Second apply was not a no-op.')
   const status = runMigration('migrate:status')
   const plainStatus = status.replace(/\u001b\[[0-9;]*m/g, '')
   if (!['initial_media', 'access_control', 'users_auth', 'c01_content', 'c02a_site_sections', 'm01_media_optimization', 'c02b_clients_testimonials', 'c02b_orderable', 'c03a_packages', 'f05_crm_leads', 'f05b_crm_notes', 'f05c_lead_message_optional', 'c03b_articles', 'p01_work', 'p02_lead_package', 'o01_crm_assignment'].every((name) => plainStatus.includes(name)) || /│\s*No\s*│/.test(plainStatus)) throw new Error('Migration status did not report every migration as applied.')
@@ -306,7 +310,7 @@ try {
   runMigration('migrate')
   await restrictAuthWrites()
   if (await scalar(admin, 'SELECT count(*) FROM users') !== '0') throw new Error('Re-apply created a user.')
-  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '16') throw new Error('Re-apply did not record all migrations.')
+  if (await scalar(admin, 'SELECT count(*) FROM payload_migrations') !== '17') throw new Error('Re-apply did not record all migrations.')
 
   console.log('PostgreSQL 17 integration migration checks passed: apply, no-op, status, rollback, re-apply, schema, access-control invariants and least-privilege runtime role.')
 } finally {

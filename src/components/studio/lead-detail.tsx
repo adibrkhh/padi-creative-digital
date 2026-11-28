@@ -24,6 +24,9 @@ export const leadNotices: Record<string, { tone: 'ok' | 'error'; text: string }>
   'priority-invalid': { tone: 'error', text: 'Prioritas tidak dikenal.' },
   'priority-forbidden': { tone: 'error', text: 'Akun Anda tidak memiliki izin Kelola leads.' },
   'priority-not-found': { tone: 'error', text: 'Calon klien tidak ditemukan.' },
+  'delete-mismatch': { tone: 'error', text: 'Nama yang diketik tidak sama persis. Data belum dihapus.' },
+  'delete-forbidden': { tone: 'error', text: 'Akun Anda tidak memiliki izin Salin & hapus data leads.' },
+  'delete-not-found': { tone: 'error', text: 'Calon klien tidak ditemukan (mungkin sudah dihapus).' },
 }
 
 const sourceLabel = (source: LeadRow['source']) => (source === 'pricing' ? 'Permintaan penawaran dari halaman Harga' : 'Pesan masuk dari formulir Hubungi Kami')
@@ -43,11 +46,13 @@ const ListContext = CrmContextInputs
 // One enquiry: contact, message, stage (guarded change with undo), notes and
 // history. Shown in the CRM side panel; viewing needs crm.read, changes need
 // crm.write (the server checks both again).
-export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, context, team, changeStatus, addNote, assign, setPriority }: {
+export function LeadDetail({ lead, events, notes, canWrite, canDelete = false, notice, undoFrom, context, team, changeStatus, addNote, assign, setPriority, deleteLead }: {
   lead: LeadRow
   events: LeadEventRow[]
   notes: LeadNoteRow[]
   canWrite: boolean
+  /** O03: copy and permanently delete this person's data (crm.delete). */
+  canDelete?: boolean
   notice?: { tone: 'ok' | 'error'; text: string }
   undoFrom: string | null
   context: CrmContext
@@ -56,6 +61,7 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
   addNote: Action
   assign: Action
   setPriority: Action
+  deleteLead?: Action
 }) {
   return (
     <div className="studio-lead-detail">
@@ -176,6 +182,27 @@ export function LeadDetail({ lead, events, notes, canWrite, notice, undoFrom, co
           ))}
         </ol>
       </section>
+
+      {canDelete && deleteLead ? (
+        <section className="studio-lead-section studio-danger-zone" aria-labelledby="privacy-heading">
+          <h3 id="privacy-heading" className="studio-card-title">Permintaan data pribadi</h3>
+          <p className="studio-muted">
+            Untuk permintaan dari orang ini sendiri (Kebijakan Privasi): salinan semua data yang kami simpan, atau penghapusan permanen. Keduanya dicatat di Audit log tanpa menyimpan datanya.
+          </p>
+          <div className="studio-row">
+            <a className="studio-button secondary" href={`/studio/crm/salin/${lead.id}`} download>Salin data (file JSON)</a>
+          </div>
+          <form action={deleteLead} className="studio-form">
+            <ListContext context={context} />
+            <input type="hidden" name="leadId" value={lead.id} />
+            <label className="studio-field">Untuk menghapus permanen, ketik namanya persis: <strong>{lead.name}</strong>
+              <input name="confirmName" type="text" autoComplete="off" required />
+            </label>
+            <p className="studio-muted">Pesan, catatan, dan riwayatnya ikut terhapus dan tidak bisa dikembalikan.</p>
+            <div className="studio-row"><button className="studio-button danger" type="submit">Hapus permanen</button></div>
+          </form>
+        </section>
+      ) : null}
     </div>
   )
 }

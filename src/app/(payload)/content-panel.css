@@ -516,7 +516,8 @@ html[data-theme="light"] .upload__dragAndDropText,
 html[data-theme="light"] .upload__dropzoneContent__orText,
 html[data-theme="light"] .LexicalEditorTheme__placeholder,
 html[data-theme="light"] .localizer-button__label,
-html[data-theme="light"] .array-field__add-row .btn__label {
+html[data-theme="light"] .array-field__add-row .btn__label,
+html[data-theme="light"] .sort-column__label .field-label {
   color: #65615b;
 }
 
@@ -525,6 +526,7 @@ html[data-theme="dark"] .upload__dragAndDropText,
 html[data-theme="dark"] .upload__dropzoneContent__orText,
 html[data-theme="dark"] .LexicalEditorTheme__placeholder,
 html[data-theme="dark"] .localizer-button__label,
-html[data-theme="dark"] .array-field__add-row .btn__label {
+html[data-theme="dark"] .array-field__add-row .btn__label,
+html[data-theme="dark"] .sort-column__label .field-label {
   color: #aaa49a;
 }

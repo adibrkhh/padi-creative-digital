@@ -145,7 +145,7 @@ export const guideSections: GuideSection[] = [
       {
         title: 'Pengaturan situs (logo, kontak, media sosial)',
         items: [
-          'Pengaturan → Pengaturan situs.',
+          'Pengaturan → Pengaturan situs. Mengubah dan menerbitkan butuh izin Pengaturan sistem (bawaan: Super Admin); akun lain hanya bisa melihat.',
           'Logo: unggah SVG atau PNG transparan (bukan JPG berlatar putih). Ukurannya menyesuaikan otomatis; pilih Ukuran logo di header Kecil, Sedang, atau Besar (Besar untuk logo persegi). Jika logo kurang terbaca di tema gelap, unggah juga Logo untuk tema gelap (versi terang).',
           'Ikon tab browser: gambar persegi minimal 512 × 512 px.',
           'Kontak: email resmi dan nomor WhatsApp format internasional (mis. +62 812 3456 7890). Media sosial: pilih platform dan isi alamat profil yang diawali https://.',
@@ -252,7 +252,7 @@ export const guideSections: GuideSection[] = [
     id: 'crm',
     title: 'CRM · Calon klien',
     where: 'Menu CRM · Calon klien',
-    needs: 'Lihat leads (melihat); Kelola leads (mengubah tahap, penanggung jawab, prioritas, dan menulis catatan)',
+    needs: 'Lihat leads (melihat); Kelola leads (mengubah tahap, penanggung jawab, prioritas, dan menulis catatan); Salin & hapus data leads (permintaan data pribadi)',
     summary: 'Semua pesan dari formulir Hubungi Kami dan permintaan penawaran dari halaman Harga (tertulis "Penawaran" beserta paket yang dipilih), dari pesan masuk sampai deal. Isinya data pribadi calon klien: jangan dibagikan di luar tim.',
     steps: [
       {
@@ -274,6 +274,16 @@ export const guideSections: GuideSection[] = [
           'Tulis Catatan setelah menelepon atau rapat (mis. kebutuhan, budget, jadwal). Catatan tidak bisa diubah, jadi riwayatnya tetap utuh.',
           'Penanggung jawab & prioritas: pilih anggota tim yang menangani calon klien ini dan prioritasnya (Tinggi, Normal, Rendah), lalu Simpan. Hanya akun aktif dengan izin Lihat leads yang bisa dipilih. Prioritas Tinggi ditandai merah di daftar dan papan.',
           'Riwayat mencatat setiap perubahan tahap, penanggung jawab, dan prioritas: siapa dan kapan.',
+        ],
+      },
+      {
+        title: 'Permintaan data pribadi (salinan atau penghapusan)',
+        items: [
+          'Hanya untuk akun dengan izin Salin & hapus data leads (bawaan: Super Admin). Bagian "Permintaan data pribadi" ada di bawah detail calon klien.',
+          'Pastikan dulu permintaan datang dari orang yang bersangkutan (mis. dari email atau nomor WhatsApp yang sama dengan datanya).',
+          'Salin data (file JSON): mengunduh semua yang kami simpan tentang orang itu, termasuk catatan dan riwayat, untuk dikirim kepadanya.',
+          'Hapus permanen: ketik namanya persis seperti tertulis, lalu tekan Hapus permanen. Pesan, catatan, dan riwayatnya ikut terhapus dan tidak bisa dikembalikan.',
+          'Keduanya tercatat di Audit log (filter Data calon klien) dengan nomor calon klien dan waktu, tanpa nama atau kontaknya.',
         ],
       },
       {

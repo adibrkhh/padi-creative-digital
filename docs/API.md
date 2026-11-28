@@ -25,7 +25,8 @@ Indonesian message.
 | `article-categories` | Read | `content.write` / `content.publish` |
 | `packages` | Published packages only | `pricing.read` drafts; `pricing.write` create/update/publish/delete |
 | `media` | Items marked public only | `content.read` private items; `content.write` upload; `content.publish` delete |
-| Globals `hero`, `services`, `process`, `studio`, `site-settings` | Refused (the site reads them server-side) | `content.read` / `content.write`; publishing needs `content.publish` |
+| Globals `hero`, `services`, `process`, `studio` | Refused (the site reads them server-side) | `content.read` / `content.write`; publishing needs `content.publish` |
+| Global `site-settings` | Refused | `content.read` to read; `system.manage` to save or publish (O03) |
 | `users` | Refused | Own record, or `users.manage`. Create, update and delete through the API are always refused: accounts change only through studio actions. |
 | `payload-preferences`, `payload-locked-documents` | Refused | Signed-in editors (Payload internals) |
 
@@ -67,6 +68,8 @@ All account and role changes write `access_audit_events`.
 | `assignLeadAction` | `crm.write`; the person must be an active account with `crm.read` |
 | `setLeadPriorityAction` | `crm.write` |
 | `searchPaletteLeads` (`src/server/studio/palette-search.ts`) | `crm.read`; returns only what the palette shows |
+| `deleteLeadAction` | `crm.delete`; the name must be typed exactly; deletes notes and history too; audited without personal data (O03) |
+| `GET /studio/crm/salin/<id>` (route) | `crm.delete`; one person's data as a JSON download, `no-store`; audited (O03) |
 
 ### Content panel (`src/components/content-panel/translate-action.ts`)
 

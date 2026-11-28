@@ -14,6 +14,9 @@ export const auditActions = [
   'user.suspended',
   'owner.bootstrapped',
   'owner.recovered',
+  // O03: privacy requests on CRM data; details never hold the person's data.
+  'lead.exported',
+  'lead.deleted',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -21,7 +24,7 @@ export type AuditAction = (typeof auditActions)[number]
 export interface AuditEvent {
   actorUserId: number | null
   action: AuditAction
-  targetType: 'role' | 'user'
+  targetType: 'role' | 'user' | 'crm_lead'
   targetId: string
   details: Record<string, string | number | boolean | readonly string[]>
 }

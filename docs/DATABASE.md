@@ -35,6 +35,7 @@ runtime role cannot do more than this.
 | `20261127_024424_p01_work` | Project gallery, services, client, case study, SEO |
 | `20261127_100000_p02_lead_package` | `crm_leads.package` |
 | `20261127_120000_o01_crm_assignment` | `crm_leads.assignee_user_id` (FK, `ON DELETE SET NULL`), `priority` (check) |
+| `20261128_090000_o03_crm_delete` | `crm.delete` permission row on the Super Admin role |
 
 Run them with the GitHub workflow **Database migration** (target
 environment, command `status` → `migrate` → `status`) or locally with
@@ -55,7 +56,7 @@ confirmation for Production. Every migration has a `down`.
 | `access_audit_events` | Append-only audit log of access changes |
 
 Permissions: `content.read`, `content.write`, `content.publish`,
-`pricing.read`, `pricing.write`, `crm.read`, `crm.write`, `users.manage`,
+`pricing.read`, `pricing.write`, `crm.read`, `crm.write`, `crm.delete`, `users.manage`,
 `roles.manage`, `audit.read`, `system.manage`.
 
 ### CRM (custom SQL, `src/server/crm`)
@@ -82,7 +83,9 @@ Only `crm_leads` and `crm_lead_notes` hold visitor personal data. It is
 readable with `crm.read` only, never logged, never put in URLs. The IP
 address is stored only as a one-way hash for at most one day. A retention
 period for leads is still PENDING (Adi's decision, PRD 17); there is no
-automatic deletion of leads yet.
+automatic deletion of leads yet. One person's data can be copied or
+permanently deleted from the CRM on request (`crm.delete`, O03); a bulk
+export procedure is in `development/O03_ACCESS_PRIVACY.md`.
 
 ## Backup and recovery
 
