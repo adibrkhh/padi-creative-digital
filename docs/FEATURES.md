@@ -74,6 +74,12 @@ Article categories, Media.
   editors with `content.read`; a "Mode pratinjau" bar marks it, and it ends
   with "Keluar pratinjau" or when the studio session ends.
 
+## Demo data for testing (Q01)
+
+Ten fictional, DEMO-labelled CRM leads can be added to Development or
+Staging (`npm run seed:demo` or the **Demo data** workflow) and removed
+again. Never on Production.
+
 ## Not built yet
 
 | Item | Status |

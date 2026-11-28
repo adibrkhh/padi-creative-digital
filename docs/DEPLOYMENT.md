@@ -21,7 +21,9 @@ notification without explicit approval).
 4. If the pull request adds a migration: GitHub → Actions → **Database
    migration** → branch of the PR, target `development`, command `status`,
    then `migrate`, then `status` again.
-5. Adi reviews the Preview and approves the merge.
+5. Optional: GitHub → Actions → **Demo data** → target `development`,
+   action `seed`, for ten fictional CRM leads (`remove` deletes them).
+6. Adi reviews the Preview and approves the merge.
 
 ## Launch checklist (Production)
 

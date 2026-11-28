@@ -22,7 +22,7 @@ function prefersReducedMotion() {
 // Carousel controls are hidden on desktop, where all three media are visible.
 export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel }: HeroGalleryProps) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const trackRef = useRef<HTMLUListElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(true)
 
@@ -32,12 +32,25 @@ export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel
     const update = () => setReducedMotion(query.matches)
     update()
     query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
+    // Q01: a tab stop only where the track actually scrolls (phones and
+    // tablets), so keyboard users can reach and scroll it; none on desktop,
+    // where every medium is visible.
+    const track = trackRef.current
+    const focusable = () => {
+      if (track) track.tabIndex = track.scrollWidth > track.clientWidth + 1 ? 0 : -1
+    }
+    focusable()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(focusable)
+    if (track) observer?.observe(track)
+    return () => {
+      query.removeEventListener('change', update)
+      observer?.disconnect()
+    }
   }, [])
 
   // Slide positions are measured from the first slide, so track padding and
   // scroll-padding do not skew them.
-  function slideOffsets(track: HTMLUListElement) {
+  function slideOffsets(track: HTMLDivElement) {
     const slides = [...track.children] as HTMLElement[]
     return slides.map((slide) => slide.offsetLeft - slides[0].offsetLeft)
   }
@@ -78,9 +91,12 @@ export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel
 
   return (
     <div className="hero-gallery" ref={rootRef} role="region" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
-      <ul className="hero-track" ref={trackRef} onScroll={syncActive}>
+      {/* Slides are groups (WAI-ARIA carousel pattern), so the track is a div,
+          not a list. Focusable where it scrolls (set after mount); the arrow
+          keys move between slides (Q01). */}
+      <div className="hero-track" ref={trackRef} onScroll={syncActive}>
         {media.map((item, index) => (
-          <li className="hero-slide" key={item.key} role="group" aria-roledescription="slide" aria-label={name(index)} data-slide={index}>
+          <div className="hero-slide" key={item.key} role="group" aria-roledescription="slide" aria-label={name(index)} data-slide={index}>
             {item.type === 'video' ? (
               <video
                 className="hero-media"
@@ -111,9 +127,9 @@ export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel
               />
             )}
             {item.demo ? <span className="demo-badge">DEMO</span> : null}
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
 
       {media.length > 1 ? (
         <div className="hero-controls">

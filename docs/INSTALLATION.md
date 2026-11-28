@@ -101,6 +101,12 @@ Start the app and sign in at http://localhost:3000/studio/login:
 npm run dev
 ```
 
+Optional: ten fictional CRM leads to try the CRM (removable):
+
+```bash
+npm run seed:demo -- seed --target=development
+```
+
 ## 6. Production build locally
 
 ```bash
