@@ -3,6 +3,7 @@ import { contentGlobalBase } from './shared'
 import { allow } from '../server/access/payload-access'
 import { revalidateHomepage } from '../server/access/content-access'
 import { previewLink, previewLocale } from '../lib/preview-path'
+import { formatWhatsAppDisplay, normalizeWhatsApp } from '../domain/crm/phone'
 
 // Site settings (C02a, PRD 11/12): logo, browser icon, approved contact
 // methods and verified social accounts. Empty entries never render (AGENTS
@@ -72,9 +73,12 @@ export const SiteSettings: GlobalConfig = {
           name: 'whatsapp',
           label: { id: 'Nomor WhatsApp', en: 'WhatsApp number' },
           type: 'text',
-          maxLength: 20,
-          validate: (value: unknown) => !value || /^\+?[0-9][0-9 -]{7,18}$/.test(String(value)) || 'Gunakan format internasional, mis. +62 812 3456 7890.',
-          admin: { description: { id: 'Format internasional, mis. +62 812 3456 7890.', en: 'International format, e.g. +62 812 3456 7890.' } },
+          maxLength: 24,
+          validate: (value: unknown) => !value || Boolean(normalizeWhatsApp(String(value))) || 'Nomor belum benar. Contoh: 0811 1003 8368 atau +62 811 1003 8368.',
+          // Saved in one format, whatever was typed: 0811…, 62811… and
+          // +62 811-… all become +62 811 1003 8368.
+          hooks: { beforeChange: [({ value }) => (typeof value === 'string' && normalizeWhatsApp(value) ? formatWhatsAppDisplay(normalizeWhatsApp(value) as string) : value)] },
+          admin: { description: { id: 'Boleh diketik 0811 1003 8368, 62811… atau +62 811…; disimpan dan tampil di website sebagai +62 811 1003 8368.', en: 'Any spelling; saved and shown as +62 811 1003 8368.' } },
         },
       ],
     },

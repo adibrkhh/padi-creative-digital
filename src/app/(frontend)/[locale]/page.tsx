@@ -9,6 +9,8 @@ import { PricingPreviewSection } from '@/components/home/pricing-preview-section
 import { ProcessSection } from '@/components/home/process-section'
 import { SelectedWorksSection } from '@/components/home/selected-works-section'
 import { StudioSection } from '@/components/home/studio-section'
+import type { ContactCtaContent } from '@/content/contracts/homepage'
+import type { ContactMethod } from '@/content/contracts/site'
 import { homepageContent } from '@/content/homepage'
 import { siteContent } from '@/content/site'
 import { absoluteUrl, JsonLd, pageAlternates } from '@/lib/seo'
@@ -17,6 +19,17 @@ import { isLocale } from '@/lib/i18n/locales'
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   return isLocale(locale) ? { alternates: pageAlternates(locale, '') } : {}
+}
+
+/**
+ * PRD 11: the closing CTA offers WhatsApp as soon as the official number is
+ * set in site settings (same number and link as the footer).
+ */
+function withWhatsApp(contact: ContactCtaContent, methods: ContactMethod[], locale: 'id' | 'en'): ContactCtaContent {
+  const whatsapp = methods.find((method) => method.key === 'whatsapp')
+  if (!whatsapp || contact.whatsapp) return contact
+  // A short action, as most business sites do; the number itself is in the footer and on /contact.
+  return { ...contact, whatsapp: { label: locale === 'id' ? 'Chat via WhatsApp' : 'Chat on WhatsApp', href: whatsapp.href }, pendingNote: undefined }
 }
 
 export default async function LocaleHomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -60,7 +73,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
       <ProcessSection content={process} />
       <PricingPreviewSection content={pricing} locale={locale} />
       <InsightsPreviewSection content={insights} locale={locale} />
-      <ContactCtaSection content={contact} locale={locale} />
+      <ContactCtaSection content={withWhatsApp(contact, footer.contactMethods, locale)} locale={locale} />
     </main>
   )
 }

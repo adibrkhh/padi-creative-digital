@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { SiteBranding } from '@/content/contracts/site'
 import { BrandMark } from './brand-mark'
+import { ContactIcon } from './contact-icon'
 import type { SiteFooterContent } from '@/content/contracts/site'
 import { interfaceCopy } from '@/lib/i18n/content'
 import type { Locale } from '@/lib/i18n/locales'
@@ -42,14 +43,17 @@ export function Footer({ content, locale, branding }: { content: SiteFooterConte
                 <li key={service.key}><Link href={`${home}/pricing#${service.key}`} prefetch={false}>{service.title}</Link></li>
               ))}</ul>
             </div>
-            <div>
+            <div className="footer-contact-column">
               <h2 className="footer-heading">{content.contactHeading}</h2>
               <ul>
                 <li><Link href={`${home}/contact`} prefetch={false}>{content.contactPageLabel}</Link></li>
                 {content.contactMethods.map((method) => (
                   <li key={method.key}>
-                    <a href={method.href} {...(method.key === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                      <span className="footer-method-label">{method.label}</span> {method.value}
+                    {/* C05: icon + value; the method name stays for screen readers. */}
+                    <a className="footer-contact-link" href={method.href} {...(method.key === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                      <ContactIcon name={method.key} />
+                      <span className="sr-only">{method.label} </span>
+                      <span className="footer-contact-text" title={method.value}>{method.value}</span>
                     </a>
                   </li>
                 ))}
@@ -61,7 +65,12 @@ export function Footer({ content, locale, branding }: { content: SiteFooterConte
                 <h2 className="footer-heading">{content.socialHeading}</h2>
                 <ul>
                   {content.socialAccounts.map((account) => (
-                    <li key={account.key}><a href={account.href} target="_blank" rel="noopener noreferrer">{account.label}</a></li>
+                    <li key={account.key}>
+                      <a className="footer-contact-link" href={account.href} target="_blank" rel="noopener noreferrer">
+                        <ContactIcon name={account.platform ?? ''} />
+                        {account.handle ? <><span className="sr-only">{account.label} </span>{account.handle}</> : account.label}
+                      </a>
+                    </li>
                   ))}
                   {content.pendingSocial.map((item) => <li key={item} className="footer-pending">{item}</li>)}
                 </ul>

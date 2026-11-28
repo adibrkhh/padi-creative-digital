@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ContactForm } from '@/components/contact/contact-form'
+import { ContactIcon } from '@/components/site/contact-icon'
 import { homepageContent } from '@/content/homepage'
 import { siteContent } from '@/content/site'
 import { contactCopy } from '@/lib/i18n/contact'
@@ -39,8 +40,11 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               <ul>
                 {footer.contactMethods.map((method) => (
                   <li key={method.key}>
-                    <span className="contact-direct-label">{method.label}</span>
-                    <a href={method.href} {...(method.key === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{method.value}</a>
+                    <a className="contact-direct-link" href={method.href} {...(method.key === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                      <ContactIcon name={method.key} />
+                      <span className="sr-only">{method.label} </span>
+                      <span className="footer-contact-text" title={method.value}>{method.value}</span>
+                    </a>
                   </li>
                 ))}
               </ul>

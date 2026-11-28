@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mapProcess, mapServices, mapStudio } from '../../src/content/adapters/payload/homepage-mapping'
-import { mapBranding, mapContacts, withContacts } from '../../src/content/adapters/payload/site-mapping'
+import { mapBranding, mapContacts, socialHandle, withContacts } from '../../src/content/adapters/payload/site-mapping'
 import { expertiseSection, processSection, studioCopy } from '../../src/content/adapters/static/homepage'
 import type { SiteFooterContent } from '../../src/content/contracts/site'
 
@@ -60,12 +60,33 @@ describe('CMS site sections mapping (C02a)', () => {
     })
     expect(contactMethods).toEqual([
       { key: 'email', label: 'Email', value: 'halo@example.invalid', href: 'mailto:halo@example.invalid' },
-      { key: 'whatsapp', label: 'WhatsApp', value: '+62 812-0000-0000', href: 'https://wa.me/6281200000000' },
+      { key: 'whatsapp', label: 'WhatsApp', value: '62 812 0000 0000', href: 'https://wa.me/6281200000000' },
     ])
-    expect(socialAccounts).toEqual([{ key: 's1', label: 'Instagram', href: 'https://instagram.com/example' }])
+    expect(socialAccounts).toEqual([{ key: 's1', label: 'Instagram', href: 'https://instagram.com/example', platform: 'instagram', handle: '@example' }])
     const footer = { contactMethods: [], socialAccounts: [], pendingContact: ['Email — PENDING'], pendingSocial: ['Sosial — PENDING'] } as unknown as SiteFooterContent
     expect(withContacts(footer, { email: 'halo@example.invalid' })).toMatchObject({ pendingContact: [], pendingSocial: ['Sosial — PENDING'] })
     expect(withContacts(footer, null)).toEqual(footer)
+  })
+
+  it('shows the WhatsApp number in one international format with a working link, however it was typed', () => {
+    for (const typed of ['081110038368', '0811-1003-8368', '6281110038368', '+62 811 1003 8368', ' +62-811-1003-8368 ']) {
+      expect(mapContacts({ whatsapp: typed }).contactMethods).toEqual([
+        { key: 'whatsapp', label: 'WhatsApp', value: '62 811 1003 8368', href: 'https://wa.me/6281110038368' },
+      ])
+    }
+    // A shorter Indonesian number and another country keep their own groups.
+    expect(mapContacts({ whatsapp: '0812345678' }).contactMethods[0]).toMatchObject({ value: '62 812 3456 78', href: 'https://wa.me/62812345678' })
+    expect(mapContacts({ whatsapp: '+65 9123 4567' }).contactMethods[0]).toMatchObject({ value: '65 9123 4567', href: 'https://wa.me/6591234567' })
+    expect(mapContacts({ whatsapp: '+1 415 555 2671' }).contactMethods[0]).toMatchObject({ value: '1 415 555 2671', href: 'https://wa.me/14155552671' })
+    expect(mapContacts({ whatsapp: 'bukan nomor' }).contactMethods).toEqual([])
+  })
+
+  it('shows the account handle next to the platform icon where the address has one (C05)', () => {
+    expect(socialHandle('instagram', 'https://www.instagram.com/padi.studio/')).toBe('@padi.studio')
+    expect(socialHandle('tiktok', 'https://www.tiktok.com/@padistudio')).toBe('@padistudio')
+    expect(socialHandle('x', 'https://x.com/padistudio')).toBe('@padistudio')
+    expect(socialHandle('linkedin', 'https://www.linkedin.com/company/padi')).toBeUndefined()
+    expect(socialHandle('instagram', 'https://instagram.com/')).toBeUndefined()
   })
 })
 
