@@ -69,10 +69,14 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
   const region = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   // Drag with a finger or the mouse: the cards follow the pointer, then snap.
-  const drag = useRef<{ x: number; y: number; id: number; moving: boolean } | null>(null)
+  const drag = useRef<{ x: number; y: number; id: number; moving: boolean; time: number } | null>(null)
   const suppressClick = useRef(false)
   const [dragOffset, setDragOffset] = useState(0)
   const [dragging, setDragging] = useState(false)
+  // Moves made by a gesture (drag, swipe) slide faster than the 700 ms of the
+  // arrow buttons, so the cards keep up with the hand.
+  const [quick, setQuick] = useState(false)
+  const quickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const total = people.length
   const wrap = (value: number) => ((value % total) + total) % total
   const active = wrap(pos)
@@ -94,8 +98,11 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
 
   // Infinite loop (Adi, 2026-11-28): every move is a step left or right;
   // after the last person comes the first again, in both directions.
-  const move = (steps: number) => {
+  const move = (steps: number, byGesture = false) => {
     if (!steps || total < 2) return
+    setQuick(byGesture)
+    clearTimeout(quickTimer.current)
+    if (byGesture) quickTimer.current = setTimeout(() => setQuick(false), 600)
     const next = wrap(pos + steps)
     setPos(pos + steps)
     setAnnouncement(fill(labels.slide, { index: next + 1, total, name: people[next].name }))
@@ -108,30 +115,52 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
   })
 
   // A sideways trackpad swipe (or Shift + mouse wheel) moves one card, like
-  // the gallery at the top; vertical scrolling is left to the page. One
-  // gesture is one step: macOS keeps sending wheel events while the swipe
-  // coasts (momentum), so after a step the carousel waits until the events
-  // stop for a moment before it listens again. (Without this, a swipe from
-  // card 1 went to 2 and its momentum went on round to 1.)
+  // the gallery at the top; vertical scrolling is left to the page. The cards
+  // follow the fingers at once and step after a short distance. macOS keeps
+  // sending (fading) wheel events while a swipe coasts; those are ignored
+  // after a step, so one swipe is one card (1 -> 2 no longer bounces back),
+  // but a new swipe is recognised straight away because its events grow
+  // stronger instead of fading.
   useEffect(() => {
     const element = viewport.current
     if (!element) return
     let sum = 0
     let locked = false
+    let last = 0
     let quiet: ReturnType<typeof setTimeout> | undefined
+    const settle = () => {
+      locked = false
+      sum = 0
+      last = 0
+      setDragging(false)
+      setDragOffset(0)
+    }
     const onWheel = (event: WheelEvent) => {
       const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0)
       if (!dx || Math.abs(dx) < Math.abs(event.shiftKey ? 0 : event.deltaY)) return
       event.preventDefault()
       clearTimeout(quiet)
-      quiet = setTimeout(() => { locked = false; sum = 0 }, 250)
-      if (locked) return
-      sum += dx
-      if (Math.abs(sum) > 40) {
-        locked = true
-        moveRef.current(sum > 0 ? 1 : -1)
+      quiet = setTimeout(settle, 140)
+      const strength = Math.abs(dx)
+      if (locked) {
+        const fresh = strength > last * 1.6 + 6
+        last = strength
+        if (!fresh) return
+        locked = false
         sum = 0
       }
+      last = strength
+      sum += dx
+      if (Math.abs(sum) > 28) {
+        locked = true
+        sum = 0
+        setDragging(false)
+        setDragOffset(0)
+        moveRef.current(dx > 0 ? 1 : -1, true)
+        return
+      }
+      setDragging(true)
+      setDragOffset(-sum * 1.5)
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => { element.removeEventListener('wheel', onWheel); clearTimeout(quiet) }
@@ -139,7 +168,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
-    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moving: false }
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moving: false, time: Date.now() }
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const state = drag.current
@@ -148,7 +177,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
     const dy = event.clientY - state.y
     if (!state.moving) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag.current = null; return }
-      if (Math.abs(dx) < 8) return
+      if (Math.abs(dx) < 6) return
       state.moving = true
       try {
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -169,7 +198,9 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
     // The click that ends a drag must not open a card or a link.
     suppressClick.current = true
     setTimeout(() => { suppressClick.current = false }, 0)
-    if (Math.abs(dx) > 60) move(dx < 0 ? 1 : -1)
+    // A short, quick flick counts as well as a longer drag.
+    const flick = Math.abs(dx) > 20 && Date.now() - state.time < 300
+    if (Math.abs(dx) > 40 || flick) move(dx < 0 ? 1 : -1, true)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -184,6 +215,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
           ref={viewport}
           className="leaders-viewport"
           data-dragging={dragging ? 'true' : undefined}
+          data-quick={quick ? 'true' : undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}

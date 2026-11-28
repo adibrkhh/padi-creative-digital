@@ -711,6 +711,11 @@ summary {
   transition: none;
 }
 
+/* Steps made by a drag or a swipe are quicker than the arrow buttons. */
+.leaders-viewport[data-quick] .leader-slide {
+  transition-duration: 450ms;
+}
+
 .leaders-viewport[data-dragging] {
   user-select: none;
 }

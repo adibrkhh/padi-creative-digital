@@ -46,8 +46,12 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 - **Navigation**: ← arrow, "01 • 02 • …", → arrow, arrow keys, a swipe on
   phones and tablets, dragging with the mouse cursor (the cards follow the
   cursor, then snap) and a sideways trackpad swipe or Shift + mouse wheel,
-  like the gallery at the top. Vertical scrolling over the cards still
-  scrolls the page, and a drag never opens a card or a link.
+  like the gallery at the top. The cards follow the fingers at once and a
+  gesture step slides in 450 ms (the arrow buttons keep 700 ms). One swipe
+  is one card even while macOS lets it coast; a quick second swipe is still
+  recognised; a short quick mouse flick is enough. Vertical scrolling over
+  the cards still scrolls the page, and a drag never opens a card or a
+  link.
 - **Every card has the same size**, whatever its text: names are cut to
   two lines (one on desktop) and the short bio to four lines with "…"; the
   full text is in the pop-up. More people can be added without changing
