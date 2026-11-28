@@ -39,7 +39,7 @@ Each step needs Adi's approval. Order matters.
 - [ ] Prices or "price on request" per package.
 - [ ] Legal review of Privacy and Terms, including the lead retention
       period and governing law.
-- [ ] Email provider for enquiry notifications (O02), if wanted at launch.
+- [x] Email notifications for enquiries (O02): not at launch; deferred to a later version (Adi, 2026-11-28).
 
 ### B. Production services (Adi creates; values go straight into Vercel and GitHub)
 
