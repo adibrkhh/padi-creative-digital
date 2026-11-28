@@ -93,7 +93,24 @@ approved English copy of the same name, otherwise the Indonesian bio, so
 nobody disappears from one language. The DeepL button fills every
 person's English short and full bio.
 
-Three migrations, all needed before the new code reads the database
+### Portrait framing (C06d)
+
+Photos come in every size and framing (a tight head-and-shoulders shot
+next to a full-length photo with lots of backdrop). On upload the server
+finds the person, the area that differs from a plain background, and stores
+it with the media item (`subject`, fractions of the image; the file is not
+changed). The website then frames every portrait alike: the person's width
+plus a margin fills the card, with a little headroom above the head, from
+the head down to the upper body, never past the photo's edges. Photos
+without a plain background, and photos that are already tight, are shown as
+before (filling the card from the top). Photos uploaded before this change
+have no subject yet: upload them again to get the framing.
+
+The logo option in Media ("Pangkas ruang kosong di tepi") now sits in a
+closed section "Khusus logo (abaikan untuk foto)" so a photo upload does not
+suggest it.
+
+Four migrations, all needed before the new code reads the database
 (**Database migration** workflow):
 
 1. `20261128_090116_c06_leadership`: photo, bio, LinkedIn and email
@@ -103,6 +120,7 @@ Three migrations, all needed before the new code reads the database
    and Poetrie's cards (current content and every saved version, both
    languages, photo, links and social accounts) into the list, then
    removes the fixed columns. Rollback copies the first two people back.
+4. `20261128_134021_c06d_media_subject`: the subject box on media items.
 New tables get their permissions from the migration role's default
 privileges (F02 connection guide), as before.
 
@@ -123,7 +141,7 @@ Studio section keeps its stored texts; change them in the panel if needed.
 - `npm run check`: lint, typecheck, 235 unit tests (photo, bio, links and
   social accounts; invalid addresses and unknown platforms are dropped;
   nothing is invented in the static content).
-- PostgreSQL migration test (20 migrations, 110 foreign keys, table list):
+- PostgreSQL migration test (21 migrations, 110 foreign keys, table list):
   apply, no-op, rollback, re-apply. Run locally on PostgreSQL 16 with the
   version guard removed; CI runs it on PostgreSQL 17.
 - Payload integration: 54.

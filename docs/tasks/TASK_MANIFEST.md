@@ -90,7 +90,8 @@ Status verified 2026-11-24 against GitHub:
   drafted, pending Adi's review. Migrations
   `20261128_090116_c06_leadership`, `20261128_094409_c06b_leader_socials`,
   `20261128_121148_c06c_people_list` (copies Adi and Poetrie into the
-  list). Checked at 21 sizes in light and
+  list), `20261128_134021_c06d_media_subject` (automatic portrait framing).
+  The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
 - **C05** — WhatsApp format and icons (Adi 2026-11-28, BCA footer as

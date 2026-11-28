@@ -2,6 +2,7 @@ import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 import { can } from '../domain/access'
 import { allow, subjectForRequest } from '../server/access/payload-access'
 import { storageVisibilities } from '../storage/object-storage'
+import { subjectFromTrim } from '../domain/content/portrait-frame'
 
 export function validateStorageKey(value: null | string | undefined) {
   if (value === null || value === undefined || value === '') return true
@@ -19,18 +20,29 @@ export function validateStorageKey(value: null | string | undefined) {
 
 // M01: optional trim of empty edges (logos), applied to the uploaded image
 // before Payload stores it and builds the smaller sizes. Skips SVG and GIF.
+// C06: for every photo it also records where the subject is (the area that
+// differs from a plain background), without changing the file, so portraits
+// of any size can be framed alike on the website.
 export const trimUploadedImage: CollectionBeforeOperationHook = async ({ args, operation }) => {
   const file = args.req?.file
-  const wantsTrim = Boolean(('data' in args ? (args.data as { trimEdges?: unknown } | undefined) : undefined)?.trimEdges)
-  if (!wantsTrim || (operation !== 'create' && operation !== 'update') || !file?.data?.length) return args
+  if ((operation !== 'create' && operation !== 'update') || !file?.data?.length) return args
   if (!/^image\/(png|jpeg|webp)$/.test(file.mimetype)) return args
+  const data = 'data' in args ? (args.data as { trimEdges?: unknown; subject?: unknown } | undefined) : undefined
   try {
     const { default: sharp } = await import('sharp')
-    const { data, info } = await sharp(file.data).trim({ threshold: 12 }).toBuffer({ resolveWithObject: true })
-    file.data = data
-    file.size = info.size
+    if (data?.trimEdges) {
+      const trimmed = await sharp(file.data).trim({ threshold: 12 }).toBuffer({ resolveWithObject: true })
+      file.data = trimmed.data
+      file.size = trimmed.info.size
+    }
+    if (data) {
+      // Upright first (camera orientation), then trim a plain background.
+      const upright = await sharp(file.data).rotate().toBuffer({ resolveWithObject: true })
+      const { info } = await sharp(upright.data).trim({ threshold: 30 }).toBuffer({ resolveWithObject: true })
+      data.subject = subjectFromTrim(upright.info, info) ?? { x: null, y: null, w: null, h: null }
+    }
   } catch {
-    // Untrimmable image (e.g. nothing to trim): keep the original.
+    // Untrimmable image (e.g. nothing to trim): keep the original as it is.
   }
   return args
 }
@@ -66,12 +78,33 @@ export const Media: CollectionConfig = {
     },
     // T01: English alternative text from the Indonesian one (DeepL), reviewed before saving.
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { pair: { from: 'alt.indonesia', to: 'alt.english' } } } } } },
+    // Logos only: tucked away so a photo upload does not suggest it.
     {
-      name: 'trimEdges',
-      label: { id: 'Pangkas ruang kosong di tepi (untuk logo)', en: 'Trim empty edges (for logos)' },
-      type: 'checkbox',
-      defaultValue: false,
-      admin: { description: { id: 'Centang sebelum mengunggah logo: tepi kosong atau transparan dipangkas, sehingga logo tampil penuh di header.', en: 'Tick before uploading a logo: empty or transparent edges are trimmed.' } },
+      type: 'collapsible',
+      label: { id: 'Khusus logo (abaikan untuk foto)', en: 'Logos only (ignore for photos)' },
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'trimEdges',
+          label: { id: 'Pangkas ruang kosong di tepi logo', en: 'Trim empty edges of a logo' },
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { description: { id: 'Hanya untuk logo: centang sebelum mengunggah agar tepi kosong atau transparan dipangkas dan logo tampil penuh di header. Jangan dicentang untuk foto (foto orang dibingkai otomatis di website).', en: 'Logos only: tick before uploading to trim empty or transparent edges. Leave it off for photos.' } },
+        },
+      ],
+    },
+    // C06: where the person is in a photo (fractions of the image), found on
+    // upload; used to frame portraits alike. Technical, never edited.
+    {
+      name: 'subject',
+      type: 'group',
+      admin: { hidden: true },
+      fields: [
+        { name: 'x', type: 'number' },
+        { name: 'y', type: 'number' },
+        { name: 'w', type: 'number' },
+        { name: 'h', type: 'number' },
+      ],
     },
     {
       name: 'visibility',

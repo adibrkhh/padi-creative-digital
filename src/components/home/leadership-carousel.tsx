@@ -21,7 +21,21 @@ const pad = (value: number) => String(value).padStart(2, '0')
 
 function Portrait({ person, pendingLabel, sizes }: { person: StudioPerson; pendingLabel?: string; sizes: string }) {
   if (person.photo) {
-    return <Image className="leader-photo-image" src={person.photo.src} alt={person.photo.alt} width={person.photo.width} height={person.photo.height} sizes={sizes} unoptimized={skipImageOptimization(person.photo.src)} />
+    const { frame } = person.photo
+    // A framed photo is placed whole and moved so the person fills the card
+    // the same way in every portrait (see portrait-frame.ts).
+    return (
+      <Image
+        className={frame ? 'leader-photo-image is-framed' : 'leader-photo-image'}
+        style={frame ? { width: `${frame.width}%`, marginLeft: `${frame.marginLeft}%`, marginTop: `${frame.marginTop}%` } : undefined}
+        src={person.photo.src}
+        alt={person.photo.alt}
+        width={person.photo.width}
+        height={person.photo.height}
+        sizes={sizes}
+        unoptimized={skipImageOptimization(person.photo.src)}
+      />
+    )
   }
   return (
     <div className="leader-monogram" {...(pendingLabel ? { role: 'img', 'aria-label': `${person.name}: ${pendingLabel}` } : { 'aria-hidden': true })}>

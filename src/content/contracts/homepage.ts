@@ -113,8 +113,13 @@ export interface StudioPerson {
   role: string
   /** One or two sentences shown on the card. */
   description: string
-  /** C06: authentic portrait; initials are shown while it is missing. */
-  photo?: { src: string; alt: string; width: number; height: number }
+  /**
+   * C06: authentic portrait; initials are shown while it is missing. `frame`
+   * places the whole image so the person fills the card alike in every
+   * photo (percentages of the card width); without it the photo covers the
+   * card from the top.
+   */
+  photo?: { src: string; alt: string; width: number; height: number; frame?: { width: number; marginLeft: number; marginTop: number } }
   /** Optional longer bio behind "Read bio". */
   bio?: string
   linkedin?: string

@@ -2,6 +2,7 @@ import type { ContentLocale } from '../../contracts/content-service'
 import { articleShowable } from '../../../domain/content/article'
 import { clientCategories, type ClientCategory, type ClientEntry, type Testimonial } from '../../contracts/homepage'
 import type { PackagePrice, PricingPreviewContent } from '../../contracts/homepage'
+import { portraitFrame } from '../../../domain/content/portrait-frame'
 import type { ArticleTeaser, ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioPerson, StudioSectionContent } from '../../contracts/homepage'
 
 // Payload document → homepage contract mapping (C01). Pure functions, kept
@@ -21,6 +22,8 @@ export interface MediaDoc {
   width?: number | null
   height?: number | null
   alt?: { indonesia?: string | null; english?: string | null } | null
+  /** C06d: where the person is (fractions), found on upload. */
+  subject?: { x?: number | null; y?: number | null; w?: number | null; h?: number | null } | null
 }
 
 export const isMedia = (value: unknown): value is MediaDoc => typeof value === 'object' && value !== null && 'url' in value
@@ -176,6 +179,13 @@ function personSocials(value: unknown): StudioPerson['socials'] {
  * person is never dropped from one language. Without any usable row the
  * static people are shown.
  */
+/** C06d: the same framing for every portrait, from the subject found on upload. */
+function photoFrame(media: MediaDoc) {
+  const subject = media.subject
+  if (!subject || typeof subject.x !== 'number' || typeof subject.y !== 'number' || typeof subject.w !== 'number' || typeof subject.h !== 'number') return undefined
+  return portraitFrame({ x: subject.x, y: subject.y, w: subject.w, h: subject.h }, media.width ?? 0, media.height ?? 0) ?? undefined
+}
+
 export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSectionContent, sourceDoc?: Doc): StudioSectionContent {
   if (!doc) return fallback
   const paragraphs = [text(doc.intro1, fallback.paragraphs[0] ?? ''), text(doc.intro2, fallback.paragraphs[1] ?? '')].filter(Boolean)
@@ -196,7 +206,7 @@ export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSecti
       name,
       role,
       description,
-      photo: image && isMedia(row.photo) ? { src: image.src, alt: altText(row.photo, locale) || name, width: image.width ?? 1280, height: image.height ?? 1600 } : undefined,
+      photo: image && isMedia(row.photo) ? { src: image.src, alt: altText(row.photo, locale) || name, width: image.width ?? 1280, height: image.height ?? 1600, frame: photoFrame(row.photo) } : undefined,
       bio: optional(row.bio),
       linkedin: optional(row.linkedin, linkedinPattern),
       email: optional(row.email, emailPattern),

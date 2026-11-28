@@ -825,6 +825,17 @@ summary {
   filter: grayscale(1) contrast(1.05);
 }
 
+/* Framed portraits: the whole image, sized and moved by inline percentages
+   of the card width, so every person fills the card alike. */
+.leader-photo-image.is-framed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  height: auto;
+  object-fit: fill;
+}
+
 .leader-monogram {
   display: grid;
   place-items: center;
@@ -1071,7 +1082,7 @@ html.leader-dialog-open {
 
 .leader-dialog-photo {
   width: min(9rem, 40%);
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
 }
 
 .leader-dialog .leader-monogram {

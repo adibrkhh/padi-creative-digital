@@ -18,6 +18,7 @@ import * as migration_20261128_090000_o03_crm_delete from './20261128_090000_o03
 import * as migration_20261128_090116_c06_leadership from './20261128_090116_c06_leadership';
 import * as migration_20261128_094409_c06b_leader_socials from './20261128_094409_c06b_leader_socials';
 import * as migration_20261128_121148_c06c_people_list from './20261128_121148_c06c_people_list';
+import * as migration_20261128_134021_c06d_media_subject from './20261128_134021_c06d_media_subject';
 
 export const migrations = [
   {
@@ -119,5 +120,10 @@ export const migrations = [
     up: migration_20261128_121148_c06c_people_list.up,
     down: migration_20261128_121148_c06c_people_list.down,
     name: '20261128_121148_c06c_people_list',
+  },
+  {
+    up: migration_20261128_134021_c06d_media_subject.up,
+    down: migration_20261128_134021_c06d_media_subject.down,
+    name: '20261128_134021_c06d_media_subject',
   },
 ];
