@@ -1216,6 +1216,39 @@ summary {
   color: var(--muted);
 }
 
+/* C05: contact methods and social accounts with an icon in front. */
+.footer-contact-link,
+.contact-direct-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+.contact-icon {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.footer-contact-link:hover .contact-icon,
+.contact-direct-link:hover .contact-icon {
+  color: var(--enso);
+}
+
+.contact-direct-link .contact-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -2249,11 +2282,6 @@ html.menu-open .contact-fab {
 .contact-direct li {
   display: grid;
   gap: 0.1rem;
-}
-
-.contact-direct-label {
-  color: var(--muted);
-  font-size: 0.8rem;
 }
 
 .contact-direct a {

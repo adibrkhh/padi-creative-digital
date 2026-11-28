@@ -10,7 +10,7 @@ keeps you on the same page (or, when that page has no version in the other
 language, the section list); light, dark and auto themes; sticky header
 with one contact call to action; phone menu sheet; floating contact button
 on phones and tablets; skip link, visible focus, keyboard support, reduced
-motion; footer with contact methods and social links once approved; branded
+motion; footer with contact methods and social links once approved, each with its icon (WhatsApp shown as 62 811 1003 8368, linked to wa.me); branded
 404 in the visitor's language.
 
 | Page | Content | Source |

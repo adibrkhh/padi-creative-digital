@@ -14,8 +14,13 @@ export interface ContactMethod {
 
 export interface SocialAccount {
   key: string
+  /** Platform name, e.g. "Instagram" (also the accessible name). */
   label: string
   href: string
+  /** C05: platform key for the icon, e.g. "instagram". */
+  platform?: string
+  /** C05: the account handle shown next to the icon, e.g. "@padi.studio". */
+  handle?: string
 }
 
 export interface SiteFooterContent {

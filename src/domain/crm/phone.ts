@@ -74,3 +74,22 @@ export function whatsappLooksWrong(e164: string): boolean {
   }
   return false
 }
+
+/**
+ * An E.164 number as people read it: the country code, then the number in
+ * groups. Indonesia 3-4-4 (+62 811 1003 8368, as Indonesian banks show their
+ * WhatsApp lines), North America 3-3-4, elsewhere groups of four
+ * (+65 9123 4567). Unknown shapes are returned unchanged.
+ */
+export function formatWhatsAppDisplay(e164: string): string {
+  const match = /^\+(62|60|65|1)(\d+)$/.exec(e164) ?? /^\+(\d{2,3})(\d+)$/.exec(e164)
+  if (!match) return e164
+  const [, code, rest] = match
+  const groups = code === '62' ? rest.match(/^(\d{3})(\d{0,4})(\d*)$/)?.slice(1)
+    : code === '1' ? rest.match(/^(\d{3})(\d{0,3})(\d*)$/)?.slice(1)
+      : rest.match(/\d{1,4}/g)
+  return `+${code} ${(groups ?? [rest]).filter(Boolean).join(' ')}`
+}
+
+/** The wa.me link of an E.164 number (digits only, no plus or leading zero). */
+export const whatsappHref = (e164: string) => `https://wa.me/${e164.replace(/\D/g, '')}`

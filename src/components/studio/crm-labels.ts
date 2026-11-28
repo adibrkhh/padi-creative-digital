@@ -1,4 +1,5 @@
 import type { LeadServiceChoice, LeadStatus } from '@/domain/crm/lead'
+import { formatWhatsAppDisplay } from '@/domain/crm/phone'
 
 // Studio wording for the CRM pipeline (PRD 13 stages, in order).
 export const pipeline: { status: LeadStatus; label: string; hint: string }[] = [
@@ -30,9 +31,5 @@ export const formatDateTime = (value: Date | string) =>
   new Date(value).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' })
 
 /** "+62 812 3456 7890": easier to read and to dial than one long run of digits. */
-export function formatWhatsApp(e164: string): string {
-  const match = /^\+(62|60|65|1)(\d+)$/.exec(e164) ?? /^\+(\d{2,3})(\d+)$/.exec(e164)
-  if (!match) return e164
-  const [, code, rest] = match
-  return `+${code} ${rest.replace(/(\d{3})(\d{0,4})(\d*)/, (_, a: string, b: string, c: string) => [a, b, c].filter(Boolean).join(' '))}`
-}
+/** Shared with the website (src/domain/crm/phone.ts). */
+export const formatWhatsApp = formatWhatsAppDisplay

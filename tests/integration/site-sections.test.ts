@@ -102,6 +102,11 @@ describe('C02a site sections', () => {
     await payload.updateGlobal({ slug: 'site-settings', data: { email: 'halo@example.invalid', whatsapp: '+62 812 0000 0000', socials: [{ platform: 'instagram', url: 'https://instagram.com/example' }], _status: 'published' }, ...as('system') })
     const settings = await payload.findGlobal({ slug: 'site-settings', draft: false, overrideAccess: true })
     expect(settings.email).toBe('halo@example.invalid')
+    // C05: any spelling is saved in one international format.
+    expect(settings.whatsapp).toBe('+62 812 0000 0000')
+    await payload.updateGlobal({ slug: 'site-settings', data: { whatsapp: '081110038368', _status: 'published' }, ...as('system') })
+    expect((await payload.findGlobal({ slug: 'site-settings', draft: false, overrideAccess: true })).whatsapp).toBe('+62 811 1003 8368')
+    await expect(payload.updateGlobal({ slug: 'site-settings', data: { whatsapp: '12345', _status: 'published' }, ...as('system') })).rejects.toThrow()
     await forbidden(payload.findGlobal({ slug: 'site-settings', ...anonymous }))
   })
 })
