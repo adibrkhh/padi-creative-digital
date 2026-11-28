@@ -5,7 +5,8 @@ import { skipImageOptimization } from '@/lib/media-src'
 import { opticalScale } from '@/domain/media/logo-mark'
 
 // PRD 07, revised by Adi (2026-11-28): a monochrome card grid. No category
-// filter; every client is a quiet card with its logo and name. The roles
+// filter; every client is a quiet card with only its logo (Adi: no names),
+// one colour until hovered, then in its own colours. The roles
 // (studio client, founder experience, collaboration) are stated in the intro
 // and stay in the CMS. Logos whose background can be removed are one-colour
 // silhouettes in the theme colour; the rest are shown as uploaded, in grey.
@@ -13,41 +14,49 @@ import { opticalScale } from '@/domain/media/logo-mark'
 function Logo({ client }: { client: ClientEntry }) {
   // Same visual weight for every logo: a square seal is drawn taller than a
   // wide word mark (opticalScale), relative to the card's base height.
-  const size = client.mark ?? client.logo
-  const style = { '--logo-scale': opticalScale(size.width, size.height), aspectRatio: `${size.width} / ${size.height}` } as CSSProperties
-  if (client.mark) {
-    return <span className="client-mark" aria-hidden="true" style={{ ...style, ['--mark' as string]: `url("${client.mark.src}")` }} />
-  }
-  return (
+  const scale = (width: number, height: number) =>
+    ({ '--logo-scale': opticalScale(width, height), aspectRatio: `${width} / ${height}` }) as CSSProperties
+  // The uploaded logo in its own colours: shown on hover/focus over a
+  // silhouette, or (busy background, no silhouette) always, grey until then.
+  const original = (
     <Image
       className="client-logo"
       src={client.logo.src}
-      alt=""
+      alt={client.mark ? '' : client.name}
       width={client.logo.width}
       height={client.logo.height}
-      style={style}
+      style={scale(client.logo.width, client.logo.height)}
       unoptimized={skipImageOptimization(client.logo.src)}
     />
+  )
+  if (!client.mark) return original
+  return (
+    <>
+      <span
+        className="client-mark"
+        role="img"
+        aria-label={client.name}
+        style={{ ...scale(client.mark.width, client.mark.height), ['--mark' as string]: `url("${client.mark.src}")` }}
+      />
+      {original}
+    </>
   )
 }
 
 function Card({ client }: { client: ClientEntry }) {
-  const inner = (
-    <>
-      <span className="client-card-logo">
-        <Logo client={client} />
-      </span>
-      <span className="client-card-name">{client.name}</span>
-    </>
+  const logo = (
+    <span className="client-card-logo" data-mark={client.mark ? '' : undefined}>
+      <Logo client={client} />
+    </span>
   )
   return (
     <li>
       {client.url ? (
-        <a className="client-card" href={client.url} target="_blank" rel="noopener noreferrer">
-          {inner}
+        <a className="client-card" href={client.url} target="_blank" rel="noopener noreferrer" title={client.name}>
+          {logo}
         </a>
       ) : (
-        <div className="client-card">{inner}</div>
+        <div className="client-card" title={client.name}>{logo}</div>
       )}
     </li>
   )

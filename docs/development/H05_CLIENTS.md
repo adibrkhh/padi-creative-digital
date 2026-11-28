@@ -97,3 +97,8 @@ desktops. Linked cards (client website) lift slightly on hover/focus. No
 motion, so no pause control is needed. Tests:
 `tests/browser/homepage-clients.spec.ts` (cards, equal heights, columns per
 screen, DEMO label); accessibility suite in both themes.
+
+Update (Adi, same day): no names on the cards, only the logo (the name is
+the logo's accessible name and tooltip); hovering a card (or focusing a
+linked card) shows the logo in its own colours, crossfading from the
+silhouette. Columns: 3 on phones, 4 on tablets, 6 on desktops.
