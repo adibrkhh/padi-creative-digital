@@ -669,10 +669,13 @@ summary {
 }
 
 .leaders {
-  --leader-width: min(21rem, 80%);
+  /* Sizes use cqw (the width of .leaders) so the strip's padding, the cards
+     and the gap all refer to the same width. */
+  --leader-width: min(21rem, 80cqw);
   --leader-gap: 1rem;
   position: relative;
   margin-top: clamp(2rem, 4vw, 3rem);
+  container-type: inline-size;
 }
 
 /* A large, thin enso-like circle behind the active card (decoration only). */
@@ -689,34 +692,41 @@ summary {
   transform: translate(-50%, -50%);
 }
 
+/* The cards on either side fade out at the edge. The mask sits on this
+   wrapper: on the scrolling element itself it stopped trackpad scrolling in
+   Chrome. */
+.leaders-frame {
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* Native horizontal scrolling with snapping, exactly like the gallery at
+   the top (Adi preferred its feel): trackpads, touch and momentum behave as
+   the system does. */
 .leaders-viewport {
   position: relative;
-  overflow: hidden;
-  container-type: inline-size;
-  /* The cards on either side fade out softly at the screen edge. */
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   padding-block: 1rem 3rem;
-  touch-action: pan-y;
 }
 
-/* Center mode: all cards share one grid cell in the middle and are moved
-   sideways by their place (-2 … 2) around the active card; equal heights
-   come from the shared row. */
+.leaders-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* The padding lets the first and last card reach the middle. */
 .leaders-track {
-  display: grid;
+  display: flex;
+  gap: var(--leader-gap);
+  width: max-content;
+  padding-inline: calc((100cqw - var(--leader-width)) / 2);
 }
 
-/* While dragging, the cards follow the pointer without delay. */
-.leaders-viewport[data-dragging] .leader-slide {
-  transition: none;
-}
-
-/* Steps made by a drag or a swipe are quicker than the arrow buttons. */
-.leaders-viewport[data-quick] .leader-slide {
-  transition-duration: 450ms;
-}
-
+/* A mouse drag moves the strip directly; snapping waits until it ends. */
 .leaders-viewport[data-dragging] {
+  scroll-snap-type: none;
   user-select: none;
 }
 
@@ -735,26 +745,31 @@ summary {
 }
 
 .leader-slide {
-  --leader-scale: 1;
   position: relative;
   display: flex;
-  grid-area: 1 / 1;
-  justify-self: center;
-  width: var(--leader-width);
+  flex: 0 0 var(--leader-width);
   min-width: 0;
-  transform: translateX(calc(var(--leader-offset, 0) * (100% + var(--leader-gap)) + var(--leader-drag, 0px))) scale(var(--leader-scale));
-  transition: transform 700ms ease-in-out, opacity 700ms ease-in-out, filter 700ms ease-in-out;
+  scroll-snap-align: center;
+  /* One card per swipe, even a strong one (with two people, passing two
+     cards looked like bouncing back to the first). */
+  scroll-snap-stop: always;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms ease-out, filter 350ms ease-out;
 }
 
 .leader-slide[data-active="false"] {
-  --leader-scale: 0.9;
   opacity: 0.5;
   filter: grayscale(1);
+  transform: scale(0.9);
 }
 
-/* Cards two places away wait out of sight for the next step. */
+/* Before the script runs, the first card is shown plainly. */
+.leaders:not([data-hydrated]) .leader-slide {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
 .leader-slide[data-far] {
-  opacity: 0;
   pointer-events: none;
 }
 
@@ -1136,7 +1151,7 @@ html.leader-dialog-open {
    The waiting card fades out at the edge instead of being cut sharply. */
 @media (min-width: 64rem) {
   .leaders {
-    --leader-width: min(46rem, 74%);
+    --leader-width: min(46rem, 74cqw);
     --leader-gap: 2rem;
   }
 

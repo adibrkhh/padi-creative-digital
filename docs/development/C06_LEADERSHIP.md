@@ -44,14 +44,22 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
   works for any number of people; with two, the other person waits on both
   sides. The side cards fade out softly at the screen edge.
 - **Navigation**: ← arrow, "01 • 02 • …", → arrow, arrow keys, a swipe on
-  phones and tablets, dragging with the mouse cursor (the cards follow the
-  cursor, then snap) and a sideways trackpad swipe or Shift + mouse wheel,
-  like the gallery at the top. The cards follow the fingers at once and a
-  gesture step slides in 450 ms (the arrow buttons keep 700 ms). One swipe
-  is one card even while macOS lets it coast; a quick second swipe is still
-  recognised; a short quick mouse flick is enough. Vertical scrolling over
-  the cards still scrolls the page, and a drag never opens a card or a
-  link.
+  phones and tablets, a two-finger trackpad swipe and dragging with the
+  mouse.
+- **Native scrolling** (Adi, 2026-11-28, after testing on a MacBook: the
+  gallery at the top felt right, the scripted carousel felt delayed). The
+  strip scrolls like that gallery: real horizontal scrolling with
+  scroll snapping, so trackpads, touch and momentum behave exactly as the
+  system does. `scroll-snap-stop: always` keeps it to one card per swipe,
+  even a strong one. The endless loop repeats the list and, once the
+  scroll rests in an outer copy, jumps by whole copies to the middle one,
+  which cannot be seen. The middle card is decided when the scroll rests
+  (restyling cards during the scroll made the browser snap back). The fade
+  at the edge sits on a wrapper (on the scrolling element it stopped
+  trackpad scrolling in Chrome). A mouse drag moves the strip directly and
+  then slides to the nearest card, or the next one after a quick flick.
+  Vertical scrolling over the cards still scrolls the page, and a drag
+  never opens a card or a link.
 - **Every card has the same size**, whatever its text: names are cut to
   two lines (one on desktop) and the short bio to four lines with "…"; the
   full text is in the pop-up. More people can be added without changing

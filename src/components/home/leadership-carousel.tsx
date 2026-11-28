@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, X } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { StudioCarouselLabels, StudioPerson } from '@/content/contracts/homepage'
 import { ContactIcon } from '@/components/site/contact-icon'
 import { skipImageOptimization } from '@/lib/media-src'
@@ -10,9 +10,10 @@ import { skipImageOptimization } from '@/lib/media-src'
 // C06 "Fluid Interactive Carousel" (Adi, 2026-11-28), an infinite loop in
 // center mode: the active card sits in the middle with the previous and the
 // next person on either side (smaller, faded, grayscale), which activate on
-// click. Arrow buttons, arrow keys and a swipe move between
-// cards and go round, and so do dragging with the mouse or a finger and a
-// sideways trackpad swipe; the slide is 700 ms, instant with reduced motion.
+// click. It scrolls natively with scroll snapping, like the gallery at the
+// top (Adi preferred its feel), so trackpads, touch and momentum behave as
+// the system does; arrow buttons, arrow keys and a mouse
+// drag go round as well. Reduced motion jumps without animation.
 // Every card has the same size whatever its text; "Read bio" opens the full
 // bio in a pop-up (the short bio while no full bio is written).
 const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
@@ -60,32 +61,124 @@ function PersonLinks({ person, labels }: { person: StudioPerson; labels: StudioC
 }
 
 export function LeadershipCarousel({ people, labels, photoPendingLabel }: { people: StudioPerson[]; labels: StudioCarouselLabels; photoPendingLabel?: string }) {
-  // "pos" counts steps without end; the active person is pos modulo the
-  // number of people, so the carousel loops in both directions.
-  const [pos, setPos] = useState(0)
+  const total = people.length
+  // Infinite loop on native scrolling: the list is repeated (at least nine
+  // cards) and, whenever the scroll comes to rest in an outer copy, the
+  // position jumps by whole copies to the middle one. Every copy looks the
+  // same, so the jump cannot be seen.
+  const copies = total > 1 ? Math.max(3, 2 * Math.ceil(9 / total / 2) + 1) : 1
+  const middle = total * Math.floor(copies / 2)
+  const slotCount = total * copies
+  // Starts in the middle copy, so there is a card on both sides at once.
+  const [activeSlot, setActiveSlot] = useState(middle)
   const [announcement, setAnnouncement] = useState('')
   const [bioPerson, setBioPerson] = useState<StudioPerson | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const region = useRef<HTMLDivElement>(null)
-  const viewport = useRef<HTMLDivElement>(null)
-  // Drag with a finger or the mouse: the cards follow the pointer, then snap.
-  const drag = useRef<{ x: number; y: number; id: number; moving: boolean; time: number } | null>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const activeRef = useRef(middle)
+  const target = useRef<number | null>(null)
+  // Mouse drag (touch and trackpads scroll natively).
+  const drag = useRef<{ x: number; left: number; slot: number; time: number; moving: boolean } | null>(null)
   const suppressClick = useRef(false)
-  const [dragOffset, setDragOffset] = useState(0)
-  const [dragging, setDragging] = useState(false)
-  // Moves made by a gesture (drag, swipe) slide faster than the 700 ms of the
-  // arrow buttons, so the cards keep up with the hand.
-  const [quick, setQuick] = useState(false)
-  const quickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const total = people.length
   const wrap = (value: number) => ((value % total) + total) % total
-  const active = wrap(pos)
+  const active = wrap(activeSlot)
 
-  // Marks the carousel as interactive once React has hydrated it (tests wait
-  // for this; a click before hydration would be lost).
+  const slides = () => Array.from(scroller.current?.querySelectorAll<HTMLElement>('.leader-slide') ?? [])
+  const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  /** The scroll position that puts a card in the middle. */
+  const leftFor = (slot: number) => {
+    const element = scroller.current
+    const card = slides()[slot]
+    if (!element || !card) return 0
+    return card.offsetLeft + card.offsetWidth / 2 - element.clientWidth / 2
+  }
+  /** The card nearest to the middle of the strip right now. */
+  const nearestSlot = () => {
+    const element = scroller.current
+    const all = slides()
+    if (!element || all.length < 2) return 0
+    const step = all[1].offsetLeft - all[0].offsetLeft
+    const centre = element.scrollLeft + element.clientWidth / 2
+    const first = all[0].offsetLeft + all[0].offsetWidth / 2
+    return Math.max(0, Math.min(all.length - 1, Math.round((centre - first) / step)))
+  }
+  const scrollToSlot = (slot: number, smooth = true) => {
+    target.current = smooth ? slot : null
+    scroller.current?.scrollTo({ left: leftFor(slot), behavior: smooth && !reduceMotion() ? 'smooth' : 'instant' })
+  }
+  /** Moves an outer copy back to the middle copy without any visible change. */
+  const recentre = () => {
+    const element = scroller.current
+    if (!element || total < 2) return
+    const slot = nearestSlot()
+    const inMiddle = slot >= middle && slot < middle + total
+    if (inMiddle) return
+    const same = middle + wrap(slot)
+    element.scrollTo({ left: element.scrollLeft + leftFor(same) - leftFor(slot), behavior: 'instant' })
+    activeRef.current = same
+    setActiveSlot(same)
+  }
+
+  // Scroll the middle copy into view (before this the first card is shown
+  // plainly, see the CSS for .leaders without data-hydrated).
   useEffect(() => {
+    const element = scroller.current
+    const card = slides()[middle]
+    if (element && card && total > 1) element.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - element.clientWidth / 2, behavior: 'instant' })
     region.current?.setAttribute('data-hydrated', '')
-  }, [])
+    if (total < 2) return
+    // The layout (card size, gap) depends on the screen; keep the card centred.
+    const keep = () => element?.scrollTo({ left: leftFor(activeRef.current), behavior: 'instant' })
+    window.addEventListener('resize', keep)
+    return () => window.removeEventListener('resize', keep)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [total, middle])
+
+  // Listeners added once call the latest functions and data.
+  const recentreRef = useRef(recentre)
+  const nearestRef = useRef(nearestSlot)
+  const peopleRef = useRef(people)
+  const labelsRef = useRef(labels)
+  useEffect(() => {
+    recentreRef.current = recentre
+    nearestRef.current = nearestSlot
+    peopleRef.current = people
+    labelsRef.current = labels
+  })
+
+  // Follows the native scroll: the card in the middle is the active one, and
+  // when the scroll rests the loop is re-centred and the change announced.
+  useEffect(() => {
+    const element = scroller.current
+    if (!element || total < 2) return
+    let idle: ReturnType<typeof setTimeout> | undefined
+    const rest = () => {
+      if (drag.current?.moving) return
+      target.current = null
+      // The middle card is decided once the scroll rests: restyling cards
+      // while the browser scrolls made it snap back to the old card.
+      const slot = nearestRef.current()
+      if (slot !== activeRef.current) {
+        activeRef.current = slot
+        setActiveSlot(slot)
+      }
+      recentreRef.current()
+      const person = peopleRef.current[((activeRef.current % total) + total) % total]
+      setAnnouncement(fill(labelsRef.current.slide, { index: (((activeRef.current % total) + total) % total) + 1, total, name: person.name }))
+    }
+    const onScroll = () => {
+      clearTimeout(idle)
+      idle = setTimeout(rest, 140)
+    }
+    element.addEventListener('scroll', onScroll, { passive: true })
+    element.addEventListener('scrollend', rest)
+    return () => {
+      element.removeEventListener('scroll', onScroll)
+      element.removeEventListener('scrollend', rest)
+      clearTimeout(idle)
+    }
+  }, [total])
 
   useEffect(() => {
     const element = dialog.current
@@ -96,111 +189,52 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
     return () => document.documentElement.classList.remove('leader-dialog-open')
   }, [bioPerson])
 
-  // Infinite loop (Adi, 2026-11-28): every move is a step left or right;
-  // after the last person comes the first again, in both directions.
-  const move = (steps: number, byGesture = false) => {
-    if (!steps || total < 2) return
-    setQuick(byGesture)
-    clearTimeout(quickTimer.current)
-    if (byGesture) quickTimer.current = setTimeout(() => setQuick(false), 600)
-    const next = wrap(pos + steps)
-    setPos(pos + steps)
-    setAnnouncement(fill(labels.slide, { index: next + 1, total, name: people[next].name }))
+  /** One card left or right (arrows, keys); quick presses add up. */
+  const move = (steps: number) => {
+    if (total < 2) return
+    const from = target.current ?? activeRef.current
+    scrollToSlot(Math.max(0, Math.min(slotCount - 1, from + steps)))
   }
 
-  // The wheel listener is attached once; it calls the latest move().
-  const moveRef = useRef(move)
-  useEffect(() => {
-    moveRef.current = move
-  })
-
-  // A sideways trackpad swipe (or Shift + mouse wheel) moves one card, like
-  // the gallery at the top; vertical scrolling is left to the page. The cards
-  // follow the fingers at once and step after a short distance. macOS keeps
-  // sending (fading) wheel events while a swipe coasts; those are ignored
-  // after a step, so one swipe is one card (1 -> 2 no longer bounces back),
-  // but a new swipe is recognised straight away because its events grow
-  // stronger instead of fading.
-  useEffect(() => {
-    const element = viewport.current
-    if (!element) return
-    let sum = 0
-    let locked = false
-    let last = 0
-    let quiet: ReturnType<typeof setTimeout> | undefined
-    const settle = () => {
-      locked = false
-      sum = 0
-      last = 0
-      setDragging(false)
-      setDragOffset(0)
-    }
-    const onWheel = (event: WheelEvent) => {
-      const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0)
-      if (!dx || Math.abs(dx) < Math.abs(event.shiftKey ? 0 : event.deltaY)) return
-      event.preventDefault()
-      clearTimeout(quiet)
-      quiet = setTimeout(settle, 140)
-      const strength = Math.abs(dx)
-      if (locked) {
-        const fresh = strength > last * 1.6 + 6
-        last = strength
-        if (!fresh) return
-        locked = false
-        sum = 0
-      }
-      last = strength
-      sum += dx
-      if (Math.abs(sum) > 28) {
-        locked = true
-        sum = 0
-        setDragging(false)
-        setDragOffset(0)
-        moveRef.current(dx > 0 ? 1 : -1, true)
-        return
-      }
-      setDragging(true)
-      setDragOffset(-sum * 1.5)
-    }
-    element.addEventListener('wheel', onWheel, { passive: false })
-    return () => { element.removeEventListener('wheel', onWheel); clearTimeout(quiet) }
-  }, [])
-
+  // Mouse drag: the strip follows the cursor, then the nearest card (or the
+  // next one after a quick flick) slides to the middle.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
-    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moving: false, time: Date.now() }
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !scroller.current) return
+    drag.current = { x: event.clientX, left: scroller.current.scrollLeft, slot: activeRef.current, time: event.timeStamp, moving: false }
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const state = drag.current
-    if (!state || state.id !== event.pointerId) return
+    const element = scroller.current
+    if (!state || !element) return
     const dx = event.clientX - state.x
-    const dy = event.clientY - state.y
     if (!state.moving) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag.current = null; return }
       if (Math.abs(dx) < 6) return
       state.moving = true
+      element.setAttribute('data-dragging', 'true')
       try {
-        event.currentTarget.setPointerCapture(event.pointerId)
+        element.setPointerCapture(event.pointerId)
       } catch {
         // Not every pointer can be captured; the drag still works without it.
       }
-      setDragging(true)
     }
-    setDragOffset(dx)
+    element.scrollLeft = state.left - dx
   }
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     const state = drag.current
     drag.current = null
-    if (!state?.moving) return
+    const element = scroller.current
+    if (!state?.moving || !element) return
     const dx = event.clientX - state.x
-    setDragging(false)
-    setDragOffset(0)
     // The click that ends a drag must not open a card or a link.
     suppressClick.current = true
     setTimeout(() => { suppressClick.current = false }, 0)
-    // A short, quick flick counts as well as a longer drag.
-    const flick = Math.abs(dx) > 20 && Date.now() - state.time < 300
-    if (Math.abs(dx) > 40 || flick) move(dx < 0 ? 1 : -1, true)
+    const step = (slides()[1]?.offsetLeft ?? 0) - (slides()[0]?.offsetLeft ?? 0) || 320
+    const flick = Math.abs(dx) > 20 && event.timeStamp - state.time < 300
+    const steps = Math.abs(dx) > step * 0.18 || flick ? (dx < 0 ? 1 : -1) * Math.max(1, Math.round(Math.abs(dx) / step)) : 0
+    const slot = Math.max(0, Math.min(slotCount - 1, state.slot + steps))
+    scrollToSlot(slot)
+    // Snapping is off while dragging; it comes back once the card has arrived.
+    setTimeout(() => element.removeAttribute('data-dragging'), reduceMotion() ? 0 : 450)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -211,11 +245,10 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
   return (
     <>
       <div ref={region} className="leaders" role="region" aria-roledescription="carousel" aria-label={labels.carousel} onKeyDown={onKeyDown}>
+        <div className="leaders-frame">
         <div
-          ref={viewport}
+          ref={scroller}
           className="leaders-viewport"
-          data-dragging={dragging ? 'true' : undefined}
-          data-quick={quick ? 'true' : undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
@@ -223,16 +256,15 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
           onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation() } }}
           onDragStart={(event) => event.preventDefault()}
         >
-          {/* Center mode: the active card in the middle and, on each side, the
-              previous and next person (going round). Five places are drawn
-              around the current step; each keeps its key while the cards
-              slide, so the movement is seamless with 2, 3, 4 or more people.
-              Only the middle card is read out; the others are decoration
-              that can be clicked. */}
-          <div className="leaders-track" style={{ '--leader-drag': `${dragOffset}px` } as CSSProperties}>
-            {(total > 1 ? [-2, -1, 0, 1, 2] : [0]).map((offset) => {
-              const index = wrap(pos + offset)
+          {/* Center mode on native scrolling (like the gallery at the top):
+              the active card in the middle, the previous and next person on
+              either side, going round. Only the middle card is read out; the
+              others are decoration that can be clicked. */}
+          <div className="leaders-track">
+            {Array.from({ length: slotCount }, (_, slot) => {
+              const index = slot % total
               const person = people[index]
+              const offset = slot - activeSlot
               const isActive = offset === 0
               return (
                 <div
@@ -241,15 +273,14 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
                   data-side={offset < 0 ? 'before' : offset > 0 ? 'after' : undefined}
                   data-far={Math.abs(offset) > 1 ? 'true' : undefined}
                   data-person={person.key}
-                  key={pos + offset}
-                  style={{ '--leader-offset': offset } as CSSProperties}
+                  key={slot}
                   {...(isActive
                     ? { role: 'group', 'aria-roledescription': 'slide', 'aria-label': fill(labels.slide, { index: index + 1, total, name: person.name }) }
                     : { 'aria-hidden': true })}
                 >
                   <article className="leader-card" inert={!isActive}>
                     <div className="leader-photo">
-                      <Portrait person={person} pendingLabel={photoPendingLabel} sizes="(min-width: 48rem) 22rem, 80vw" />
+                      <Portrait person={person} pendingLabel={photoPendingLabel} sizes="(min-width: 64rem) 20rem, 80vw" />
                     </div>
                     <div className="leader-body">
                       <div className="leader-head">
@@ -270,12 +301,13 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
                     </div>
                   </article>
                   {!isActive ? (
-                    <button type="button" className="leader-peek" tabIndex={-1} aria-label={fill(labels.show, { name: person.name })} onClick={() => move(offset)} />
+                    <button type="button" className="leader-peek" tabIndex={-1} aria-label={fill(labels.show, { name: person.name })} onClick={() => scrollToSlot(slot)} />
                   ) : null}
                 </div>
               )
             })}
           </div>
+        </div>
         </div>
 
         {total > 1 ? (
