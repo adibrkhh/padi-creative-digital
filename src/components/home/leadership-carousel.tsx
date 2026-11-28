@@ -108,29 +108,33 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
   })
 
   // A sideways trackpad swipe (or Shift + mouse wheel) moves one card, like
-  // the gallery at the top; vertical scrolling is left to the page.
+  // the gallery at the top; vertical scrolling is left to the page. One
+  // gesture is one step: macOS keeps sending wheel events while the swipe
+  // coasts (momentum), so after a step the carousel waits until the events
+  // stop for a moment before it listens again. (Without this, a swipe from
+  // card 1 went to 2 and its momentum went on round to 1.)
   useEffect(() => {
     const element = viewport.current
     if (!element) return
     let sum = 0
-    let last = 0
-    let idle: ReturnType<typeof setTimeout> | undefined
+    let locked = false
+    let quiet: ReturnType<typeof setTimeout> | undefined
     const onWheel = (event: WheelEvent) => {
       const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0)
       if (!dx || Math.abs(dx) < Math.abs(event.shiftKey ? 0 : event.deltaY)) return
       event.preventDefault()
+      clearTimeout(quiet)
+      quiet = setTimeout(() => { locked = false; sum = 0 }, 250)
+      if (locked) return
       sum += dx
-      clearTimeout(idle)
-      idle = setTimeout(() => { sum = 0 }, 220)
-      const now = Date.now()
-      if (Math.abs(sum) > 40 && now - last > 650) {
-        last = now
+      if (Math.abs(sum) > 40) {
+        locked = true
         moveRef.current(sum > 0 ? 1 : -1)
         sum = 0
       }
     }
     element.addEventListener('wheel', onWheel, { passive: false })
-    return () => { element.removeEventListener('wheel', onWheel); clearTimeout(idle) }
+    return () => { element.removeEventListener('wheel', onWheel); clearTimeout(quiet) }
   }, [])
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {

@@ -7,7 +7,7 @@ test('About Us introduces both founders with roles (id)', async ({ page }) => {
   await expect(section.getByRole('heading', { level: 2, name: 'Orang-orang di balik PAdi Creative Digital.' })).toBeVisible()
   await expect(section.locator('.editorial-kicker')).toHaveText('Tentang Kami')
   await expect(section.getByRole('heading', { level: 3, name: 'Adi', exact: true })).toBeVisible()
-  await expect(section.getByText('Founder & Digital Strategist')).toBeVisible()
+  await expect(section.locator('.leader-slide[data-active="true"]').getByText('Founder & Digital Strategist')).toBeVisible()
   await expect(section.locator('.leader-slide[data-active="true"]')).toHaveAttribute('aria-label', '1 dari 2: Adi')
   await expect(section.getByRole('img', { name: 'Adi: Foto asli — PENDING' })).toBeVisible()
   await expect(section.locator('img')).toHaveCount(0)
