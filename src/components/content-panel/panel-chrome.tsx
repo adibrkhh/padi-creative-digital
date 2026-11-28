@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { UploadOptimizer } from './upload-optimizer-client'
+import { datePickerPortalId } from './date-picker'
 
 const sidebarKey = 'padi-studio-sidebar'
 
@@ -59,6 +60,10 @@ export function PanelChrome({ sidebar, actions }: { sidebar: ReactNode; actions:
       {navOpen ? <button type="button" className="padi-panel-backdrop" aria-label="Tutup menu" onClick={() => setNavOpen(false)} /> : null}
       <UploadOptimizer />
       {header ? createPortal(<div className="studio-topbar-actions padi-panel-actions">{actions}</div>, header) : null}
+      {/* Date pickers open here, above the whole page, so the narrow sidebar
+          never cuts the calendar off (see datePickerAdmin). The class keeps
+          Payload's calendar styles. */}
+      {header ? createPortal(<div id={datePickerPortalId} className="date-time-picker padi-date-portal" />, document.body) : null}
     </>
   )
 }

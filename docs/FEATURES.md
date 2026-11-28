@@ -15,7 +15,7 @@ motion; footer with contact methods and social links once approved, each with it
 
 | Page | Content | Source |
 | --- | --- | --- |
-| Home | Hero with media carousel; Selected Works; Our Expertise (four pillars, accordion); The Studio; Clients & Experience (category filter, testimonials); How We Work (five steps); pricing preview; latest articles; contact call to action | CMS (Hero, Projects, Services, Studio, Clients, Testimonials, Process, Packages, Articles), static fallback |
+| Home | Hero with media carousel; Selected Works; Our Expertise (four pillars, accordion); Tentang Kami / About Us (C06: an endless center-mode carousel with a card per person from a CMS list, bio in a pop-up, LinkedIn, personal social accounts, email); Clients & Experience (category filter, testimonials); How We Work (five steps); pricing preview; latest articles; contact call to action | CMS (Hero, Projects, Services, Studio, Clients, Testimonials, Process, Packages, Articles), static fallback |
 | `/work` | All published projects, service filter | CMS Projects |
 | `/work/[slug]` | Visual Showcase or Case Study template, gallery (images, muted videos), services, approved client name, next project, enquiry link | CMS Projects |
 | `/pricing` | Retainers, projects, à la carte, custom solutions with the quotation form (`?package=` preselects a package) | CMS Packages; approved lists as "price on request" until prices are approved |
@@ -54,10 +54,20 @@ phones; every pop-up blurs the background; unsaved-change warnings.
 ## Content panel (`/studio/konten`, Payload)
 
 Indonesian, branded like the studio. Site settings need `system.manage` to change (O03). Edits: Hero, Services, Process,
-Studio, Site settings (logo, dark logo, favicon, email, WhatsApp, social
+Studio (including the list of people behind PAdi), Site settings (logo, dark logo, favicon, email, WhatsApp, social
 accounts), Projects, Clients, Testimonials, Pricing packages, Articles,
 Article categories, Media.
 
+- Page addresses (slugs) of articles, projects and article categories fill
+  in from the title or name as it is typed (a hand-written slug is kept;
+  "Isi dari judul" refreshes it). Date fields open a calendar above the
+  page with a "Hari ini" button.
+- After creating an entry the panel returns to its list: categories and
+  media at once, entries with drafts (articles, projects, packages, clients,
+  testimonials) once published (a draft stays open). Never from a side
+  drawer (e.g. "+ new category" inside an article); editing stays open.
+- Portraits uploaded to Media are framed alike on the website (C06d); the
+  logo trim option sits in a closed "Khusus logo" section.
 - Drafts, versions (collections keep up to 25 per document), publish;
   publishing needs `content.publish` (`pricing.write` for packages).
 - Two languages per field; English shows on the site only when it is

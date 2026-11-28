@@ -161,7 +161,9 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
     async getStudioSection(locale) {
       const base = await fallback.getStudioSection(locale)
       try {
-        return mapStudio(await loadSection('studio', locale), locale, base)
+        // English rows without a bio fall back to the Indonesian one.
+        const [doc, source] = await Promise.all([loadSection('studio', locale), locale === 'en' ? loadSection('studio', 'id') : null])
+        return mapStudio(doc, locale, base, source)
       } catch {
         return base
       }

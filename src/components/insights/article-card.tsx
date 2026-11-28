@@ -26,7 +26,10 @@ export function ArticleCard({ article, locale, readLabel, headingLevel = 2 }: { 
         {article.demo ? <span className="demo-badge">DEMO</span> : null}
       </div>
       <div className="insight-body">
-        <p className="work-category">{article.category}{date ? <span className="insight-date"> · <time dateTime={article.publishedAt}>{date}</time></span> : null}</p>
+        <p className="work-category">{article.category}</p>
+        {/* The date on its own line: after a long category it used to wrap
+            and start with a lone "·". */}
+        {date ? <p className="insight-date"><time dateTime={article.publishedAt}>{date}</time></p> : null}
         <Heading className="insight-title">
           <Link className="work-link" href={`/${locale}/insights/${article.slug}`} prefetch={false}>{article.title}</Link>
         </Heading>

@@ -31,13 +31,36 @@ describe('CMS site sections mapping (C02a)', () => {
     expect(mapped.steps[3].description).toBe(processSection.id.steps[3].description)
   })
 
-  it('maps the studio and shows an uploaded portrait instead of the PENDING slot', () => {
-    const fallback = { ...studioCopy.en, portrait: { kind: 'pending' as const, label: 'PENDING' } }
-    const mapped = mapStudio({ intro1: 'Intro CMS', intro2: '', adi: { description: 'Adi CMS' }, portrait: image('portrait.png') }, 'en', fallback)
+  it('maps the people list in its order, with photo, bio, checked links and fallbacks (C06c)', () => {
+    const fallback = { ...studioCopy.en, photoPendingLabel: 'PENDING' }
+    const mapped = mapStudio({
+      intro1: 'Intro CMS',
+      intro2: '',
+      people: [
+        {
+          id: 'row-adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Adi CMS', photo: image('adi.png'), bio: '  Longer bio.  ',
+          linkedin: 'https://www.linkedin.com/in/example', email: 'adi@example.invalid',
+          socials: [{ platform: 'instagram', url: 'https://www.instagram.com/example' }, { platform: 'myspace', url: 'https://myspace.example' }, { platform: 'x', url: 'http://x.com/example' }],
+        },
+        { id: 'row-poetrie', name: 'Poetrie', role: 'Creative Partner', description: '', linkedin: 'https://evil.example/linkedin.com', email: 'not-an-email' },
+        { id: 'row-new', name: 'Rani', role: 'Designer', description: '' },
+        { id: 'row-empty', name: '', role: 'Nobody' },
+      ],
+    }, 'en', fallback, { people: [{ id: 'row-new', description: 'Bio Indonesia Rani' }] })
     expect(mapped.paragraphs).toEqual(['Intro CMS', studioCopy.en.paragraphs[1]])
-    expect(mapped.people[0]).toMatchObject({ key: 'adi', name: 'Adi', description: 'Adi CMS' })
-    expect(mapped.portrait).toEqual({ kind: 'image', src: '/api/media/file/portrait.png', alt: 'Alt EN portrait.png', width: 400, height: 120 })
-    expect(mapStudio({}, 'en', fallback).portrait).toEqual(fallback.portrait)
+    expect(mapped.photoPendingLabel).toBe('PENDING')
+    expect(mapped.people.map((person) => person.key)).toEqual(['row-adi', 'row-poetrie', 'row-new'])
+    expect(mapped.people[0]).toMatchObject({
+      name: 'Adi', description: 'Adi CMS', bio: 'Longer bio.', linkedin: 'https://www.linkedin.com/in/example', email: 'adi@example.invalid',
+      photo: { src: '/api/media/file/adi.png', alt: 'Alt EN adi.png', width: 400, height: 120 },
+      socials: [{ platform: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/example' }],
+    })
+    // Empty English bio: the approved static copy of the same person.
+    expect(mapped.people[1]).toEqual({ key: 'row-poetrie', name: 'Poetrie', role: 'Creative Partner', description: studioCopy.en.people[1].description, photo: undefined, bio: undefined, linkedin: undefined, email: undefined, socials: undefined })
+    // A new person without an English bio keeps the Indonesian one.
+    expect(mapped.people[2].description).toBe('Bio Indonesia Rani')
+    expect(mapStudio({ people: [] }, 'en', fallback).people).toEqual(studioCopy.en.people)
+    expect(mapStudio(null, 'en', fallback)).toBe(fallback)
   })
 
   it('maps logo, dark logo and favicon; a dark logo needs a main logo', () => {

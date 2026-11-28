@@ -103,7 +103,7 @@ export const guideSections: GuideSection[] = [
         items: [
           'Konten website → Layanan / Studio / Alur kerja. Isinya sudah terisi dengan teks yang disetujui di PRD; ubah seperlunya.',
           'Layanan: empat pilar tetap (tidak bisa ditambah atau dihapus). Di tiap pilar, ubah nama, ringkasan, dan daftar layanan (tambah, hapus, atau seret untuk mengubah urutan). Daftar layanan diatur terpisah untuk Indonesia dan English.',
-          'Studio: ubah paragraf perkenalan dan deskripsi peran Adi dan Poetrie, lalu unggah foto asli berdua (bukan foto stok).',
+          'Studio (Tentang Kami): ubah label, judul, dan paragraf perkenalan. Di "Orang di balik PAdi" setiap baris adalah satu kartu: tekan "Tambah Orang" untuk menambah, seret baris untuk mengubah urutan, atau hapus lewat menu baris. Per orang isi nama, jabatan (bahasa Inggris), bio singkat (tampil di kartu), foto potret asli (bukan foto stok; ukuran dan latar bebas, sebaiknya latar polos agar website otomatis membingkai dari kepala sampai badan atas), bio lengkap (tampil di pop-up "Baca bio"), serta LinkedIn, email, dan media sosial pribadi bila ingin ditampilkan. Kolom yang kosong tidak tampil.',
           'Alur kerja: lima langkah tetap; ubah judul dan penjelasannya.',
           'Simpan Draf atau Publikasikan seperti biasa. Jika versi English belum diubah, website tetap memakai teks English yang disetujui.',
         ],

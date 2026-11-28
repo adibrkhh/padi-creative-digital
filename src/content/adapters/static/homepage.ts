@@ -217,30 +217,54 @@ export function demoProjects(locale: ContentLocale): ProjectCard[] {
 // PRD 06 — The Studio. Names, roles and role descriptions follow PRD 06; the
 // introduction paragraphs are drafts (2026-11-24) pending Adi's review. Poetrie
 // is presented as Creative Partner only — never as a trained designer.
-export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'portrait'>> = {
+export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photoPendingLabel'>> = {
   id: {
     kicker: 'Tentang Kami',
-    heading: 'Kenali Studio Kami',
+    heading: 'Orang-orang di balik PAdi Creative Digital.',
     paragraphs: [
-      'PAdi Creative Digital adalah studio kreatif yang dijalankan langsung oleh para pendirinya. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
-      'Kami memadukan strategi, desain, dan teknologi dalam satu tim.',
+      'PAdi Creative Digital dijalankan langsung oleh para pendirinya. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
+      'Kenali lebih dekat siapa mereka dan peran masing-masing dalam setiap proyek.',
     ],
     people: [
       { key: 'adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek.' },
       { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Memberikan sudut pandang kreatif dan menjadi rekan kolaborasi.' },
     ],
+    labels: {
+      carousel: 'Profil pendiri',
+      slide: '{index} dari {total}: {name}',
+      previous: 'Profil sebelumnya',
+      next: 'Profil berikutnya',
+      show: 'Tampilkan profil {name}',
+      readBio: 'Baca bio',
+      closeBio: 'Tutup',
+      linkedin: 'LinkedIn {name}',
+      email: 'Email {name}',
+      social: '{platform} {name}',
+    },
   },
   en: {
-    kicker: 'Studio',
-    heading: 'The Studio',
+    kicker: 'About Us',
+    heading: 'The people behind PAdi Creative Digital.',
     paragraphs: [
-      'PAdi Creative Digital is an independent creative digital studio. The name comes from Poetrie and Adi, the two people behind it, yet its meaning reaches beyond the initials.',
-      'We work studio-first and founder-backed: one team bringing strategy, design and technology together.',
+      'PAdi Creative Digital is run by its founders. The name comes from Poetrie and Adi, the two people behind it, yet its meaning reaches beyond the initials.',
+      'Get to know who they are and the role each of them plays in every project.',
     ],
     people: [
       { key: 'adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Strategic marketing, creative direction and delivery leadership.' },
       { key: 'poetrie', name: 'Poetrie', role: 'Creative Partner', description: 'Contributes creative perspective and collaboration.' },
     ],
+    labels: {
+      carousel: 'Founder profiles',
+      slide: '{index} of {total}: {name}',
+      previous: 'Previous profile',
+      next: 'Next profile',
+      show: 'Show {name}\'s profile',
+      readBio: 'Read bio',
+      closeBio: 'Close',
+      linkedin: '{name} on LinkedIn',
+      email: 'Email {name}',
+      social: '{name} on {platform}',
+    },
   },
 }
 
@@ -404,12 +428,10 @@ export const staticHomepageContent: HomepageContentService = {
     return { ...clientsCopy[locale], clients: isDemoContentAllowed() ? demoClients() : [], testimonials: [] }
   },
   async getStudioSection(locale) {
-    // The authentic portrait is not supplied yet (PRD 06): show a labeled
-    // PENDING slot in development/staging only, nothing in Production.
-    const portrait = isDemoContentAllowed()
-      ? { kind: 'pending' as const, label: locale === 'id' ? 'Foto asli Adi & Poetrie — PENDING' : 'Authentic photo of Adi & Poetrie — PENDING' }
-      : undefined
-    return { ...studioCopy[locale], portrait }
+    // Authentic portraits are not supplied yet (PRD 06): cards show initials,
+    // marked PENDING in development/staging only.
+    const photoPendingLabel = isDemoContentAllowed() ? (locale === 'id' ? 'Foto asli — PENDING' : 'Authentic photo — PENDING') : undefined
+    return { ...studioCopy[locale], photoPendingLabel }
   },
   async getSelectedWorks(locale) {
     return { ...selectedWorksCopy[locale], projects: isDemoContentAllowed() ? demoProjects(locale) : [] }

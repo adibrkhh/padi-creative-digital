@@ -15,6 +15,10 @@ import * as migration_20261127_024424_p01_work from './20261127_024424_p01_work'
 import * as migration_20261127_100000_p02_lead_package from './20261127_100000_p02_lead_package';
 import * as migration_20261127_120000_o01_crm_assignment from './20261127_120000_o01_crm_assignment';
 import * as migration_20261128_090000_o03_crm_delete from './20261128_090000_o03_crm_delete';
+import * as migration_20261128_090116_c06_leadership from './20261128_090116_c06_leadership';
+import * as migration_20261128_094409_c06b_leader_socials from './20261128_094409_c06b_leader_socials';
+import * as migration_20261128_121148_c06c_people_list from './20261128_121148_c06c_people_list';
+import * as migration_20261128_134021_c06d_media_subject from './20261128_134021_c06d_media_subject';
 
 export const migrations = [
   {
@@ -101,5 +105,25 @@ export const migrations = [
     up: migration_20261128_090000_o03_crm_delete.up,
     down: migration_20261128_090000_o03_crm_delete.down,
     name: '20261128_090000_o03_crm_delete',
+  },
+  {
+    up: migration_20261128_090116_c06_leadership.up,
+    down: migration_20261128_090116_c06_leadership.down,
+    name: '20261128_090116_c06_leadership',
+  },
+  {
+    up: migration_20261128_094409_c06b_leader_socials.up,
+    down: migration_20261128_094409_c06b_leader_socials.down,
+    name: '20261128_094409_c06b_leader_socials',
+  },
+  {
+    up: migration_20261128_121148_c06c_people_list.up,
+    down: migration_20261128_121148_c06c_people_list.down,
+    name: '20261128_121148_c06c_people_list',
+  },
+  {
+    up: migration_20261128_134021_c06d_media_subject.up,
+    down: migration_20261128_134021_c06d_media_subject.down,
+    name: '20261128_134021_c06d_media_subject',
   },
 ];

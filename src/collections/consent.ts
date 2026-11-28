@@ -2,6 +2,7 @@ import type { Access, CollectionBeforeChangeHook, Field, FieldAccess, Where } fr
 import { ValidationError } from 'payload'
 import { can } from '../domain/access'
 import { subjectForRequest } from '../server/access/payload-access'
+import { datePickerAdmin } from '../components/content-panel/date-picker'
 
 // C02b (PRD 07): every client logo and testimonial carries a documented
 // permission. Only "Disetujui" entries can be published or shown; the
@@ -30,7 +31,7 @@ export const permissionField = (label: { id: string; en: string }, description: 
         { value: 'declined', label: { id: 'Ditolak / ditarik', en: 'Declined / withdrawn' } },
       ],
     },
-    { name: 'date', label: { id: 'Tanggal izin', en: 'Permission date' }, type: 'date', admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } } },
+    { name: 'date', label: { id: 'Tanggal izin', en: 'Permission date' }, type: 'date', admin: { date: datePickerAdmin } },
     { name: 'notes', label: { id: 'Catatan izin (internal)', en: 'Permission notes (internal)' }, type: 'textarea', maxLength: 1000, admin: { description: { id: 'Siapa yang memberi izin, lewat apa (email/chat), dan batasannya. Tidak pernah tampil di website.', en: 'Who approved, how, and any limits. Never shown on the website.' } } },
   ],
 })

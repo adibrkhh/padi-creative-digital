@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { ContactFab } from '@/components/site/contact-fab'
 import { Footer } from '@/components/site/footer'
 import { Header } from '@/components/site/header'
+import { NavigationProgress } from '@/components/site/navigation-progress'
 import { PreviewBanner } from '@/components/site/preview-banner'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { isContentPreview } from '@/content/preview'
@@ -54,6 +55,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <script dangerouslySetInnerHTML={{ __html: siteThemeBoot }} />
       </head>
       <body>
+        <NavigationProgress />
         <ThemeProvider>
           {/* Target of the footer "Back to top" link (in-flow, unlike the sticky header). */}
           <div id="top" />

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MAX_TRANSLATION_CHARACTERS, TranslationError, deeplEndpoint, errorForStatus, translateTexts } from '../../src/server/translation/deepl'
-import { translatableFields } from '../../src/components/content-panel/translate-fields'
+import { expandFieldPaths, translatableFields } from '../../src/components/content-panel/translate-fields'
 
 const ok = (texts: string[]) => new Response(JSON.stringify({ translations: texts.map((text) => ({ text })) }), { status: 200 })
 
@@ -45,5 +45,14 @@ describe('T01 DeepL translation assist', () => {
     for (const paths of Object.values(translatableFields)) {
       for (const path of paths) expect(path).not.toMatch(/slug|path|media|poster|video|order|year/)
     }
+  })
+
+  it('expands list rows such as the Studio people (C06c)', () => {
+    expect(expandFieldPaths(translatableFields.studio, (path) => (path === 'people' ? 3 : 0))).toEqual([
+      'kicker', 'heading', 'intro1', 'intro2',
+      'people.0.description', 'people.1.description', 'people.2.description',
+      'people.0.bio', 'people.1.bio', 'people.2.bio',
+    ])
+    expect(expandFieldPaths(['people.*.bio'], () => 1000)).toHaveLength(50)
   })
 })

@@ -525,7 +525,10 @@ summary {
 
 /* "View project" cue: always visible on touch screens, revealed on hover/focus
    where a pointer can hover. */
+/* Decoration only: clicks pass through to the card's link (its moving
+   arrow otherwise sat on top of the link and swallowed the click). */
 .work-cue {
+  pointer-events: none;
   color: var(--enso-strong);
   font-size: 0.72rem;
   font-weight: 700;
@@ -636,130 +639,589 @@ summary {
   }
 }
 
-/* The Studio (PRD 06) */
-.studio-grid {
-  display: grid;
-  gap: clamp(2.5rem, 6vw, 4rem);
-}
-
-/* Small screens: heading and story first, portrait after (capped), so the
-   header "Studio" link lands on readable content. */
-.studio-portrait {
-  order: 2;
-  width: min(100%, 26rem);
-  margin: 0;
-}
-
-.studio-portrait-image,
-.studio-portrait-pending {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-}
-
-.studio-portrait-pending {
+/* The Studio / The Leadership (PRD 06, C06 carousel) */
+.studio-section {
   position: relative;
+  overflow-x: clip;
+}
+
+.leaders-intro {
   display: grid;
-  place-items: center;
-  padding: 2rem;
-  border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  gap: 1.5rem;
 }
 
-.studio-pending-badge {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  padding: 0.25rem 0.5rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
-.studio-pending-label {
-  max-width: 16rem;
-  color: var(--ink-soft);
-  font-family: var(--font-editorial);
-  font-size: 1.25rem;
-  line-height: 1.3;
-  text-align: center;
+/* One left-aligned column: label, a heading that may run wide, and the
+   introduction right under it (Adi, 2026-11-28). */
+.leaders-title {
+  max-width: 18ch;
+  text-wrap: balance;
 }
 
 .studio-paragraphs {
-  max-width: 36rem;
-  margin-top: 1.75rem;
+  max-width: 42rem;
   color: var(--ink-soft);
   font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+}
+
+.studio-paragraphs p:last-child {
+  margin-bottom: 0;
 }
 
 .studio-paragraphs p {
   margin: 0 0 1rem;
 }
 
-.studio-people {
-  display: grid;
-  gap: 1.75rem;
-  margin: 2.5rem 0 0;
-  padding: 1.75rem 0 0;
-  border-top: 1px solid var(--rule);
-  list-style: none;
+.leaders {
+  /* Sizes use cqw (the width of .leaders) so the strip's padding, the cards
+     and the gap all refer to the same width. */
+  --leader-width: min(21rem, 80cqw);
+  --leader-gap: 1rem;
+  position: relative;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  container-type: inline-size;
 }
 
-.studio-role {
-  margin: 0;
-  color: var(--enso-strong);
-  font-size: 0.72rem;
+/* A large, thin enso-like circle behind the active card (decoration only). */
+.leaders::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(22rem, 46vw, 38rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--enso) 24%, transparent);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* The cards on either side fade out at the edge. The mask sits on this
+   wrapper: on the scrolling element itself it stopped trackpad scrolling in
+   Chrome. */
+.leaders-frame {
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* Native horizontal scrolling with snapping, exactly like the gallery at
+   the top (Adi preferred its feel): trackpads, touch and momentum behave as
+   the system does. */
+.leaders-viewport {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 1rem 3rem;
+}
+
+.leaders-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* The padding lets the first and last card reach the middle. */
+.leaders-track {
+  display: flex;
+  gap: var(--leader-gap);
+  width: max-content;
+  padding-inline: calc((100cqw - var(--leader-width)) / 2);
+}
+
+/* A mouse drag moves the strip directly; snapping waits until it ends. */
+.leaders-viewport[data-dragging] {
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.leaders-viewport img {
+  -webkit-user-drag: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .leaders-viewport {
+    cursor: grab;
+  }
+
+  .leaders-viewport[data-dragging] {
+    cursor: grabbing;
+  }
+}
+
+.leader-slide {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--leader-width);
+  min-width: 0;
+  scroll-snap-align: center;
+  /* One card per swipe, even a strong one (with two people, passing two
+     cards looked like bouncing back to the first). */
+  scroll-snap-stop: always;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms ease-out, filter 350ms ease-out;
+}
+
+.leader-slide[data-active="false"] {
+  opacity: 0.5;
+  filter: grayscale(1);
+  transform: scale(0.9);
+}
+
+/* Before the script runs, the first card is shown plainly. */
+.leaders:not([data-hydrated]) .leader-slide {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.leader-slide[data-far] {
+  pointer-events: none;
+}
+
+/* Shrink toward the active card so the waiting card stays in view. */
+.leader-slide[data-side="after"] {
+  transform-origin: left center;
+}
+
+.leader-slide[data-side="before"] {
+  transform-origin: right center;
+}
+
+.leader-peek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.leader-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--paper-raised);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgba(0, 0, 0, 0.35), 0 0.25rem 0.75rem -0.5rem rgba(0, 0, 0, 0.2);
+}
+
+.leader-photo,
+.leader-dialog-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+
+.leader-photo {
+  aspect-ratio: 5 / 4;
+}
+
+.leader-photo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* Framed portraits: the whole image, sized and moved by inline percentages
+   of the card width, so every person fills the card alike. */
+.leader-photo-image.is-framed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  height: auto;
+  object-fit: fill;
+}
+
+.leader-monogram {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+  font-family: var(--font-editorial);
+  font-size: clamp(3.5rem, 8vw, 5rem);
+  line-height: 1;
+}
+
+.leader-monogram .studio-pending-badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+}
+
+.leader-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem 0.375rem 0;
+}
+
+.leader-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.leader-name {
+  display: -webkit-box;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
 }
 
-.studio-name {
-  margin: 0.35rem 0 0;
+/* Drawn by CSS so it stays decoration (not text) for assistive tech. */
+.leader-index::before {
+  content: attr(data-index);
+}
+
+.leader-index {
+  flex: none;
+  color: color-mix(in srgb, var(--ink) 25%, transparent);
   font-family: var(--font-editorial);
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+  line-height: 1;
 }
 
-.studio-description {
-  margin: 0.35rem 0 0;
+.leader-role {
+  margin: 0.4rem 0 0;
+  color: var(--enso-strong);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Long texts are clamped so every card keeps the same size; the full text
+   is in the "Read bio" pop-up. */
+.leader-description {
+  display: -webkit-box;
+  margin: 0.75rem 0 0;
+  overflow: hidden;
   color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 
+.leader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.leader-bio-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.leader-bio-toggle:hover {
+  text-decoration-color: currentColor;
+}
+
+.leader-links {
+  display: flex;
+  gap: 0.125rem;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.leader-links a {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  color: var(--ink);
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.leader-links a:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--enso-strong);
+}
+
+.leader-linkedin {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 0.2rem;
+  background: currentColor;
+}
+
+.leader-linkedin::before {
+  color: var(--paper-raised);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  content: "in";
+}
+
+.leaders-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: -1.5rem;
+}
+
+.leaders-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.leaders-arrow:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.leaders-count {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-editorial);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.leaders-count .is-active {
+  color: var(--ink);
+}
+
+.leaders-dot {
+  margin-inline: 0.6rem;
+  color: var(--enso);
+}
+
+/* "Read bio" pop-up: the page behind is dimmed and blurred. */
+html.leader-dialog-open {
+  overflow: hidden;
+}
+
+.leader-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(44rem, calc(100% - 2rem));
+  height: fit-content;
+  margin: auto;
+  max-width: none;
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: 0 2rem 4rem rgba(0, 0, 0, 0.35);
+  overscroll-behavior: contain;
+}
+
+.leader-dialog::backdrop {
+  background: color-mix(in srgb, #0b0b0a 45%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.leader-dialog-inner {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.leader-dialog-photo {
+  width: min(9rem, 40%);
+  aspect-ratio: 1;
+}
+
+.leader-dialog .leader-monogram {
+  font-size: 3.5rem;
+}
+
+.leader-dialog-body .leader-role {
+  width: fit-content;
+  max-width: calc(100% - 3rem);
+  margin-top: 0;
+}
+
+.leader-dialog-body .leader-name {
+  margin-top: 0.4rem;
+}
+
+.leader-bio {
+  margin: 1rem 0 0;
+  color: var(--ink-soft);
+  white-space: pre-line;
+}
+
+.leader-dialog .leader-links {
+  margin: 1.25rem 0 0 -0.6rem;
+}
+
+.leader-dialog-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.leader-dialog-close:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 47.99rem) {
+  .leader-links a {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .leader-dialog-inner {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .leader-dialog-photo {
+    width: 100%;
+  }
+}
+
+/* From tablets up the gap shrinks with the screen so the waiting card
+   (shown at 90 %, anchored to the gap) fits whole where there is room:
+   gap = half the width - 1.4 card widths, between 1rem and 4-5rem. */
 @media (min-width: 48rem) {
-  .studio-people {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
+  .leaders {
+    --leader-width: 20rem;
+    --leader-gap: clamp(1rem, 50cqw - 28rem, 4rem);
   }
 }
 
-/* Tablets: a full-width landscape photo instead of a narrow portrait that
-   left half the row empty. */
-@media (min-width: 48rem) and (max-width: 71.99rem) {
-  .studio-portrait {
-    width: 100%;
+/* Desktop (Adi, 2026-11-28): a wide landscape card, photo left and the
+   same content on the right; phones and tablets keep the portrait card.
+   The waiting card fades out at the edge instead of being cut sharply. */
+@media (min-width: 64rem) {
+  .leaders {
+    --leader-width: min(46rem, 74cqw);
+    --leader-gap: 2rem;
   }
 
-  .studio-portrait-image,
-  .studio-portrait-pending {
-    aspect-ratio: 16 / 9;
+  .leader-card {
+    flex-direction: row;
+    gap: clamp(1.5rem, 2.5vw, 2.5rem);
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+  }
+
+  .leader-peek {
+    border-radius: 1.5rem;
+  }
+
+  .leader-photo {
+    flex: 0 0 42%;
+    aspect-ratio: 1;
+    border-radius: 1rem;
+  }
+
+  .leader-body {
+    padding: 1.25rem 1.25rem 0.25rem 0;
+  }
+
+  .leader-name,
+  .leader-index {
+    font-size: clamp(2rem, 2.8vw, 2.75rem);
+  }
+
+  /* The square photo sets the card height; one-line name and role and four
+     lines of text always fit inside it. */
+  .leader-name {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leader-role {
+    margin-top: 0.75rem;
+    overflow: hidden;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leader-description {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.65;
   }
 }
 
-@media (min-width: 72rem) {
-  .studio-portrait {
-    order: 0;
-    width: 100%;
-  }
-
-  .studio-grid {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    align-items: center;
-    column-gap: clamp(3rem, 7vw, 7rem);
+@media (prefers-reduced-motion: reduce) {
+  .leaders-track,
+  .leader-slide {
+    transition: none;
   }
 }
 
@@ -1032,6 +1494,12 @@ summary {
   scale: 1.03;
 }
 
+.insight-date {
+  margin: -0.15rem 0 0.1rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
 .insight-body {
   display: grid;
   gap: 0.4rem;
@@ -1050,6 +1518,7 @@ summary {
 
 .insight-main .insight-title {
   font-size: clamp(1.7rem, 3vw, 2.4rem);
+  text-wrap: balance;
 }
 
 .insight-excerpt {
@@ -1097,9 +1566,12 @@ summary {
     border-top: 1px solid var(--rule);
   }
 
+  /* Long titles stay readable at a calmer size, with even line lengths
+     (Adi's first article, 2026-11-28). */
   .insight-main .insight-title {
-    font-size: clamp(2rem, 3.6vw, 3.25rem);
-    line-height: 1.1;
+    font-size: clamp(1.9rem, 2.7vw, 2.6rem);
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   .insight-main .insight-excerpt {
@@ -2044,16 +2516,6 @@ html.theme-animating * {
     margin-top: 2rem;
   }
 
-  /* Studio: a landscape photo instead of a tall portrait. */
-  .studio-portrait {
-    width: 100%;
-  }
-
-  .studio-portrait-image,
-  .studio-portrait-pending {
-    aspect-ratio: 4 / 3;
-  }
-
   /* Calmer rhythm: a little less space between sections and steps. */
   .home-section {
     padding-block: 3rem;
@@ -2823,13 +3285,6 @@ html.menu-open .contact-fab {
   }
 }
 
-.insight-date {
-  color: var(--muted);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .insights-empty {
   display: grid;
   gap: 1rem;
@@ -3427,4 +3882,112 @@ html.menu-open .contact-fab {
 .preview-banner-exit:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Loading state of list and detail pages (instant feedback after a click). */
+.page-loading {
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.page-loading-line,
+.page-loading-cover {
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.page-loading-line {
+  height: 1rem;
+}
+
+.page-loading-line.is-kicker {
+  width: 6rem;
+  height: 0.7rem;
+}
+
+.page-loading-line.is-title {
+  width: min(32rem, 80%);
+  height: clamp(2.5rem, 6vw, 4rem);
+}
+
+.page-loading-line.is-text {
+  width: min(36rem, 90%);
+}
+
+.page-loading-line.is-short {
+  width: 60%;
+}
+
+.page-loading-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.page-loading-card {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.page-loading-cover {
+  aspect-ratio: 16 / 10;
+}
+
+.page-loading-cover.is-wide {
+  margin-top: 1.5rem;
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 48rem) {
+  .page-loading-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-loading-line,
+  .page-loading-cover {
+    animation: page-loading-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes page-loading-pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Page change in progress (see navigation-progress.tsx). */
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  width: 100%;
+  height: 3px;
+  background: var(--enso);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.nav-progress[data-active] {
+  opacity: 1;
+  transform: scaleX(0.85);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-progress {
+    transition: transform 200ms ease, opacity 300ms ease 150ms;
+  }
+
+  .nav-progress[data-active] {
+    transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 100ms ease;
+  }
 }

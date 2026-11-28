@@ -4,7 +4,7 @@ import { can } from '@/domain/access'
 import { currentSubject, requireCmsEnabled, studioPayload } from '@/server/studio/runtime'
 import { TranslationError, translateTexts, translationErrorText } from '@/server/translation/deepl'
 import { replaceRichTextTexts, richTextNodes } from '@/domain/content/article'
-import { richTextFields, translatableCollections, translatableFields, type TranslatableEntity } from './translate-fields'
+import { expandFieldPaths, richTextFields, translatableCollections, translatableFields, type TranslatableEntity } from './translate-fields'
 
 // T01 translation assist (Adi 2026-11-26, DeepL API Free). Returns English
 // drafts for the editor's form only: nothing is saved or published here
@@ -40,8 +40,7 @@ export async function translateDocumentAction(entity: TranslatableEntity, id?: s
   if (denied) return { ok: false, error: denied }
   // Only the fields still empty in the form (saves DeepL quota); always
   // limited to the server-side list.
-  const fields = translatableFields[entity]?.filter((path) => !Array.isArray(only) || only.includes(path))
-  if (!fields?.length) return { ok: false, error: 'Bagian ini tidak mendukung terjemahan otomatis.' }
+  if (!translatableFields[entity]) return { ok: false, error: 'Bagian ini tidak mendukung terjemahan otomatis.' }
   const payload = await studioPayload()
   let source: unknown
   try {
@@ -55,6 +54,13 @@ export async function translateDocumentAction(entity: TranslatableEntity, id?: s
     source = null
   }
   if (!source) return { ok: false, error: 'Simpan dulu versi Indonesia, lalu coba lagi.' }
+  // Array rows ("people.*.description") follow the saved Indonesian rows.
+  const allowed = expandFieldPaths(translatableFields[entity], (arrayPath) => {
+    const rows = valueAt(source, arrayPath)
+    return Array.isArray(rows) ? rows.length : 0
+  })
+  const fields = allowed.filter((path) => !Array.isArray(only) || only.includes(path))
+  if (!fields.length) return { ok: false, error: 'Tidak ada kolom yang bisa diterjemahkan. Simpan dulu versi Indonesia.' }
   // Plain fields are one text each; a rich-text field contributes each of its
   // text nodes and is rebuilt with the same headings, lists and links.
   const parts = fields.map((path) => {

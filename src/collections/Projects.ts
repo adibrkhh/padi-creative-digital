@@ -3,6 +3,7 @@ import { allow } from '../server/access/payload-access'
 import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../server/access/content-access'
 import { servicePillarKeys } from '../content/contracts/homepage'
 import { previewLink, previewLocale } from '../lib/preview-path'
+import { returnAfterCreate } from './return-after-create'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -40,6 +41,7 @@ export const Projects: CollectionConfig = {
   hooks: { beforeChange: [guardPublish], afterChange: [revalidateHomepage], afterDelete: [revalidateHomepage as never] },
   defaultSort: 'order',
   fields: [
+    returnAfterCreate(true),
     // T01: English drafts from the Indonesian copy (DeepL), reviewed before publishing.
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'projects' } } } } },
     { name: 'title', label: { id: 'Judul', en: 'Title' }, type: 'text', localized: true, required: true, maxLength: 120 },
@@ -104,7 +106,7 @@ export const Projects: CollectionConfig = {
       unique: true,
       index: true,
       maxLength: 80,
-      admin: { position: 'sidebar', description: { id: 'Bagian akhir alamat halaman karya: huruf kecil dan tanda hubung, mis. identitas-kopi-senja.', en: 'Lowercase and hyphens, e.g. coffee-brand-identity.' } },
+      admin: { position: 'sidebar', components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'title', max: 90 } } }, description: { id: 'Bagian akhir alamat halaman karya, terisi otomatis dari judul dan bisa diubah: huruf kecil dan tanda hubung, mis. identitas-kopi-senja.', en: 'Filled from the title; lowercase and hyphens.' } },
       validate: (value: unknown) => (typeof value === 'string' && slugPattern.test(value)) || 'Gunakan huruf kecil, angka, dan tanda hubung.',
     },
     { name: 'year', label: { id: 'Tahun', en: 'Year' }, type: 'text', maxLength: 4, admin: { position: 'sidebar' }, validate: (value: unknown) => !value || /^\d{4}$/.test(String(value)) || 'Isi 4 digit tahun, mis. 2026.' },

@@ -2,7 +2,8 @@ import type { ContentLocale } from '../../contracts/content-service'
 import { articleShowable } from '../../../domain/content/article'
 import { clientCategories, type ClientCategory, type ClientEntry, type Testimonial } from '../../contracts/homepage'
 import type { PackagePrice, PricingPreviewContent } from '../../contracts/homepage'
-import type { ArticleTeaser, ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioSectionContent } from '../../contracts/homepage'
+import { portraitFrame } from '../../../domain/content/portrait-frame'
+import type { ArticleTeaser, ExpertiseSectionContent, HeroMedia, HeroSectionContent, ProcessSectionContent, ProjectCard, StudioPerson, StudioSectionContent } from '../../contracts/homepage'
 
 // Payload document → homepage contract mapping (C01). Pure functions, kept
 // apart from the Payload loader so they are unit-tested without a database.
@@ -21,6 +22,8 @@ export interface MediaDoc {
   width?: number | null
   height?: number | null
   alt?: { indonesia?: string | null; english?: string | null } | null
+  /** C06d: where the person is (fractions), found on upload. */
+  subject?: { x?: number | null; y?: number | null; w?: number | null; h?: number | null } | null
 }
 
 export const isMedia = (value: unknown): value is MediaDoc => typeof value === 'object' && value !== null && 'url' in value
@@ -155,19 +158,62 @@ export function mapProcess(doc: Doc, fallback: ProcessSectionContent): ProcessSe
   }
 }
 
-export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSectionContent): StudioSectionContent {
+const linkedinPattern = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const optional = (value: unknown, pattern?: RegExp) => (typeof value === 'string' && value.trim() && (!pattern || pattern.test(value.trim())) ? value.trim() : undefined)
+
+const personalPlatforms: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', behance: 'Behance', dribbble: 'Dribbble', x: 'X', threads: 'Threads' }
+
+function personSocials(value: unknown): StudioPerson['socials'] {
+  if (!Array.isArray(value)) return undefined
+  const socials = value
+    .filter((entry): entry is { platform: string; url: string } => typeof entry?.platform === 'string' && entry.platform in personalPlatforms && typeof entry?.url === 'string' && /^https:\/\/\S+$/.test(entry.url))
+    .map((entry) => ({ platform: entry.platform, label: personalPlatforms[entry.platform], href: entry.url }))
+  return socials.length ? socials : undefined
+}
+
+/**
+ * C06c: the people come from the CMS list in its order. A row needs a name,
+ * a role and a short bio; an English row without a bio uses the approved
+ * static copy of the same name, then the Indonesian bio (same row id), so a
+ * person is never dropped from one language. Without any usable row the
+ * static people are shown.
+ */
+/** C06d: the same framing for every portrait, from the subject found on upload. */
+function photoFrame(media: MediaDoc) {
+  const subject = media.subject
+  if (!subject || typeof subject.x !== 'number' || typeof subject.y !== 'number' || typeof subject.w !== 'number' || typeof subject.h !== 'number') return undefined
+  return portraitFrame({ x: subject.x, y: subject.y, w: subject.w, h: subject.h }, media.width ?? 0, media.height ?? 0) ?? undefined
+}
+
+export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSectionContent, sourceDoc?: Doc): StudioSectionContent {
   if (!doc) return fallback
   const paragraphs = [text(doc.intro1, fallback.paragraphs[0] ?? ''), text(doc.intro2, fallback.paragraphs[1] ?? '')].filter(Boolean)
-  const people = fallback.people.map((person) => {
-    const source = group(doc, person.key)
-    return { ...person, name: text(source?.name, person.name), role: text(source?.role, person.role), description: text(source?.description, person.description) }
+  const sourceRows = new Map((Array.isArray(sourceDoc?.people) ? sourceDoc.people : []).map((row: Record<string, unknown>) => [row?.id, row]))
+  const rows = Array.isArray(doc.people) ? (doc.people as Array<Record<string, unknown>>) : []
+  const people: StudioPerson[] = []
+  rows.forEach((row, index) => {
+    const name = optional(row?.name)
+    const role = optional(row?.role)
+    if (!name || !role) return
+    const source = sourceRows.get(row.id) as Record<string, unknown> | undefined
+    const staticPerson = fallback.people.find((person) => person.name.toLowerCase() === name.toLowerCase())
+    const description = optional(row.description) ?? staticPerson?.description ?? optional(source?.description)
+    if (!description) return
+    const image = isMedia(row.photo) ? cardImage(row.photo) : null
+    people.push({
+      key: typeof row.id === 'string' && row.id ? row.id : `person-${index}`,
+      name,
+      role,
+      description,
+      photo: image && isMedia(row.photo) ? { src: image.src, alt: altText(row.photo, locale) || name, width: image.width ?? 1280, height: image.height ?? 1600, frame: photoFrame(row.photo) } : undefined,
+      bio: optional(row.bio),
+      linkedin: optional(row.linkedin, linkedinPattern),
+      email: optional(row.email, emailPattern),
+      socials: personSocials(row.socials),
+    })
   })
-  let portrait = fallback.portrait
-  if (isMedia(doc.portrait)) {
-    const image = cardImage(doc.portrait)
-    if (image) portrait = { kind: 'image', src: image.src, alt: altText(doc.portrait, locale), width: image.width ?? 1600, height: image.height ?? 1200 }
-  }
-  return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people, portrait }
+  return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people: people.length ? people : fallback.people }
 }
 
 // ---------- C02b: Clients and Testimonials ----------
