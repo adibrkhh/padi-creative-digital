@@ -49,6 +49,23 @@ the international number without the leading 0.
 **Homepage contact section** now offers WhatsApp as soon as the number is
 set. Before, it never did. The WhatsApp PENDING note disappears with it.
 
+Follow-up after Adi's review of the Preview the same day:
+
+- The button reads **"Chat via WhatsApp"** ("Chat on WhatsApp" in
+  English), as most business sites show it. The number itself stays in
+  the footer and on /contact.
+- **Footer contact column:**
+  - An email or number never breaks mid-word; before, it showed as
+    "…@gmail.c / om".
+  - From 1024 px the contact column is as wide as its longest entry.
+  - On phones and tablets (two columns) the contact column takes the full
+    width.
+  - Only an exceptionally long address would be shortened with "…", with
+    the full text in the tooltip and the link.
+- Checked at 1606, 1440, 1280, 1024, 820, 390 and 360 px with a
+  32-character email: every entry on one line, nothing cut, no page
+  overflow.
+
 **CRM** uses the same formatter, with the plus: `+62 812 7391 4826`.
 
 ## Checks

@@ -42,7 +42,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   <li key={method.key}>
                     <a className="contact-direct-link" href={method.href} {...(method.key === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                       <ContactIcon name={method.key} />
-                      <span className="sr-only">{method.label} </span>{method.value}
+                      <span className="sr-only">{method.label} </span>
+                      <span className="footer-contact-text" title={method.value}>{method.value}</span>
                     </a>
                   </li>
                 ))}

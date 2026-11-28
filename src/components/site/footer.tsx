@@ -43,7 +43,7 @@ export function Footer({ content, locale, branding }: { content: SiteFooterConte
                 <li key={service.key}><Link href={`${home}/pricing#${service.key}`} prefetch={false}>{service.title}</Link></li>
               ))}</ul>
             </div>
-            <div>
+            <div className="footer-contact-column">
               <h2 className="footer-heading">{content.contactHeading}</h2>
               <ul>
                 <li><Link href={`${home}/contact`} prefetch={false}>{content.contactPageLabel}</Link></li>
@@ -52,7 +52,8 @@ export function Footer({ content, locale, branding }: { content: SiteFooterConte
                     {/* C05: icon + value; the method name stays for screen readers. */}
                     <a className="footer-contact-link" href={method.href} {...(method.key === 'whatsapp' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                       <ContactIcon name={method.key} />
-                      <span className="sr-only">{method.label} </span>{method.value}
+                      <span className="sr-only">{method.label} </span>
+                      <span className="footer-contact-text" title={method.value}>{method.value}</span>
                     </a>
                   </li>
                 ))}

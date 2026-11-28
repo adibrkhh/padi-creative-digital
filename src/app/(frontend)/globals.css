@@ -1222,7 +1222,22 @@ summary {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+/* An email address or number stays on one line (never "…gmail.c / om");
+   only an exceptionally long one is shortened with an ellipsis, its full
+   text in the tooltip and the link. */
+.footer-contact-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones and tablets (two columns): the contact column takes the full width so the email fits. */
+.footer-contact-column {
+  grid-column: 1 / -1;
 }
 
 .contact-icon {
@@ -1276,9 +1291,16 @@ summary {
   color: var(--ink);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .footer-columns {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* The contact column is as wide as its longest entry (the email), so it
+       never breaks; the other columns share the rest. */
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(min-content, max-content) minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .footer-contact-column {
+    grid-column: auto;
   }
 }
 
@@ -1291,7 +1313,7 @@ summary {
   }
 
   .footer-top {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
     gap: 4rem;
   }
 }
