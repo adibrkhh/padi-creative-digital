@@ -179,12 +179,10 @@ export interface ClientsSectionContent {
   kicker: string
   heading: string
   intro: string
-  filterLabel: string
-  allLabel: string
-  categoryLabels: Record<ClientCategory, string>
-  /** Template for the live result count, with `{count}`. */
-  resultLabel: string
-  emptyLabel: string
+  /** Accessible name of the moving logo rows. */
+  listLabel: string
+  pauseLabel: string
+  playLabel: string
   /** The section is omitted when there are no entries. */
   clients: ClientEntry[]
   /** Optional block; omitted entirely when empty. */

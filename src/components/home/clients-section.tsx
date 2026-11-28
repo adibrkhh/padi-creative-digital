@@ -1,29 +1,80 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
-import { clientCategories, type ClientCategory, type ClientsSectionContent } from '@/content/contracts/homepage'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { ClientEntry, ClientsSectionContent } from '@/content/contracts/homepage'
 import { skipImageOptimization } from '@/lib/media-src'
 
-type Filter = 'all' | ClientCategory
+// PRD 07, revised by Adi (2026-11-28): no category filter; every logo runs
+// in two rows that drift in opposite directions (dual-row marquee), small
+// enough to keep the section short on every screen. The roles (studio
+// client, founder experience, collaboration) are stated in the intro and
+// stay in the CMS. Motion pauses on hover, on keyboard focus and with the
+// pause button (WCAG 2.2.2); with reduced motion the logos simply wrap.
 
-// PRD 07: filterable logo grid (All / Studio Clients / Founder Experience /
-// Creative Collaborations). Filtering happens in place, buttons expose
-// aria-pressed, and the result count is announced politely. Each logo keeps
-// its attribution label so founder experience is never read as studio work.
+/** One row needs at least this many logos per loop to fill wide screens. */
+const minimumPerLoop = 9
+
+function rows(clients: ClientEntry[]) {
+  if (clients.length < 6) return [clients]
+  const half = Math.ceil(clients.length / 2)
+  return [clients.slice(0, half), clients.slice(half)]
+}
+
+function Logo({ client, hidden }: { client: ClientEntry; hidden: boolean }) {
+  const image = (
+    <Image
+      className="client-logo"
+      src={client.logo.src}
+      alt={hidden ? '' : client.name}
+      width={client.logo.width}
+      height={client.logo.height}
+      unoptimized={skipImageOptimization(client.logo.src)}
+    />
+  )
+  return (
+    <li className="client-item" aria-hidden={hidden || undefined}>
+      {client.url ? (
+        <a className="client-link" href={client.url} target="_blank" rel="noopener noreferrer" tabIndex={hidden ? -1 : undefined}>
+          {image}
+        </a>
+      ) : (
+        image
+      )}
+    </li>
+  )
+}
+
+function MarqueeRow({ clients, reverse }: { clients: ClientEntry[]; reverse: boolean }) {
+  // Each loop repeats the row until it is wide enough; the track holds two
+  // identical loops and slides by one loop, so the motion never jumps.
+  const repeats = Math.max(1, Math.ceil(minimumPerLoop / clients.length))
+  const loop = Array.from({ length: repeats }, (_, round) => clients.map((client) => ({ client, round }))).flat()
+  const style = { '--marquee-duration': `${loop.length * 3.2}s` } as CSSProperties
+  return (
+    <div className="clients-row" data-direction={reverse ? 'right' : 'left'}>
+      <ul className="clients-track" style={style}>
+        {loop.map(({ client, round }) => (
+          <Logo key={`a-${round}-${client.key}`} client={client} hidden={round > 0} />
+        ))}
+        {loop.map(({ client, round }) => (
+          <Logo key={`b-${round}-${client.key}`} client={client} hidden />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function ClientsSection({ content }: { content: ClientsSectionContent }) {
   const rootRef = useRef<HTMLElement>(null)
-  const [filter, setFilter] = useState<Filter>('all')
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     rootRef.current?.setAttribute('data-hydrated', '')
   }, [])
 
   if (content.clients.length === 0) return null
-
-  const visible = filter === 'all' ? content.clients : content.clients.filter((client) => client.category === filter)
-  const filters: Filter[] = ['all', ...clientCategories]
-  const label = (option: Filter) => (option === 'all' ? content.allLabel : content.categoryLabels[option])
+  const demo = content.clients.some((client) => client.demo)
 
   return (
     <section className="home-section clients-section" id="clients" aria-labelledby="clients-heading" ref={rootRef}>
@@ -31,48 +82,30 @@ export function ClientsSection({ content }: { content: ClientsSectionContent }) 
         <header className="clients-header">
           <div>
             <p className="editorial-kicker">{content.kicker}</p>
-            <h2 className="section-title" id="clients-heading">{content.heading}</h2>
+            <h2 className="section-title" id="clients-heading">
+              {content.heading}
+              {demo ? <span className="demo-badge">DEMO</span> : null}
+            </h2>
           </div>
           <p className="clients-intro">{content.intro}</p>
         </header>
+      </div>
 
-        <div className="clients-filters" role="group" aria-label={content.filterLabel}>
-          {filters.map((option) => (
-            <button
-              className="clients-filter"
-              type="button"
-              key={option}
-              aria-pressed={filter === option}
-              onClick={() => setFilter(option)}
-            >
-              {label(option)}
-            </button>
-          ))}
-        </div>
+      <div className="clients-marquee" data-paused={paused || undefined} role="region" aria-label={content.listLabel}>
+        {rows(content.clients).map((row, index) => (
+          <MarqueeRow key={index} clients={row} reverse={index % 2 === 1} />
+        ))}
+      </div>
 
-        <p className="clients-status" role="status">{content.resultLabel.replace('{count}', String(visible.length))}</p>
+      <div className="site-container clients-controls">
+        <button className="clients-pause" type="button" onClick={() => setPaused((value) => !value)}>
+          <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+          {paused ? content.playLabel : content.pauseLabel}
+        </button>
+      </div>
 
-        {visible.length > 0 ? (
-          <ul className="clients-grid">
-            {visible.map((client) => (
-              <li className="client-tile" key={client.key} data-category={client.category}>
-                {client.url ? (
-                  <a className="client-link" href={client.url} target="_blank" rel="noopener noreferrer">
-                    <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={skipImageOptimization(client.logo.src)} />
-                  </a>
-                ) : (
-                  <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={skipImageOptimization(client.logo.src)} />
-                )}
-                <span className="client-category">{content.categoryLabels[client.category]}</span>
-                {client.demo ? <span className="demo-badge">DEMO</span> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="clients-empty">{content.emptyLabel}</p>
-        )}
-
-        {content.testimonials.length > 0 ? (
+      {content.testimonials.length > 0 ? (
+        <div className="site-container">
           <ul className="testimonials">
             {content.testimonials.map((testimonial) => (
               <li key={testimonial.key}>
@@ -83,8 +116,8 @@ export function ClientsSection({ content }: { content: ClientsSectionContent }) 
               </li>
             ))}
           </ul>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </section>
   )
 }

@@ -44,3 +44,22 @@ the PR.
 
 - Real client/brand entries with documented permission; CMS management (F02/F04).
 - Copy review (drafts recorded in PRD 07).
+
+## Revision — dual-row marquee (Adi, 2026-11-28)
+
+Adi: no split into Studio clients / Founder experience / Creative
+collaborations; show every logo in a dual-row, opposite-direction marquee,
+smaller, so the section costs less scrolling.
+
+- Two full-bleed rows (one row below six logos) drifting in opposite
+  directions, edges faded; logos 2–2.75 rem high, grey, inverted in the dark
+  theme (as before).
+- Seamless loop: each row repeats its logos until wide enough and slides by
+  one loop. Screen readers get each logo once; the copies are hidden from
+  them and cannot be focused.
+- Motion pauses on hover, on keyboard focus and with the "Jeda / Pause"
+  button (WCAG 2.2.2). With reduced motion the logos wrap without moving.
+- PRD 07 honesty: the per-logo role label is gone, so the intro now names
+  the three roles. The category stays in the CMS. Copy pending Adi's review.
+- Tests: `tests/browser/homepage-clients.spec.ts`; accessibility suite
+  passes in both themes on phone, tablet and desktop.

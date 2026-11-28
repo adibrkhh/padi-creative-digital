@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// PRD 07, revised by Adi (2026-11-28): every logo in a dual-row marquee
+// (rows drift in opposite directions), no category filter.
 function clients(page: Page) {
   return page.locator('section#clients')
 }
@@ -9,62 +11,53 @@ async function openHomepage(page: Page, locale: 'id' | 'en') {
   await expect(clients(page)).toHaveAttribute('data-hydrated', '')
 }
 
-test('Clients filter in place and announce the result count (id)', async ({ page }) => {
+test('Clients run in two rows in opposite directions, each logo named once (id)', async ({ page }) => {
   await openHomepage(page, 'id')
   const section = clients(page)
-  await expect(section.getByRole('heading', { level: 2, name: 'Klien & Pengalaman' })).toBeVisible()
-  const group = section.getByRole('group', { name: 'Saring berdasarkan kategori' })
-  const tiles = section.locator('.client-tile')
-  await expect(group.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(tiles).toHaveCount(8)
-  await expect(section.getByRole('status')).toHaveText('Menampilkan 8 nama')
-
-  const url = page.url()
-  await group.getByRole('button', { name: 'Pengalaman Founder' }).click()
-  await expect(tiles).toHaveCount(3)
-  for (const tile of await tiles.all()) {
-    await expect(tile).toHaveAttribute('data-category', 'founder-experience')
-    await expect(tile.locator('.client-category')).toHaveText('Pengalaman Founder')
-  }
-  await expect(section.getByRole('status')).toHaveText('Menampilkan 3 nama')
-  await expect(group.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
-  expect(page.url()).toBe(url)
+  await expect(section.getByRole('heading', { level: 2, name: /Klien & Pengalaman/ })).toBeVisible()
+  await expect(section.getByRole('button', { name: 'Semua' })).toHaveCount(0)
+  const rows = section.locator('.clients-row')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.nth(0)).toHaveAttribute('data-direction', 'left')
+  await expect(rows.nth(1)).toHaveAttribute('data-direction', 'right')
+  // Screen readers get each of the eight DEMO logos once; the copies that
+  // make the loop seamless are hidden from them.
+  const region = section.getByRole('region', { name: 'Logo klien dan pengalaman' })
+  await expect(region.getByRole('img')).toHaveCount(8)
+  // Logos stay small: the section does not cost much scrolling.
+  const height = await section.locator('.clients-marquee').evaluate((element) => element.getBoundingClientRect().height)
+  expect(height).toBeLessThan(200)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-test('Clients filters work with the keyboard (en)', async ({ page }) => {
+test('The logos move, and pause with the button, on hover and with reduced motion (en)', async ({ page }) => {
   await openHomepage(page, 'en')
-  const group = clients(page).getByRole('group', { name: 'Filter by category' })
-  await group.getByRole('button', { name: 'All' }).focus()
-  await page.keyboard.press('Tab')
-  await expect(group.getByRole('button', { name: 'Studio Clients' })).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(clients(page).locator('.client-tile')).toHaveCount(3)
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press(' ')
-  await expect(group.getByRole('button', { name: 'Creative Collaborations' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(clients(page).locator('.client-tile')).toHaveCount(2)
+  const section = clients(page)
+  const track = section.locator('.clients-track').first()
+  await section.scrollIntoViewIfNeeded()
+  const x = () => track.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m41)
+  const start = await x()
+  await page.waitForTimeout(400)
+  expect(await x()).not.toBe(start)
+
+  await section.getByRole('button', { name: 'Pause' }).click()
+  await expect(section.getByRole('button', { name: 'Play' })).toBeVisible()
+  const paused = await x()
+  await page.waitForTimeout(400)
+  expect(await x()).toBe(paused)
+  await section.getByRole('button', { name: 'Play' }).click()
+  await expect(section.getByRole('button', { name: 'Pause' })).toBeVisible()
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await track.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  await expect(section.locator('.clients-pause')).toBeHidden()
+  await expect(section.locator('.client-item[aria-hidden="true"]').first()).toBeHidden()
 })
 
-test('Logos are labeled DEMO and no empty testimonials block is rendered', async ({ page }) => {
+test('Logos are labeled DEMO once and no empty testimonials block is rendered', async ({ page }) => {
   await openHomepage(page, 'en')
   const section = clients(page)
   await expect(section.getByRole('img', { name: /^DEMO Logo 0[1-8]$/ })).toHaveCount(8)
-  await expect(section.locator('.demo-badge')).toHaveCount(8)
+  await expect(section.locator('.demo-badge')).toHaveCount(1)
   await expect(section.locator('.testimonials')).toHaveCount(0)
-})
-
-test('Filtered grid leaves no filled empty cells and filters stay on one row on mobile', async ({ page }) => {
-  await openHomepage(page, 'en')
-  const section = clients(page)
-  await section.getByRole('button', { name: 'Founder Experience' }).click()
-  await expect(section.locator('.client-tile')).toHaveCount(3)
-  // The grid container itself paints nothing behind empty cells.
-  expect(await section.locator('.clients-grid').evaluate((grid) => getComputedStyle(grid).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
-  if ((page.viewportSize()?.width ?? 0) < 768) {
-    const tops = await section.locator('.clients-filter').evaluateAll((buttons) => new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top))).size)
-    expect(tops).toBe(1)
-  }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
