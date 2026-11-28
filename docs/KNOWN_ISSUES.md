@@ -19,8 +19,8 @@ publicly before it is resolved.
 
 | Item | Detail | Plan |
 | --- | --- | --- |
-| No email notification for new enquiries (O02) | Enquiries appear in the CRM only (unread marker) | Needs the email provider decision; no paid service without approval |
-| No automatic lead retention | Leads stay until deleted (one person's data can be deleted on request since O03); the retention period is PENDING | Q03: built OFF until Adi decides the period |
+| No email notification for new enquiries (O02) | Enquiries appear in the CRM only (unread marker) | Deferred by Adi 2026-11-28 to a later version (enquiries are watched in the CRM and on WhatsApp); Resend when resumed |
+| Lead retention is off | Leads stay until deleted (one person's data can be deleted on request since O03); the **Lead retention** workflow exists but runs only once `LEAD_RETENTION_DAYS` is set | Set the period after the legal review (Q03) |
 | No staging environment | Buckets exist; no staging database or Vercel environment | Optional; Preview covers review today |
 | `script-src 'unsafe-inline'` in the CSP | Next.js and Payload emit inline scripts; nonces would make every page dynamic | Foreign scripts and frames are still blocked |
 | Unreviewed English article text via `/api/articles?locale=en` | The website shows English only when "reviewed" is ticked, but the REST API returns the published document's English fields | Low risk (content intended for publication); restrict with a field rule if needed |
@@ -50,4 +50,4 @@ formal security exception for the happy-dom finding (to be approved).
 | Safari (macOS/iOS) | Automated tests run Chromium only; Adi reviews on a Mac |
 | Lighthouse scores | Not run; a local Playwright measurement is in [TESTING_REPORT.md](TESTING_REPORT.md) |
 | Screen reader walkthrough | Automated axe checks (WCAG 2.1 A/AA) on every public page type; manual screen-reader review still to do |
-| Email delivery | Not built (O02) |
+| Email delivery | Not built (O02, deferred to a later version) |

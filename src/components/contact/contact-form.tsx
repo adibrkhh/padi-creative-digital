@@ -156,6 +156,11 @@ function ContactFormBody({ locale, services, quotation, action, pending, session
   const [email, setEmail] = useState(values?.email ?? '')
   const startServices = values?.services ?? quotation?.defaultServices ?? []
   const [chosen, setChosen] = useState<string[]>(startServices)
+  // Marks the form as interactive once React has hydrated it (tests wait for
+  // this instead of guessing with network idle).
+  useEffect(() => {
+    formRef.current?.setAttribute('data-ready', 'true')
+  }, [])
   const dial = (findDialCountry(country) ?? defaultDialCountry).dial
   // A fix to offer for a wrong or suspicious address (gmail,com · gnail.com).
   const emailSuggestion = errors.email ? suggestEmail(email) : null

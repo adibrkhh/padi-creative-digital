@@ -95,9 +95,9 @@ again. Never on Production.
 
 | Item | Status |
 | --- | --- |
-| Email notification for new enquiries (O02) | Needs Adi's choice of email provider |
-| Lead retention / deletion schedule | Needs Adi's retention decision |
+| Email notification for new enquiries (O02) | Deferred by Adi 2026-11-28 to a later version (enquiries are watched in the CRM and on WhatsApp) |
+| Lead retention period and schedule | Built and OFF (Q03); needs the period after legal review |
 | Staging environment | Buckets exist; database and Vercel environment not set up |
-| Production activation of the CMS | Needs Adi's approval and Production database and tokens |
+| Production activation of the CMS | Switch built (Q03, `CMS_PRODUCTION_APPROVED`); needs Adi's approval and Production database and tokens |
 
 See [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

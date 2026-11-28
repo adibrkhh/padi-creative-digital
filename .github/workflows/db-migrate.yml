@@ -1,7 +1,9 @@
 # Manual, controlled Payload/PostgreSQL migrations (F02_MIGRATIONS.md: run
 # once from a controlled job, never in each Vercel build). Credentials come
 # only from the GitHub Environment named by `target`; none are logged.
-# Production is intentionally not offered until separately authorized.
+# Production (Q03) runs only when the confirmation field reads exactly
+# "production"; the GitHub Environment "production" should also require a
+# reviewer (see docs/DEPLOYMENT.md). Using it is a separate approval.
 name: Database migration
 on:
   workflow_dispatch:
@@ -10,7 +12,12 @@ on:
         description: Environment to run against
         type: choice
         required: true
-        options: [development, staging]
+        options: [development, staging, production]
+      confirm:
+        description: For production only, type the word production
+        type: string
+        required: false
+        default: ''
       command:
         description: status only reads; migrate applies pending migrations
         type: choice
@@ -42,11 +49,19 @@ jobs:
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
           TARGET: ${{ inputs.target }}
           COMMAND: ${{ inputs.command }}
+          CONFIRM: ${{ inputs.confirm }}
           NEXT_TELEMETRY_DISABLED: '1'
           PAYLOAD_TELEMETRY_DISABLED: '1'
         run: |
+          extra=""
+          if [ "$TARGET" = "production" ]; then
+            if [ "$CONFIRM" != "production" ]; then
+              echo "Production needs the confirmation field to read: production" && exit 1
+            fi
+            extra="--confirm-production"
+          fi
           case "$COMMAND" in
             status) npm run db:migrate:status -- --target="$TARGET" ;;
-            migrate) npm run db:migrate -- --target="$TARGET" ;;
+            migrate) npm run db:migrate -- --target="$TARGET" $extra ;;
             *) echo "Unknown command" && exit 1 ;;
           esac

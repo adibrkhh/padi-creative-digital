@@ -24,6 +24,7 @@ const actionLabels: Record<string, string> = {
   'user.password-reset': 'Password diatur ulang',
   'lead.exported': 'Data calon klien disalin',
   'lead.deleted': 'Data calon klien dihapus permanen',
+  'lead.retention-deleted': 'Retensi: data calon klien lama dihapus',
 }
 
 type Details = Record<string, unknown>
@@ -65,6 +66,8 @@ function describeChange(action: string, details: Details, roleName: (key: string
       return ['Semua sesi akun ini diakhiri']
     case 'user.password-changed':
       return ['Sesi di perangkat lain diakhiri']
+    case 'lead.retention-deleted':
+      return [`${details.deleted ?? 0} data tanpa aktivitas sejak ${details.before ?? '-'} (${details.days ?? '-'} hari)`]
     case 'lead.exported':
     case 'lead.deleted':
       return [`Sumber: ${details.source === 'pricing' ? 'halaman Harga' : 'Hubungi Kami'}`, ...(typeof details.received === 'string' ? [`Masuk: ${details.received}`] : [])]

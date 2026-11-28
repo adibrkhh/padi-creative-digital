@@ -11,7 +11,7 @@ test('contact page explains, validates on the server and keeps what was typed (i
   await expect(page.locator('.contact-fab')).toHaveCount(0)
 
   // The checks below need the form to be interactive (hydrated).
-  await page.waitForLoadState('networkidle')
+  await expect(page.locator('form.contact-form[data-ready="true"]')).toBeVisible()
   await page.getByRole('button', { name: 'Kirim pesan' }).click()
   await expect(page.locator('.contact-form-error')).toHaveText('Ada isian yang perlu diperbaiki.')
   await expect(page.locator('#services-error')).toHaveText('Pilih minimal satu layanan, atau Lainnya.')
@@ -71,9 +71,9 @@ test('contact page explains, validates on the server and keeps what was typed (i
 
 test('the story is optional with a listed service and required with only "Lainnya" (id)', async ({ page }) => {
   await page.goto('/id/contact')
-  // The label follows React state: wait until the page is interactive (a slow
-  // dev server can still be hydrating when the first box is ticked).
-  await page.waitForLoadState('networkidle')
+  // The label follows React state: wait until React has hydrated the form (a
+  // box ticked earlier is checked natively and React never sees it).
+  await expect(page.locator('form.contact-form[data-ready="true"]')).toBeVisible()
   const story = page.locator('label[for="contact-message"]')
   await page.getByRole('checkbox', { name: 'Lainnya' }).check()
   await expect(story).not.toContainText('opsional')

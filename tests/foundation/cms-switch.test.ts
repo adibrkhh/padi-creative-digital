@@ -11,6 +11,15 @@ describe('A01 activation switch', () => {
     expect(isCmsEnabled({ CMS_ENABLED: '1', VERCEL_ENV: 'production' })).toBe(false)
     expect(isCmsEnabled({ CMS_ENABLED: '1', APP_ENV: 'production' })).toBe(false)
   })
+
+  it('needs a separate approval flag on Production (Q03)', () => {
+    expect(isCmsEnabled({ CMS_ENABLED: '1', VERCEL_ENV: 'production', CMS_PRODUCTION_APPROVED: '1' })).toBe(true)
+    expect(isCmsEnabled({ CMS_ENABLED: '1', APP_ENV: 'production', CMS_PRODUCTION_APPROVED: '1' })).toBe(true)
+    expect(isCmsEnabled({ CMS_ENABLED: '1', VERCEL_ENV: 'production', CMS_PRODUCTION_APPROVED: 'true' })).toBe(false)
+    expect(isCmsEnabled({ VERCEL_ENV: 'production', CMS_PRODUCTION_APPROVED: '1' })).toBe(false)
+    // The approval flag alone changes nothing outside Production.
+    expect(isCmsEnabled({ CMS_PRODUCTION_APPROVED: '1' })).toBe(false)
+  })
 })
 
 describe('APP_URL on Vercel Preview', () => {

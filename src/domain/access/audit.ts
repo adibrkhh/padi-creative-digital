@@ -17,6 +17,8 @@ export const auditActions = [
   // O03: privacy requests on CRM data; details never hold the person's data.
   'lead.exported',
   'lead.deleted',
+  // Q03: scheduled lead retention; details hold counts only.
+  'lead.retention-deleted',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
