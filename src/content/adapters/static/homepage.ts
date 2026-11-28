@@ -219,11 +219,11 @@ export function demoProjects(locale: ContentLocale): ProjectCard[] {
 // is presented as Creative Partner only — never as a trained designer.
 export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photoPendingLabel'>> = {
   id: {
-    kicker: 'Kepemimpinan',
-    heading: 'Sosok di balik visi kami.',
+    kicker: 'Tentang Kami',
+    heading: 'Orang-orang di balik PAdi.',
     paragraphs: [
-      'PAdi Creative Digital adalah studio kreatif yang dijalankan langsung oleh para pendirinya. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
-      'Kami memadukan strategi, desain, dan teknologi dalam satu tim.',
+      'PAdi Creative Digital dijalankan langsung oleh para pendirinya. Nama PAdi berasal dari Poetrie dan Adi, dua orang di balik studio ini, namun maknanya lebih dari sekadar gabungan inisial.',
+      'Kenali lebih dekat siapa mereka dan peran masing-masing dalam setiap proyek.',
     ],
     people: [
       { key: 'adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Bertanggung jawab atas strategi pemasaran, arahan kreatif, dan jalannya setiap proyek.' },
@@ -243,11 +243,11 @@ export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photo
     },
   },
   en: {
-    kicker: 'The Leadership',
-    heading: 'The minds behind the vision.',
+    kicker: 'About Us',
+    heading: 'The people behind PAdi.',
     paragraphs: [
-      'PAdi Creative Digital is an independent creative digital studio. The name comes from Poetrie and Adi, the two people behind it, yet its meaning reaches beyond the initials.',
-      'We work studio-first and founder-backed: one team bringing strategy, design and technology together.',
+      'PAdi Creative Digital is run by its founders. The name comes from Poetrie and Adi, the two people behind it, yet its meaning reaches beyond the initials.',
+      'Get to know who they are and the role each of them plays in every project.',
     ],
     people: [
       { key: 'adi', name: 'Adi', role: 'Founder & Digital Strategist', description: 'Strategic marketing, creative direction and delivery leadership.' },

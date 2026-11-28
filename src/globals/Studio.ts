@@ -81,8 +81,8 @@ export const Studio: GlobalConfig = {
     preview: (_doc, { locale }) => previewLink(`/${previewLocale(locale)}#studio`),
     ...contentGlobalBase.admin,
     description: {
-      id: 'Bagian "Kepemimpinan" (Studio) di beranda: perkenalan PAdi, lalu kartu Adi dan Poetrie yang bisa digeser (foto potret, bio, LinkedIn, email). Gunakan foto asli, bukan foto stok.',
-      en: 'The homepage "The Leadership" section: introduction, then a carousel card per person (portrait, bio, LinkedIn, email).',
+      id: 'Bagian "Tentang Kami" di beranda: perkenalan PAdi, lalu kartu Adi dan Poetrie yang bisa digeser (foto potret, bio, LinkedIn, email). Gunakan foto asli, bukan foto stok.',
+      en: 'The homepage "About Us" section: introduction, then a carousel card per person (portrait, bio, LinkedIn, email).',
     },
   },
   fields: [

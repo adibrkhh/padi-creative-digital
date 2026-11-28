@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 // C06: "The Leadership" carousel (static content: initials, PENDING in development).
-test('Leadership introduces both founders with roles (id)', async ({ page }) => {
+test('About Us introduces both founders with roles (id)', async ({ page }) => {
   await page.goto('/id')
   const section = page.locator('section#studio')
-  await expect(section.getByRole('heading', { level: 2, name: 'Sosok di balik visi kami.' })).toBeVisible()
-  await expect(section.locator('.editorial-kicker')).toHaveText('03 / Kepemimpinan')
+  await expect(section.getByRole('heading', { level: 2, name: 'Orang-orang di balik PAdi.' })).toBeVisible()
+  await expect(section.locator('.editorial-kicker')).toHaveText('03 / Tentang Kami')
   await expect(section.getByRole('heading', { level: 3, name: 'Adi', exact: true })).toBeVisible()
   await expect(section.getByText('Founder & Digital Strategist')).toBeVisible()
   await expect(section.getByRole('group', { name: '2 dari 2: Poetrie' })).toBeAttached()
@@ -49,10 +49,10 @@ test('Leadership carousel moves with arrows, keys and the side card (en)', async
   await expect(first).toHaveAttribute('data-active', 'true')
 })
 
-test('header Studio link lands on the Leadership section', async ({ page }) => {
+test('header Studio link lands on the About Us section', async ({ page }) => {
   await page.goto('/en')
   if ((page.viewportSize()?.width ?? 0) < 1152) await page.getByText('Menu', { exact: true }).click()
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Studio' }).first().click()
   await expect(page).toHaveURL(/\/en#studio$/)
-  await expect(page.locator('section#studio').getByRole('heading', { level: 2, name: 'The minds behind the vision.' })).toBeInViewport()
+  await expect(page.locator('section#studio').getByRole('heading', { level: 2, name: 'The people behind PAdi.' })).toBeInViewport()
 })

@@ -11,7 +11,8 @@ import { skipImageOptimization } from '@/lib/media-src'
 // approved mockup: the active card sits in the middle, the other one waits at
 // the side (smaller, faded, grayscale) and activates on click. Arrow buttons,
 // arrow keys and a swipe move between cards; the slide is 700 ms, instant
-// with reduced motion. "Read bio" opens the full bio in a pop-up.
+// with reduced motion. "Read bio" opens the full bio in a pop-up (the short
+// bio while no full bio is written, so every card matches the mockup).
 const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
 const pad = (value: number) => String(value).padStart(2, '0')
 
@@ -130,12 +131,10 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
                       <p className="leader-signature" aria-hidden="true">{person.name}</p>
                       <p className="leader-description">{person.description}</p>
                       <div className="leader-actions">
-                        {person.bio ? (
-                          <button type="button" className="leader-bio-toggle" aria-haspopup="dialog" onClick={() => setBioPerson(person)}>
-                            {labels.readBio}
-                            <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.6} />
-                          </button>
-                        ) : null}
+                        <button type="button" className="leader-bio-toggle" aria-haspopup="dialog" onClick={() => setBioPerson(person)}>
+                          {labels.readBio}
+                          <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.6} />
+                        </button>
                         <PersonLinks person={person} labels={labels} />
                       </div>
                     </div>
@@ -190,7 +189,8 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
               <p className="leader-role">{bioPerson.role}</p>
               <h3 className="leader-name" id="leader-dialog-name">{bioPerson.name}</h3>
               <p className="leader-signature" aria-hidden="true">{bioPerson.name}</p>
-              <p className="leader-bio">{bioPerson.bio}</p>
+              {/* Until a full bio is written, the pop-up shows the short one. */}
+              <p className="leader-bio">{bioPerson.bio ?? bioPerson.description}</p>
               <PersonLinks person={bioPerson} labels={labels} />
             </div>
           </div>

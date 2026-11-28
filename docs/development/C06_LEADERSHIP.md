@@ -10,12 +10,17 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 
 ## What the visitor sees
 
-- Header "03 / The Leadership" (ID "03 / Kepemimpinan") and the serif
-  heading "The minds behind the vision." (ID "Sosok di balik visi kami."),
-  with the introduction paragraphs next to it.
+- Header "03 / About Us" (ID "03 / Tentang Kami") and the serif heading
+  "The people behind PAdi." (ID "Orang-orang di balik PAdi."), with the
+  introduction paragraphs next to it. (First drafted as "The Leadership" /
+  "The minds behind the vision."; Adi asked to keep the original "Tentang
+  Kami" idea and a personal introduction, so the copy was rewritten.)
 - A large thin circle behind the active card.
-- **One portrait card per person**, the active one in the middle (revised
-  the same day after Adi's second mockup, a vertical card):
+- **One card per person**, the active one in the middle. Phones and
+  tablets show a portrait card (Adi's second mockup); desktops from 1024 px
+  show a wide landscape card with the photo on the left and the same
+  content on the right (Adi's third reference). The waiting card fades out
+  at the screen edge. Both cards hold:
   - the photo on top, in black and white, or the initial until a photo
     exists;
   - the name in serif uppercase, with a faint "01" on the same line;
