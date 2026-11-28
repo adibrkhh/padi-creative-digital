@@ -42,7 +42,8 @@ test('carousel loops in center mode with arrows, keys and the side cards (en)', 
   await expect(active).toHaveAttribute('aria-label', '2 of 2: Poetrie')
 
   // Phones swipe instead (checked end to end); the peeking edge is narrow there.
-  if ((page.viewportSize()?.width ?? 0) >= 768) await after.locator('.leader-peek').click()
+  // dispatchEvent: a real click would first scroll the native strip to bring the card into view.
+  if ((page.viewportSize()?.width ?? 0) >= 768) await after.locator('.leader-peek').dispatchEvent('click')
   else await previous.click()
   await expect(active).toHaveAttribute('aria-label', '1 of 2: Adi')
 
