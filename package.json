@@ -26,9 +26,11 @@
     "db:migrate:down": "node scripts/run-payload-migration.mjs migrate:down",
     "seed:demo": "node scripts/seed-demo.mjs",
     "crm:retention": "node scripts/lead-retention.mjs",
+    "content:copy": "payload run src/scripts/content-copy.ts",
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1164.0",
     "@payloadcms/db-postgres": "3.93.0",
     "@payloadcms/next": "3.93.0",
     "@payloadcms/richtext-lexical": "3.93.0",

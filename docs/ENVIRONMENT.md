@@ -30,6 +30,8 @@ never its value.
 | `R2_ENDPOINT` | `https://<account>.r2.cloudflarestorage.com`. |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Bucket-scoped Object Read & Write token of that environment (at least 16 characters each). |
 
+The **Content copy** workflow also needs `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` as secrets of the GitHub Environments it reads from and writes to ([development/CONTENT_COPY.md](development/CONTENT_COPY.md)).
+
 ## Search indexing
 
 | Variable | Rule |

@@ -94,6 +94,11 @@ Status verified 2026-11-24 against GitHub:
   The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
+- **K01** — Content copy (Adi 2026-11-28, option 2): one-time copy of
+  published website content and the media it uses from Development into an
+  empty Production CMS (Content copy workflow, `npm run content:copy`).
+  Never drafts, accounts, permissions or CRM data. See
+  `docs/development/CONTENT_COPY.md`.
 - **Q03** — Production readiness, all OFF (PRD 16/18, Adi 2026-11-27
   order "Q03 → O02"): the CMS on Production needs `CMS_PRODUCTION_APPROVED=1`
   next to `CMS_ENABLED=1`; the Database migration and Account owner
