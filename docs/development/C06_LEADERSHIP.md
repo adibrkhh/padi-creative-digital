@@ -143,6 +143,17 @@ Studio section keeps its stored texts; change them in the panel if needed.
   the DEMO articles) once its Indonesian version is ticked "Sudah ditinjau"
   and published.
 
+## Article pages: bugs found in Adi's test (2026-11-28)
+
+| Report | Cause | Fix |
+| --- | --- | --- |
+| /insights sometimes showed the DEMO articles instead of the real one | The content cache key was only a name: the wrapper function reads the same for every loader, so a result cached by older code (another shape) outlived a deployment for up to an hour | The cache key includes a fingerprint of the loader's code (`publishedOrDraft`) |
+| No category tabs with a single category | The filter was shown only from two categories | Shown from the first category ("Semua" + category) |
+| "Baca artikel" could not be clicked | The animated cue sat on top of the card link and swallowed the click (same on project cards) | The cue lets clicks through (`pointer-events: none`) |
+| A lone "·" before the date | The date followed a long category and wrapped | The date has its own line |
+| Clicking "Artikel" / an article seemed to do nothing | The server prepares the page with no visible feedback | A thin progress bar at the top from the click until the page shows; list pages (/insights, /work) show a skeleton while loading. Detail pages keep a real 404 for unknown addresses (a loading skeleton there would answer 200). |
+| Category page falling back to DEMO when an article had no category | "Any article" was counted through categories | Counted directly (publishing already requires a category) |
+
 ## Accessibility
 
 - Carousel region with `aria-roledescription="carousel"`; each card is a

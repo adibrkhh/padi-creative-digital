@@ -525,7 +525,10 @@ summary {
 
 /* "View project" cue: always visible on touch screens, revealed on hover/focus
    where a pointer can hover. */
+/* Decoration only: clicks pass through to the card's link (its moving
+   arrow otherwise sat on top of the link and swallowed the click). */
 .work-cue {
+  pointer-events: none;
   color: var(--enso-strong);
   font-size: 0.72rem;
   font-weight: 700;
@@ -1489,6 +1492,12 @@ html.leader-dialog-open {
 .insight-card:hover .insight-cover-image,
 .insight-card:focus-within .insight-cover-image {
   scale: 1.03;
+}
+
+.insight-date {
+  margin: -0.15rem 0 0.1rem;
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 .insight-body {
@@ -3276,13 +3285,6 @@ html.menu-open .contact-fab {
   }
 }
 
-.insight-date {
-  color: var(--muted);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .insights-empty {
   display: grid;
   gap: 1rem;
@@ -3880,4 +3882,112 @@ html.menu-open .contact-fab {
 .preview-banner-exit:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Loading state of list and detail pages (instant feedback after a click). */
+.page-loading {
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.page-loading-line,
+.page-loading-cover {
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.page-loading-line {
+  height: 1rem;
+}
+
+.page-loading-line.is-kicker {
+  width: 6rem;
+  height: 0.7rem;
+}
+
+.page-loading-line.is-title {
+  width: min(32rem, 80%);
+  height: clamp(2.5rem, 6vw, 4rem);
+}
+
+.page-loading-line.is-text {
+  width: min(36rem, 90%);
+}
+
+.page-loading-line.is-short {
+  width: 60%;
+}
+
+.page-loading-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.page-loading-card {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.page-loading-cover {
+  aspect-ratio: 16 / 10;
+}
+
+.page-loading-cover.is-wide {
+  margin-top: 1.5rem;
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 48rem) {
+  .page-loading-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-loading-line,
+  .page-loading-cover {
+    animation: page-loading-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes page-loading-pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Page change in progress (see navigation-progress.tsx). */
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  width: 100%;
+  height: 3px;
+  background: var(--enso);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.nav-progress[data-active] {
+  opacity: 1;
+  transform: scaleX(0.85);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-progress {
+    transition: transform 200ms ease, opacity 300ms ease 150ms;
+  }
+
+  .nav-progress[data-active] {
+    transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 100ms ease;
+  }
 }

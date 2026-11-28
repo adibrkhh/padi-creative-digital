@@ -53,7 +53,9 @@ export default async function InsightsPage({ params, searchParams }: { params: P
         <p className="insights-page-intro">{copy.intro}</p>
       </header>
 
-      {listing.categories.length > 1 ? (
+      {/* Shown from the first category on, so the page always offers the
+          same "Semua / category" filter (Adi, 2026-11-28). */}
+      {listing.categories.length ? (
         <nav className="insights-filter" aria-label={copy.categories}>
           <ul>
             <li><Link href={href(locale)} aria-current={!category ? 'page' : undefined} prefetch={false}>{copy.all}</Link></li>

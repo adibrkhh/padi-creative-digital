@@ -37,11 +37,16 @@ const loadListing = publishedOrDraft('cms-insights-listing',
   },
 )
 
-// Which categories have at least one visible article in this language.
+// Whether any article is visible in this language, and which categories
+// have one. (An article without a category used to count as "none", so the
+// page fell back to the DEMO articles.)
 const loadUsedCategories = publishedOrDraft('cms-insights-categories', async (draft, locale: ContentLocale) => {
   const cms = await payload()
   const result = await cms.find({ collection: 'articles', locale, fallbackLocale: false, draft, depth: 0, limit: 500, pagination: false, select: { category: true }, where: { and: visibleFor(draft) }, overrideAccess: draft })
-  return [...new Set(result.docs.map((doc) => String((doc as { category?: unknown }).category ?? '')).filter(Boolean))]
+  return {
+    any: result.docs.length > 0,
+    categories: [...new Set(result.docs.map((doc) => String((doc as { category?: unknown }).category ?? '')).filter(Boolean))],
+  }
 })
 
 const loadArticle = publishedOrDraft('cms-insights-article',
@@ -85,9 +90,9 @@ export function createPayloadInsightsContent(fallback: InsightsContentService): 
         const requireReviewed = !(await isPayloadPreview())
         const current = Math.max(1, Math.floor(page) || 1)
         const [listing, used] = await Promise.all([loadListing(locale, category ?? '', current), loadUsedCategories(locale)])
-        if (!used.length) return fallback.listArticles(locale, { category, page })
+        if (!used.any) return fallback.listArticles(locale, { category, page })
         const categories = listing.categories
-          .filter((doc) => used.includes(String(doc.id)) && typeof doc.name === 'string' && doc.name.trim() && typeof doc.slug === 'string')
+          .filter((doc) => used.categories.includes(String(doc.id)) && typeof doc.name === 'string' && doc.name.trim() && typeof doc.slug === 'string')
           .map((doc) => ({ slug: String(doc.slug), name: String(doc.name) }))
         return { articles: summaries(listing.docs, locale, requireReviewed), categories, page: listing.page, totalPages: Math.max(1, listing.totalPages) }
       } catch {
