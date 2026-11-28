@@ -104,7 +104,7 @@ export const Projects: CollectionConfig = {
       unique: true,
       index: true,
       maxLength: 80,
-      admin: { position: 'sidebar', description: { id: 'Bagian akhir alamat halaman karya: huruf kecil dan tanda hubung, mis. identitas-kopi-senja.', en: 'Lowercase and hyphens, e.g. coffee-brand-identity.' } },
+      admin: { position: 'sidebar', components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'title', max: 90 } } }, description: { id: 'Bagian akhir alamat halaman karya, terisi otomatis dari judul dan bisa diubah: huruf kecil dan tanda hubung, mis. identitas-kopi-senja.', en: 'Filled from the title; lowercase and hyphens.' } },
       validate: (value: unknown) => (typeof value === 'string' && slugPattern.test(value)) || 'Gunakan huruf kecil, angka, dan tanda hubung.',
     },
     { name: 'year', label: { id: 'Tahun', en: 'Year' }, type: 'text', maxLength: 4, admin: { position: 'sidebar' }, validate: (value: unknown) => !value || /^\d{4}$/.test(String(value)) || 'Isi 4 digit tahun, mis. 2026.' },

@@ -36,7 +36,7 @@ export const ArticleCategories: CollectionConfig = {
       unique: true,
       index: true,
       maxLength: 60,
-      admin: { description: { id: 'Huruf kecil dan tanda hubung, mis. pemasaran-digital. Sama untuk kedua bahasa.', en: 'Lowercase and hyphens; shared by both languages.' } },
+      admin: { components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'name', max: 60 } } }, description: { id: 'Terisi otomatis dari nama dan bisa diubah: huruf kecil dan tanda hubung, mis. pemasaran-digital. Sama untuk kedua bahasa.', en: 'Filled from the name; lowercase and hyphens; shared by both languages.' } },
       validate: (value: unknown) => (typeof value === 'string' && slugPattern.test(value)) || 'Gunakan huruf kecil, angka, dan tanda hubung.',
     },
   ],

@@ -4,6 +4,7 @@ import { allow } from '../server/access/payload-access'
 import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../server/access/content-access'
 import { articleReadyToPublish, type ArticleDraft } from '../domain/content/article'
 import { previewLink, previewLocale } from '../lib/preview-path'
+import { datePickerAdmin } from '../components/content-panel/date-picker'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -112,7 +113,7 @@ export const Articles: CollectionConfig = {
       required: true,
       index: true,
       maxLength: 90,
-      admin: { position: 'sidebar', description: { id: 'Per bahasa: huruf kecil dan tanda hubung, mis. cara-memilih-warna-brand.', en: 'Per language, e.g. choosing-brand-colours.' } },
+      admin: { position: 'sidebar', components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'title', max: 90 } } }, description: { id: 'Terisi otomatis dari judul (per bahasa) dan bisa diubah: huruf kecil dan tanda hubung, mis. cara-memilih-warna-brand.', en: 'Filled from the title (per language); lowercase and hyphens.' } },
       // Unique within each language (PRD 15), checked on the server.
       validate: async (value: unknown, { req, id }: { req: PayloadRequest; id?: number | string }) => {
         if (!(typeof value === 'string' && slugPattern.test(value))) return 'Gunakan huruf kecil, angka, dan tanda hubung.'
@@ -137,7 +138,7 @@ export const Articles: CollectionConfig = {
       name: 'publishedAt',
       label: { id: 'Tanggal terbit', en: 'Publication date' },
       type: 'date',
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' }, description: { id: 'Terisi otomatis saat pertama terbit.', en: 'Set on first publication.' } },
+      admin: { position: 'sidebar', date: datePickerAdmin, description: { id: 'Terisi otomatis saat pertama terbit.', en: 'Set on first publication.' } },
     },
     { name: 'featured', label: { id: 'Unggulan di beranda', en: 'Featured on homepage' }, type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
   ],

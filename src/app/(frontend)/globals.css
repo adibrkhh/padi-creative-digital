@@ -1509,6 +1509,7 @@ html.leader-dialog-open {
 
 .insight-main .insight-title {
   font-size: clamp(1.7rem, 3vw, 2.4rem);
+  text-wrap: balance;
 }
 
 .insight-excerpt {
@@ -1556,9 +1557,12 @@ html.leader-dialog-open {
     border-top: 1px solid var(--rule);
   }
 
+  /* Long titles stay readable at a calmer size, with even line lengths
+     (Adi's first article, 2026-11-28). */
   .insight-main .insight-title {
-    font-size: clamp(2rem, 3.6vw, 3.25rem);
-    line-height: 1.1;
+    font-size: clamp(1.9rem, 2.7vw, 2.6rem);
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   .insight-main .insight-excerpt {

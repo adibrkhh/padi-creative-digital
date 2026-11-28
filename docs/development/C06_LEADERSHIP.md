@@ -127,6 +127,22 @@ privileges (F02 connection guide), as before.
 The kicker and heading defaults changed. A database that already saved the
 Studio section keeps its stored texts; change them in the panel if needed.
 
+## Content panel polish (Adi's first article, 2026-11-28)
+
+- Slugs of articles, projects and article categories follow the title (or
+  the category name) while typing: lower case, no accents, "&" as "dan" /
+  "and", at most 90 (60) characters. A slug written by hand is kept; a
+  button "Isi dari judul" offers the suggestion again.
+- Date fields (article publication date, permission date) open the calendar
+  in a layer above the page, so the narrow sidebar cannot cut it off, with a
+  "Hari ini" button.
+- The featured article on the homepage keeps long titles calmer: a smaller
+  size with balanced lines.
+- Article categories are created once in "Kategori artikel" and then only
+  chosen on each article. An article appears on /insights (and replaces
+  the DEMO articles) once its Indonesian version is ticked "Sudah ditinjau"
+  and published.
+
 ## Accessibility
 
 - Carousel region with `aria-roledescription="carousel"`; each card is a

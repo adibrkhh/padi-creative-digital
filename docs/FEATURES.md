@@ -58,6 +58,12 @@ Studio (including the list of people behind PAdi), Site settings (logo, dark log
 accounts), Projects, Clients, Testimonials, Pricing packages, Articles,
 Article categories, Media.
 
+- Page addresses (slugs) of articles, projects and article categories fill
+  in from the title or name as it is typed (a hand-written slug is kept;
+  "Isi dari judul" refreshes it). Date fields open a calendar above the
+  page with a "Hari ini" button.
+- Portraits uploaded to Media are framed alike on the website (C06d); the
+  logo trim option sits in a closed "Khusus logo" section.
 - Drafts, versions (collections keep up to 25 per document), publish;
   publishing needs `content.publish` (`pricing.write` for packages).
 - Two languages per field; English shows on the site only when it is

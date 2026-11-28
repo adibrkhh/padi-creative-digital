@@ -530,3 +530,51 @@ html[data-theme="dark"] .array-field__add-row .btn__label,
 html[data-theme="dark"] .sort-column__label .field-label {
   color: #aaa49a;
 }
+
+/* Date fields (Adi, 2026-11-28): the calendar opens in a layer above the
+   page (#padi-date-portal) so the narrow sidebar cannot cut it off, with a
+   full-width "Hari ini" button under the days. */
+.padi-date-portal .react-datepicker-popper {
+  z-index: 1000;
+}
+
+.padi-date-portal .react-datepicker {
+  flex-wrap: wrap;
+}
+
+.padi-date-portal .react-datepicker__navigation--next--with-today-button {
+  right: 0.5rem;
+}
+
+.padi-date-portal .react-datepicker__today-button {
+  /* Its own row, as wide as the month (width 0 + min-width 100% keeps the
+     button from widening the calendar). */
+  flex: 0 0 auto;
+  width: 0;
+  min-width: 100%;
+  order: 2;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--theme-elevation-100);
+  background: transparent;
+  color: var(--theme-elevation-800);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.padi-date-portal .react-datepicker__today-button:hover {
+  background: var(--theme-elevation-50);
+}
+
+/* Slug suggestion button under the field. */
+.padi-slug-fill {
+  max-width: 100%;
+  margin: 0.25rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.padi-date-portal .react-datepicker__month-container {
+  flex: 1 1 auto;
+}
