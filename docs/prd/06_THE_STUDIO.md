@@ -24,6 +24,9 @@ Indonesian revision (2026-11-25, at Adi's request): "independen" removed because
 
 Display names (Adi, 2026-11-24): first names only on the page — "Adi" and "Poetrie" — for consistency. Job titles stay in English in both locales (common on professional Indonesian websites; consistent with Adi's title). Poetrie's medical profession (PRD 06 People) is not shown on the page (Adi's decision, 2026-11-24). The authentic portrait is PENDING: development/staging show a labeled PENDING slot without people imagery; Production shows no portrait until the real photo is supplied.
 
+## Leadership carousel (C06, Adi's decision 2026-11-28)
+Adi replaced the founder list and couple portrait with a "Fluid Interactive Carousel": section label "03 / The Leadership", heading "The minds behind the vision."; one card per person (authentic portrait shown in black and white, name, English role, signature, one-two sentence bio, optional full bio behind "Read bio", optional LinkedIn and email); the other card peeks at the side. This supersedes "portrait of both founders" and "couple is represented together" below: both partners are still presented side by side in one section. Photos, bios and links are entered by Adi in the CMS; nothing is invented (initials and a development-only PENDING mark until then). Indonesian kicker/heading drafted as `Kepemimpinan` / `Sosok di balik visi kami.`, pending Adi's review.
+
 ## Acceptance
 - Studio brand is primary, people provide authenticity; couple is represented together.
 - Copy is reviewed, truthful and bilingual; mobile layout preserves readable portrait and headings.

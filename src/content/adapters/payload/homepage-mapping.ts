@@ -155,19 +155,29 @@ export function mapProcess(doc: Doc, fallback: ProcessSectionContent): ProcessSe
   }
 }
 
+const linkedinPattern = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const optional = (value: unknown, pattern?: RegExp) => (typeof value === 'string' && value.trim() && (!pattern || pattern.test(value.trim())) ? value.trim() : undefined)
+
 export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSectionContent): StudioSectionContent {
   if (!doc) return fallback
   const paragraphs = [text(doc.intro1, fallback.paragraphs[0] ?? ''), text(doc.intro2, fallback.paragraphs[1] ?? '')].filter(Boolean)
   const people = fallback.people.map((person) => {
     const source = group(doc, person.key)
-    return { ...person, name: text(source?.name, person.name), role: text(source?.role, person.role), description: text(source?.description, person.description) }
+    const name = text(source?.name, person.name)
+    const image = isMedia(source?.photo) ? cardImage(source.photo) : null
+    return {
+      ...person,
+      name,
+      role: text(source?.role, person.role),
+      description: text(source?.description, person.description),
+      photo: image && isMedia(source?.photo) ? { src: image.src, alt: altText(source.photo, locale) || name, width: image.width ?? 1280, height: image.height ?? 1600 } : person.photo,
+      bio: optional(source?.bio) ?? person.bio,
+      linkedin: optional(source?.linkedin, linkedinPattern) ?? person.linkedin,
+      email: optional(source?.email, emailPattern) ?? person.email,
+    }
   })
-  let portrait = fallback.portrait
-  if (isMedia(doc.portrait)) {
-    const image = cardImage(doc.portrait)
-    if (image) portrait = { kind: 'image', src: image.src, alt: altText(doc.portrait, locale), width: image.width ?? 1600, height: image.height ?? 1200 }
-  }
-  return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people, portrait }
+  return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people }
 }
 
 // ---------- C02b: Clients and Testimonials ----------

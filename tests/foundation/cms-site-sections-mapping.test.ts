@@ -31,13 +31,22 @@ describe('CMS site sections mapping (C02a)', () => {
     expect(mapped.steps[3].description).toBe(processSection.id.steps[3].description)
   })
 
-  it('maps the studio and shows an uploaded portrait instead of the PENDING slot', () => {
-    const fallback = { ...studioCopy.en, portrait: { kind: 'pending' as const, label: 'PENDING' } }
-    const mapped = mapStudio({ intro1: 'Intro CMS', intro2: '', adi: { description: 'Adi CMS' }, portrait: image('portrait.png') }, 'en', fallback)
+  it('maps the studio people with their photo, bio and checked links (C06)', () => {
+    const fallback = { ...studioCopy.en, photoPendingLabel: 'PENDING' }
+    const mapped = mapStudio({
+      intro1: 'Intro CMS',
+      intro2: '',
+      adi: { description: 'Adi CMS', photo: image('adi.png'), bio: '  Longer bio.  ', linkedin: 'https://www.linkedin.com/in/example', email: 'adi@example.invalid' },
+      poetrie: { photo: { id: 3 }, linkedin: 'https://evil.example/linkedin.com', email: 'not-an-email' },
+    }, 'en', fallback)
     expect(mapped.paragraphs).toEqual(['Intro CMS', studioCopy.en.paragraphs[1]])
-    expect(mapped.people[0]).toMatchObject({ key: 'adi', name: 'Adi', description: 'Adi CMS' })
-    expect(mapped.portrait).toEqual({ kind: 'image', src: '/api/media/file/portrait.png', alt: 'Alt EN portrait.png', width: 400, height: 120 })
-    expect(mapStudio({}, 'en', fallback).portrait).toEqual(fallback.portrait)
+    expect(mapped.photoPendingLabel).toBe('PENDING')
+    expect(mapped.people[0]).toMatchObject({
+      key: 'adi', name: 'Adi', description: 'Adi CMS', bio: 'Longer bio.', linkedin: 'https://www.linkedin.com/in/example', email: 'adi@example.invalid',
+      photo: { src: '/api/media/file/adi.png', alt: 'Alt EN adi.png', width: 400, height: 120 },
+    })
+    expect(mapped.people[1]).toEqual(studioCopy.en.people[1])
+    expect(mapStudio(null, 'en', fallback)).toBe(fallback)
   })
 
   it('maps logo, dark logo and favicon; a dark logo needs a main logo', () => {

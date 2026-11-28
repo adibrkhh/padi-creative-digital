@@ -182,12 +182,14 @@ describe('static homepage adapter — The Studio (PRD 06)', () => {
     }
   })
 
-  it('shows only a PENDING portrait slot in development and none in Production', async () => {
-    expect((await staticHomepageContent.getStudioSection('en')).portrait).toEqual({ kind: 'pending', label: 'Authentic photo of Adi & Poetrie — PENDING' })
+  it('marks missing portraits PENDING in development only and invents no photos or links', async () => {
+    const section = await staticHomepageContent.getStudioSection('en')
+    expect(section.photoPendingLabel).toBe('Authentic photo — PENDING')
+    for (const person of section.people) expect([person.photo, person.linkedin, person.email]).toEqual([undefined, undefined, undefined])
     const previous = process.env.VERCEL_ENV
     process.env.VERCEL_ENV = 'production'
     try {
-      expect((await staticHomepageContent.getStudioSection('id')).portrait).toBeUndefined()
+      expect((await staticHomepageContent.getStudioSection('id')).photoPendingLabel).toBeUndefined()
     } finally {
       if (previous === undefined) delete process.env.VERCEL_ENV
       else process.env.VERCEL_ENV = previous

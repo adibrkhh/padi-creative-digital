@@ -22,7 +22,36 @@ const person = (name: 'adi' | 'poetrie', label: string): Field => {
         defaultValue: copy('id').role,
         admin: { description: { id: 'Dalam bahasa Inggris untuk kedua bahasa (keputusan PRD 06).', en: 'English in both languages (PRD 06).' } },
       },
-      { name: 'description', label: { id: 'Deskripsi peran', en: 'Role description' }, type: 'textarea', localized: true, required: true, maxLength: 200, defaultValue: startWith((locale) => copy(locale).description) },
+      { name: 'description', label: { id: 'Bio singkat (di kartu)', en: 'Short bio (on the card)' }, type: 'textarea', localized: true, required: true, maxLength: 200, defaultValue: startWith((locale) => copy(locale).description), admin: { description: { id: 'Satu-dua kalimat yang tampil di kartu.', en: 'One or two sentences shown on the card.' } } },
+      // C06 Leadership carousel (Adi, 2026-11-28): one portrait card per person.
+      {
+        name: 'photo',
+        label: { id: 'Foto potret', en: 'Portrait photo' },
+        type: 'upload',
+        relationTo: 'media',
+        filterOptions: { mimeType: { contains: 'image' } },
+        admin: { description: { id: 'Foto asli orang ini (bukan foto stok), potret tegak 4:5, latar polos. Tampil hitam-putih di website. Isi teks alternatif di Media. Selama kosong, kartu menampilkan inisial.', en: 'An authentic portrait (no stock photos), 4:5, plain background; shown in black and white. Initials show while empty.' } },
+      },
+      {
+        name: 'bio',
+        label: { id: 'Bio lengkap (opsional)', en: 'Full bio (optional)' },
+        type: 'textarea',
+        localized: true,
+        maxLength: 900,
+        admin: { description: { id: 'Tampil saat pengunjung menekan "Baca bio". Kosongkan untuk menyembunyikan tombolnya.', en: 'Shown with "Read bio". Leave empty to hide the button.' } },
+      },
+      {
+        name: 'linkedin',
+        label: { id: 'Profil LinkedIn (opsional)', en: 'LinkedIn profile (optional)' },
+        type: 'text',
+        maxLength: 200,
+        validate: (value: unknown) => !value || /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/.test(String(value)) || 'Isi alamat profil LinkedIn lengkap, mis. https://www.linkedin.com/in/nama.',
+      },
+      {
+        name: 'email',
+        label: { id: 'Email (opsional)', en: 'Email (optional)' },
+        type: 'email',
+      },
     ],
   }
 }
@@ -36,8 +65,8 @@ export const Studio: GlobalConfig = {
     preview: (_doc, { locale }) => previewLink(`/${previewLocale(locale)}#studio`),
     ...contentGlobalBase.admin,
     description: {
-      id: 'Bagian "Kenali Studio Kami" di beranda: perkenalan PAdi, Adi dan Poetrie, serta foto asli berdua. Gunakan foto asli, bukan foto stok.',
-      en: 'The homepage "The Studio" section: introduction, the two founders and their authentic portrait.',
+      id: 'Bagian "Kepemimpinan" (Studio) di beranda: perkenalan PAdi, lalu kartu Adi dan Poetrie yang bisa digeser (foto potret, bio, LinkedIn, email). Gunakan foto asli, bukan foto stok.',
+      en: 'The homepage "The Leadership" section: introduction, then a carousel card per person (portrait, bio, LinkedIn, email).',
     },
   },
   fields: [
@@ -53,7 +82,9 @@ export const Studio: GlobalConfig = {
       type: 'upload',
       relationTo: 'media',
       filterOptions: { mimeType: { contains: 'image' } },
-      admin: { description: { id: 'Foto asli berdua (bukan foto stok). Isi teks alternatif di Media. Selama kosong, foto tidak tampil.', en: 'An authentic photo of both. Hidden while empty.' } },
+      // C06: the leadership carousel shows one portrait per person; the
+      // couple photo is kept (no data is lost) but no longer shown.
+      admin: { hidden: true },
     },
   ],
 }

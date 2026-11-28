@@ -111,21 +111,37 @@ export interface StudioPerson {
   key: string
   name: string
   role: string
+  /** One or two sentences shown on the card. */
   description: string
+  /** C06: authentic portrait; initials are shown while it is missing. */
+  photo?: { src: string; alt: string; width: number; height: number }
+  /** Optional longer bio behind "Read bio". */
+  bio?: string
+  linkedin?: string
+  email?: string
 }
 
-/** Authentic founders' portrait, or a development-only PENDING slot. */
-export type StudioPortrait =
-  | { kind: 'image'; src: string; alt: string; width: number; height: number }
-  | { kind: 'pending'; label: string }
+/** C06 carousel controls; {index}, {total} and {name} are filled in. */
+export interface StudioCarouselLabels {
+  carousel: string
+  slide: string
+  previous: string
+  next: string
+  show: string
+  readBio: string
+  closeBio: string
+  linkedin: string
+  email: string
+}
 
 export interface StudioSectionContent {
   kicker: string
   heading: string
   paragraphs: string[]
   people: StudioPerson[]
-  /** Omitted when no approved portrait exists outside development. */
-  portrait?: StudioPortrait
+  labels: StudioCarouselLabels
+  /** Development/staging only: marks a card whose authentic photo is missing. */
+  photoPendingLabel?: string
 }
 
 /** PRD 07 attribution categories; never mix founder experience with studio work. */

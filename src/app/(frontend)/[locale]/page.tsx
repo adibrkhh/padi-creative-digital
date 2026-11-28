@@ -68,7 +68,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
       <HeroSection content={hero} locale={locale} />
       <SelectedWorksSection content={works} locale={locale} />
       <ExpertiseSection content={expertise} locale={locale} />
-      <StudioSection content={studio} />
+      <StudioSection content={studio} number="03" />
       <ClientsSection content={clients} />
       <ProcessSection content={process} />
       <PricingPreviewSection content={pricing} locale={locale} />
