@@ -692,30 +692,65 @@ summary {
 .leaders-viewport {
   position: relative;
   overflow: hidden;
+  container-type: inline-size;
+  /* The cards on either side fade out softly at the screen edge. */
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
   padding-block: 1rem 3rem;
   touch-action: pan-y;
 }
 
-/* The active card is centred; percentages refer to the viewport width. */
+/* Center mode: all cards share one grid cell in the middle and are moved
+   sideways by their place (-2 … 2) around the active card; equal heights
+   come from the shared row. */
 .leaders-track {
-  display: flex;
-  gap: var(--leader-gap);
-  transform: translateX(calc((100% - var(--leader-width)) / 2 - var(--leader-active, 0) * (var(--leader-width) + var(--leader-gap))));
-  transition: transform 700ms ease-in-out;
+  display: grid;
+}
+
+/* While dragging, the cards follow the pointer without delay. */
+.leaders-viewport[data-dragging] .leader-slide {
+  transition: none;
+}
+
+.leaders-viewport[data-dragging] {
+  user-select: none;
+}
+
+.leaders-viewport img {
+  -webkit-user-drag: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .leaders-viewport {
+    cursor: grab;
+  }
+
+  .leaders-viewport[data-dragging] {
+    cursor: grabbing;
+  }
 }
 
 .leader-slide {
+  --leader-scale: 1;
   position: relative;
   display: flex;
-  flex: 0 0 var(--leader-width);
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: var(--leader-width);
   min-width: 0;
+  transform: translateX(calc(var(--leader-offset, 0) * (100% + var(--leader-gap)) + var(--leader-drag, 0px))) scale(var(--leader-scale));
   transition: transform 700ms ease-in-out, opacity 700ms ease-in-out, filter 700ms ease-in-out;
 }
 
 .leader-slide[data-active="false"] {
+  --leader-scale: 0.9;
   opacity: 0.5;
   filter: grayscale(1);
-  transform: scale(0.9);
+}
+
+/* Cards two places away wait out of sight for the next step. */
+.leader-slide[data-far] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Shrink toward the active card so the waiting card stays in view. */
@@ -1087,7 +1122,7 @@ html.leader-dialog-open {
 @media (min-width: 48rem) {
   .leaders {
     --leader-width: 20rem;
-    --leader-gap: clamp(1rem, 50% - 28rem, 4rem);
+    --leader-gap: clamp(1rem, 50cqw - 28rem, 4rem);
   }
 }
 
@@ -1098,10 +1133,6 @@ html.leader-dialog-open {
   .leaders {
     --leader-width: min(46rem, 74%);
     --leader-gap: 2rem;
-  }
-
-  .leaders-viewport {
-    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
   }
 
   .leader-card {

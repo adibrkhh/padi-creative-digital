@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { translateDocumentAction, translateTextAction } from './translate-action'
 import type { TranslatableEntity } from './translate-fields'
 import { richTextPlain } from '@/domain/content/article'
-import { richTextFields, translatableCollections, translatableFields } from './translate-fields'
+import { expandFieldPaths, richTextFields, translatableCollections, translatableFields } from './translate-fields'
 
 // T01 translation assist (DeepL). Fills empty English fields in the open form
 // from the Indonesian copy; the editor reviews and then saves a draft or
@@ -54,7 +54,11 @@ export function TranslateAssist({ entity, pair }: Props) {
         return
       }
       if (!entity) return
-      const empty = translatableFields[entity].filter(isEmpty)
+      const paths = expandFieldPaths(translatableFields[entity], (arrayPath) => {
+        const rows = getDataByPath(arrayPath)
+        return Array.isArray(rows) ? rows.length : 0
+      })
+      const empty = paths.filter(isEmpty)
       if (!empty.length) {
         setMessage({ tone: 'info', text: 'Semua kolom English sudah terisi. Kosongkan kolom yang ingin diterjemahkan ulang.' })
         return

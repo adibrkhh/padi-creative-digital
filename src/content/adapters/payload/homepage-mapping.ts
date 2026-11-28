@@ -169,26 +169,41 @@ function personSocials(value: unknown): StudioPerson['socials'] {
   return socials.length ? socials : undefined
 }
 
-export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSectionContent): StudioSectionContent {
+/**
+ * C06c: the people come from the CMS list in its order. A row needs a name,
+ * a role and a short bio; an English row without a bio uses the approved
+ * static copy of the same name, then the Indonesian bio (same row id), so a
+ * person is never dropped from one language. Without any usable row the
+ * static people are shown.
+ */
+export function mapStudio(doc: Doc, locale: ContentLocale, fallback: StudioSectionContent, sourceDoc?: Doc): StudioSectionContent {
   if (!doc) return fallback
   const paragraphs = [text(doc.intro1, fallback.paragraphs[0] ?? ''), text(doc.intro2, fallback.paragraphs[1] ?? '')].filter(Boolean)
-  const people = fallback.people.map((person) => {
-    const source = group(doc, person.key)
-    const name = text(source?.name, person.name)
-    const image = isMedia(source?.photo) ? cardImage(source.photo) : null
-    return {
-      ...person,
+  const sourceRows = new Map((Array.isArray(sourceDoc?.people) ? sourceDoc.people : []).map((row: Record<string, unknown>) => [row?.id, row]))
+  const rows = Array.isArray(doc.people) ? (doc.people as Array<Record<string, unknown>>) : []
+  const people: StudioPerson[] = []
+  rows.forEach((row, index) => {
+    const name = optional(row?.name)
+    const role = optional(row?.role)
+    if (!name || !role) return
+    const source = sourceRows.get(row.id) as Record<string, unknown> | undefined
+    const staticPerson = fallback.people.find((person) => person.name.toLowerCase() === name.toLowerCase())
+    const description = optional(row.description) ?? staticPerson?.description ?? optional(source?.description)
+    if (!description) return
+    const image = isMedia(row.photo) ? cardImage(row.photo) : null
+    people.push({
+      key: typeof row.id === 'string' && row.id ? row.id : `person-${index}`,
       name,
-      role: text(source?.role, person.role),
-      description: text(source?.description, person.description),
-      photo: image && isMedia(source?.photo) ? { src: image.src, alt: altText(source.photo, locale) || name, width: image.width ?? 1280, height: image.height ?? 1600 } : person.photo,
-      bio: optional(source?.bio) ?? person.bio,
-      linkedin: optional(source?.linkedin, linkedinPattern) ?? person.linkedin,
-      email: optional(source?.email, emailPattern) ?? person.email,
-      socials: personSocials(source?.socials),
-    }
+      role,
+      description,
+      photo: image && isMedia(row.photo) ? { src: image.src, alt: altText(row.photo, locale) || name, width: image.width ?? 1280, height: image.height ?? 1600 } : undefined,
+      bio: optional(row.bio),
+      linkedin: optional(row.linkedin, linkedinPattern),
+      email: optional(row.email, emailPattern),
+      socials: personSocials(row.socials),
+    })
   })
-  return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people }
+  return { ...fallback, kicker: text(doc.kicker, fallback.kicker), heading: text(doc.heading, fallback.heading), paragraphs, people: people.length ? people : fallback.people }
 }
 
 // ---------- C02b: Clients and Testimonials ----------

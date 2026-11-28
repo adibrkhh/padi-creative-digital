@@ -7,10 +7,12 @@ import type { StudioCarouselLabels, StudioPerson } from '@/content/contracts/hom
 import { ContactIcon } from '@/components/site/contact-icon'
 import { skipImageOptimization } from '@/lib/media-src'
 
-// C06 "Fluid Interactive Carousel" (Adi, 2026-11-28). The active card sits
-// in the middle, the other one waits at the side (smaller, faded, grayscale)
-// and activates on click. Arrow buttons, arrow keys and a swipe move between
-// cards and go round; the slide is 700 ms, instant with reduced motion.
+// C06 "Fluid Interactive Carousel" (Adi, 2026-11-28), an infinite loop in
+// center mode: the active card sits in the middle with the previous and the
+// next person on either side (smaller, faded, grayscale), which activate on
+// click. Arrow buttons, arrow keys and a swipe move between
+// cards and go round, and so do dragging with the mouse or a finger and a
+// sideways trackpad swipe; the slide is 700 ms, instant with reduced motion.
 // Every card has the same size whatever its text; "Read bio" opens the full
 // bio in a pop-up (the short bio while no full bio is written).
 const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
@@ -58,13 +60,22 @@ function PersonLinks({ person, labels }: { person: StudioPerson; labels: StudioC
 }
 
 export function LeadershipCarousel({ people, labels, photoPendingLabel }: { people: StudioPerson[]; labels: StudioCarouselLabels; photoPendingLabel?: string }) {
-  const [active, setActive] = useState(0)
+  // "pos" counts steps without end; the active person is pos modulo the
+  // number of people, so the carousel loops in both directions.
+  const [pos, setPos] = useState(0)
   const [announcement, setAnnouncement] = useState('')
   const [bioPerson, setBioPerson] = useState<StudioPerson | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const swipeStart = useRef<number | null>(null)
   const region = useRef<HTMLDivElement>(null)
+  const viewport = useRef<HTMLDivElement>(null)
+  // Drag with a finger or the mouse: the cards follow the pointer, then snap.
+  const drag = useRef<{ x: number; y: number; id: number; moving: boolean } | null>(null)
+  const suppressClick = useRef(false)
+  const [dragOffset, setDragOffset] = useState(0)
+  const [dragging, setDragging] = useState(false)
   const total = people.length
+  const wrap = (value: number) => ((value % total) + total) % total
+  const active = wrap(pos)
 
   // Marks the carousel as interactive once React has hydrated it (tests wait
   // for this; a click before hydration would be lost).
@@ -81,42 +92,124 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
     return () => document.documentElement.classList.remove('leader-dialog-open')
   }, [bioPerson])
 
-  // The arrows, keys and swipe go round: after the last card comes the first.
-  const go = (index: number) => {
-    const next = ((index % total) + total) % total
-    if (next === active) return
-    setActive(next)
+  // Infinite loop (Adi, 2026-11-28): every move is a step left or right;
+  // after the last person comes the first again, in both directions.
+  const move = (steps: number) => {
+    if (!steps || total < 2) return
+    const next = wrap(pos + steps)
+    setPos(pos + steps)
     setAnnouncement(fill(labels.slide, { index: next + 1, total, name: people[next].name }))
   }
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowRight') { event.preventDefault(); go(active + 1) }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); go(active - 1) }
+  // The wheel listener is attached once; it calls the latest move().
+  const moveRef = useRef(move)
+  useEffect(() => {
+    moveRef.current = move
+  })
+
+  // A sideways trackpad swipe (or Shift + mouse wheel) moves one card, like
+  // the gallery at the top; vertical scrolling is left to the page.
+  useEffect(() => {
+    const element = viewport.current
+    if (!element) return
+    let sum = 0
+    let last = 0
+    let idle: ReturnType<typeof setTimeout> | undefined
+    const onWheel = (event: WheelEvent) => {
+      const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0)
+      if (!dx || Math.abs(dx) < Math.abs(event.shiftKey ? 0 : event.deltaY)) return
+      event.preventDefault()
+      sum += dx
+      clearTimeout(idle)
+      idle = setTimeout(() => { sum = 0 }, 220)
+      const now = Date.now()
+      if (Math.abs(sum) > 40 && now - last > 650) {
+        last = now
+        moveRef.current(sum > 0 ? 1 : -1)
+        sum = 0
+      }
+    }
+    element.addEventListener('wheel', onWheel, { passive: false })
+    return () => { element.removeEventListener('wheel', onWheel); clearTimeout(idle) }
+  }, [])
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moving: false }
   }
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType !== 'mouse') swipeStart.current = event.clientX }
-  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (swipeStart.current === null) return
-    const distance = event.clientX - swipeStart.current
-    swipeStart.current = null
-    if (Math.abs(distance) > 48) go(active + (distance < 0 ? 1 : -1))
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const state = drag.current
+    if (!state || state.id !== event.pointerId) return
+    const dx = event.clientX - state.x
+    const dy = event.clientY - state.y
+    if (!state.moving) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag.current = null; return }
+      if (Math.abs(dx) < 8) return
+      state.moving = true
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } catch {
+        // Not every pointer can be captured; the drag still works without it.
+      }
+      setDragging(true)
+    }
+    setDragOffset(dx)
+  }
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const state = drag.current
+    drag.current = null
+    if (!state?.moving) return
+    const dx = event.clientX - state.x
+    setDragging(false)
+    setDragOffset(0)
+    // The click that ends a drag must not open a card or a link.
+    suppressClick.current = true
+    setTimeout(() => { suppressClick.current = false }, 0)
+    if (Math.abs(dx) > 60) move(dx < 0 ? 1 : -1)
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowRight') { event.preventDefault(); move(1) }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1) }
   }
 
   return (
     <>
       <div ref={region} className="leaders" role="region" aria-roledescription="carousel" aria-label={labels.carousel} onKeyDown={onKeyDown}>
-        <div className="leaders-viewport" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipeStart.current = null }}>
-          <div className="leaders-track" style={{ '--leader-active': active } as CSSProperties}>
-            {people.map((person, index) => {
-              const isActive = index === active
+        <div
+          ref={viewport}
+          className="leaders-viewport"
+          data-dragging={dragging ? 'true' : undefined}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={(event) => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation() } }}
+          onDragStart={(event) => event.preventDefault()}
+        >
+          {/* Center mode: the active card in the middle and, on each side, the
+              previous and next person (going round). Five places are drawn
+              around the current step; each keeps its key while the cards
+              slide, so the movement is seamless with 2, 3, 4 or more people.
+              Only the middle card is read out; the others are decoration
+              that can be clicked. */}
+          <div className="leaders-track" style={{ '--leader-drag': `${dragOffset}px` } as CSSProperties}>
+            {(total > 1 ? [-2, -1, 0, 1, 2] : [0]).map((offset) => {
+              const index = wrap(pos + offset)
+              const person = people[index]
+              const isActive = offset === 0
               return (
                 <div
                   className="leader-slide"
                   data-active={isActive ? 'true' : 'false'}
-                  data-side={index < active ? 'before' : index > active ? 'after' : undefined}
-                  key={person.key}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={fill(labels.slide, { index: index + 1, total, name: person.name })}
+                  data-side={offset < 0 ? 'before' : offset > 0 ? 'after' : undefined}
+                  data-far={Math.abs(offset) > 1 ? 'true' : undefined}
+                  data-person={person.key}
+                  key={pos + offset}
+                  style={{ '--leader-offset': offset } as CSSProperties}
+                  {...(isActive
+                    ? { role: 'group', 'aria-roledescription': 'slide', 'aria-label': fill(labels.slide, { index: index + 1, total, name: person.name }) }
+                    : { 'aria-hidden': true })}
                 >
                   <article className="leader-card" inert={!isActive}>
                     <div className="leader-photo">
@@ -141,7 +234,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
                     </div>
                   </article>
                   {!isActive ? (
-                    <button type="button" className="leader-peek" tabIndex={-1} aria-label={fill(labels.show, { name: person.name })} onClick={() => go(index)} />
+                    <button type="button" className="leader-peek" tabIndex={-1} aria-label={fill(labels.show, { name: person.name })} onClick={() => move(offset)} />
                   ) : null}
                 </div>
               )
@@ -151,7 +244,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
 
         {total > 1 ? (
           <div className="leaders-nav">
-            <button type="button" className="leaders-arrow" aria-label={labels.previous} onClick={() => go(active - 1)}>
+            <button type="button" className="leaders-arrow" aria-label={labels.previous} onClick={() => move(-1)}>
               <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.5} />
             </button>
             <p className="leaders-count" aria-hidden="true">
@@ -162,7 +255,7 @@ export function LeadershipCarousel({ people, labels, photoPendingLabel }: { peop
                 </span>
               ))}
             </p>
-            <button type="button" className="leaders-arrow" aria-label={labels.next} onClick={() => go(active + 1)}>
+            <button type="button" className="leaders-arrow" aria-label={labels.next} onClick={() => move(1)}>
               <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
             </button>
           </div>

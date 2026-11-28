@@ -37,9 +37,17 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 - **The other card waits at the side**: 90 % size, 50 % opacity,
   grayscale. Clicking it makes it active. On desktop it is fully visible;
   on tablets and phones it peeks in from the edge.
-- **Navigation**: ← arrow, "01 • 02", → arrow. The arrows, arrow keys and
-  swipe go round: after the last card comes the first again. Phones and
-  tablets can swipe.
+- **Infinite loop in center mode** (Adi, 2026-11-28): the active card is
+  always in the middle, with the previous person on the left and the next
+  person on the right, going round (on the last card the first person waits
+  on the right; on the first card the last person waits on the left). It
+  works for any number of people; with two, the other person waits on both
+  sides. The side cards fade out softly at the screen edge.
+- **Navigation**: ← arrow, "01 • 02 • …", → arrow, arrow keys, a swipe on
+  phones and tablets, dragging with the mouse cursor (the cards follow the
+  cursor, then snap) and a sideways trackpad swipe or Shift + mouse wheel,
+  like the gallery at the top. Vertical scrolling over the cards still
+  scrolls the page, and a drag never opens a card or a link.
 - **Every card has the same size**, whatever its text: names are cut to
   two lines (one on desktop) and the short bio to four lines with "…"; the
   full text is in the pop-up. More people can be added without changing
@@ -57,15 +65,32 @@ kamu improvisasi saja, yang jelas saya ingin seperti itu").
 
 ## Content panel (Studio)
 
-Per person (Adi, Poetrie): display name, role, short bio (on the card),
-**Foto potret**, **Bio lengkap** (pop-up), **Profil LinkedIn** (must be a
-linkedin.com address), **Email** and **Media sosial pribadi** (Instagram,
-TikTok, Facebook, YouTube, Behance, Dribbble, X, Threads; https only). The
-couple photo field is hidden; its data stays in the database.
+**Orang di balik PAdi** is a list (C06c, Adi 2026-11-28: there can be
+more than two people). Each row is one card, in the list order:
+"Tambah Orang" adds a person, rows can be dragged to reorder or removed
+(at least one, at most twelve). Rows are labelled with the person's name.
+Per person: display name, role (English, shared by both languages), short
+bio (on the card, per language), **Foto potret**, **Bio lengkap** (pop-up,
+per language), **Profil LinkedIn** (must be a linkedin.com address),
+**Email** and **Media sosial pribadi** (Instagram, TikTok, Facebook,
+YouTube, Behance, Dribbble, X, Threads; https only). The couple photo
+field is hidden; its data stays in the database.
 
-Two migrations: `20261128_090116_c06_leadership` (columns) and
-`20261128_094409_c06b_leader_socials` (social account tables). Development
-needs the **Database migration** workflow before the new code reads it.
+On the English site a person without an English short bio keeps the
+approved English copy of the same name, otherwise the Indonesian bio, so
+nobody disappears from one language. The DeepL button fills every
+person's English short and full bio.
+
+Three migrations, all needed before the new code reads the database
+(**Database migration** workflow):
+
+1. `20261128_090116_c06_leadership`: photo, bio, LinkedIn and email
+   columns for Adi and Poetrie.
+2. `20261128_094409_c06b_leader_socials`: their social account tables.
+3. `20261128_121148_c06c_people_list`: the people list. It copies Adi's
+   and Poetrie's cards (current content and every saved version, both
+   languages, photo, links and social accounts) into the list, then
+   removes the fixed columns. Rollback copies the first two people back.
 New tables get their permissions from the migration role's default
 privileges (F02 connection guide), as before.
 
@@ -86,7 +111,7 @@ Studio section keeps its stored texts; change them in the panel if needed.
 - `npm run check`: lint, typecheck, 235 unit tests (photo, bio, links and
   social accounts; invalid addresses and unknown platforms are dropped;
   nothing is invented in the static content).
-- PostgreSQL migration test (19 migrations, 110 foreign keys, table list):
+- PostgreSQL migration test (20 migrations, 110 foreign keys, table list):
   apply, no-op, rollback, re-apply. Run locally on PostgreSQL 16 with the
   version guard removed; CI runs it on PostgreSQL 17.
 - Payload integration: 54.
@@ -107,6 +132,14 @@ Studio section keeps its stored texts; change them in the panel if needed.
   nothing outside the card or cut, name and number do not overlap, arrows
   do not cover the card, the side card is visible, the pop-up fits the
   screen and is centred. All clean.
+- People list (local database with data): the migration copied both cards
+  with photo, links, Instagram, both languages and 38 saved versions;
+  rollback put them back; saving one language keeps the other.
+- Content panel: the list shows the names, "Tambah Orang" adds an open row
+  with every field, saving shows the new person as the last card.
+- Infinite loop and input (production build, 40 checks): center mode with
+  two and three people, previous/next going round on both ends, cursor
+  drag, trackpad swipe, vertical page scroll kept, click after drag.
 - Found and fixed during the sweep: the pop-up sat in the top-left corner
   (the global reset removed the dialog's automatic centring); icons
   wrapped to a second row on 390 px phones.

@@ -82,12 +82,15 @@ Status verified 2026-11-24 against GitHub:
   (portrait card on phones and tablets, landscape card on desktop; photo in
   black and white or initials, name with "01", role, short bio, "Read bio"
   pop-up, LinkedIn, personal social accounts, email). Cards keep one size
-  whatever the text; the other card waits at the side; arrows go round,
-  "01 • 02", click/keys/swipe, 700 ms slide (none with reduced motion). New
-  per-person CMS fields: photo, full bio, LinkedIn, email, social accounts;
-  the couple portrait is hidden. Copy drafted, pending Adi's review.
-  Migrations `20261128_090116_c06_leadership`,
-  `20261128_094409_c06b_leader_socials`. Checked at 21 sizes in light and
+  whatever the text; infinite loop in center mode (previous left, next
+  right, going round, any number of people), arrows, "01 • 02 • …",
+  click/keys/swipe/mouse drag/trackpad, 700 ms slide (none with reduced
+  motion). The people are a CMS list (add, reorder, remove; photo, bios,
+  LinkedIn, email, social accounts); the couple portrait is hidden. Copy
+  drafted, pending Adi's review. Migrations
+  `20261128_090116_c06_leadership`, `20261128_094409_c06b_leader_socials`,
+  `20261128_121148_c06c_people_list` (copies Adi and Poetrie into the
+  list). Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
 - **C05** — WhatsApp format and icons (Adi 2026-11-28, BCA footer as
