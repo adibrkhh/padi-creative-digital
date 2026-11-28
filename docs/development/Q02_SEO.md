@@ -33,3 +33,26 @@ Tests: `tests/foundation/seo.test.ts` (origin, switch, escaping),
 DEMO, Organization data, noindex, x-default, no data on DEMO pages). Local
 check with the CMS: sitemap lists real projects and articles; Article and
 CreativeWork data render.
+
+## Q02b — Content-Security-Policy and the robots header
+
+Status: implemented on `feature/q02-csp`; awaiting Adi's review.
+
+- **Content-Security-Policy** on every response (`src/lib/security/csp.ts`):
+  scripts, styles, frames, workers and connections from this site only;
+  images and video also from the private R2 storage the media route
+  redirects to (`*.r2.cloudflarestorage.com`); `object-src 'none'`,
+  `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`;
+  `upgrade-insecure-requests` on Vercel. Next.js and Payload emit inline
+  bootstrap scripts, so `script-src` keeps `'unsafe-inline'` (nonces would
+  force every page to render on each request); the policy still blocks
+  scripts and frames from other sites. Previews also allow the Vercel
+  toolbar; the dev server gets `'unsafe-eval'` and websockets.
+- **X-Robots-Tag** now follows the launch switch (it was always `noindex`,
+  which would have kept the site out of search after launch); `/studio` and
+  `/api` stay `noindex` even after launch.
+- Checked locally on a production build with the CMS: 25 pages (public
+  site, studio, content panel including the article editor and search) load
+  without a single CSP violation, and a test injection of a foreign script
+  and frame is blocked and reported. After merge, open a page with images on
+  the Preview to confirm media from R2 still load.
