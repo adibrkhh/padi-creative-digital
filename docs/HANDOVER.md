@@ -1,6 +1,8 @@
 # Cross-Account AI Agent Handover
 
-Verified: 2026-11-24 (status sections updated; F01 history verified 2026-11-09). This is a snapshot; recheck GitHub before continuing.
+Verified: 2026-11-27 (phase table and current-state summary; older sections below are historical snapshots). This is a snapshot; recheck GitHub before continuing.
+
+**Current state (2026-11-27):** `main` at `b09839c` holds everything through Q02a. Q02b (CSP) is PR #38 on `feature/q02-csp`, CI green, awaiting Adi's Preview check and merge approval. Z01 finalization (audit, three bug fixes, final docs) exists only as uncommitted local changes on `feature/z01-finalization` in the agent's session until Adi authorizes a commit and push; nothing of Z01 is on GitHub yet. Launch status and blockers: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [DEPLOYMENT.md](DEPLOYMENT.md). Project overview: [README](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Project and authority
 
@@ -25,7 +27,7 @@ Next.js 16.4.5 App Router/Webpack, React 19.3.1, TypeScript 5.7.3 strict, Tailwi
 
 Public UI consumes CMS-independent content contracts through server adapters. CRM business services must remain separate from editorial CMS models. Vercel is the deployment target, not evidence of an existing deployment; draft PRs #3/#4 received no Vercel status.
 
-On `main`, the frontend has F03 bilingual routing, themes and header, plus the full homepage (H01–H09) served from a static content adapter with DEMO/PENDING data withheld from Production, and a site-wide footer; the CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. See the [F03 report](development/F03_UI_FOUNDATION.md). The unmerged F02 branch adds guarded migrations, Media schema and R2 storage contract ([migrations](development/F02_MIGRATIONS.md), [storage](development/F02_STORAGE.md)). R2 provisioning is intentionally postponed and R2 remains mandatory for normal CMS runtime. Authentication, RBAC, CRM and seeds are not implemented. See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
+On `main`, the frontend has F03 bilingual routing, themes and header, plus the full homepage (H01–H09) served from a static content adapter with DEMO/PENDING data withheld from Production, and a site-wide footer; the CMS is dormant: admin 404, API 503, no GraphQL route; route graphs do not import CMS config. Schema push/database creation are disabled. See the [F03 report](development/F03_UI_FOUNDATION.md). The unmerged F02 branch adds guarded migrations, Media schema and R2 storage contract ([migrations](development/F02_MIGRATIONS.md), [storage](development/F02_STORAGE.md)). R2 provisioning is intentionally postponed and R2 remains mandatory for normal CMS runtime. (Historical F01/F02 snapshot: authentication, RBAC and the CRM have since been implemented in F04, A02, F05/P04 and O01.) See [setup](development/SETUP.md) and [foundation report](development/F01_FOUNDATION.md).
 
 ## Phase and task status
 
@@ -62,9 +64,10 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 4 — Operations | O02, O03 | Each NOT STARTED (O02 email needs a provider decision) |
 | 5 — QA/pre-launch | Q02a | Technical SEO (sitemap, robots, JSON-LD, indexing switch) MERGED (PR #37, `b09839c`) |
 | 5 — QA/pre-launch | Q02b | Content-Security-Policy and robots header IMPLEMENTED on `feature/q02-csp`; awaiting review (see `docs/development/Q02_SEO.md`) |
-| 5 — QA/pre-launch | Q01, rest of Q02, Q03 | NOT STARTED |
+| 5 — QA/pre-launch | Z01 | Finalization audit, fixes and docs: implemented locally on `feature/z01-finalization`, not committed (awaiting Adi's instruction) |
+| 5 — QA/pre-launch | Q01, rest of Q02, Q03 | Q01 partly covered by Z01 (automated crawl, accessibility basics, regression); remaining: Safari and screen-reader review, Lighthouse, privacy/legal review, Production readiness (see DEPLOYMENT.md) |
 
-Phase 1 is partially complete; phases 2–5 have not started. Deliverables and dependencies remain in the task manifest; no PRD scope is changed by this handover.
+Phases 1–4 are implemented except O02 (email) and O03 checks; phase 5 is in progress. Deliverables and dependencies remain in the task manifest; no PRD scope is changed by this handover.
 
 ## Last verified checks
 

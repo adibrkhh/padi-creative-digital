@@ -5,11 +5,12 @@ import { homepageContent } from '@/content/homepage'
 import { siteContent } from '@/content/site'
 import { contactCopy } from '@/lib/i18n/contact'
 import { isLocale } from '@/lib/i18n/locales'
+import { pageAlternates } from '@/lib/seo'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  return { title: `${contactCopy[locale].metaTitle} · PAdi Creative Digital` }
+  return { title: `${contactCopy[locale].metaTitle} · PAdi Creative Digital`, alternates: pageAlternates(locale, '/contact') }
 }
 
 // P04 contact page (PRD 11/13): the approved contact copy, the lead form,

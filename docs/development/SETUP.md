@@ -1,3 +1,5 @@
+> Historical F01 document (Codex/iPad era). Current instructions: [INSTALLATION.md](../INSTALLATION.md) and [ENVIRONMENT.md](../ENVIRONMENT.md).
+
 # Setup fondasi F01 — Codex Cloud / iPad
 
 Status: scaffold development, bukan website produksi. Tidak ada deployment otomatis

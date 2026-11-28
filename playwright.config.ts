@@ -5,6 +5,8 @@ const production = process.env.PLAYWRIGHT_PRODUCTION === '1'
 
 export default defineConfig({
   testDir: './tests/browser',
+  // Warms up the development server's routes before the tests (see the file).
+  globalSetup: './tests/browser/global-setup.ts',
   use: {
     baseURL: baseURL ?? 'http://127.0.0.1:3000',
     trace: 'retain-on-failure',

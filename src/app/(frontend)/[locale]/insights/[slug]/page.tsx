@@ -9,6 +9,7 @@ import { insightsContent } from '@/content/insights'
 import { formatArticleDate, insightsCopy } from '@/lib/i18n/insights'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
 import { absoluteUrl, JsonLd } from '@/lib/seo'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // P03 (PRD 10): one article: category, title, author and date, cover, the
 // structured body and related articles. Each language has its own slug; a
@@ -85,7 +86,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
           ) : null}
         </header>
         <figure className="article-cover">
-          <Image src={article.cover.src} alt={article.cover.alt} width={article.cover.width} height={article.cover.height} sizes="(min-width: 64rem) 56rem, 100vw" priority unoptimized={article.cover.src.endsWith('.svg')} />
+          <Image src={article.cover.src} alt={article.cover.alt} width={article.cover.width} height={article.cover.height} sizes="(min-width: 64rem) 56rem, 100vw" priority unoptimized={skipImageOptimization(article.cover.src)} />
           {article.demo ? <span className="demo-badge">DEMO</span> : null}
         </figure>
         <ArticleBody blocks={article.body} />

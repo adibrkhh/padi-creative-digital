@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import type { ArticleBlock, ArticleInline } from '@/content/contracts/insights'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // Renders the CMS-neutral article blocks (P03) as plain semantic HTML: no
 // HTML from the CMS is injected, so editors cannot add scripts or styles.
@@ -43,7 +44,7 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
           case 'image':
             return (
               <figure key={index} className="article-figure">
-                <Image src={block.src} alt={block.alt} width={block.width} height={block.height} sizes="(min-width: 48rem) 42rem, 100vw" unoptimized={block.src.endsWith('.svg')} />
+                <Image src={block.src} alt={block.alt} width={block.width} height={block.height} sizes="(min-width: 48rem) 42rem, 100vw" unoptimized={skipImageOptimization(block.src)} />
               </figure>
             )
           case 'rule':

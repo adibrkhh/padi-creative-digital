@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ClientsSection } from '@/components/home/clients-section'
 import { ContactCtaSection } from '@/components/home/contact-cta-section'
@@ -10,8 +11,13 @@ import { SelectedWorksSection } from '@/components/home/selected-works-section'
 import { StudioSection } from '@/components/home/studio-section'
 import { homepageContent } from '@/content/homepage'
 import { siteContent } from '@/content/site'
-import { absoluteUrl, JsonLd } from '@/lib/seo'
+import { absoluteUrl, JsonLd, pageAlternates } from '@/lib/seo'
 import { isLocale } from '@/lib/i18n/locales'
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  return isLocale(locale) ? { alternates: pageAlternates(locale, '') } : {}
+}
 
 export default async function LocaleHomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params

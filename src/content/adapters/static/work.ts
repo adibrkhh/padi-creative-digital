@@ -48,6 +48,8 @@ export const staticWorkContent: WorkContentService = {
           : { kind: 'image', ...card.poster }],
         seo: {},
         next: next && next.slug !== slug ? { slug: next.slug, title: next.title } : undefined,
+        // DEMO projects exist in both languages under the same slug.
+        alternate: { locale: locale === 'id' ? 'en' : 'id', slug },
       },
     }
   },

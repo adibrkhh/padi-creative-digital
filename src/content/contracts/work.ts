@@ -20,6 +20,8 @@ export interface WorkDetail extends WorkCard {
   gallery: WorkMedia[]
   seo: { title?: string; description?: string }
   next?: { slug: string; title: string }
+  /** The same project in the other language, when that version is published. */
+  alternate?: { locale: ContentLocale; slug: string }
 }
 
 export type WorkLookup = { kind: 'found'; project: WorkDetail } | { kind: 'missing' }

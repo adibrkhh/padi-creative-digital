@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { HeroMedia } from '@/content/contracts/homepage'
+import { skipImageOptimization } from '@/lib/media-src'
 
 interface HeroGalleryProps {
   media: HeroMedia[]
@@ -106,7 +107,7 @@ export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel
                 loading="eager"
                 preload={index === 0}
                 // SVGs and CMS media (redirected to signed storage URLs) are served as-is.
-                unoptimized={item.src.endsWith('.svg') || item.src.startsWith('/api/')}
+                unoptimized={skipImageOptimization(item.src)}
               />
             )}
             {item.demo ? <span className="demo-badge">DEMO</span> : null}

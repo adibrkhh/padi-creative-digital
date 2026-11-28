@@ -61,7 +61,7 @@ export function parseCmsEnvironment(input: Record<string, string | undefined>) {
   if (!result.success) {
     const names = [...new Set(result.error.issues.map((issue) => issue.path[0]))].join(', ')
     // Do not include submitted values or validation details in logs/errors.
-    throw new Error(`Konfigurasi CMS belum valid: ${names}. Lihat docs/development/SETUP.md. F02 diperlukan untuk PostgreSQL.`)
+    throw new Error(`Konfigurasi CMS belum valid: ${names}. Lihat docs/ENVIRONMENT.md.`)
   }
   return result.data
 }

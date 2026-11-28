@@ -47,9 +47,11 @@ export function ThemeProvider({ children, syncContentPanel = false }: { children
   const syncPanel = useRef(syncContentPanel)
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(storageKey)
-    const initial = isThemePreference(stored) ? stored : 'auto'
     const frame = window.requestAnimationFrame(() => {
+      // Read the saved choice now, not before the frame: a choice the visitor
+      // made in between must not be replaced by the older stored value.
+      const stored = window.localStorage.getItem(storageKey)
+      const initial = isThemePreference(stored) ? stored : 'auto'
       setPreferenceState(initial)
       setResolvedTheme(applyTheme(initial, syncPanel.current))
     })

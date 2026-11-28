@@ -28,3 +28,13 @@ test('homepage describes the organization; DEMO pages carry no structured data',
   await page.goto('/id/insights/demo-article-01')
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0)
 })
+
+test('every page names itself as canonical, never the homepage (Z01)', async ({ page }) => {
+  for (const path of ['/id/contact', '/en/privacy', '/id/terms', '/en/pricing', '/id/work', '/en']) {
+    await page.goto(path)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path.replace(/\//g, '\\/')}$`))
+  }
+  // Not-found pages declare no canonical or language versions.
+  await page.goto('/id/tidak-ada')
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+})

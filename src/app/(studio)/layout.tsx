@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import Script from 'next/script'
 import type { ReactNode } from 'react'
 import { isCmsEnabled } from '@/lib/env/cms-switch'
 import './studio.css'
+import { studioThemeBoot } from '@/lib/theme-boot'
 
 // A01 CMS workspace (`/studio`). Separate root layout from the public site;
 // pages check the activation switch and the session on every request. The
@@ -29,7 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function StudioRootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <head><Script src="/studio-theme-init.js" strategy="beforeInteractive" /></head>
+      <head>
+        {/* Runs before the first paint (see src/lib/theme-boot.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: studioThemeBoot }} />
+      </head>
       <body className="studio-body">
         {children}
       </body>

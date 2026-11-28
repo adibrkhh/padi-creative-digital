@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { WorkCard } from '@/content/contracts/work'
 import type { Locale } from '@/lib/i18n/locales'
+import { skipImageOptimization } from '@/lib/media-src'
 
 // One project on /work: poster, category (and year), title and a "view"
 // cue; the title link covers the card. No video autoplay in the list.
@@ -16,7 +17,7 @@ export function WorkListCard({ project, locale, viewLabel }: { project: WorkCard
           width={project.poster.width}
           height={project.poster.height}
           sizes="(min-width: 64rem) 30vw, 50vw"
-          unoptimized={project.poster.src.endsWith('.svg') || project.poster.src.startsWith('/api/')}
+          unoptimized={skipImageOptimization(project.poster.src)}
         />
         {project.demo ? <span className="demo-badge">DEMO</span> : null}
       </div>
