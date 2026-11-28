@@ -181,10 +181,6 @@ export interface ClientsSectionContent {
   kicker: string
   heading: string
   intro: string
-  /** Accessible name of the moving logo rows. */
-  listLabel: string
-  pauseLabel: string
-  playLabel: string
   /** The section is omitted when there are no entries. */
   clients: ClientEntry[]
   /** Optional block; omitted entirely when empty. */

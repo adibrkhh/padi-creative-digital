@@ -269,24 +269,18 @@ export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photo
 }
 
 // PRD 07 — Clients & Experience. Copy drafted 2026-11-24, revised for the
-// dual-row marquee (Adi, 2026-11-28; pending review). The roles stay stated
+// monochrome card grid (Adi, 2026-11-28; pending review). The roles stay stated
 // here, so founder experience is never read as studio work.
 const clientsCopy: Record<ContentLocale, Omit<ClientsSectionContent, 'clients' | 'testimonials'>> = {
   id: {
     kicker: 'Klien',
     heading: 'Klien & Pengalaman',
     intro: 'Nama-nama yang pernah kami dampingi: klien yang bekerja langsung dengan studio, pengalaman profesional founder sebelumnya, dan proyek kolaborasi kreatif.',
-    listLabel: 'Logo klien dan pengalaman',
-    pauseLabel: 'Jeda',
-    playLabel: 'Putar',
   },
   en: {
     kicker: 'Clients',
     heading: 'Clients & Experience',
     intro: 'Names we have worked with: clients who work directly with the studio, the founder’s earlier professional experience, and creative collaborations.',
-    listLabel: 'Client and experience logos',
-    pauseLabel: 'Pause',
-    playLabel: 'Play',
   },
 }
 

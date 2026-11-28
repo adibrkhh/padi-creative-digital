@@ -87,3 +87,13 @@ one-colour silhouettes, like the reference (Klook, Airbnb …).
   gradient box, transparent mark): six became silhouettes, the gradient one
   stayed as uploaded; unknown or invalid ids return 404.
 - Best results still come from transparent PNG/SVG logos.
+
+## Revision — monochrome card grid (Adi, 2026-11-28)
+
+Adi chose the "Monochrome Card Grid" model instead of the marquee: equal,
+quiet cards with the logo (one-colour silhouette, as above) and the client
+name; 2 columns on phones (logo above the name), 3 on tablets, 4 on
+desktops. Linked cards (client website) lift slightly on hover/focus. No
+motion, so no pause control is needed. Tests:
+`tests/browser/homepage-clients.spec.ts` (cards, equal heights, columns per
+screen, DEMO label); accessibility suite in both themes.
