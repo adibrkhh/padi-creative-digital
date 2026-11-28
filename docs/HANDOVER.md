@@ -2,7 +2,7 @@
 
 Verified: 2026-11-27 (phase table and current-state summary; older sections below are historical snapshots). This is a snapshot; recheck GitHub before continuing.
 
-**Current state (2026-11-28):** `main` at `b09839c` holds everything through Q02a. Q02b (CSP) is PR #38 on `feature/q02-csp`, CI green, awaiting Adi's Preview check and merge approval. Z01 finalization is PR #39 (stacked on #38). C04 Draft Preview is PR #40 (stacked on #39); Q01 (accessibility, demo CRM seed) is PR #41 (stacked on #40); O03 (site settings permission, CRM privacy requests, one migration) is PR #42 (stacked on #41); C05 (WhatsApp format and contact icons) is PR #43 (stacked on #42); C06 (people carousel, four migrations) is PR #44 (stacked on #43). Q03 (Production switches, all OFF: `CMS_PRODUCTION_APPROVED`, typed `production` confirmation in workflows, lead retention off until `LEAD_RETENTION_DAYS`) is on `feature/q03-production-readiness`, stacked on #44. Remaining build order agreed with Adi: C04 → Q01 (axe accessibility tests, dev/staging seed) → O03 check → Q03 (Production switch, workflow targets, retention OFF by default). O02 (email) deferred by Adi 2026-11-28 to a later version. Next: review/merge of #38–#45, then content and the launch checklist. Content comes after the build. Launch status and blockers: [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [DEPLOYMENT.md](DEPLOYMENT.md). Project overview: [README](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md).
+**Current state (2026-11-28):** `main` at `f7248a7` holds everything through Q03: PRs #38 (Q02b CSP), #39 (Z01), #40 (C04), #41 (Q01), #42 (O03), #43 (C05), #44 (C06) and #45 (Q03) were merged on 2026-11-28 with Adi's approval (#45 while the GitHub Actions minutes were used up; its previous head had passed CI). Production is still the static noindex site; every Production switch is off. O02 (email) is deferred to a later version. Open items: run the Database migration workflow on Development for `20261128_134021_c06d_media_subject` once Actions minutes renew (about 1 December); then Adi's decisions, content and the launch checklist in [DEPLOYMENT.md](DEPLOYMENT.md). CI saves minutes since 2026-11-28 (draft and documentation-only pull requests skipped, browser suites only for pull requests into `main`). Launch status and blockers: [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Project overview: [README](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Project and authority
 
@@ -63,12 +63,15 @@ On `main`, the frontend has F03 bilingual routing, themes and header, plus the f
 | 4 — Operations | O01 | CRM board, person responsible, priority, filters MERGED (PR #36, `2499055`), migrated on Development (see `docs/development/O01_CRM.md`) |
 | 4 — Operations | O02 | DEFERRED to a later version (Adi 2026-11-28); provider when resumed: Resend |
 | 5 — QA/pre-launch | Q02a | Technical SEO (sitemap, robots, JSON-LD, indexing switch) MERGED (PR #37, `b09839c`) |
-| 5 — QA/pre-launch | Q02b | Content-Security-Policy and robots header IMPLEMENTED on `feature/q02-csp`; awaiting review (see `docs/development/Q02_SEO.md`) |
-| 5 — QA/pre-launch | Z01 | Finalization audit, fixes and docs: PR #39 |
-| 4 — Operations | C04 | Draft Preview (PRD 12): PR #40, awaiting review |
-| 5 — QA/pre-launch | Q01 | Accessibility checks and fixes, demo CRM seed: PR #41, awaiting review |
-| 4 — Operations | O03 | Site settings behind system.manage; CRM privacy copy/delete (crm.delete); migration `20261128_090000_o03_crm_delete`: `feature/o03-access-privacy`, awaiting review |
-| 5 — QA/pre-launch | Q01, rest of Q02, Q03 | Q01 partly covered by Z01 (automated crawl, accessibility basics, regression); remaining: Safari and screen-reader review, Lighthouse, privacy/legal review, Production readiness (see DEPLOYMENT.md) |
+| 5 — QA/pre-launch | Q02b | Content-Security-Policy and robots header MERGED (PR #38) |
+| 5 — QA/pre-launch | Z01 | Finalization audit, fixes and docs MERGED (PR #39) |
+| 4 — Operations | C04 | Draft Preview (PRD 12) MERGED (PR #40) |
+| 5 — QA/pre-launch | Q01 | Accessibility checks and fixes, demo CRM seed MERGED (PR #41) |
+| 4 — Operations | O03 | Site settings behind system.manage; CRM privacy copy/delete (crm.delete); migration `20261128_090000_o03_crm_delete` MERGED (PR #42) |
+| 4 — Operations | C05 | WhatsApp format and contact icons MERGED (PR #43) |
+| 2 — Homepage | C06 | People carousel, CMS people list, automatic portrait framing MERGED (PR #44); run migration c06d on Development |
+| 5 — QA/pre-launch | Q03 | Production switches, all OFF (`CMS_PRODUCTION_APPROVED`, typed confirmation, lead retention) MERGED (PR #45, `f7248a7`) |
+| 5 — QA/pre-launch | Remaining checks | Safari and screen-reader review, Lighthouse, privacy/legal review, Production launch steps (see DEPLOYMENT.md) |
 
 Phases 1–4 are implemented except O02 (email, deferred to a later version by Adi 2026-11-28); phase 5 is in progress. Deliverables and dependencies remain in the task manifest; no PRD scope is changed by this handover.
 
