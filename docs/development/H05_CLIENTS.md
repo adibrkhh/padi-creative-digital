@@ -63,3 +63,27 @@ smaller, so the section costs less scrolling.
   the three roles. The category stays in the CMS. Copy pending Adi's review.
 - Tests: `tests/browser/homepage-clients.spec.ts`; accessibility suite
   passes in both themes on phone, tablet and desktop.
+
+## Revision — one-colour logo silhouettes (Adi, 2026-11-28)
+
+Adi: the marquee still looked messy (logos with white, black or grey boxes,
+seals next to word marks, inverted colours in the dark theme). Chosen:
+one-colour silhouettes, like the reference (Klook, Airbnb …).
+
+- `src/domain/media/logo-mark.ts`: removes a plain background (the colour of
+  the image edges) or uses the transparency of a PNG/SVG, keeps details of the
+  opposite tone as holes (white text on a black box), crops to the mark.
+  Logos on a gradient or photo stay as uploaded (grey, small rounded box).
+- `opticalScale`: every logo gets about the same visual area (a square seal
+  is drawn taller than a wide word mark).
+- `src/server/media/logo-mark.ts` reads the stored original from R2 once per
+  upload version (Next.js cache) and makes a small PNG mask;
+  `/logo-mark/<media id>?v=<version>` serves it, only for published clients
+  and only with the CMS on (long browser/CDN cache, the version changes with
+  a new upload). The page paints the mask in the text colour (CSS mask), so
+  light and dark themes need no inversion. No database change.
+- Checked with seven fictional logos of the kinds Adi uploaded (seal on white
+  JPG, shield PNG, grey textured box, black box, wide word mark on black,
+  gradient box, transparent mark): six became silhouettes, the gradient one
+  stayed as uploaded; unknown or invalid ids return 404.
+- Best results still come from transparent PNG/SVG logos.

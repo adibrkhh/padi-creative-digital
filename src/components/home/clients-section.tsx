@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { ClientEntry, ClientsSectionContent } from '@/content/contracts/homepage'
 import { skipImageOptimization } from '@/lib/media-src'
+import { opticalScale } from '@/domain/media/logo-mark'
 
 // PRD 07, revised by Adi (2026-11-28): no category filter; every logo runs
 // in two rows that drift in opposite directions (dual-row marquee), small
@@ -11,6 +12,8 @@ import { skipImageOptimization } from '@/lib/media-src'
 // client, founder experience, collaboration) are stated in the intro and
 // stay in the CMS. Motion pauses on hover, on keyboard focus and with the
 // pause button (WCAG 2.2.2); with reduced motion the logos simply wrap.
+// Logos whose background can be removed are shown as one-colour silhouettes
+// in the theme colour; the rest as uploaded, in grey.
 
 /** One row needs at least this many logos per loop to fill wide screens. */
 const minimumPerLoop = 9
@@ -22,13 +25,26 @@ function rows(clients: ClientEntry[]) {
 }
 
 function Logo({ client, hidden }: { client: ClientEntry; hidden: boolean }) {
-  const image = (
+  // Same visual weight for every logo: a square seal is drawn taller than a
+  // wide word mark (opticalScale), relative to the row's base height.
+  const size = client.mark ?? client.logo
+  const style = { '--logo-scale': opticalScale(size.width, size.height), aspectRatio: `${size.width} / ${size.height}` } as CSSProperties
+  const image = client.mark ? (
+    // One-colour silhouette painted in the theme colour (CSS mask).
+    <span
+      className="client-mark"
+      role={hidden ? undefined : 'img'}
+      aria-label={hidden ? undefined : client.name}
+      style={{ ...style, ['--mark' as string]: `url("${client.mark.src}")` }}
+    />
+  ) : (
     <Image
       className="client-logo"
       src={client.logo.src}
       alt={hidden ? '' : client.name}
       width={client.logo.width}
       height={client.logo.height}
+      style={style}
       unoptimized={skipImageOptimization(client.logo.src)}
     />
   )

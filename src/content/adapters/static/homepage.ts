@@ -297,7 +297,9 @@ const demoClientCategories: ClientCategory[] = ['studio-client', 'studio-client'
 function demoClients(): ClientEntry[] {
   return demoClientCategories.map((category, index) => {
     const number = String(index + 1).padStart(2, '0')
-    return { key: `demo-logo-${number}`, name: `DEMO Logo ${number}`, category, logo: { src: `/demo/logo-${number}.svg`, width: 320, height: 160 }, demo: true }
+    const logo = { src: `/demo/logo-${number}.svg`, width: 320, height: 160 }
+    // Transparent SVGs: shown as silhouettes like the CMS logos.
+    return { key: `demo-logo-${number}`, name: `DEMO Logo ${number}`, category, logo, mark: logo, demo: true }
   })
 }
 

@@ -162,6 +162,8 @@ export interface ClientEntry {
   name: string
   category: ClientCategory
   logo: { src: string; width: number; height: number }
+  /** One-colour silhouette of the logo (2026-11-28), when its background could be removed. */
+  mark?: { src: string; width: number; height: number }
   /** Optional client website (C02b). */
   url?: string
   demo: boolean

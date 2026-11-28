@@ -1292,25 +1292,42 @@ html.leader-dialog-open {
   border-radius: 0.25rem;
 }
 
-.client-logo {
+.clients-marquee {
+  --logo-base: clamp(1.6rem, 3vw, 2.25rem);
+}
+
+/* Height = base × optical scale (set per logo); width follows the ratio. */
+.client-logo,
+.client-mark {
   display: block;
   width: auto;
-  max-width: clamp(5.5rem, 12vw, 9rem);
-  height: clamp(2rem, 4vw, 2.75rem);
+  max-width: none;
+  height: calc(var(--logo-base) * var(--logo-scale, 1));
   object-fit: contain;
+  transition: opacity 160ms ease;
+}
+
+/* Silhouette: the logo's ink as a mask, painted in the text colour, so it
+   follows light and dark themes without inverting anything. */
+.client-mark {
+  background-color: var(--ink);
+  opacity: 0.62;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+/* Logos kept as uploaded (busy background): quiet grey, small rounded box. */
+.client-logo {
+  border-radius: 0.2rem;
   filter: grayscale(1);
-  opacity: 0.75;
-  transition: opacity 160ms ease, filter 160ms ease;
+  opacity: 0.7;
 }
 
 .client-link:hover .client-logo,
-.client-link:focus-visible .client-logo {
+.client-link:hover .client-mark,
+.client-link:focus-visible .client-logo,
+.client-link:focus-visible .client-mark {
   opacity: 1;
-}
-
-/* Logos are dark artwork: invert them in the dark theme for legibility. */
-:root[data-theme='dark'] .client-logo {
-  filter: grayscale(1) invert(1);
 }
 
 .clients-header .demo-badge {
