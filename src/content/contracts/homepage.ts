@@ -162,6 +162,8 @@ export interface ClientEntry {
   name: string
   category: ClientCategory
   logo: { src: string; width: number; height: number }
+  /** One-colour silhouette of the logo (2026-11-28), when its background could be removed. */
+  mark?: { src: string; width: number; height: number }
   /** Optional client website (C02b). */
   url?: string
   demo: boolean
@@ -179,12 +181,6 @@ export interface ClientsSectionContent {
   kicker: string
   heading: string
   intro: string
-  filterLabel: string
-  allLabel: string
-  categoryLabels: Record<ClientCategory, string>
-  /** Template for the live result count, with `{count}`. */
-  resultLabel: string
-  emptyLabel: string
   /** The section is omitted when there are no entries. */
   clients: ClientEntry[]
   /** Optional block; omitted entirely when empty. */

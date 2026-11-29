@@ -1,6 +1,7 @@
 import 'server-only'
 import type { ContentLocale } from '../../contracts/content-service'
-import type { HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
+import type { ClientEntry, HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
+import type { LogoMediaRef } from '../../../server/media/logo-mark'
 import { mapArticles, mapClients, mapPricingPreview, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
 import { isPayloadPreview, publishedOrDraft } from './preview'
 
@@ -12,6 +13,30 @@ import { isPayloadPreview, publishedOrDraft } from './preview'
 async function payload() {
   const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('@payload-config')])
   return getPayload({ config })
+}
+
+// Client logos as one-colour silhouettes where possible (Adi, 2026-11-28).
+async function withLogoMarks(clients: ClientEntry[], docs: Array<Record<string, unknown>>): Promise<ClientEntry[]> {
+  const { logoMark, logoMarkVersion } = await import('../../../server/media/logo-mark')
+  return Promise.all(
+    clients.map(async (client) => {
+      const media = docs.find((doc) => String(doc.id) === client.key)?.logo as LogoMediaRef | undefined
+      if (!media || typeof media !== 'object') return client
+      const mark = await logoMark(media)
+      return mark ? { ...client, mark: { src: `/logo-mark/${media.id}?v=${logoMarkVersion(media)}`, width: mark.width, height: mark.height } } : client
+    }),
+  )
+}
+
+/**
+ * The logo of a published client (for /logo-mark/<id>), visitor access only:
+ * the logo of a draft or unknown client is never served.
+ */
+export async function findPublishedClientLogo(mediaId: number): Promise<LogoMediaRef | null> {
+  const cms = await payload()
+  const result = await cms.find({ collection: 'clients', draft: false, depth: 1, limit: 1, overrideAccess: false, where: { logo: { equals: mediaId } } })
+  const logo = result.docs[0]?.logo as unknown
+  return logo && typeof logo === 'object' ? (logo as LogoMediaRef) : null
 }
 
 // Published content through the shared cache (editors' changes refresh the
@@ -151,7 +176,7 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
       const base = await fallback.getClientsSection(locale)
       try {
         const loaded = await loadClients(locale)
-        const clients = mapClients(loaded.clients)
+        const clients = await withLogoMarks(mapClients(loaded.clients), loaded.clients)
         // Approved CMS logos replace the development DEMO logos entirely.
         return { ...base, clients: clients.length ? clients : base.clients, testimonials: mapTestimonials(loaded.testimonials) }
       } catch {

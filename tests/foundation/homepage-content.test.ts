@@ -206,7 +206,8 @@ describe('static homepage adapter — Clients & Experience (PRD 07)', () => {
       expect(client.name).toMatch(/^DEMO /)
     }
     expect(new Set(section.clients.map((client) => client.category))).toEqual(new Set(['studio-client', 'founder-experience', 'creative-collaboration']))
-    expect(Object.values(section.categoryLabels)).toEqual(['Studio Clients', 'Founder Experience', 'Creative Collaborations'])
+    // The roles are named in the intro (no per-logo label since the marquee).
+    expect(section.intro).toMatch(/studio.*founder.*collaborations/i)
   })
 
   it('supplies no testimonials until real, approved quotes exist', async () => {
