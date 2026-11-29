@@ -29,6 +29,7 @@ publicly before it is resolved.
 | "Compiled with warnings" on cold production builds | Appears on every build without cache, also on the unchanged base commit; Next.js does not print the text; the build succeeds | Investigate with the next dependency upgrade |
 | Dev-server browser tests on a cold start | Fixed: `tests/browser/global-setup.ts` warms up every route before the tests; the theme boot script is inline in `<head>` so the theme no longer waits for the Next.js runtime (this caused the CI failure on #39 and a light flash for dark-theme visitors) | — |
 | Content panel accessibility (Payload internals) | Axe finds 20–24 elements (depending on the data shown) inside Payload's own components: unnamed popup/toolbar buttons, unlabeled react-select and date inputs, focusable `aria-hidden` dropdown indicators, the document tabs list, the editor's input name. Public site and studio have none | Report upstream to Payload; editors only, not visitors |
+| CMS images take one redirect | `/api/media/file/...` answers with a 302 to a signed R2 URL (private bucket), adding one round trip per image; LCP on a project page ≈2.6 s on Lighthouse's slow phone profile | Optional: serve public media from a public CDN domain (architecture decision) |
 | Newer patch versions available | Payload 3.94.2 and Next.js 16.4.6 were published after the installed 3.93.0 / 16.4.5. Not upgraded during finalization (core framework change; needs its own task, full regression run and Adi's approval) | Separate upgrade task |
 | Payload API `GET /api/access` and `/api/users/me` | Standard Payload endpoints; they reveal the permission shape, not data | Accepted |
 
@@ -49,6 +50,6 @@ formal security exception for the happy-dom finding (to be approved).
 | --- | --- |
 | Logo silhouettes with the real R2 bucket | Uploaded photos and logos load from R2 under the CSP (seen on the Preview in Adi's screenshots, 2026-11-28); the silhouettes were tested only with a local S3 stand-in and still need a look on the Preview / Production |
 | Safari (macOS/iOS) | Automated tests run Chromium only; Adi reviews on a Mac |
-| Lighthouse scores | Not run; a local Playwright measurement is in [TESTING_REPORT.md](TESTING_REPORT.md) |
+| Lighthouse on the real Vercel/R2 network | Measured locally (performance 95–100, see [TESTING_REPORT.md](TESTING_REPORT.md)); re-check on Production after launch |
 | Screen reader walkthrough | Automated axe checks (WCAG 2.1 A/AA) on every public page type; manual screen-reader review still to do |
 | Email delivery | Not built (O02, deferred to a later version) |

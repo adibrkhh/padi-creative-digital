@@ -47,6 +47,10 @@ target environment.
 
 ## Limits
 
+- Pages cache published content for up to an hour. An import runs outside
+  the website, so pages pick the copied content up within that hour (or at
+  once after any save in the studio). Run the copy before opening the site.
+
 - One time only. Changes made later in Development are entered in the
   Production studio itself (a re-sync would need a new task).
 - A document saved only in English and never in Indonesian is not supported

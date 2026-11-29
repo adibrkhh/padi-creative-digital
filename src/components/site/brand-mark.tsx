@@ -19,7 +19,7 @@ export function BrandMark({ branding, locale, priority = false }: { branding?: S
   const dark = branding?.logoDark
   return (
     <HomeLink className={`brand-wordmark brand-logo-link brand-logo-${branding?.logoSize ?? 'medium'}${dark ? ' has-dark-logo' : ''}`} href={home} label={label}>
-      <Image className="brand-logo brand-logo-light" src={logo.src} alt="" width={logo.width} height={logo.height} unoptimized priority={priority} />
+      <Image className="brand-logo brand-logo-light" src={logo.src} alt="" width={logo.width} height={logo.height} unoptimized loading={priority ? 'eager' : undefined} preload={priority} />
       {dark ? <Image className="brand-logo brand-logo-dark" src={dark.src} alt="" width={dark.width} height={dark.height} unoptimized /> : null}
     </HomeLink>
   )
