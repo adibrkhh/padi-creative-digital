@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bundleFileName, copyPlan, documentForLocale, IdMap, referencedIds, storageKey, type CopyField } from '../../src/domain/content/content-copy'
+import { bundleFileName, copyPlan, documentForLocale, IdMap, referencedIds, type CopyField } from '../../src/domain/content/content-copy'
+import { storedFileKey as storageKey } from '../../src/storage/stored-file'
 
 const fields: CopyField[] = [
   { name: 'id', type: 'number' },

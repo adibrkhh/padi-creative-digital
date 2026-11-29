@@ -224,9 +224,3 @@ export function bundleFileName(id: unknown, filename: string) {
   const safe = filename.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120) || 'file'
   return `${String(id).replace(/[^A-Za-z0-9_-]+/g, '')}-${safe}`
 }
-
-/** Object key of a stored upload (storage-s3 with composite prefixes). */
-export function storageKey(collectionPrefix: string, doc: { prefix?: unknown; _objectKey?: unknown; filename: string }) {
-  const clean = (value: unknown) => (typeof value === 'string' ? value.replace(/\\/g, '/').split('/').filter((part) => part && part !== '.' && part !== '..').join('/') : '')
-  return [clean(collectionPrefix), clean(doc.prefix), clean(doc._objectKey), doc.filename].filter(Boolean).join('/')
-}

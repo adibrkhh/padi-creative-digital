@@ -96,8 +96,10 @@ src/collections/    Payload collections: Users, Media, Projects, Clients,
                     Testimonials, Packages, Articles, ArticleCategories
 src/globals/        Payload globals: Hero, Services, Process, Studio, SiteSettings
 src/content/        contracts, static and Payload adapters, selection points
-src/domain/         pure rules: access, CRM leads, articles
-src/server/         server-only services: access, CRM, studio, translation
+src/domain/         pure rules: access, CRM leads, articles, slugs, portrait
+                    framing, logo silhouettes, content copy
+src/server/         server-only services: access, CRM, studio, translation,
+                    media (logo silhouettes read from R2)
 src/components/     site, home, work, insights, contact, studio, content-panel
 src/lib/            env validation, i18n copy, SEO, CSP, phone, pricing format
 src/migrations/     Payload and hand-written SQL migrations

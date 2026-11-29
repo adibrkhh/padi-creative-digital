@@ -125,7 +125,16 @@ describe('C01 editorial workflow', () => {
   })
 
   it('never changes accounts through Payload, even for a user manager', async () => {
-    const { rows } = await db.query('SELECT u.id FROM users u JOIN access_accounts a ON a.user_id = u.id WHERE a.protected_owner')
+    // The protected owner may come from another test file (order not
+    // guaranteed): create one here when the database has none yet.
+    let { rows } = await db.query('SELECT u.id FROM users u JOIN access_accounts a ON a.user_id = u.id WHERE a.protected_owner')
+    if (!rows[0]) {
+      const created = await payload.create({ collection: 'users', data: { email: `c01-owner-${suffix}@example.invalid`, password: randomBytes(18).toString('base64url') }, overrideAccess: true })
+      // A protected owner can never be deleted; later files reuse it.
+      await db.query('INSERT INTO access_accounts (user_id, protected_owner) VALUES ($1, true)', [created.id])
+      await db.query("INSERT INTO access_user_roles (user_id, role_id) SELECT $1, id FROM access_roles WHERE key = 'super-admin'", [created.id])
+      rows = [{ id: created.id }]
+    }
     const owner = await payload.findByID({ collection: 'users', id: rows[0].id, overrideAccess: true })
     const ownerUser = { ...(owner as unknown as Record<string, unknown>), collection: 'users' } as never
     await forbidden(payload.update({ collection: 'users', id: users.viewer.id as number, data: { name: 'diubah' }, user: ownerUser, overrideAccess: false }))
