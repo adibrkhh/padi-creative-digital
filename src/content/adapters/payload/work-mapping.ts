@@ -10,6 +10,8 @@ import { isSocialPlatform, socialLabels } from '../../../domain/content/social-p
 
 type Doc = Record<string, unknown>
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
+/** The chosen video source; older projects without a choice keep their upload. */
+const videoSource = (doc: Doc) => (doc.videoSource === 'upload' || doc.videoSource === 'link' || doc.videoSource === 'none' ? doc.videoSource : doc.video ? 'upload' : 'none')
 const isPillar = (value: unknown): value is ServicePillarKey => (servicePillarKeys as readonly unknown[]).includes(value)
 
 export function mapWorkCard(doc: Doc, locale: ContentLocale): WorkCard | null {
@@ -17,7 +19,7 @@ export function mapWorkCard(doc: Doc, locale: ContentLocale): WorkCard | null {
   if (!title || typeof doc.slug !== 'string' || !isMedia(doc.poster)) return null
   const poster = cardImage(doc.poster)
   if (!poster) return null
-  const video = isMedia(doc.video) ? mediaPath(doc.video) : null
+  const video = videoSource(doc) === 'upload' && isMedia(doc.video) ? mediaPath(doc.video) : null
   return {
     key: String(doc.id),
     slug: doc.slug,
@@ -66,7 +68,7 @@ export function mapWorkDetail(doc: Doc, locale: ContentLocale, next?: { slug: st
       ? { kind: 'video', src: card.video.src, type: card.video.type, poster: card.poster.src, width: card.poster.width, height: card.poster.height }
       : { kind: 'image', ...card.poster }],
     seo: { title: text(seo.title), description: text(seo.description) },
-    externalVideo: mapExternalVideo(doc.externalVideo),
+    externalVideo: videoSource(doc) === 'link' ? mapExternalVideo(doc.externalVideo) : undefined,
     socialLinks: mapSocialLinks(doc.socialLinks),
     next,
   }

@@ -24,6 +24,7 @@ describe('Work pages (P01)', () => {
 
   it('maps a YouTube/Vimeo video and social post links, ignoring invalid ones (preview)', () => {
     const detail = mapWorkDetail(project({
+      videoSource: 'link',
       externalVideo: { url: 'https://youtu.be/AbCdEfGhI_1', start: '0:30', end: '0:45' },
       socialLinks: [
         { platform: 'instagram', url: 'https://www.instagram.com/p/abc/' },
@@ -33,7 +34,14 @@ describe('Work pages (P01)', () => {
     }), 'id')
     expect(detail?.externalVideo).toEqual({ provider: 'youtube', id: 'AbCdEfGhI_1', start: 30, end: 45 })
     expect(detail?.socialLinks).toEqual([{ platform: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/p/abc/' }])
-    expect(mapWorkDetail(project({ externalVideo: { url: 'https://example.com/video' } }), 'id')?.externalVideo).toBeUndefined()
+    expect(mapWorkDetail(project({ videoSource: 'link', externalVideo: { url: 'https://example.com/video' } }), 'id')?.externalVideo).toBeUndefined()
+    // Only the chosen source counts.
+    const both = { video: { url: 'https://preview.example.invalid/api/media/file/clip.mp4', mimeType: 'video/mp4' }, externalVideo: { url: 'https://youtu.be/AbCdEfGhI_1' } }
+    expect(mapWorkDetail(project({ ...both, videoSource: 'upload' }), 'id')).toMatchObject({ externalVideo: undefined, video: { src: '/api/media/file/clip.mp4' } })
+    expect(mapWorkDetail(project({ ...both, videoSource: 'link' }), 'id')).toMatchObject({ video: undefined, externalVideo: { id: 'AbCdEfGhI_1' } })
+    expect(mapWorkDetail(project({ ...both, videoSource: 'none' }), 'id')).toMatchObject({ video: undefined, externalVideo: undefined })
+    // Saved before the choice existed: the upload keeps working.
+    expect(mapWorkDetail(project({ video: both.video }), 'id')?.video?.src).toBe('/api/media/file/clip.mp4')
     expect(mapWorkDetail(project(), 'id')?.socialLinks).toEqual([])
   })
 
