@@ -1,12 +1,31 @@
+# GitHub Actions minutes are limited on a private repository (they ran out
+# on 2026-11-28). To save them (Adi, 2026-11-28):
+# - documentation-only changes and draft pull requests are not checked;
+# - a new push cancels the run still going for the same pull request;
+# - the long browser suites run only for pull requests into main (stacked
+#   pull requests get lint, typecheck, unit and database tests; moving the
+#   base to main starts the full run);
+# - the Playwright browser is cached between runs.
 name: Foundation checks
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  # A title or description edit lands in its own group, so it never cancels
+  # a real run.
+  group: checks-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'edited' && !github.event.changes.base && 'edit' || 'run' }}
+  cancel-in-progress: true
+env:
+  FULL_SUITE: ${{ github.event_name == 'workflow_dispatch' || github.base_ref == 'main' }}
 jobs:
   foundation:
+    if: github.event.pull_request.draft != true && (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,15 +34,35 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npx playwright install --with-deps chromium
+      - run: npm ls --all
+      - name: Playwright version
+        if: env.FULL_SUITE == 'true'
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browser
+        if: env.FULL_SUITE == 'true'
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Playwright browser
+        if: env.FULL_SUITE == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Playwright system libraries
+        if: env.FULL_SUITE == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm run test:browser
+        if: env.FULL_SUITE == 'true'
         env:
           NEXT_TELEMETRY_DISABLED: '1'
           PAYLOAD_TELEMETRY_DISABLED: '1'
-      - run: npm ls --all
       - run: npm run test:production
+        if: env.FULL_SUITE == 'true'
   postgres-integration:
+    if: github.event.pull_request.draft != true && (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:17-alpine
