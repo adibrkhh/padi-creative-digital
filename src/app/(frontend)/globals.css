@@ -1239,111 +1239,125 @@ html.leader-dialog-open {
   font-size: clamp(1rem, 1.3vw, 1.1rem);
 }
 
-/* Mobile: one swipeable row of filters; wraps from tablet up. */
-.clients-filters {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0 calc(var(--page-gutter) * -1);
-  padding: 0.25rem var(--page-gutter);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.clients-filters::-webkit-scrollbar {
-  display: none;
-}
-
-/* The row fades out at the edge, so a filter cut by the screen reads as
-   "swipe for more" rather than as a broken layout. */
-@media (max-width: 47.99rem) {
-  .clients-filters {
-    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
-  }
-}
-
-.clients-filter {
-  flex: 0 0 auto;
-  min-height: 2.75rem;
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.clients-filter:hover {
-  border-color: var(--ink);
-}
-
-.clients-filter[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.clients-status {
-  margin: 1rem 0 1.5rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-/* Hairline grid drawn by each tile (overlapping borders), so an incomplete
-   last row leaves no filled empty cell. */
+/* Monochrome card grid (Adi, 2026-11-28): quiet equal cards with only the
+   logo, one colour; hovering shows the logo in its own colours. */
 .clients-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
   margin: 0;
-  padding: 0 1px 1px 0;
+  padding: 0;
   list-style: none;
 }
 
-.client-tile {
-  position: relative;
-  margin: 0 -1px -1px 0;
+.client-card {
+  --logo-base: clamp(1.5rem, 2.6vw, 1.9rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: clamp(4.5rem, 9vw, 5.75rem);
+  padding: 0.75rem;
   border: 1px solid var(--rule);
-  display: grid;
-  justify-items: center;
-  gap: 0.75rem;
-  padding: 2rem 1rem 1.25rem;
+  border-radius: 0.6rem;
   background: var(--paper);
-}
-
-.client-link {
-  display: inline-flex;
-  border-radius: 0.25rem;
-}
-
-.client-logo {
-  width: min(100%, 11rem);
-  height: auto;
-  filter: grayscale(1);
-  opacity: 0.85;
-}
-
-/* Logos are dark artwork: invert them in the dark theme for legibility. */
-:root[data-theme='dark'] .client-logo {
-  filter: grayscale(1) invert(1);
-}
-
-.client-category {
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.clients-empty {
-  margin: 0;
-  padding: 2rem 0;
   color: var(--ink-soft);
+  transition: border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+
+.client-card:hover,
+a.client-card:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.35);
+}
+
+/* The silhouette and the original share one spot; one is shown at a time. */
+.client-card-logo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(var(--logo-base) * 1.35);
+}
+
+.client-card-logo > * {
+  grid-area: 1 / 1;
+}
+
+/* Height = base × optical scale (set per logo), never beyond the card. */
+.client-logo,
+.client-mark {
+  display: block;
+  width: auto;
+  height: calc(var(--logo-base) * var(--logo-scale, 1));
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: opacity 200ms ease, filter 200ms ease;
+}
+
+/* Silhouette: the logo's ink as a mask, painted in the text colour, so it
+   follows light and dark themes without inverting anything. */
+.client-mark {
+  background-color: currentColor;
+  opacity: 0.75;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+/* Logos without a silhouette (busy background): grey until hovered. */
+.client-logo {
+  border-radius: 0.2rem;
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+
+.client-card:hover .client-logo,
+a.client-card:focus-visible .client-logo {
+  filter: none;
+  opacity: 1;
+}
+
+/* With a silhouette, the original stays hidden until hover/focus. */
+.client-card-logo[data-mark] .client-logo {
+  opacity: 0;
+}
+
+.client-card:hover .client-card-logo[data-mark] .client-mark,
+a.client-card:focus-visible .client-card-logo[data-mark] .client-mark {
+  opacity: 0;
+}
+
+.client-card:hover .client-card-logo[data-mark] .client-logo,
+a.client-card:focus-visible .client-card-logo[data-mark] .client-logo {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-logo,
+  .client-mark {
+    transition: none;
+  }
+}
+
+.clients-header .demo-badge {
+  position: static;
+  display: inline-block;
+  margin-left: 0.75rem;
+  font-family: var(--font-sans);
+  vertical-align: middle;
+}
+
+@media (min-width: 48rem) {
+  .clients-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .clients-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .testimonials {
@@ -1377,16 +1391,6 @@ html.leader-dialog-open {
     align-items: end;
   }
 
-  .clients-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .clients-filters {
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-  }
 }
 
 /* Pricing preview (PRD 09) */

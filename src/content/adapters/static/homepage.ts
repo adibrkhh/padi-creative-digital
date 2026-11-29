@@ -268,27 +268,19 @@ export const studioCopy: Record<ContentLocale, Omit<StudioSectionContent, 'photo
   },
 }
 
-// PRD 07 — Clients & Experience. Copy drafted 2026-11-24 (pending review).
+// PRD 07 — Clients & Experience. Copy drafted 2026-11-24, revised for the
+// monochrome card grid (Adi, 2026-11-28; pending review). The roles stay stated
+// here, so founder experience is never read as studio work.
 const clientsCopy: Record<ContentLocale, Omit<ClientsSectionContent, 'clients' | 'testimonials'>> = {
   id: {
     kicker: 'Klien',
     heading: 'Klien & Pengalaman',
-    intro: 'Kami mencantumkan setiap nama sesuai perannya: klien yang bekerja langsung dengan studio, pengalaman profesional founder sebelumnya, dan proyek kolaborasi kreatif.',
-    filterLabel: 'Saring berdasarkan kategori',
-    allLabel: 'Semua',
-    categoryLabels: { 'studio-client': 'Klien Studio', 'founder-experience': 'Pengalaman Founder', 'creative-collaboration': 'Kolaborasi Kreatif' },
-    resultLabel: 'Menampilkan {count} nama',
-    emptyLabel: 'Belum ada nama untuk kategori ini.',
+    intro: 'Nama-nama yang pernah kami dampingi: klien yang bekerja langsung dengan studio, pengalaman profesional founder sebelumnya, dan proyek kolaborasi kreatif.',
   },
   en: {
     kicker: 'Clients',
     heading: 'Clients & Experience',
-    intro: 'Every name is listed by its role: clients who work directly with the studio, the founder’s earlier professional experience, and creative collaborations.',
-    filterLabel: 'Filter by category',
-    allLabel: 'All',
-    categoryLabels: { 'studio-client': 'Studio Clients', 'founder-experience': 'Founder Experience', 'creative-collaboration': 'Creative Collaborations' },
-    resultLabel: 'Showing {count} names',
-    emptyLabel: 'No names in this category yet.',
+    intro: 'Names we have worked with: clients who work directly with the studio, the founder’s earlier professional experience, and creative collaborations.',
   },
 }
 
@@ -299,7 +291,9 @@ const demoClientCategories: ClientCategory[] = ['studio-client', 'studio-client'
 function demoClients(): ClientEntry[] {
   return demoClientCategories.map((category, index) => {
     const number = String(index + 1).padStart(2, '0')
-    return { key: `demo-logo-${number}`, name: `DEMO Logo ${number}`, category, logo: { src: `/demo/logo-${number}.svg`, width: 320, height: 160 }, demo: true }
+    const logo = { src: `/demo/logo-${number}.svg`, width: 320, height: 160 }
+    // Transparent SVGs: shown as silhouettes like the CMS logos.
+    return { key: `demo-logo-${number}`, name: `DEMO Logo ${number}`, category, logo, mark: logo, demo: true }
   })
 }
 

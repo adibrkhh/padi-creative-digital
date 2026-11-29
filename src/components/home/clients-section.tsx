@@ -1,76 +1,90 @@
-'use client'
-
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
-import { clientCategories, type ClientCategory, type ClientsSectionContent } from '@/content/contracts/homepage'
+import type { CSSProperties } from 'react'
+import type { ClientEntry, ClientsSectionContent } from '@/content/contracts/homepage'
 import { skipImageOptimization } from '@/lib/media-src'
+import { opticalScale } from '@/domain/media/logo-mark'
 
-type Filter = 'all' | ClientCategory
+// PRD 07, revised by Adi (2026-11-28): a monochrome card grid. No category
+// filter; every client is a quiet card with only its logo (Adi: no names),
+// one colour until hovered, then in its own colours. The roles
+// (studio client, founder experience, collaboration) are stated in the intro
+// and stay in the CMS. Logos whose background can be removed are one-colour
+// silhouettes in the theme colour; the rest are shown as uploaded, in grey.
 
-// PRD 07: filterable logo grid (All / Studio Clients / Founder Experience /
-// Creative Collaborations). Filtering happens in place, buttons expose
-// aria-pressed, and the result count is announced politely. Each logo keeps
-// its attribution label so founder experience is never read as studio work.
+function Logo({ client }: { client: ClientEntry }) {
+  // Same visual weight for every logo: a square seal is drawn taller than a
+  // wide word mark (opticalScale), relative to the card's base height.
+  const scale = (width: number, height: number) =>
+    ({ '--logo-scale': opticalScale(width, height), aspectRatio: `${width} / ${height}` }) as CSSProperties
+  // The uploaded logo in its own colours: shown on hover/focus over a
+  // silhouette, or (busy background, no silhouette) always, grey until then.
+  const original = (
+    <Image
+      className="client-logo"
+      src={client.logo.src}
+      alt={client.mark ? '' : client.name}
+      width={client.logo.width}
+      height={client.logo.height}
+      style={scale(client.logo.width, client.logo.height)}
+      unoptimized={skipImageOptimization(client.logo.src)}
+    />
+  )
+  if (!client.mark) return original
+  return (
+    <>
+      <span
+        className="client-mark"
+        role="img"
+        aria-label={client.name}
+        style={{ ...scale(client.mark.width, client.mark.height), ['--mark' as string]: `url("${client.mark.src}")` }}
+      />
+      {original}
+    </>
+  )
+}
+
+function Card({ client }: { client: ClientEntry }) {
+  const logo = (
+    <span className="client-card-logo" data-mark={client.mark ? '' : undefined}>
+      <Logo client={client} />
+    </span>
+  )
+  return (
+    <li>
+      {client.url ? (
+        <a className="client-card" href={client.url} target="_blank" rel="noopener noreferrer" title={client.name}>
+          {logo}
+        </a>
+      ) : (
+        <div className="client-card" title={client.name}>{logo}</div>
+      )}
+    </li>
+  )
+}
+
 export function ClientsSection({ content }: { content: ClientsSectionContent }) {
-  const rootRef = useRef<HTMLElement>(null)
-  const [filter, setFilter] = useState<Filter>('all')
-
-  useEffect(() => {
-    rootRef.current?.setAttribute('data-hydrated', '')
-  }, [])
-
   if (content.clients.length === 0) return null
-
-  const visible = filter === 'all' ? content.clients : content.clients.filter((client) => client.category === filter)
-  const filters: Filter[] = ['all', ...clientCategories]
-  const label = (option: Filter) => (option === 'all' ? content.allLabel : content.categoryLabels[option])
+  const demo = content.clients.some((client) => client.demo)
 
   return (
-    <section className="home-section clients-section" id="clients" aria-labelledby="clients-heading" ref={rootRef}>
+    <section className="home-section clients-section" id="clients" aria-labelledby="clients-heading">
       <div className="site-container">
         <header className="clients-header">
           <div>
             <p className="editorial-kicker">{content.kicker}</p>
-            <h2 className="section-title" id="clients-heading">{content.heading}</h2>
+            <h2 className="section-title" id="clients-heading">
+              {content.heading}
+              {demo ? <span className="demo-badge">DEMO</span> : null}
+            </h2>
           </div>
           <p className="clients-intro">{content.intro}</p>
         </header>
 
-        <div className="clients-filters" role="group" aria-label={content.filterLabel}>
-          {filters.map((option) => (
-            <button
-              className="clients-filter"
-              type="button"
-              key={option}
-              aria-pressed={filter === option}
-              onClick={() => setFilter(option)}
-            >
-              {label(option)}
-            </button>
+        <ul className="clients-grid" aria-labelledby="clients-heading">
+          {content.clients.map((client) => (
+            <Card key={client.key} client={client} />
           ))}
-        </div>
-
-        <p className="clients-status" role="status">{content.resultLabel.replace('{count}', String(visible.length))}</p>
-
-        {visible.length > 0 ? (
-          <ul className="clients-grid">
-            {visible.map((client) => (
-              <li className="client-tile" key={client.key} data-category={client.category}>
-                {client.url ? (
-                  <a className="client-link" href={client.url} target="_blank" rel="noopener noreferrer">
-                    <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={skipImageOptimization(client.logo.src)} />
-                  </a>
-                ) : (
-                  <Image className="client-logo" src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} unoptimized={skipImageOptimization(client.logo.src)} />
-                )}
-                <span className="client-category">{content.categoryLabels[client.category]}</span>
-                {client.demo ? <span className="demo-badge">DEMO</span> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="clients-empty">{content.emptyLabel}</p>
-        )}
+        </ul>
 
         {content.testimonials.length > 0 ? (
           <ul className="testimonials">
