@@ -11,9 +11,13 @@ notification without explicit approval).
 
 1. An agent pushes a feature branch and opens a pull request.
 2. GitHub Actions **Foundation checks** run: `foundation` (lint, typecheck,
-   unit, browser development and production suites) and
-   `postgres-integration` (migration lifecycle and privileges on
-   PostgreSQL 17).
+   unit, and for pull requests into `main` also the browser development and
+   production suites) and `postgres-integration` (migration lifecycle and
+   privileges on PostgreSQL 17). To save Actions minutes, changes to
+   documentation only and draft pull requests are not checked, and a new
+   push cancels the previous run. If the minutes run out (Settings →
+   Billing and licensing → Budgets: Actions at 100 %), jobs fail within
+   seconds without a log; they come back when the monthly quota renews.
 3. Vercel builds the Preview. Preview variables: the CMS ones
    (`CMS_ENABLED=1`, `APP_ENV=development`, Development `DATABASE_URL`,
    `PAYLOAD_SECRET`, `R2_*` for `padi-media-development`, optional
