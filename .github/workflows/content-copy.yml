@@ -1,0 +1,110 @@
+# Content copy (Adi, 2026-11-28; docs/development/CONTENT_COPY.md): copies
+# the published website content and the media it uses from one environment
+# into an EMPTY CMS of another, once, typically Development → Production at
+# launch. Never copies drafts, accounts, permissions or CRM data. Production
+# runs only when the confirmation field reads exactly "production". The
+# bundle travels between the two jobs as an artifact kept for one day.
+name: Content copy
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Copy from
+        type: choice
+        required: true
+        default: development
+        options: [development, staging]
+      target:
+        description: Copy into (its CMS must be empty)
+        type: choice
+        required: true
+        default: production
+        options: [staging, production]
+      confirm:
+        description: For production only, type the word production
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: content-copy-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.source }}
+    steps:
+      - name: Check the choice
+        env:
+          SOURCE: ${{ inputs.source }}
+          TARGET: ${{ inputs.target }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$SOURCE" = "$TARGET" ]; then echo "Source and target must differ." && exit 1; fi
+          if [ "$TARGET" = "production" ] && [ "$CONFIRM" != "production" ]; then
+            echo "Production needs the confirmation field to read: production" && exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Export from ${{ inputs.source }}
+        env:
+          APP_ENV: ${{ inputs.source }}
+          APP_URL: ${{ vars.APP_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          R2_ENVIRONMENT: ${{ inputs.source }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          SOURCE: ${{ inputs.source }}
+          NEXT_TELEMETRY_DISABLED: '1'
+          PAYLOAD_TELEMETRY_DISABLED: '1'
+        run: npm run --silent content:copy -- export "$SOURCE" "$RUNNER_TEMP/content-bundle"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content-bundle
+          path: ${{ runner.temp }}/content-bundle
+          retention-days: 1
+          if-no-files-found: error
+  import:
+    needs: export
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: content-bundle
+          path: ${{ runner.temp }}/content-bundle
+      - name: Import into ${{ inputs.target }}
+        env:
+          APP_ENV: ${{ inputs.target }}
+          APP_URL: ${{ vars.APP_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          R2_ENVIRONMENT: ${{ inputs.target }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          TARGET: ${{ inputs.target }}
+          CONFIRM: ${{ inputs.confirm }}
+          NEXT_TELEMETRY_DISABLED: '1'
+          PAYLOAD_TELEMETRY_DISABLED: '1'
+        run: |
+          extra=""
+          if [ "$TARGET" = "production" ]; then extra="confirm-production"; fi
+          npm run --silent content:copy -- import "$TARGET" "$RUNNER_TEMP/content-bundle" $extra

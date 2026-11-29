@@ -100,7 +100,11 @@ The switches below exist and are **off** by default. Details:
 
 ### G. Content and soft launch
 
-- [ ] Sign in at `https://<domain>/studio/login`, enter and publish the
+- [ ] Copy the content entered on Development: **Content copy** workflow,
+      from `development` into `production`, confirm `production`
+      ([development/CONTENT_COPY.md](development/CONTENT_COPY.md)). Or enter
+      it by hand.
+- [ ] Sign in at `https://<domain>/studio/login`, check and publish the
       real content. DEMO content never appears on Production.
 - [ ] Walk through every page in both languages, light and dark, phone and
       desktop; send one test enquiry and delete it in the CRM.
