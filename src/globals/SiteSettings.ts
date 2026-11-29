@@ -9,11 +9,8 @@ import { formatWhatsAppDisplay, normalizeWhatsApp } from '../domain/crm/phone'
 // methods and verified social accounts. Empty entries never render (AGENTS
 // rule 4: no invented contact data); the footer keeps its PENDING notes in
 // development until they are filled.
-export const socialPlatforms = ['instagram', 'linkedin', 'tiktok', 'facebook', 'youtube', 'behance', 'dribbble', 'x', 'threads'] as const
-
-export const socialLabels: Record<(typeof socialPlatforms)[number], string> = {
-  instagram: 'Instagram', linkedin: 'LinkedIn', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', behance: 'Behance', dribbble: 'Dribbble', x: 'X', threads: 'Threads',
-}
+export { socialLabels, socialPlatforms } from '../domain/content/social-platforms'
+import { socialLabels, socialPlatforms } from '../domain/content/social-platforms'
 
 const imageOnly = { mimeType: { contains: 'image' } }
 

@@ -22,7 +22,9 @@ export function buildContentSecurityPolicy(environment: Env = process.env): stri
     'media-src': ["'self'", 'blob:', storage],
     'font-src': ["'self'", 'data:', ...(preview ? ['https://vercel.live', 'https://assets.vercel.com'] : [])],
     'connect-src': ["'self'", ...(development ? ['ws:'] : []), ...vercel, ...(preview ? ['wss://ws-us3.pusher.com'] : [])],
-    'frame-src': ["'self'", ...vercel],
+    // Project videos (preview 2026-11-29): only these two players, loaded
+    // after the visitor presses play.
+    'frame-src': ["'self'", 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', ...vercel],
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

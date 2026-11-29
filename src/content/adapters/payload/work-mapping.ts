@@ -2,6 +2,8 @@ import type { ContentLocale } from '../../contracts/content-service'
 import { servicePillarKeys, type ServicePillarKey } from '../../contracts/homepage'
 import type { WorkCard, WorkDetail, WorkMedia } from '../../contracts/work'
 import { altText, cardImage, isMedia, mediaPath, type MediaDoc } from './homepage-mapping'
+import { externalVideo } from '../../../domain/content/video-link'
+import { isSocialPlatform, socialLabels } from '../../../domain/content/social-platforms'
 
 // P01: Payload project documents -> CMS-neutral Work shapes (pure, tested).
 // A language version needs its own title (no Indonesian on /en) and a poster.
@@ -64,6 +66,21 @@ export function mapWorkDetail(doc: Doc, locale: ContentLocale, next?: { slug: st
       ? { kind: 'video', src: card.video.src, type: card.video.type, poster: card.poster.src, width: card.poster.width, height: card.poster.height }
       : { kind: 'image', ...card.poster }],
     seo: { title: text(seo.title), description: text(seo.description) },
+    externalVideo: mapExternalVideo(doc.externalVideo),
+    socialLinks: mapSocialLinks(doc.socialLinks),
     next,
   }
+}
+
+function mapExternalVideo(value: unknown): WorkDetail['externalVideo'] {
+  const group = (value ?? {}) as { url?: unknown; start?: unknown; end?: unknown }
+  return externalVideo(group.url, group.start, group.end) ?? undefined
+}
+
+function mapSocialLinks(value: unknown): WorkDetail['socialLinks'] {
+  return (Array.isArray(value) ? value : []).flatMap((entry) => {
+    const { platform, url } = (entry ?? {}) as { platform?: unknown; url?: unknown }
+    if (!isSocialPlatform(platform) || typeof url !== 'string' || !/^https:\/\/\S+$/.test(url)) return []
+    return [{ platform, label: socialLabels[platform], url }]
+  }).slice(0, 3)
 }

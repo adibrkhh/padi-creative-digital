@@ -47,6 +47,10 @@ export const staticWorkContent: WorkContentService = {
           ? { kind: 'video', src: card.video.src, type: card.video.type, poster: card.poster.src, width: card.poster.width, height: card.poster.height }
           : { kind: 'image', ...card.poster }],
         seo: {},
+        // DEMO: the first project shows the video and link buttons (a made-up
+        // video id and example.com links, development only).
+        externalVideo: index === 0 ? { provider: 'youtube', id: 'DEMOclip001', start: 30, end: 45 } : undefined,
+        socialLinks: index === 0 ? [{ platform: 'instagram', label: 'Instagram', url: 'https://example.com/demo-instagram-post' }, { platform: 'tiktok', label: 'TikTok', url: 'https://example.com/demo-tiktok-post' }] : [],
         next: next && next.slug !== slug ? { slug: next.slug, title: next.title } : undefined,
         // DEMO projects exist in both languages under the same slug.
         alternate: { locale: locale === 'id' ? 'en' : 'id', slug },

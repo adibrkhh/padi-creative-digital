@@ -22,6 +22,21 @@ describe('Work pages (P01)', () => {
     expect(mapWorkDetail(project({ template: 'visual', caseStudy }), 'id')?.caseStudy).toEqual([])
   })
 
+  it('maps a YouTube/Vimeo video and social post links, ignoring invalid ones (preview)', () => {
+    const detail = mapWorkDetail(project({
+      externalVideo: { url: 'https://youtu.be/AbCdEfGhI_1', start: '0:30', end: '0:45' },
+      socialLinks: [
+        { platform: 'instagram', url: 'https://www.instagram.com/p/abc/' },
+        { platform: 'myspace', url: 'https://myspace.example/x' },
+        { platform: 'tiktok', url: 'http://insecure.example' },
+      ],
+    }), 'id')
+    expect(detail?.externalVideo).toEqual({ provider: 'youtube', id: 'AbCdEfGhI_1', start: 30, end: 45 })
+    expect(detail?.socialLinks).toEqual([{ platform: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/p/abc/' }])
+    expect(mapWorkDetail(project({ externalVideo: { url: 'https://example.com/video' } }), 'id')?.externalVideo).toBeUndefined()
+    expect(mapWorkDetail(project(), 'id')?.socialLinks).toEqual([])
+  })
+
   it('shows the client name only when the client was populated (approved and published)', () => {
     expect(mapWorkDetail(project({ client: { name: 'Kopi Senja' } }), 'id')?.client).toBe('Kopi Senja')
     // Visitor access returns only the id for a client without approval.

@@ -15,6 +15,8 @@ describe('Content-Security-Policy (Q02)', () => {
     expect(directive(policy, 'base-uri')).toBe("base-uri 'self'")
     expect(policy).toContain('upgrade-insecure-requests')
     expect(policy).not.toContain('vercel.live')
+    // Only the two video players a project may embed (after a click).
+    expect(directive(policy, 'frame-src')).toBe("frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com")
   })
 
   it('allows media from the private R2 storage the media route redirects to', () => {

@@ -20,6 +20,10 @@ export interface WorkDetail extends WorkCard {
   gallery: WorkMedia[]
   seo: { title?: string; description?: string }
   next?: { slug: string; title: string }
+  /** YouTube/Vimeo video behind a play button (preview, 2026-11-29). */
+  externalVideo?: { provider: 'youtube' | 'vimeo'; id: string; start?: number; end?: number }
+  /** Posts of this project on social media, shown as plain links. */
+  socialLinks: Array<{ platform: string; label: string; url: string }>
   /** The same project in the other language, when that version is published. */
   alternate?: { locale: ContentLocale; slug: string }
 }

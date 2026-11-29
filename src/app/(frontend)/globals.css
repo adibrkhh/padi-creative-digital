@@ -1225,6 +1225,150 @@ html.leader-dialog-open {
   }
 }
 
+/* Project video (preview 2026-11-29): the project's own image with a play
+   button; the YouTube/Vimeo player replaces it only after a click. */
+.project-video {
+  margin: 0;
+}
+
+.project-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--ink);
+}
+
+.project-video-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.project-video-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease, filter 400ms ease;
+}
+
+.project-video-poster:hover img,
+.project-video-poster:focus-visible img {
+  transform: scale(1.02);
+  filter: brightness(0.85);
+}
+
+.project-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.72);
+  translate: -50% -50%;
+  transition: background-color 160ms ease, scale 160ms ease;
+}
+
+.project-video-poster:hover .project-video-play,
+.project-video-poster:focus-visible .project-video-play {
+  background: #c92727;
+  scale: 1.06;
+}
+
+.project-video-label {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.72);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.project-video-player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.project-video-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.project-video-caption a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.project-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.project-social-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.project-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.project-social-links a:hover,
+.project-social-links a:focus-visible {
+  border-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-video-poster img,
+  .project-video-play {
+    transition: none;
+  }
+}
+
 /* Clients & Experience (PRD 07) */
 .clients-header {
   display: grid;

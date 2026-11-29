@@ -10,6 +10,8 @@ import { isLocale, type Locale } from '@/lib/i18n/locales'
 import { workCopy } from '@/lib/i18n/work'
 import { absoluteUrl, JsonLd } from '@/lib/seo'
 import { skipImageOptimization } from '@/lib/media-src'
+import { ExternalVideo } from '@/components/work/external-video'
+import { ContactIcon } from '@/components/site/contact-icon'
 
 // P01 (PRD 04): one project as Visual Showcase (media-led) or Case Study
 // (challenge, approach, what we did, outcome when filled), with services,
@@ -109,8 +111,34 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
         </div>
 
         <div className="project-gallery project-wide">
-          {lead ? <div className="project-lead">{project.demo ? <span className="demo-badge">DEMO</span> : null}<Media item={lead} priority /></div> : null}
+          {project.externalVideo ? (
+            // The video takes the lead place, behind the project's own image.
+            <div className="project-lead">
+              {project.demo ? <span className="demo-badge">DEMO</span> : null}
+              <ExternalVideo video={project.externalVideo} poster={project.poster} projectTitle={project.title} labels={{ play: copy.playVideo, title: copy.videoTitle, note: copy.videoNote, watchFull: copy.watchFull, newTab: copy.newTab }} />
+            </div>
+          ) : null}
+          {lead && !(project.externalVideo && lead.kind === 'image' && lead.src === project.poster.src) ? (
+            <div className="project-lead">{project.demo && !project.externalVideo ? <span className="demo-badge">DEMO</span> : null}<Media item={lead} priority={!project.externalVideo} /></div>
+          ) : null}
         </div>
+
+        {project.socialLinks.length ? (
+          <div className="project-container project-social">
+            <p className="project-social-label">{copy.seeOn}</p>
+            <ul className="project-social-links">
+              {project.socialLinks.map((link) => (
+                <li key={link.url}>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                    <ContactIcon name={link.platform} />
+                    {link.label} <span aria-hidden="true">↗</span>
+                    <span className="sr-only"> {copy.newTab}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {project.template === 'case' && project.caseStudy.length ? (
           <div className="project-container project-case">

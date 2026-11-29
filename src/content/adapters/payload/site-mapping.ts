@@ -1,13 +1,11 @@
 import type { ContactMethod, SiteBranding, SiteFooterContent, SiteImage, SocialAccount } from '../../contracts/site'
 import { isMedia, mediaPath, type MediaDoc } from './homepage-mapping'
+import { socialLabels as platformLabels } from '../../../domain/content/social-platforms'
 import { formatWhatsAppDisplay, normalizeWhatsApp, whatsappHref } from '../../../domain/crm/phone'
 
 // Site settings → site contracts (C02a). Pure, unit-tested. Only filled,
 // valid entries are mapped (AGENTS rule 4: no invented contact data).
 
-const socialLabels: Record<string, string> = {
-  instagram: 'Instagram', linkedin: 'LinkedIn', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', behance: 'Behance', dribbble: 'Dribbble', x: 'X', threads: 'Threads',
-}
 
 function image(value: unknown): SiteImage | undefined {
   if (!isMedia(value)) return undefined
@@ -57,7 +55,7 @@ export function mapContacts(doc: Record<string, unknown> | null): { contactMetho
   if (whatsapp) contactMethods.push({ key: 'whatsapp', label: 'WhatsApp', value: formatWhatsAppDisplay(whatsapp).replace(/^\+/, ''), href: whatsappHref(whatsapp) })
   for (const [index, entry] of ((Array.isArray(doc.socials) ? doc.socials : []) as Array<{ id?: string; platform?: unknown; url?: unknown }>).entries()) {
     if (typeof entry.platform !== 'string' || typeof entry.url !== 'string' || !/^https:\/\/\S+$/.test(entry.url)) continue
-    socialAccounts.push({ key: entry.id ?? `${entry.platform}-${index}`, label: socialLabels[entry.platform] ?? entry.platform, href: entry.url, platform: entry.platform, handle: socialHandle(entry.platform, entry.url) })
+    socialAccounts.push({ key: entry.id ?? `${entry.platform}-${index}`, label: (platformLabels as Record<string, string>)[entry.platform] ?? entry.platform, href: entry.url, platform: entry.platform, handle: socialHandle(entry.platform, entry.url) })
   }
   return { contactMethods, socialAccounts }
 }

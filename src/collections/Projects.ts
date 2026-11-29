@@ -4,6 +4,8 @@ import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../serv
 import { servicePillarKeys } from '../content/contracts/homepage'
 import { previewLink, previewLocale } from '../lib/preview-path'
 import { returnAfterCreate } from './return-after-create'
+import { socialLabels, socialPlatforms } from '../domain/content/social-platforms'
+import { parseTimestamp, parseVideoUrl } from '../domain/content/video-link'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -75,6 +77,48 @@ export const Projects: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
       filterOptions: { mimeType: { contains: 'video' } },
+    },
+    // Preview (Adi, 2026-11-29): a YouTube/Vimeo video on the project page,
+    // loaded only after a click; social posts as plain links.
+    {
+      name: 'externalVideo',
+      label: { id: 'Video YouTube / Vimeo (opsional)', en: 'YouTube / Vimeo video (optional)' },
+      type: 'group',
+      admin: { description: { id: 'Tampil di halaman karya sebagai gambar utama dengan tombol putar; video baru dimuat saat pengunjung menekan putar. Isi waktu mulai/selesai untuk memutar potongan saja.', en: 'Shown on the project page behind a play button; the player loads only on click.' } },
+      fields: [
+        {
+          name: 'url',
+          label: { id: 'Alamat video', en: 'Video URL' },
+          type: 'text',
+          maxLength: 200,
+          admin: { placeholder: 'https://youtu.be/… atau https://vimeo.com/…' },
+          validate: (value: unknown) => !value || Boolean(parseVideoUrl(value)) || 'Gunakan alamat video YouTube atau Vimeo yang diawali https://',
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'start', label: { id: 'Putar dari (opsional)', en: 'Start (optional)' }, type: 'text', maxLength: 8, admin: { placeholder: '0:30', width: '50%' }, validate: (value: unknown) => parseTimestamp(value) !== null || 'Tulis waktu seperti 0:30 atau 1:02:03' },
+            { name: 'end', label: { id: 'Sampai (opsional)', en: 'End (optional)' }, type: 'text', maxLength: 8, admin: { placeholder: '0:45', width: '50%', description: { id: 'Hanya YouTube. Kosongkan untuk memutar sampai akhir.', en: 'YouTube only.' } }, validate: (value: unknown, { siblingData }: { siblingData?: { start?: unknown } }) => {
+              const end = parseTimestamp(value)
+              if (end === null) return 'Tulis waktu seperti 0:45 atau 1:02:03'
+              const start = parseTimestamp(siblingData?.start) ?? 0
+              return end === undefined || (start !== null && end > start) || 'Waktu selesai harus setelah waktu mulai'
+            } },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'socialLinks',
+      label: { id: 'Tautan media sosial (opsional)', en: 'Social media links (optional)' },
+      type: 'array',
+      maxRows: 3,
+      labels: { singular: { id: 'Tautan', en: 'Link' }, plural: { id: 'Tautan', en: 'Links' } },
+      admin: { description: { id: 'Postingan karya ini di Instagram, TikTok, dll. Tampil sebagai tombol "Lihat di …" yang membuka postingan aslinya.', en: 'Shown as "View on …" buttons.' } },
+      fields: [
+        { name: 'platform', label: { id: 'Platform', en: 'Platform' }, type: 'select', required: true, options: socialPlatforms.map((value) => ({ value, label: socialLabels[value] })) },
+        { name: 'url', label: { id: 'Alamat postingan', en: 'Post URL' }, type: 'text', required: true, maxLength: 300, validate: (value: unknown) => /^https:\/\/[^\s]+$/.test(String(value ?? '')) || 'Awali dengan https://' },
+      ],
     },
     {
       name: 'gallery',
