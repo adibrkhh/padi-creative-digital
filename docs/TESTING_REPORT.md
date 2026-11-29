@@ -1,5 +1,29 @@
 # Testing report
 
+## Dependency upgrade — 2026-11-29
+
+Payload 3.93.0 → 3.94.2 (all `@payloadcms/*`), Next.js 16.4.5 → 16.4.6
+(with `eslint-config-next`), Node.js 24.22.1 → 24.22.3 (Payload 3.94
+requires `^24.22.3`; npm 11.19 comes with it). Release notes of 3.94.0–3.94.2
+and Next 16.4.6 read before installing: no breaking API change for this
+project; 3.94.2 is a security release.
+
+| Check | Result |
+| --- | --- |
+| `npm ls --all` | PASS |
+| Lint, typecheck | PASS |
+| Unit tests | PASS 263/263 |
+| Schema diff (`db:migrate:create` against the migrated database) | PASS: "No schema changes detected" (no new migration) |
+| PostgreSQL migration lifecycle (PG 16 copy) | PASS |
+| Payload, access, CRM integration | PASS 54/54 |
+| Browser suite (dev server) | PASS 209, 10 skipped |
+| Production build + smoke | PASS 209, 10 skipped |
+| Production build with the CMS: crawl of 60 public + 60 studio pages with console inspection | PASS (only the intended 404s) |
+| Anonymous API checks, Critical-CH only on `/studio/konten`, logo silhouettes | PASS |
+| Media upload from the content panel (local S3 stand-in), file served through the signed link | PASS |
+| Content copy export/import | PASS |
+| `npm audit --omit=dev` | unchanged: 5 moderate, 3 high (same advisories) |
+
 ## Performance audit (Lighthouse 12.8) — 2026-11-29
 
 Production builds on the sandbox (`next start`), Lighthouse's simulated

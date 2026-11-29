@@ -23,7 +23,7 @@ Read [START_HERE](../START_HERE.md), [AGENTS](../AGENTS.md), the [task manifest]
 
 ## Architecture and installed baseline
 
-Next.js 16.4.5 App Router/Webpack, React 19.3.1, TypeScript 5.7.3 strict, Tailwind 4.3.5, Payload 3.93.0 with PostgreSQL adapter; Node 24.22.1/npm 11.9.0. Exact versions are in [package.json](../package.json) and its lockfile.
+Next.js 16.4.6 App Router/Webpack, React 19.3.1, TypeScript 5.7.3 strict, Tailwind 4.3.5, Payload 3.94.2 with PostgreSQL adapter; Node 24.22.3/npm 11.19. Exact versions are in [package.json](../package.json) and its lockfile.
 
 Public UI consumes CMS-independent content contracts through server adapters. CRM business services must remain separate from editorial CMS models. Vercel is the deployment target, not evidence of an existing deployment; draft PRs #3/#4 received no Vercel status.
 

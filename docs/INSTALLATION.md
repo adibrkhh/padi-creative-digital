@@ -6,15 +6,15 @@ machine. Values for secrets are never written here; see
 
 ## 1. Prerequisites
 
-- Node.js **24.22.1** and npm **11.9.0** (`.nvmrc`, `package.json`
+- Node.js **24.22.3** and npm **11.19** (bundled with it) (`.nvmrc`, `package.json`
   `engines`). With nvm:
 
 ```bash
-nvm install 24.22.1
+nvm install 24.22.3
 ```
 
 ```bash
-nvm use 24.22.1
+nvm use 24.22.3
 ```
 
 - Git, and access to `adibrkhh/padi-creative-digital`.

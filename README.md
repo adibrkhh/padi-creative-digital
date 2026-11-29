@@ -30,7 +30,7 @@ Poetrie: Creative Partner.
 
 ## Quick start (local)
 
-Requirements: Node.js 24.22.1 and npm 11.9.0.
+Requirements: Node.js 24.22.3 (or later 24.x) and npm 11.19 or later.
 
 ```bash
 npm ci
