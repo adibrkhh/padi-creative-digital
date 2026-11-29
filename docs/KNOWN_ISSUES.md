@@ -1,6 +1,6 @@
 # Known issues and limitations
 
-Status 2026-11-27. "Blocker" means the site should not be launched
+Status 2026-11-29. "Blocker" means the site should not be launched
 publicly before it is resolved.
 
 ## Launch blockers (decisions or content from Adi)
@@ -13,7 +13,7 @@ publicly before it is resolved.
 | 4 | Real projects, articles, client logos, testimonials (with permission) | Production hides all DEMO content, so `/work` and `/insights` would be empty | Content panel |
 | 5 | Prices | Packages show "price on request" until approved | Pricing packages |
 | 6 | Legal review of Privacy and Terms (retention period, governing law, rights address) | Pages are labelled DRAFT and contain PENDING lines | `src/lib/i18n/legal.ts` |
-| 7 | Production database, R2 token, secret; CMS activation approval | Production runs the static adapter only (`cms-switch.ts`); migration and owner workflows have no `production` target yet | [DEPLOYMENT.md](DEPLOYMENT.md) C–E |
+| 7 | Production database, R2 token, secret; CMS activation approval | Production runs the static adapter only until `CMS_PRODUCTION_APPROVED=1` is set (`cms-switch.ts`); the migration, owner and content-copy workflows have a guarded `production` target (Q03, K01) | [DEPLOYMENT.md](DEPLOYMENT.md) B–G |
 
 ## Engineering limitations
 
@@ -29,9 +29,10 @@ publicly before it is resolved.
 | "Compiled with warnings" on cold production builds | Appears on every build without cache, also on the unchanged base commit; Next.js does not print the text; the build succeeds | Investigate with the next dependency upgrade |
 | Dev-server browser tests on a cold start | Fixed: `tests/browser/global-setup.ts` warms up every route before the tests; the theme boot script is inline in `<head>` so the theme no longer waits for the Next.js runtime (this caused the CI failure on #39 and a light flash for dark-theme visitors) | — |
 | Content panel accessibility (Payload internals) | Axe finds 20–24 elements (depending on the data shown) inside Payload's own components: unnamed popup/toolbar buttons, unlabeled react-select and date inputs, focusable `aria-hidden` dropdown indicators, the document tabs list, the editor's input name. Public site and studio have none | Report upstream to Payload; editors only, not visitors |
+| Newer patch versions available | Payload 3.94.2 and Next.js 16.4.6 were published after the installed 3.93.0 / 16.4.5. Not upgraded during finalization (core framework change; needs its own task, full regression run and Adi's approval) | Separate upgrade task |
 | Payload API `GET /api/access` and `/api/users/me` | Standard Payload endpoints; they reveal the permission shape, not data | Accepted |
 
-## Dependency audit (`npm audit --omit=dev`, 2026-11-27)
+## Dependency audit (`npm audit --omit=dev`, 2026-11-29)
 
 | Advisory | Severity | Path | Assessment |
 | --- | --- | --- | --- |
@@ -46,7 +47,7 @@ formal security exception for the happy-dom finding (to be approved).
 
 | Gap | Reason |
 | --- | --- |
-| Images from the real R2 bucket under the new CSP | Needs the Vercel Preview (no R2 access from the test sandbox); Adi to check on PR #38 / this branch |
+| Logo silhouettes with the real R2 bucket | Uploaded photos and logos load from R2 under the CSP (seen on the Preview in Adi's screenshots, 2026-11-28); the silhouettes were tested only with a local S3 stand-in and still need a look on the Preview / Production |
 | Safari (macOS/iOS) | Automated tests run Chromium only; Adi reviews on a Mac |
 | Lighthouse scores | Not run; a local Playwright measurement is in [TESTING_REPORT.md](TESTING_REPORT.md) |
 | Screen reader walkthrough | Automated axe checks (WCAG 2.1 A/AA) on every public page type; manual screen-reader review still to do |

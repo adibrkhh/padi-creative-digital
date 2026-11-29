@@ -1,9 +1,8 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { analyzeLogo } from '../../domain/media/logo-mark'
 import { getObjectStorageEnvironment } from '../../lib/env/storage'
-import { environmentStoragePrefix } from '../../storage/object-storage'
+import { storedFileReader } from '../../storage/stored-file'
 
 // Logo marks (Adi, 2026-11-28; see src/domain/media/logo-mark.ts): made from
 // the stored original of a client logo and cached per media version, so the
@@ -25,27 +24,11 @@ export interface LogoMarkResult {
   height: number
 }
 
-let client: S3Client | null = null
+let reader: ReturnType<typeof storedFileReader> | null = null
 
-function storageClient() {
-  const storage = getObjectStorageEnvironment()
-  client ??= new S3Client({
-    endpoint: storage.R2_ENDPOINT,
-    region: 'auto',
-    forcePathStyle: true,
-    credentials: { accessKeyId: storage.R2_ACCESS_KEY_ID, secretAccessKey: storage.R2_SECRET_ACCESS_KEY },
-  })
-  return { client, storage }
-}
-
-const clean = (value: unknown) => (typeof value === 'string' ? value.split('/').filter((part) => part && part !== '.' && part !== '..').join('/') : '')
-
-async function readOriginal(media: LogoMediaRef): Promise<Uint8Array | null> {
-  if (!media.filename) return null
-  const { client: s3, storage } = storageClient()
-  const key = [environmentStoragePrefix(storage.APP_ENV), clean(media.prefix), clean(media._objectKey), media.filename].filter(Boolean).join('/')
-  const object = await s3.send(new GetObjectCommand({ Bucket: storage.R2_BUCKET, Key: key }))
-  return (await object.Body?.transformToByteArray()) ?? null
+function readOriginal(media: LogoMediaRef) {
+  reader ??= storedFileReader(getObjectStorageEnvironment())
+  return reader(media)
 }
 
 async function makeMark(media: LogoMediaRef): Promise<LogoMarkResult | null> {

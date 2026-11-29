@@ -94,6 +94,14 @@ Status verified 2026-11-24 against GitHub:
   The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
+- **Z02** — Second finalization audit (Adi 2026-11-29, master prompt):
+  full re-run of every suite on `main` `85075cf`, production build with
+  the CMS, crawl of 60 public and 60 studio pages with console inspection,
+  anonymous API checks. Fixed an order-dependent integration test (owner
+  assumed to exist) and removed duplicated R2 read code (shared
+  `src/storage/stored-file.ts`); docs updated. Not committed (Adi's
+  instruction: no commit/push/merge without explicit approval). Report:
+  `docs/TESTING_REPORT.md`.
 - **K01** — Content copy (Adi 2026-11-28, option 2): one-time copy of
   published website content and the media it uses from Development into an
   empty Production CMS (Content copy workflow, `npm run content:copy`).

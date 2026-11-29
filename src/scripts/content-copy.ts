@@ -10,7 +10,6 @@
 // Never copies drafts, accounts, permissions or CRM data. Prints counts only.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getPayload, type CollectionSlug, type GlobalSlug, type Payload } from 'payload'
 import config from '../payload.config'
 import {
@@ -22,11 +21,10 @@ import {
   documentForLocale,
   IdMap,
   referencedIds,
-  storageKey,
   type CopyField,
 } from '../domain/content/content-copy'
 import { getObjectStorageEnvironment } from '../lib/env/storage'
-import { environmentStoragePrefix } from '../storage/object-storage'
+import { storedFileReader } from '../storage/stored-file'
 
 type Plain = Record<string, unknown>
 interface Bundle {
@@ -91,19 +89,11 @@ async function exportBundle(instance: Payload) {
     : []
   bundle.collections.media = media
 
-  const storage = getObjectStorageEnvironment()
-  const client = new S3Client({
-    endpoint: storage.R2_ENDPOINT,
-    region: 'auto',
-    forcePathStyle: true,
-    credentials: { accessKeyId: storage.R2_ACCESS_KEY_ID, secretAccessKey: storage.R2_SECRET_ACCESS_KEY },
-  })
+  const readStored = storedFileReader(getObjectStorageEnvironment())
   await mkdir(path.join(bundleDir, 'media'), { recursive: true })
   for (const doc of media) {
     const filename = String(doc.filename ?? '')
-    const key = storageKey(environmentStoragePrefix(storage.APP_ENV), { prefix: doc.prefix, _objectKey: doc._objectKey, filename })
-    const object = await client.send(new GetObjectCommand({ Bucket: storage.R2_BUCKET, Key: key }))
-    const bytes = await object.Body?.transformToByteArray()
+    const bytes = await readStored({ filename, prefix: doc.prefix, _objectKey: doc._objectKey })
     if (!bytes) throw new Error(`Content copy failed: media ${String(doc.id)} has no stored file.`)
     const file = bundleFileName(doc.id, filename)
     await writeFile(path.join(bundleDir, 'media', file), bytes)

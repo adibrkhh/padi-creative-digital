@@ -87,6 +87,12 @@ All account and role changes write `access_audit_events`.
 Each previewed request re-checks the studio session and `content.read`;
 the draft-mode cookie alone shows nothing unpublished.
 
+## Client logo silhouettes (2026-11-28)
+
+| Path | Behaviour |
+| --- | --- |
+| `GET /logo-mark/<media id>?v=<version>` | One-colour PNG mask of a **published** client's logo (made once per upload from the R2 original, then cached). 404 when the CMS is off, the id is not a published client's logo, or the logo keeps its own look (busy background). With the current `v` the response is cached for a year (`immutable`), otherwise 5 minutes. |
+
 ## SEO endpoints
 
 | Path | Content |

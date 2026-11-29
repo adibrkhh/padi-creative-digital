@@ -1,4 +1,37 @@
-# Testing report — Z01 finalization
+# Testing report
+
+## Z02 finalization run — 2026-11-29
+
+Code: `main` at `85075cf` (everything through PR #48 and #47) plus the Z02
+changes in the working tree (branch `audit/finalization-2`, not committed).
+Environment: Linux sandbox, Node.js 24.22.1, npm 11.9.0, Chromium
+(Playwright 1.65), PostgreSQL 16 locally (CI uses 17), a local S3 test
+server standing in for R2. Every result below was run in this session.
+
+| Check | Command / method | Result |
+| --- | --- | --- |
+| Clean install | `npm ci` | PASS |
+| Lint | `npm run lint` | PASS |
+| Typecheck | `tsc --noEmit` | PASS |
+| Unit tests | `vitest run` | PASS 261/261 |
+| Dependency tree | `npm ls --all` | PASS |
+| Dependency audit | `npm audit --omit=dev` | 5 moderate, 3 high: unchanged known advisories (see KNOWN_ISSUES), none reachable |
+| PostgreSQL migration lifecycle and privileges | `test:integration:postgres` (PG 16 copy, version guard off) | PASS |
+| Payload, access, CRM integration | `test:integration:payload` | First run 53/54: order-dependent test (fixed, see below). After the fix PASS 54/54 on a fresh database, and the fixed file alone on a fresh database PASS 6/6 |
+| Browser suite, dev server (desktop, tablet, phone; includes axe WCAG 2.1 AA in both themes) | `npm run test:browser` | PASS 209, 10 skipped (device-specific), 0 failed |
+| Production build + smoke (CMS variables unset) | `npm run test:production` | PASS 209, 10 skipped |
+| Production build with the CMS on | `npm run build` + `npm start` with local DB and S3 | PASS (build exit 0) |
+| Crawl with console inspection (production build, CMS on, seeded content) | Playwright: 60 public pages at phone width (both languages, detail pages, 404), 60 studio/panel pages signed in as owner | PASS: no console errors or warnings, no page errors, no failed requests, no horizontal overflow (only the intended 404s) |
+| Anonymous API access | curl against the production build | PASS: `/api/users`, globals, preferences, create user/project refused (403); drafts and private media not listed; GraphQL 404; studio routes redirect to sign-in; CRM export 401; `/logo-mark` 404 for unknown or invalid ids |
+| Security headers | curl `/id` | PASS: CSP, HSTS, X-Frame-Options, Referrer-Policy, X-Robots-Tag noindex |
+| Logo silhouettes after the refactor | production build | PASS: 6 marks served as PNG with a one-year immutable cache |
+| Content copy after the refactor | export from development, import into an empty staging DB, second import | PASS: 12 media and all content imported; second import refused |
+| Lighthouse | — | NOT TESTED: no Lighthouse in the sandbox |
+| Safari, VoiceOver | — | NOT TESTED: needs Adi's Mac |
+
+Previous run (Z01, 2026-11-27) follows for history.
+
+## Z01 finalization (history)
 
 Date: 2026-11-27. Code: `feature/z01-finalization` (based on
 `feature/q02-csp` at `dbc45b6`, which is `main` `b09839c` + Q02b), with the

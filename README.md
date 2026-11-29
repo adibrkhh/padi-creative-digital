@@ -9,15 +9,17 @@ PAdi represents Poetrie and Adi, while the studio brand stands independently
 of its founders. Founder: Adi Barokah (Founder & Digital Strategist).
 Poetrie: Creative Partner.
 
-## Current state (2026-11-27)
+## Current state (2026-11-29)
 
 - **Built and merged to `main`:** homepage (H01–H09), `/work`, `/pricing`
   with quotation form, `/insights`, `/contact`, draft `/privacy` and
   `/terms`, studio login and accounts, roles and permissions, audit log,
   content panel (Payload) for the homepage sections, site settings,
   projects, clients, testimonials, packages and articles, CRM (list, board,
-  assignment, priority, notes, history), DeepL translation assist, technical
-  SEO.
+  assignment, priority, notes, history, privacy copy/delete), DeepL
+  translation assist, technical SEO and Content-Security-Policy, draft
+  preview, automated WCAG checks, Production safeguards (all off), lead
+  retention (off), one-time content copy to Production (K01).
 - **Running on:** Vercel Preview with the Development database (Neon) and
   Development R2 bucket. The CMS is enabled there only.
 - **Not live:** Production stays static and noindex on purpose. Launch
@@ -57,6 +59,9 @@ PostgreSQL and R2-compatible storage; see the
 | `npm run test:integration:payload` | Payload, access and CRM integration tests |
 | `npm run db:migrate:status` / `db:migrate` | Payload migrations (guarded, explicit target) |
 | `npm run access:owner` | Owner bootstrap/recovery (maintenance only) |
+| `npm run crm:retention` | Lead retention (off until `LEAD_RETENTION_DAYS` is set; dry run by default) |
+| `npm run content:copy` | One-time content copy into an empty CMS (see docs/development/CONTENT_COPY.md) |
+| `npm run seed:demo` | Ten fictional DEMO CRM leads (development/staging only) |
 
 ## Documentation
 
