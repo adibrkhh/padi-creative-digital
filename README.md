@@ -76,6 +76,7 @@ PostgreSQL and R2-compatible storage; see the
 | Testing report | [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) |
 | Deployment | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Known issues & limitations | [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) |
+| Content guide (Indonesian, for editors) | [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md) |
 | Task status and handover | [docs/tasks/TASK_MANIFEST.md](docs/tasks/TASK_MANIFEST.md), [docs/HANDOVER.md](docs/HANDOVER.md) |
 | Product requirements | [docs/prd/00_MASTER_PRD.md](docs/prd/00_MASTER_PRD.md) |
 | Per-task reports | [docs/development/](docs/development/) |
