@@ -37,4 +37,22 @@ const config: NextConfig = {
   },
 }
 
-export default withPayload(config, { devBundleServerPackages: false })
+const withCms = withPayload(config, { devBundleServerPackages: false })
+
+/**
+ * Payload adds `Critical-CH: Sec-CH-Prefers-Color-Scheme` (with Accept-CH and
+ * Vary) to every path, so its admin can pick the theme on the server. On the
+ * public site that header makes Chrome repeat the first request of every
+ * visit (one extra round trip, ~0.6 s on a slow phone connection; found with
+ * Lighthouse, 2026-11-29). The public site sets its theme without it, so the
+ * hint is kept for the content panel only.
+ */
+export function scopeClientHints<T extends { source: string; headers: { key: string; value: string }[] }>(entries: T[]): T[] {
+  return entries.map((entry) => (entry.headers.some((header) => header.key === 'Critical-CH') ? { ...entry, source: '/studio/konten/:path*' } : entry))
+}
+
+const cmsHeaders = withCms.headers
+export default {
+  ...withCms,
+  headers: async () => scopeClientHints(cmsHeaders ? await cmsHeaders() : []),
+} satisfies NextConfig

@@ -122,6 +122,7 @@ export function HeroGallery({ media, label, previousLabel, nextLabel, slideLabel
                 // Hero media sit at or near the fold: load eagerly, preload the first.
                 loading="eager"
                 preload={index === 0}
+                fetchPriority={index === 0 ? 'high' : undefined}
                 // SVGs and CMS media (redirected to signed storage URLs) are served as-is.
                 unoptimized={skipImageOptimization(item.src)}
               />

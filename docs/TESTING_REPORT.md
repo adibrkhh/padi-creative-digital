@@ -1,5 +1,34 @@
 # Testing report
 
+## Performance audit (Lighthouse 12.8) — 2026-11-29
+
+Production builds on the sandbox (`next start`), Lighthouse's simulated
+slow-4G phone and desktop presets, Chromium headless. Static build = CMS
+off (what Production serves today); CMS build = local database and S3
+stand-in with sample content.
+
+| Page | Phone (perf / a11y / best / SEO) | Phone LCP | Desktop perf |
+| --- | --- | --- | --- |
+| `/id` (static) | 98 / 96 / 96 / 69 | 2.0 s | 100 |
+| `/id/work`, `/id/pricing`, `/id/insights`, `/id/contact`, `/en` (static) | 97–98 / 96–100 / 96 / 66–69 | 2.0–2.4 s | 100 |
+| `/id` (CMS) | 99 / 96 / 96 / 69 | 2.0 s | 100 |
+| `/id/work/<project>` (CMS) | 96 / 100 / 96 / 69 | 2.6 s | 100 |
+| `/id/insights/<article>` (CMS) | 98 / 100 / 96 / 69 | 2.4 s | 100 |
+| `/id/contact` (CMS) | 99 / 100 / 96 / 69 | 1.9 s | 100 |
+
+CLS 0 everywhere. What lowers the other scores:
+- SEO 66–69: `noindex` before launch (intended; `SITE_INDEXING=1` at launch).
+- Best practices 93–96: `/favicon.ico` 404 until a favicon is uploaded in Site settings (launch blocker 3).
+- Accessibility 96 on the homepage: the How We Work steps below the fold are measured mid fade-in (scroll-driven reveal starts at 35 % opacity; Lighthouse does not scroll). The axe suite, which scrolls, passes.
+
+Fixed after the first measurement:
+- **Extra round trip on every first visit:** Payload's `withPayload` sends `Critical-CH: Sec-CH-Prefers-Color-Scheme` on all paths, so Chrome restarted the first request (internal 307 to the same URL, about 0.6 s on the slow profile). Now scoped to `/studio/konten` (`next.config.ts`, `scopeClientHints`, test `tests/foundation/client-hints.test.ts`). The redirect is gone (first request 200).
+- **LCP image priority:** the first hero image and the project lead image now carry `fetchpriority="high"` with eager loading and preload (Lighthouse "LCP request discovery" passes on the homepage). The deprecated `priority` prop was replaced.
+
+Recommendation (not changed): CMS images go through `/api/media/file/...` → 302 → signed R2 URL, one extra round trip per image (private bucket by design). A public CDN domain for public media would remove it; that is an architecture decision for Adi.
+
+After the fixes: browser suite 209 passed / 10 skipped, production smoke 209 passed / 10 skipped, unit 263/263.
+
 ## Z02 finalization run — 2026-11-29
 
 Code: `main` at `85075cf` (everything through PR #48 and #47) plus the Z02

@@ -47,7 +47,12 @@ function Media({ item, priority = false }: { item: WorkMedia; priority?: boolean
           <source src={item.src} type={item.type} />
         </video>
       ) : (
-        <Image className="project-media" src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(min-width: 72rem) 68rem, 100vw" priority={priority} unoptimized={skipImageOptimization(item.src)} />
+        <Image className="project-media" src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(min-width: 72rem) 68rem, 100vw"
+          // The lead image is the page's largest paint: load it first.
+          loading={priority ? 'eager' : undefined}
+          preload={priority}
+          fetchPriority={priority ? 'high' : undefined}
+          unoptimized={skipImageOptimization(item.src)} />
       )}
       {item.caption ? <figcaption>{item.caption}</figcaption> : null}
     </figure>
