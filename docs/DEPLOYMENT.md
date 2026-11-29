@@ -7,6 +7,9 @@ noindex site until the launch steps below are approved by Adi
 (AGENTS rule 10: no Production deploy, domain purchase or external
 notification without explicit approval).
 
+Runtime: Node.js 24.x (at least 24.22.3, required by Payload 3.94). In
+Vercel → Settings → General → Node.js Version, keep **24.x**.
+
 ## Day-to-day flow (Preview)
 
 1. An agent pushes a feature branch and opens a pull request.

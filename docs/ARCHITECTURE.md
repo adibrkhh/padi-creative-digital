@@ -8,10 +8,10 @@ Requirements live in [PRD 16](prd/16_TECH_ARCHITECTURE.md); module rules in
 
 | Layer | Choice (exact versions in `package.json`) |
 | --- | --- |
-| Runtime | Node.js 24.22.1, npm 11.9.0 |
-| Web framework | Next.js 16.4.5 App Router (Webpack), React 19.3.1, TypeScript 5.7 strict |
+| Runtime | Node.js 24.22.3, npm 11.19 |
+| Web framework | Next.js 16.4.6 App Router (Webpack), React 19.3.1, TypeScript 5.7 strict |
 | Styling | Tailwind CSS 4.3 plus scoped CSS (`src/app/**.css`, design tokens) |
-| CMS | Payload 3.93.0 with `@payloadcms/db-postgres` and Lexical rich text |
+| CMS | Payload 3.94.2 with `@payloadcms/db-postgres` and Lexical rich text |
 | Database | PostgreSQL (Neon, PostgreSQL 17 on Development; local and CI tests run 16/17) |
 | Media storage | Cloudflare R2, private buckets, through `@payloadcms/storage-s3` |
 | Validation | Zod 4 for environment variables; domain validators for leads and passwords |
