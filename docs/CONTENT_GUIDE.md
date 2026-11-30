@@ -79,6 +79,8 @@ Lima langkah: judul (60), penjelasan (240).
 | Video pratinjau | Opsional |
 | Galeri karya | Maksimal 24, keterangan 160 |
 | Tampilan halaman | **Visual Showcase** (visual) atau **Case Study** (Tantangan 1200, Pendekatan 1200, Yang kami kerjakan 1500, Hasil 800 — hanya hasil yang benar dan disetujui klien) |
+| **Jenis karya** (preview) | Video / Foto / Desain: kelompok di halaman Portofolio. Kosong = otomatis (Video bila ada video pratinjau, selain itu Desain). Video tampil potret 9:16, jadi video pratinjau sebaiknya vertikal |
+| **Tautan video lengkap** (preview) | Opsional, alamat https YouTube/Instagram/TikTok/Vimeo; tombol *Tonton lengkap* membukanya di tab baru |
 | Alamat (slug) | Otomatis dari judul |
 | Tahun, Layanan, Klien | Layanan dipakai sebagai filter di halaman Karya |
 | **Unggulan di beranda** + **Urutan** | Maksimal 6 di Karya Pilihan; urutan kecil tampil lebih dulu |

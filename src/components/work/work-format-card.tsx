@@ -1,0 +1,67 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { VideoPreview } from '@/components/home/video-preview'
+import type { WorkCard } from '@/content/contracts/work'
+import type { Locale } from '@/lib/i18n/locales'
+import { workCopy } from '@/lib/i18n/work'
+import { skipImageOptimization } from '@/lib/media-src'
+
+// Adi (2026-11-30, preview): one project in a /work format group. Video
+// cards are portrait and play their muted clip while in view (poster under
+// reduced motion), with a sound pill and "Watch full" to the original video
+// in a new tab; photo and design cards show the poster. The title link
+// covers the card and opens the project page.
+
+const sizes = { video: '(min-width: 64rem) 20vw, (min-width: 48rem) 33vw, 50vw', photo: '(min-width: 64rem) 33vw, 50vw', design: '(min-width: 64rem) 25vw, (min-width: 48rem) 33vw, 50vw' }
+
+export function WorkFormatCard({ project, locale, index }: { project: WorkCard; locale: Locale; index: number }) {
+  const copy = workCopy[locale]
+  const clip = project.format === 'video' ? project.video : undefined
+  return (
+    <li className="work-card work-format-card" data-project={project.slug}>
+      <div className="work-media">
+        {clip ? (
+          <VideoPreview
+            src={clip.src}
+            type={clip.type}
+            poster={project.poster.src}
+            width={project.poster.width}
+            height={project.poster.height}
+            soundLabel={project.title}
+            soundText={{ off: copy.soundOff, on: copy.soundOn, title: project.title }}
+          />
+        ) : (
+          <Image
+            className="work-media-asset"
+            src={project.poster.src}
+            alt={project.poster.alt}
+            width={project.poster.width}
+            height={project.poster.height}
+            sizes={sizes[project.format]}
+            unoptimized={skipImageOptimization(project.poster.src)}
+          />
+        )}
+        {project.demo ? <span className="demo-badge">DEMO</span> : null}
+        {project.format === 'video' && project.fullVideoUrl ? (
+          <a className="work-watch-full" href={project.fullVideoUrl} target="_blank" rel="noopener noreferrer">
+            {copy.watchFull}
+            <span className="sr-only"> · {project.title} {copy.newTab}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ) : null}
+      </div>
+      <div className="work-meta">
+        <h3 className="work-title">
+          <Link className="work-link" href={`/${locale}/work/${project.slug}`} prefetch={false}>{project.title}</Link>
+        </h3>
+        <span className="work-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        {project.category ? (
+          <p className="work-category">
+            {project.category}
+            {project.year ? <span className="work-year"> · {project.year}</span> : null}
+          </p>
+        ) : null}
+      </div>
+    </li>
+  )
+}

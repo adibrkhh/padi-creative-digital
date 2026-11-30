@@ -4,6 +4,7 @@ import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../serv
 import { servicePillarKeys } from '../content/contracts/homepage'
 import { previewLink, previewLocale } from '../lib/preview-path'
 import { returnAfterCreate } from './return-after-create'
+import { isFullVideoUrl } from '../domain/content/work-format'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -75,6 +76,31 @@ export const Projects: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
       filterOptions: { mimeType: { contains: 'video' } },
+    },
+    // Adi (2026-11-30, preview): /work groups projects by format — portrait
+    // video cards that play a muted clip, photos and designs — and a video
+    // card can link to the full video on YouTube, Instagram, TikTok, etc.
+    {
+      name: 'format',
+      label: { id: 'Jenis karya', en: 'Format' },
+      type: 'select',
+      options: [
+        { value: 'video', label: { id: 'Video', en: 'Video' } },
+        { value: 'photo', label: { id: 'Foto', en: 'Photo' } },
+        { value: 'design', label: { id: 'Desain', en: 'Design' } },
+      ],
+      admin: { description: { id: 'Menentukan kelompok karya di halaman Portofolio. Kosongkan untuk otomatis: Video bila ada video pratinjau, selain itu Desain.', en: 'Groups the project on /work. Empty: Video when a preview video is set, otherwise Design.' } },
+    },
+    {
+      name: 'fullVideoUrl',
+      label: { id: 'Tautan video lengkap (opsional)', en: 'Full video link (optional)' },
+      type: 'text',
+      maxLength: 500,
+      admin: {
+        condition: (data) => data?.format === 'video' || Boolean(data?.video),
+        description: { id: 'Alamat video lengkap di YouTube, Instagram, TikTok, Vimeo, dll. Tombol "Tonton lengkap" di kartu video membukanya di tab baru.', en: 'The full video on YouTube, Instagram, TikTok, Vimeo, etc.' },
+      },
+      validate: (value: unknown) => !value || isFullVideoUrl(value) || 'Isi alamat lengkap yang diawali https://',
     },
     {
       name: 'gallery',

@@ -12,12 +12,14 @@ interface VideoPreviewProps {
   width: number
   height: number
   soundLabel: string
+  /** Visible "Sound off/on" pill instead of the round icon button (/work video cards). */
+  soundText?: { off: string; on: string; title: string }
 }
 
 // PRD 04 Smart Video Preview: muted autoplay only while substantially in view,
 // paused offscreen and in background tabs, user sound toggle with at most one
 // audible preview, poster fallback and no autoplay under reduced motion.
-export function VideoPreview({ src, type, poster, width, height, soundLabel }: VideoPreviewProps) {
+export function VideoPreview({ src, type, poster, width, height, soundLabel, soundText }: VideoPreviewProps) {
   const id = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -93,7 +95,14 @@ export function VideoPreview({ src, type, poster, width, height, soundLabel }: V
       >
         <source src={src} type={type} />
       </video>
-      {reducedMotion ? null : (
+      {reducedMotion ? null : soundText ? (
+        // The visible state is the name (no aria-pressed); the hidden title
+        // tells the cards apart for screen readers.
+        <button className="sound-toggle sound-pill" type="button" data-audible={audible ? '' : undefined} onClick={toggleSound}>
+          {audible ? soundText.on : soundText.off}
+          <span className="sr-only"> · {soundText.title}</span>
+        </button>
+      ) : (
         <button className="sound-toggle" type="button" aria-label={soundLabel} aria-pressed={audible} onClick={toggleSound}>
           <span aria-hidden="true">{audible ? '♪' : '×'}</span>
         </button>

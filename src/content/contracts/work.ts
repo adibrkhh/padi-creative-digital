@@ -1,9 +1,14 @@
 // P01 Work pages (PRD 04): CMS-neutral shapes for /work and /work/[slug].
 import type { ProjectCard, ServicePillarKey } from './homepage'
 import type { ContentLocale } from './content-service'
+import type { WorkFormat } from '../../domain/content/work-format'
 
 export interface WorkCard extends ProjectCard {
   services: ServicePillarKey[]
+  /** Group on /work (video, photo or design). */
+  format: WorkFormat
+  /** The full video elsewhere (YouTube, Instagram, …), for "Watch full". */
+  fullVideoUrl?: string
 }
 
 export type WorkMedia =

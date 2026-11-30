@@ -94,6 +94,16 @@ Status verified 2026-11-24 against GitHub:
   The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
+- **P06** — PREVIEW, not accepted (Adi 2026-11-30, inspired by a studio
+  portfolio page Adi shared): /work grouped by format (Video, Photo,
+  Design) with a row of anchors and a grid per format; portrait 9:16 video
+  cards play the muted preview clip in view, with a "Sound off/on" pill and
+  "Watch full" to the original video (new tab), also on the project page.
+  New project fields *Jenis karya* and *Tautan video lengkap*; migration
+  `20261130_033417_p06_work_format` (nullable columns only). Branch
+  `feature/work-by-format`. If Adi rejects it: run the Database migration
+  workflow from this branch with `down` on development, then drop the
+  branch (main is unchanged).
 - **Z02** — Second finalization audit (Adi 2026-11-29, master prompt):
   full re-run of every suite on `main` `85075cf`, production build with
   the CMS, crawl of 60 public and 60 studio pages with console inspection,

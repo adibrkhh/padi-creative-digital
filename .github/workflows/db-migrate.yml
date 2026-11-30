@@ -19,11 +19,11 @@ on:
         required: false
         default: ''
       command:
-        description: status only reads; migrate applies pending migrations
+        description: status only reads; migrate applies pending migrations; down undoes the last applied batch (not on production)
         type: choice
         required: true
         default: status
-        options: [status, migrate]
+        options: [status, migrate, down]
 permissions:
   contents: read
 concurrency:
@@ -63,5 +63,9 @@ jobs:
           case "$COMMAND" in
             status) npm run db:migrate:status -- --target="$TARGET" ;;
             migrate) npm run db:migrate -- --target="$TARGET" $extra ;;
+            down)
+              # Rolls back a preview migration that was not accepted.
+              if [ "$TARGET" = "production" ]; then echo "down is not available on production" && exit 1; fi
+              npm run db:migrate:down -- --target="$TARGET" --allow-rollback ;;
             *) echo "Unknown command" && exit 1 ;;
           esac

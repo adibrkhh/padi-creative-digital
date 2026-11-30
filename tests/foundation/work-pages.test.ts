@@ -12,6 +12,9 @@ describe('Work pages (P01)', () => {
   it('maps a project card and keeps only known services', () => {
     expect(mapWorkCard(project(), 'id')).toMatchObject({ key: '3', slug: 'identitas-kopi', title: 'Identitas Kopi', year: '2026', services: ['creative-branding'], poster: { src: '/api/media/file/poster.webp', alt: 'Alt poster.webp' }, demo: false })
     // No English title: not shown on /en (no Indonesian fallback).
+    expect(mapWorkCard(project(), 'id')).toMatchObject({ format: 'design', fullVideoUrl: undefined })
+    expect(mapWorkCard(project({ format: 'photo', fullVideoUrl: ' https://www.instagram.com/reel/abc/ ' }), 'id')).toMatchObject({ format: 'photo', fullVideoUrl: 'https://www.instagram.com/reel/abc/' })
+    expect(mapWorkCard(project({ format: 'bogus', fullVideoUrl: 'javascript:alert(1)' }), 'id')).toMatchObject({ format: 'design', fullVideoUrl: undefined })
     expect(mapWorkCard(project({ title: '' }), 'en')).toBeNull()
     expect(mapWorkCard(project({ poster: null }), 'id')).toBeNull()
   })

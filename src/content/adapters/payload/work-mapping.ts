@@ -1,6 +1,7 @@
 import type { ContentLocale } from '../../contracts/content-service'
 import { servicePillarKeys, type ServicePillarKey } from '../../contracts/homepage'
 import type { WorkCard, WorkDetail, WorkMedia } from '../../contracts/work'
+import { isFullVideoUrl, workFormat } from '../../../domain/content/work-format'
 import { altText, cardImage, isMedia, mediaPath, type MediaDoc } from './homepage-mapping'
 
 // P01: Payload project documents -> CMS-neutral Work shapes (pure, tested).
@@ -25,6 +26,8 @@ export function mapWorkCard(doc: Doc, locale: ContentLocale): WorkCard | null {
     poster: { src: poster.src, alt: altText(doc.poster, locale) || title, width: poster.width ?? 1200, height: poster.height ?? 900 },
     video: video ? { src: video, type: (doc.video as MediaDoc).mimeType ?? 'video/mp4' } : undefined,
     services: Array.isArray(doc.services) ? doc.services.filter(isPillar) : [],
+    format: workFormat(doc.format, Boolean(video)),
+    fullVideoUrl: isFullVideoUrl(doc.fullVideoUrl) ? doc.fullVideoUrl.trim() : undefined,
     demo: false,
   }
 }
