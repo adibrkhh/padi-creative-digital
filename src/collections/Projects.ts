@@ -19,6 +19,17 @@ export const Projects: CollectionConfig = {
   admin: {
     // C04: "Pratinjau" opens the page with this draft (editors only).
     preview: (doc, { locale }) => (typeof doc?.slug === 'string' && doc.slug ? previewLink(`/${previewLocale(locale)}/work/${doc.slug}`) : null),
+    // P07 (Adi, 2026-12-10): the cards and page beside the form, redrawn as
+    // the editor types (nothing is saved for it), on phone, tablet or desktop.
+    livePreview: {
+      openByDefault: true,
+      url: ({ locale }) => `/studio/pratinjau-langsung/karya?locale=${previewLocale(typeof locale === 'object' && locale ? locale.code : locale)}`,
+      breakpoints: [
+        { name: 'mobile', label: 'Ponsel', width: 390, height: 844 },
+        { name: 'tablet', label: 'Tablet', width: 820, height: 1180 },
+        { name: 'desktop', label: 'Desktop', width: 1440, height: 900 },
+      ],
+    },
     hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'services', 'featured', 'order', '_status'],
@@ -37,6 +48,7 @@ export const Projects: CollectionConfig = {
   defaultSort: 'order',
   fields: [
     returnAfterCreate(true),
+    { name: 'livePreviewHint', type: 'ui', admin: { components: { Field: '@/components/content-panel/live-preview-hint#LivePreviewHint' } } },
     // T01: English drafts from the Indonesian copy (DeepL), reviewed before publishing.
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'projects' } } } } },
     { name: 'title', label: { id: 'Judul', en: 'Title' }, type: 'text', localized: true, required: true, maxLength: 120 },

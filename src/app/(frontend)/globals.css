@@ -3995,3 +3995,23 @@ html.menu-open .contact-fab {
     transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 100ms ease;
   }
 }
+
+/* P07: studio live preview beside the Karya form (never on the public site). */
+.live-preview { min-height: 100vh; padding-bottom: 4rem; }
+.live-preview-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 1rem; background: var(--ink); color: var(--paper); font-size: 0.8rem; font-weight: 600; }
+.live-preview-review, .live-preview-ok, .live-preview-empty, .live-preview-note { margin: 1rem; }
+.live-preview-review { display: grid; gap: 0.75rem; }
+.live-preview-errors, .live-preview-tips { padding: 0.75rem 1rem; border: 1px solid var(--rule); border-left-width: 4px; background: var(--paper-raised); font-size: 0.9rem; }
+.live-preview-errors { border-left-color: #b42318; }
+.live-preview-tips { border-left-color: #b54708; }
+.live-preview-review-title { margin: 0 0 0.35rem; font-weight: 700; }
+.live-preview-review ul { margin: 0; padding-left: 1.1rem; }
+.live-preview-review li + li { margin-top: 0.25rem; }
+.live-preview-ok { padding: 0.75rem 1rem; border: 1px solid var(--rule); border-left: 4px solid #067647; background: var(--paper-raised); font-size: 0.9rem; }
+.live-preview-empty, .live-preview-note { color: var(--ink-soft); font-size: 0.9rem; }
+.live-preview-section { margin-top: 2rem; border-top: 1px solid var(--rule); }
+.live-preview-label { margin: 0; padding: 0.75rem 1rem; color: var(--muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.live-preview-cards { padding: 0 1rem; }
+.live-preview-cards .works-grid, .live-preview-cards .work-list { max-width: 36rem; margin: 0; }
+.live-preview-cards.works-section { padding-block: 0; }
+.live-preview-page { padding-top: 0; }

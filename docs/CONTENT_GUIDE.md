@@ -86,6 +86,11 @@ Lima langkah: judul (60), penjelasan (240).
 | Tahun, **Layanan** (pilih minimal satu), Klien | Layanan menjadi label kartu dan filter di halaman Karya |
 | **Unggulan di beranda** + **Urutan** | Maksimal 6 di Karya Pilihan; urutan kecil tampil lebih dulu |
 
+**Pratinjau langsung:** isi Judul lalu **Simpan Draf**; panel di samping
+form menampilkan kartu Beranda (bila Unggulan), kartu Portofolio, dan
+halaman karya, dan berubah saat mengetik. Kotak *Perlu dilengkapi* menyebut
+isian yang kurang. Pilih Ponsel/Tablet/Desktop di atas panel.
+
 ### 7. Hero beranda
 Teks kecil (60), judul besar (120), kalimat penjelas (240), dua tombol
 (teks 40 + tautan, mis. `/work`, `/contact`). Galeri boleh **dikosongkan**:

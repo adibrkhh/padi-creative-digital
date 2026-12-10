@@ -94,6 +94,17 @@ Status verified 2026-11-24 against GitHub:
   The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
+- **P07** — Karya live preview, PREVIEW (Adi 2026-12-10: like the Meta Ads
+  preview). Payload Live Preview (`@payloadcms/live-preview-react` 3.94.2)
+  beside the Karya form: homepage card (when featured), Portfolio card and
+  project page, redrawn from the unsaved form as the editor types; review box
+  (missing title/poster/services, tips); Ponsel/Tablet/Desktop sizes. Page
+  `/studio/pratinjau-langsung/karya` and its data route check content.read on
+  every request; nothing is saved, no migration. Opens by itself after the
+  first Simpan Draf (Payload has no live preview on the create form). Card
+  and page markup shared with the site (`project-detail.tsx`,
+  `SelectedWorkCard`). Branch `feature/work-live-preview` (from
+  `feature/studio-simplify`). Awaiting Adi's review.
 - **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
   tidak ada pengulangan, tidak double setup"). Walked every Studio form as
   an editor with dummy data on a local database, then: Klien without

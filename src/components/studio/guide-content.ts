@@ -161,6 +161,16 @@ export const guideSections: GuideSection[] = [
         ],
       },
       {
+        title: 'Pratinjau langsung saat mengisi Karya',
+        items: [
+          'Di form Karya, isi Judul lalu tekan Simpan Draf: panel pratinjau terbuka di samping form.',
+          'Panel menampilkan kartu di Beranda (bila Unggulan), kartu di Portofolio, dan halaman karya. Tampilan berubah saat Anda mengetik, sebelum disimpan.',
+          'Kotak "Perlu dilengkapi" menyebut isian yang masih kurang (mis. Gambar utama, Layanan); "Saran" berisi hal yang sebaiknya dicek.',
+          'Pilih Ponsel, Tablet, atau Desktop di atas panel untuk melihat ukuran layar lain. Tombol mata menutup atau membuka panel.',
+          'Pratinjau tidak terlihat oleh pengunjung; karya tampil di situs setelah Publikasikan.',
+        ],
+      },
+      {
         title: 'Melihat draf sebelum terbit (Pratinjau)',
         items: [
           'Simpan draf dulu, lalu tekan tombol Pratinjau di bagian atas formulir. Halaman website terbuka di tab baru dengan isi draf terbaru.',
