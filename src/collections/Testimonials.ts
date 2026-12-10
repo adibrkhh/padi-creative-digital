@@ -57,7 +57,8 @@ export const Testimonials: CollectionConfig = {
     },
     { name: 'speaker', label: { id: 'Nama pemberi kutipan', en: 'Speaker' }, type: 'text', required: true, maxLength: 80 },
     { name: 'attribution', label: { id: 'Jabatan & perusahaan', en: 'Role & company' }, type: 'text', localized: true, required: true, maxLength: 120, admin: { description: { id: 'Sesuai yang disetujui, mis. "Pemilik, Kopi Senja".', en: 'As approved, e.g. "Owner, Kopi Senja".' } } },
-    { name: 'client', label: { id: 'Klien terkait (opsional)', en: 'Related client (optional)' }, type: 'relationship', relationTo: 'clients' },
+    // S01 (Adi, 2026-11-30): not shown on the website; "Jabatan & perusahaan" names the company. Kept hidden.
+    { name: 'client', label: { id: 'Klien terkait (opsional)', en: 'Related client (optional)' }, type: 'relationship', relationTo: 'clients', admin: { hidden: true } },
     permissionField(
       { id: 'Persetujuan kutipan', en: 'Consent for the quote' },
       { id: 'Wajib: kutipan baru bisa dipublikasikan setelah statusnya "Disetujui".', en: 'Required: publishing needs approved consent.' },

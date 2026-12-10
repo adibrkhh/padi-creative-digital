@@ -28,9 +28,11 @@ describe('Work pages (P01)', () => {
     expect(mapWorkDetail(project({ client: 12 }), 'id')?.client).toBeUndefined()
   })
 
-  it('builds the gallery from images and videos, falling back to the poster', () => {
+  it('opens with the poster, then the gallery without repeating the poster (S01)', () => {
     const detail = mapWorkDetail(project({
+      poster: { ...image('poster.webp'), id: 7 },
       gallery: [
+        { media: { ...image('poster.webp'), id: 7 } },
         { media: image('one.webp'), caption: 'Satu' },
         { media: { url: '/api/media/file/clip.mp4', mimeType: 'video/mp4', width: 1920, height: 1080 } },
         { media: { url: '/api/media/file/doc.pdf', mimeType: 'application/pdf' } },
@@ -38,11 +40,15 @@ describe('Work pages (P01)', () => {
       ],
     }), 'en', { slug: 'next', title: 'Next' })!
     expect(detail.gallery).toEqual([
+      { kind: 'image', src: '/api/media/file/poster.webp', alt: 'Alt EN poster.webp', width: 1600, height: 1200 },
       { kind: 'image', src: '/api/media/file/one.webp', alt: 'Alt EN one.webp', width: 1600, height: 1200, caption: 'Satu' },
       { kind: 'video', src: '/api/media/file/clip.mp4', type: 'video/mp4', width: 1920, height: 1080, caption: undefined },
     ])
     expect(detail.next).toEqual({ slug: 'next', title: 'Next' })
     expect(mapWorkDetail(project(), 'id')?.gallery).toEqual([{ kind: 'image', src: '/api/media/file/poster.webp', alt: 'Alt poster.webp', width: 1600, height: 1200 }])
+    // Card label: the editor's text, else the first service (S01).
+    expect(mapWorkCard(project({ category: '' }), 'en')?.category).toBe('Creative Design & Branding')
+    expect(mapWorkCard(project({ category: '', services: [] }), 'id')?.category).toBe('')
   })
 
   it('serves DEMO projects outside Production only, alternating both templates', async () => {

@@ -578,3 +578,9 @@ html[data-theme="dark"] .sort-column__label .field-label {
 .padi-date-portal .react-datepicker__month-container {
   flex: 1 1 auto;
 }
+
+/* S01: the slug field (custom component) keeps the same gap below it as the
+   other sidebar fields, so its help text does not run into the next label. */
+.padi-slug-field {
+  margin-bottom: var(--spacing-field, 1.5rem);
+}

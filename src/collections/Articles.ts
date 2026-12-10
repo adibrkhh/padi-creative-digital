@@ -18,6 +18,8 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const requireReviewedToPublish: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
   if ((data as { _status?: string } | undefined)?._status !== 'published') return data
   const locale = req.locale === 'en' ? 'en' : 'id'
+  // S01: publishing the Indonesian version is the person's review.
+  if (locale === 'id' && data) data.reviewed = true
   let indonesian: ArticleDraft = { ...(originalDoc ?? {}), ...(data ?? {}) } as ArticleDraft
   if (locale !== 'id') {
     // Saving the English version: check the saved Indonesian one (read on
@@ -46,7 +48,7 @@ export const Articles: CollectionConfig = {
     defaultColumns: ['title', 'category', 'featured', 'publishedAt', '_status'],
     group: { id: 'Konten website', en: 'Website content' },
     description: {
-      id: 'Artikel blog PAdi dalam dua bahasa. Terbit hanya setelah versi Indonesia ditinjau (centang "Sudah ditinjau"). Versi English tampil di /en setelah diisi dan ditinjau juga; hasil DeepL hanya draf. Artikel yang dicentang Unggulan tampil di bagian Artikel Terbaru beranda (maksimal 4, seret untuk urutan; yang teratas jadi artikel utama).',
+      id: 'Artikel blog PAdi dalam dua bahasa. Tulis versi Indonesia lalu Publikasikan. Versi English tampil di /en setelah diisi dan dicentang "sudah dibaca ulang"; hasil DeepL hanya draf. Artikel yang dicentang Unggulan tampil di bagian Artikel Terbaru beranda (maksimal 4, seret untuk urutan; yang teratas jadi artikel utama).',
       en: 'Bilingual articles. Publishing needs a reviewed Indonesian version; English shows on /en once filled and reviewed. Featured articles (up to 4, drag to order) appear on the homepage.',
     },
   },
@@ -101,11 +103,12 @@ export const Articles: CollectionConfig = {
     },
     {
       name: 'reviewed',
-      label: { id: 'Sudah ditinjau (bahasa ini)', en: 'Reviewed (this language)' },
+      label: { id: 'Versi English sudah dibaca ulang', en: 'English version read in full' },
       type: 'checkbox',
       localized: true,
       defaultValue: false,
-      admin: { position: 'sidebar', description: { id: 'Centang setelah membaca ulang seluruh versi bahasa yang sedang diedit. Wajib untuk Indonesia sebelum terbit; versi English baru tampil di /en jika dicentang.', en: 'Tick after reading this language version in full.' } },
+      // Indonesian: set by publishing (hidden); English: ticked by a person.
+      admin: { position: 'sidebar', components: { Field: '@/components/content-panel/reviewed-field#ReviewedField' }, description: { id: 'Centang setelah membaca ulang hasil terjemahan. Versi English baru tampil di /en jika dicentang.', en: 'Tick after reading the translation in full; English shows on /en only then.' } },
     },
     {
       name: 'slug',
@@ -115,7 +118,7 @@ export const Articles: CollectionConfig = {
       required: true,
       index: true,
       maxLength: 90,
-      admin: { position: 'sidebar', components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'title', max: 90 } } }, description: { id: 'Terisi otomatis dari judul (per bahasa) dan bisa diubah: huruf kecil dan tanda hubung, mis. cara-memilih-warna-brand.', en: 'Filled from the title (per language); lowercase and hyphens.' } },
+      admin: { position: 'sidebar', components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'title', max: 90 } } }, description: { id: 'Terisi otomatis dari judul; tidak perlu diubah.', en: 'Filled from the title (per language); lowercase and hyphens.' } },
       // Unique within each language (PRD 15), checked on the server.
       validate: async (value: unknown, { req, id }: { req: PayloadRequest; id?: number | string }) => {
         if (!(typeof value === 'string' && slugPattern.test(value))) return 'Gunakan huruf kecil, angka, dan tanda hubung.'
@@ -135,7 +138,8 @@ export const Articles: CollectionConfig = {
       },
     },
     { name: 'category', label: { id: 'Kategori', en: 'Category' }, type: 'relationship', relationTo: 'article-categories', admin: { position: 'sidebar' } },
-    { name: 'author', label: { id: 'Penulis', en: 'Author' }, type: 'text', maxLength: 80, admin: { position: 'sidebar', description: { id: 'Nama yang tampil, mis. Adi atau Poetrie.', en: 'Displayed name.' } } },
+    // S01: starts with the signed-in person's name.
+    { name: 'author', label: { id: 'Penulis', en: 'Author' }, type: 'text', maxLength: 80, defaultValue: ({ user }: { user?: { name?: unknown } | null }) => (typeof user?.name === 'string' ? user.name : undefined), admin: { position: 'sidebar', description: { id: 'Terisi nama Anda; ubah bila penulisnya orang lain.', en: 'Your name by default.' } } },
     {
       name: 'publishedAt',
       label: { id: 'Tanggal terbit', en: 'Publication date' },

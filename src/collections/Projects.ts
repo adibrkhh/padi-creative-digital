@@ -4,6 +4,7 @@ import { guardPublish, readPublishedOrDrafts, revalidateHomepage } from '../serv
 import { servicePillarKeys } from '../content/contracts/homepage'
 import { previewLink, previewLocale } from '../lib/preview-path'
 import { returnAfterCreate } from './return-after-create'
+import { pillarLabels } from '../domain/content/service-pillars'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -11,12 +12,6 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 // projects marked "Unggulan", in manual order; /work lists every published
 // project and /work/[slug] shows it as Visual Showcase or Case Study (P01).
 
-const pillarLabels: Record<(typeof servicePillarKeys)[number], { id: string; en: string }> = {
-  'digital-marketing-growth': { id: 'Pemasaran Digital & Pertumbuhan Bisnis', en: 'Digital Marketing & Business Growth' },
-  'creative-branding': { id: 'Desain Kreatif & Branding', en: 'Creative Design & Branding' },
-  'website-development': { id: 'Pembuatan Website', en: 'Website Development' },
-  'content-social-media': { id: 'Konten & Media Sosial', en: 'Content & Social Media' },
-}
 const isCaseStudy = (data: Record<string, unknown> | undefined) => data?.template === 'case'
 export const Projects: CollectionConfig = {
   slug: 'projects',
@@ -26,9 +21,9 @@ export const Projects: CollectionConfig = {
     preview: (doc, { locale }) => (typeof doc?.slug === 'string' && doc.slug ? previewLink(`/${previewLocale(locale)}/work/${doc.slug}`) : null),
     hideAPIURL: true,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'featured', 'order', '_status'],
+    defaultColumns: ['title', 'services', 'featured', 'order', '_status'],
     group: { id: 'Konten website', en: 'Website content' },
-    description: { id: 'Portofolio PAdi. Semua karya yang dipublikasikan tampil di halaman Portofolio (/work) dan punya halaman sendiri (Visual Showcase atau Case Study). Yang dicentang Unggulan juga tampil di Karya Pilihan beranda, maksimal 6, urut berdasarkan Urutan. Di versi English, karya tampil setelah judulnya diisi dalam bahasa Inggris (pakai tombol terjemahan DeepL).', en: 'Featured projects appear in the homepage Selected Works (up to 6, sorted by Order).' },
+    description: { id: 'Isi judul, gambar utama, dan layanan, lalu Publikasikan: karya tampil di Portofolio dengan halamannya sendiri. Centang Unggulan agar tampil juga di beranda (maksimal 6). Versi English tampil setelah judul English diisi.', en: 'Featured projects appear in the homepage Selected Works (up to 6, sorted by Order).' },
   },
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
@@ -45,7 +40,9 @@ export const Projects: CollectionConfig = {
     // T01: English drafts from the Indonesian copy (DeepL), reviewed before publishing.
     { name: 'translateAssist', type: 'ui', admin: { components: { Field: { path: '@/components/content-panel/translate-assist#TranslateAssist', clientProps: { entity: 'projects' } } } } },
     { name: 'title', label: { id: 'Judul', en: 'Title' }, type: 'text', localized: true, required: true, maxLength: 120 },
-    { name: 'category', label: { id: 'Kategori', en: 'Category' }, type: 'text', localized: true, required: true, maxLength: 60 },
+    // S01 (Adi, 2026-11-30): one choice instead of two. Services (sidebar)
+    // name the work; this label is only for a different text on the card.
+    { name: 'category', label: { id: 'Label di kartu (opsional)', en: 'Card label (optional)' }, type: 'text', localized: true, maxLength: 60, admin: { description: { id: 'Kosongkan untuk memakai nama Layanan pertama (di kanan). Isi hanya bila ingin teks lain, mis. "Identitas Brand".', en: 'Empty: the first service name is shown.' } } },
     { name: 'summary', label: { id: 'Ringkasan', en: 'Summary' }, type: 'textarea', localized: true, maxLength: 300 },
     // P01: Case Study sections (only with the Case Study template). Results
     // only when verifiable and approved (PRD 04; AGENTS rule 4).
@@ -68,6 +65,7 @@ export const Projects: CollectionConfig = {
       relationTo: 'media',
       required: true,
       filterOptions: { mimeType: { contains: 'image' } },
+      admin: { description: { id: 'Satu gambar untuk semuanya: kartu di Portofolio, Karya Pilihan dan hero beranda (bila Unggulan), dan pembuka halaman karya.', en: 'Used on cards, the homepage and as the opening image of the project page.' } },
     },
     {
       name: 'video',
@@ -82,7 +80,7 @@ export const Projects: CollectionConfig = {
       type: 'array',
       maxRows: 24,
       labels: { singular: { id: 'Gambar', en: 'Image' }, plural: { id: 'Gambar', en: 'Images' } },
-      admin: { description: { id: 'Gambar atau video tambahan untuk halaman karya, urut dari atas. Seret untuk mengubah urutan.', en: 'More images or videos for the project page.' } },
+      admin: { description: { id: 'Gambar atau video tambahan, tampil di bawah Gambar utama (Gambar utama tidak perlu diunggah lagi di sini). Seret untuk mengubah urutan.', en: 'More images or videos for the project page.' } },
       fields: [
         { name: 'media', label: { id: 'Gambar / video', en: 'Image / video' }, type: 'upload', relationTo: 'media', required: true },
         { name: 'caption', label: { id: 'Keterangan (opsional)', en: 'Caption (optional)' }, type: 'text', localized: true, maxLength: 160 },
@@ -106,7 +104,7 @@ export const Projects: CollectionConfig = {
       unique: true,
       index: true,
       maxLength: 80,
-      admin: { position: 'sidebar', components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'title', max: 90 } } }, description: { id: 'Bagian akhir alamat halaman karya, terisi otomatis dari judul dan bisa diubah: huruf kecil dan tanda hubung, mis. identitas-kopi-senja.', en: 'Filled from the title; lowercase and hyphens.' } },
+      admin: { position: 'sidebar', components: { Field: { path: '@/components/content-panel/slug-field#SlugField', clientProps: { from: 'title', max: 90 } } }, description: { id: 'Terisi otomatis dari judul; tidak perlu diubah.', en: 'Filled from the title; lowercase and hyphens.' } },
       validate: (value: unknown) => (typeof value === 'string' && slugPattern.test(value)) || 'Gunakan huruf kecil, angka, dan tanda hubung.',
     },
     { name: 'year', label: { id: 'Tahun', en: 'Year' }, type: 'text', maxLength: 4, admin: { position: 'sidebar' }, validate: (value: unknown) => !value || /^\d{4}$/.test(String(value)) || 'Isi 4 digit tahun, mis. 2026.' },
@@ -127,7 +125,7 @@ export const Projects: CollectionConfig = {
       type: 'select',
       hasMany: true,
       options: servicePillarKeys.map((key) => ({ value: key, label: pillarLabels[key] })),
-      admin: { position: 'sidebar', description: { id: 'Pilar layanan yang dikerjakan; dipakai sebagai filter di halaman Portofolio.', en: 'Service pillars; used as filters on /work.' } },
+      admin: { position: 'sidebar', description: { id: 'Pilih minimal satu. Menjadi label kartu dan filter di Portofolio.', en: 'Service pillars; used as filters on /work.' } },
     },
     {
       name: 'client',

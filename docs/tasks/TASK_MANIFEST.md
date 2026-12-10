@@ -94,6 +94,21 @@ Status verified 2026-11-24 against GitHub:
   The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
+- **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
+  tidak ada pengulangan, tidak double setup"). Walked every Studio form as
+  an editor with dummy data on a local database, then: Klien without
+  Kategori and Karya terkait (hidden, data kept); Testimoni without Klien
+  terkait (hidden); Media English alt text optional (falls back to
+  Indonesian; migration `20261130_043724_s01_media_alt_optional`) and the
+  media picker shows/searches the alt text; Karya *Kategori* became optional
+  *Label di kartu* (empty = first service name); the poster always opens the
+  project page (gallery no longer needs it again); Hero gallery may stay
+  empty (first three featured projects' posters, also replacing DEMO);
+  Articles: publishing the Indonesian version counts as reviewed (box only
+  for English), author defaults to the signed-in name; permission date set
+  automatically on approval; shorter form texts and slug spacing. Branch
+  `feature/studio-simplify`. Rollback: Database migration workflow `down` on
+  development from this branch, then close the PR.
 - **Z02** — Second finalization audit (Adi 2026-11-29, master prompt):
   full re-run of every suite on `main` `85075cf`, production build with
   the CMS, crawl of 60 public and 60 studio pages with console inspection,

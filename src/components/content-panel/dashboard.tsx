@@ -152,7 +152,7 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
             <StudioIcon name="article" />
             <h2 className="studio-card-title">Artikel</h2>
           </div>
-          <p className="studio-muted">Blog dua bahasa. Artikel terbit, sudah ditinjau, dan bertanda Unggulan tampil di Artikel Terbaru beranda (maksimal 4).</p>
+          <p className="studio-muted">Blog dua bahasa. Artikel terbit dan bertanda Unggulan tampil di Artikel Terbaru beranda (maksimal 4).</p>
           <dl className="padi-panel-figures">
             <div><dt>Terbit</dt><dd>{articlesLive}</dd></div>
             <div><dt>Draf</dt><dd>{articlesDraft}</dd></div>
@@ -172,7 +172,7 @@ export async function ContentDashboard({ payload }: { payload: Payload }) {
             <StudioIcon name="media" />
             <h2 className="studio-card-title">Media</h2>
           </div>
-          <p className="studio-muted">Gambar dan video untuk semua bagian. Isi teks alternatif dua bahasa.</p>
+          <p className="studio-muted">Gambar dan video untuk semua bagian. Cukup isi teks alternatif bahasa Indonesia.</p>
           <dl className="padi-panel-figures">
             <div><dt>File</dt><dd>{media}</dd></div>
           </dl>

@@ -65,7 +65,9 @@ export const Media: CollectionConfig = {
     hideAPIURL: true,
     useAsTitle: 'filename',
     group: { id: 'Konten website', en: 'Website content' },
-    defaultColumns: ['filename', 'visibility', 'updatedAt'],
+    // S01: the picker shows what the picture is, and finds it by that text too.
+    defaultColumns: ['filename', 'alt.indonesia', 'updatedAt'],
+    listSearchableFields: ['filename', 'alt.indonesia', 'alt.english'],
   },
   fields: [
     returnAfterCreate(),
@@ -75,7 +77,8 @@ export const Media: CollectionConfig = {
       label: { id: 'Teks alternatif (untuk pembaca layar)', en: 'Alternative text' },
       fields: [
         { name: 'indonesia', label: 'Indonesia', type: 'text', required: true, maxLength: 300 },
-        { name: 'english', label: 'English', type: 'text', required: true, maxLength: 300 },
+        // S01 (Adi, 2026-11-30): optional; the English pages use the Indonesian text while empty.
+        { name: 'english', label: 'English (opsional)', type: 'text', maxLength: 300, admin: { description: 'Kosongkan bila tidak sempat: halaman English memakai teks Indonesia. Atau tekan "Terjemahkan dari Indonesia".' } },
       ],
     },
     // T01: English alternative text from the Indonesian one (DeepL), reviewed before saving.
