@@ -30,8 +30,10 @@ Batas karakter di bawah sama dengan yang dipakai panel.
 | Logo PAdi | PNG transparan atau SVG; versi terang untuk tema gelap | Pengaturan situs |
 | Favicon | Persegi, minimal 512 × 512 px | PNG atau SVG |
 
-- Setiap unggahan wajib **Teks alternatif** Indonesia dan English: kalimat
-  singkat yang menjelaskan isi gambar (mis. "Kemasan kopi dengan logo baru").
+- Setiap unggahan wajib **Teks alternatif** bahasa Indonesia: kalimat singkat
+  yang menjelaskan isi gambar (mis. "Kemasan kopi dengan logo baru"). English
+  opsional; bila kosong, halaman English memakai teks Indonesia. Teks ini juga
+  tampil dan bisa dicari saat memilih gambar lewat *Pilih dari yang sudah ada*.
 - **Visibilitas = Publik** untuk semua gambar website.
 - Sistem membuat versi kecil (WebP) otomatis; tidak perlu mengecilkan sendiri.
 - Logo klien dengan latar polos otomatis jadi siluet satu warna dan berwarna
@@ -64,9 +66,9 @@ Empat pilar: nama (80), ringkasan (200), daftar layanan (1–12, masing-masing
 Lima langkah: judul (60), penjelasan (240).
 
 ### 5. Klien dan Testimoni
-- **Klien:** nama (80, juga dibacakan pembaca layar), logo, kategori jujur
-  (Klien Studio / Pengalaman Founder / Kolaborasi Kreatif), situs web dan
-  karya terkait (opsional), **izin = Disetujui** + tanggal.
+- **Klien:** nama (80, juga dibacakan pembaca layar), logo, situs web
+  (opsional), **izin = Disetujui** (tanggal izin terisi otomatis). Untuk
+  menghubungkan klien dengan karyanya, pilih Klien di form Karya.
 - **Testimoni:** kutipan (400), bahasa asli, nama (80), jabatan & perusahaan
   (120), izin Disetujui. Maksimal 3 tampil.
 
@@ -74,26 +76,30 @@ Lima langkah: judul (60), penjelasan (240).
 
 | Isian | Catatan |
 | --- | --- |
-| Judul (120), Kategori (60), Ringkasan (300) | Kategori mis. "Branding", "Website" |
-| Gambar utama | Wajib; tampil di kartu dan pembuka halaman |
+| Judul (120), Ringkasan (300) | |
+| Label di kartu (60) | Opsional; kosong = nama Layanan pertama |
+| Gambar utama | Wajib; satu gambar untuk kartu, beranda, hero (bila Unggulan) dan pembuka halaman karya |
 | Video pratinjau | Opsional |
-| Galeri karya | Maksimal 24, keterangan 160 |
+| Galeri karya | Opsional, maksimal 24, keterangan 160; tampil di bawah Gambar utama (jangan unggah Gambar utama lagi) |
 | Tampilan halaman | **Visual Showcase** (visual) atau **Case Study** (Tantangan 1200, Pendekatan 1200, Yang kami kerjakan 1500, Hasil 800 — hanya hasil yang benar dan disetujui klien) |
 | Alamat (slug) | Otomatis dari judul |
-| Tahun, Layanan, Klien | Layanan dipakai sebagai filter di halaman Karya |
+| Tahun, **Layanan** (pilih minimal satu), Klien | Layanan menjadi label kartu dan filter di halaman Karya |
 | **Unggulan di beranda** + **Urutan** | Maksimal 6 di Karya Pilihan; urutan kecil tampil lebih dulu |
 
 ### 7. Hero beranda
 Teks kecil (60), judul besar (120), kalimat penjelas (240), dua tombol
-(teks 40 + tautan, mis. `/work`, `/contact`), galeri maksimal 3 gambar/video.
-Tip: pakai **Pilih dari yang sudah ada** untuk gambar utama 3 karya unggulan.
+(teks 40 + tautan, mis. `/work`, `/contact`). Galeri boleh **dikosongkan**:
+beranda otomatis memakai Gambar utama 3 karya Unggulan teratas. Isi galeri
+(maksimal 3 gambar/video) hanya bila ingin gambar lain.
 
 ### 8. Artikel dan Kategori artikel
 - **Kategori:** nama (60); slug otomatis.
 - **Artikel:** judul (140), ringkasan (280), sampul, isi, kategori, penulis
-  (80), tanggal terbit, *Unggulan di beranda* (urutan bisa diseret).
-- Centang **Sudah ditinjau** per bahasa sebelum menerbitkan (wajib untuk
-  versi Indonesia; versi English tampil hanya bila dicentang).
+  (terisi nama Anda), tanggal terbit (otomatis), *Unggulan di beranda*
+  (urutan bisa diseret).
+- Versi Indonesia: baca ulang lalu **Publikasikan** (menerbitkan = sudah
+  ditinjau). Versi English: centang **Versi English sudah dibaca ulang**;
+  tanpa centang ini artikel tidak tampil di /en.
 - SEO opsional: judul Google (70), deskripsi Google (160).
 
 ### 9. Paket harga
@@ -109,7 +115,7 @@ disetujui, pilih *Berdasarkan penawaran*.
 - [ ] Studio: paragraf + semua anggota tim dengan foto
 - [ ] Layanan (4 pilar) dan Alur kerja (5 langkah)
 - [ ] Minimal 3 karya, dicentang Unggulan, Urutan 1–3
-- [ ] Hero: judul, kalimat, 2 tombol, 1–3 media
+- [ ] Hero: judul, kalimat, 2 tombol (galeri boleh kosong: memakai 3 karya Unggulan)
 - [ ] Logo klien berizin; testimoni berizin (opsional)
 - [ ] Minimal 1–3 artikel ditinjau (opsional untuk peluncuran)
 - [ ] Paket harga dengan cara harga yang benar

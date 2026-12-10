@@ -61,7 +61,7 @@ export const Hero: GlobalConfig = {
       label: { id: 'Galeri gambar/video (maksimal 3)', en: 'Image/video gallery (up to 3)' },
       type: 'array',
       maxRows: 3,
-      admin: { description: { id: 'Tampil bergantian di samping judul. Pilih dari Media atau unggah langsung dari sini.', en: 'Shown in turn beside the heading. Pick from Media or upload here.' } },
+      admin: { description: { id: 'Boleh dikosongkan: beranda otomatis memakai Gambar utama 3 karya Unggulan teratas. Isi hanya bila ingin gambar/video lain (tampil bergantian di samping judul).', en: 'Shown in turn beside the heading. Pick from Media or upload here.' } },
       labels: { singular: { id: 'Media', en: 'Media' }, plural: { id: 'Media', en: 'Media' } },
       fields: [
         { name: 'file', label: { id: 'Gambar atau video', en: 'Image or video' }, type: 'upload', relationTo: 'media', required: true },

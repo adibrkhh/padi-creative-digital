@@ -1,6 +1,7 @@
 import type { ContentLocale } from '../../contracts/content-service'
 import { servicePillarKeys, type ServicePillarKey } from '../../contracts/homepage'
 import type { WorkCard, WorkDetail, WorkMedia } from '../../contracts/work'
+import { projectLabel } from '../../../domain/content/service-pillars'
 import { altText, cardImage, isMedia, mediaPath, type MediaDoc } from './homepage-mapping'
 
 // P01: Payload project documents -> CMS-neutral Work shapes (pure, tested).
@@ -20,7 +21,7 @@ export function mapWorkCard(doc: Doc, locale: ContentLocale): WorkCard | null {
     key: String(doc.id),
     slug: doc.slug,
     title,
-    category: text(doc.category) ?? '',
+    category: projectLabel(doc.category, doc.services, locale),
     year: text(doc.year),
     poster: { src: poster.src, alt: altText(doc.poster, locale) || title, width: poster.width ?? 1200, height: poster.height ?? 900 },
     video: video ? { src: video, type: (doc.video as MediaDoc).mimeType ?? 'video/mp4' } : undefined,
@@ -52,17 +53,21 @@ export function mapWorkDetail(doc: Doc, locale: ContentLocale, next?: { slug: st
   const caseGroup = (doc.caseStudy ?? {}) as Record<string, unknown>
   const client = doc.client && typeof doc.client === 'object' ? text((doc.client as { name?: unknown }).name) : undefined
   const seo = (doc.seo ?? {}) as { title?: unknown; description?: unknown }
-  const gallery = (Array.isArray(doc.gallery) ? doc.gallery : []).map((entry) => galleryItem(entry, locale, card.title)).filter((item): item is WorkMedia => Boolean(item))
+  // S01 (Adi, 2026-11-30): the poster (or its video) always opens the page,
+  // so it is never uploaded twice; the gallery follows without repeating it.
+  const posterId = (doc.poster as { id?: unknown }).id
+  const gallery = (Array.isArray(doc.gallery) ? doc.gallery : [])
+    .filter((entry) => !(entry && typeof entry === 'object' && isMedia((entry as { media?: unknown }).media) && ((entry as { media: { id?: unknown } }).media.id === posterId)))
+    .map((entry) => galleryItem(entry, locale, card.title)).filter((item): item is WorkMedia => Boolean(item))
   return {
     ...card,
     summary: text(doc.summary),
     template,
     client,
     caseStudy: template === 'case' ? caseKeys.flatMap((key) => (text(caseGroup[key]) ? [{ key, text: text(caseGroup[key]) as string }] : [])) : [],
-    // The poster (or its video) opens the page when no gallery is set.
-    gallery: gallery.length ? gallery : [card.video
+    gallery: [card.video
       ? { kind: 'video', src: card.video.src, type: card.video.type, poster: card.poster.src, width: card.poster.width, height: card.poster.height }
-      : { kind: 'image', ...card.poster }],
+      : { kind: 'image', ...card.poster }, ...gallery],
     seo: { title: text(seo.title), description: text(seo.description) },
     next,
   }

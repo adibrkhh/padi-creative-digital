@@ -31,7 +31,14 @@ export const permissionField = (label: { id: string; en: string }, description: 
         { value: 'declined', label: { id: 'Ditolak / ditarik', en: 'Declined / withdrawn' } },
       ],
     },
-    { name: 'date', label: { id: 'Tanggal izin', en: 'Permission date' }, type: 'date', admin: { date: datePickerAdmin } },
+    {
+      name: 'date',
+      label: { id: 'Tanggal izin', en: 'Permission date' },
+      type: 'date',
+      admin: { date: datePickerAdmin, description: { id: 'Terisi otomatis hari ini saat status diubah ke Disetujui; bisa diubah.', en: 'Set to today when approved; editable.' } },
+      // S01 (Adi, 2026-11-30): one step less when a permission is approved.
+      hooks: { beforeChange: [({ value, siblingData }) => value || (siblingData?.status === 'approved' ? new Date().toISOString() : value)] },
+    },
     { name: 'notes', label: { id: 'Catatan izin (internal)', en: 'Permission notes (internal)' }, type: 'textarea', maxLength: 1000, admin: { description: { id: 'Siapa yang memberi izin, lewat apa (email/chat), dan batasannya. Tidak pernah tampil di website.', en: 'Who approved, how, and any limits. Never shown on the website.' } } },
   ],
 })
