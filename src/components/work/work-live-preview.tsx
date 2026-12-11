@@ -6,7 +6,7 @@ import type { WorkPreview } from '@/content/adapters/payload/work-preview'
 import type { Locale } from '@/lib/i18n/locales'
 import { SelectedWorkCard } from '@/components/home/selected-works-section'
 import { ProjectDetail, type ProjectService } from './project-detail'
-import { WorkListCard } from './work-card'
+import { WorkFormatCard } from './work-format-card'
 
 // P07 (Adi, 2026-12-10): beside the Karya form, the three places a project
 // appears, redrawn as the editor types (Payload Live Preview sends the
@@ -20,6 +20,7 @@ export interface LivePreviewLabels {
   viewProjectLabel: string
   view: string
   portfolio: string
+  formats: Record<'video' | 'photo' | 'design', string>
 }
 
 type Props = { locale: Locale; pillars: ProjectService[]; labels: LivePreviewLabels }
@@ -95,15 +96,15 @@ function Live({ locale, pillars, labels, origin }: Props & { origin: string }) {
                 </ul>
               </div>
             ) : (
-              <p className="live-preview-note">Tidak tampil di beranda. Centang “Unggulan di beranda” (di kanan form) bila ingin tampil.</p>
+              <p className="live-preview-note">Tidak tampil di beranda. Centang “Tampilkan di beranda” di bagian 5 · Beranda bila ingin tampil.</p>
             )}
           </section>
 
           <section className="live-preview-section" aria-labelledby="lp-list">
-            <h2 className="live-preview-label" id="lp-list">2 · {labels.portfolio} — kartu</h2>
+            <h2 className="live-preview-label" id="lp-list">2 · {labels.portfolio} — {labels.formats[project.format]}</h2>
             <div className="live-preview-cards">
-              <ul className="work-list">
-                <WorkListCard project={project} locale={locale} viewLabel={labels.view} />
+              <ul className="work-grid" data-format={project.format}>
+                <WorkFormatCard project={project} locale={locale} index={0} />
               </ul>
             </div>
           </section>

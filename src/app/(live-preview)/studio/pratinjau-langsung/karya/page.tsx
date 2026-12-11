@@ -21,7 +21,7 @@ export default async function WorkLivePreviewPage({ searchParams }: { searchPara
     <WorkLivePreview
       locale={locale}
       pillars={expertise.pillars.map(({ key, title }) => ({ key, title }))}
-      labels={{ kicker: works.kicker, heading: works.heading, soundLabel: works.soundLabel, viewProjectLabel: works.viewProjectLabel, view: workCopy[locale].view, portfolio: workCopy[locale].title }}
+      labels={{ kicker: works.kicker, heading: works.heading, soundLabel: works.soundLabel, viewProjectLabel: works.viewProjectLabel, view: workCopy[locale].view, portfolio: workCopy[locale].title, formats: { video: workCopy[locale].video, photo: workCopy[locale].photo, design: workCopy[locale].design } }}
     />
   )
 }

@@ -1,6 +1,8 @@
 import { ReturnAfterCreate as ReturnAfterCreate_cfeeb5a938dc2d6d2e9e68b546ae9d2e } from '@/components/content-panel/return-after-create'
 import { TranslateAssist as TranslateAssist_2ac8f5e42c56015092ff374d573a0c22 } from '@/components/content-panel/translate-assist'
 import { LivePreviewHint as LivePreviewHint_07210e718f6187a3ffd3f8ab2d27af54 } from '@/components/content-panel/live-preview-hint'
+import { ServicesChecklist as ServicesChecklist_8b7f833a9641f47bbf9fde2288f207e2 } from '@/components/content-panel/choice-fields'
+import { StoryToggle as StoryToggle_8b7f833a9641f47bbf9fde2288f207e2 } from '@/components/content-panel/choice-fields'
 import { SlugField as SlugField_f9faf4fdbaf12ec99dc3d2c592fbf2ed } from '@/components/content-panel/slug-field'
 import { TitleRowLabel as TitleRowLabel_f9bce9b6fec9c8d4bc460741552456b9 } from '@/components/content-panel/row-label'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -32,6 +34,8 @@ export const importMap = {
   "@/components/content-panel/return-after-create#ReturnAfterCreate": ReturnAfterCreate_cfeeb5a938dc2d6d2e9e68b546ae9d2e,
   "@/components/content-panel/translate-assist#TranslateAssist": TranslateAssist_2ac8f5e42c56015092ff374d573a0c22,
   "@/components/content-panel/live-preview-hint#LivePreviewHint": LivePreviewHint_07210e718f6187a3ffd3f8ab2d27af54,
+  "@/components/content-panel/choice-fields#ServicesChecklist": ServicesChecklist_8b7f833a9641f47bbf9fde2288f207e2,
+  "@/components/content-panel/choice-fields#StoryToggle": StoryToggle_8b7f833a9641f47bbf9fde2288f207e2,
   "@/components/content-panel/slug-field#SlugField": SlugField_f9faf4fdbaf12ec99dc3d2c592fbf2ed,
   "@/components/content-panel/row-label#TitleRowLabel": TitleRowLabel_f9bce9b6fec9c8d4bc460741552456b9,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

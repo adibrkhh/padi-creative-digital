@@ -584,3 +584,13 @@ html[data-theme="dark"] .sort-column__label .field-label {
 .padi-slug-field {
   margin-bottom: var(--spacing-field, 1.5rem);
 }
+
+/* P08: checkbox choices in the Karya form (services, project story). */
+.padi-choice { margin: 0 0 var(--spacing-field, 1.5rem); padding: 0; border: 0; }
+.padi-choice-legend { margin-bottom: calc(var(--base) / 3); padding: 0; }
+.padi-choice-options { display: flex; flex-wrap: wrap; gap: calc(var(--base) / 2.5) calc(var(--base) * 0.8); }
+.padi-choice-option { display: inline-flex; align-items: center; gap: calc(var(--base) / 3); min-height: 2.75rem; padding: 0 calc(var(--base) * 0.6); border: 1px solid var(--studio-rule); border-radius: var(--studio-radius); cursor: pointer; }
+.padi-choice-option:has(input:checked) { border-color: currentColor; background: color-mix(in srgb, var(--studio-raised) 70%, transparent); }
+.padi-choice-option input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: currentColor; }
+.padi-choice-option input:focus-visible { outline: 0.1875rem solid var(--theme-success-500, #2563eb); outline-offset: 0.15rem; }
+.padi-choice-error { margin: calc(var(--base) / 3) 0 0; color: var(--theme-error-500, #b42318); }

@@ -31,14 +31,21 @@ describe('Work live preview (P07)', () => {
     expect(empty.project).toBeNull()
     expect(empty.notes.filter((note) => note.level === 'error').map((note) => note.text)).toEqual([
       'Judul belum diisi.',
-      'Gambar utama belum diunggah: karya belum bisa dipublikasikan.',
-      'Pilih minimal satu Layanan (di kanan): menjadi label kartu dan filter di Portofolio.',
+      'Unggah videonya, atau gambarnya bila karya ini foto/desain: karya belum bisa dipublikasikan.',
+      'Pilih minimal satu Layanan: tampil sebagai label kartu dan filter di Portofolio.',
     ])
     expect(buildWorkPreview({ poster: 5, services: ['creative-branding'] }, media, none, 'en').notes[0].text).toMatch(/Judul English belum diisi/)
     expect(buildWorkPreview(form({ poster: 99 }), media, none, 'id').notes[0].text).toMatch(/tidak ditemukan/)
     const tips = buildWorkPreview(form({ poster: 6, summary: '', template: 'case' }), media, { chosen: true }, 'id').notes
     expect(tips.every((note) => note.level === 'tip')).toBe(true)
-    expect(tips.map((note) => note.text.split(':')[0])).toEqual(['Gambar utama belum punya teks alternatif (dibaca pembaca layar dan Google).', 'Ringkasan masih kosong', 'Tampilan Case Study dipilih, tetapi isian Studi kasus masih kosong.', 'Nama klien belum tampil'])
+    expect(tips.map((note) => note.text.split(':')[0])).toEqual(['Gambar belum punya teks alternatif (dibaca pembaca layar dan Google).', 'Ringkasan masih kosong', 'Tampilan Case Study dipilih, tetapi isian Studi kasus masih kosong.', 'Nama klien belum tampil'])
+  })
+
+  it('accepts a video without a picture (P08)', () => {
+    const result = buildWorkPreview(form({ poster: null, video: 7, format: 'video' }), media, none, 'id')
+    expect(result.notes).toEqual([])
+    expect(result.project).toMatchObject({ format: 'video', poster: { src: '/api/media/file/7.mp4', fromVideo: true }, video: { src: '/api/media/file/7.mp4' } })
+    expect(result.project?.gallery[0]).toMatchObject({ kind: 'video', poster: undefined })
   })
 
   it('shows the client only by the visitor rule', () => {

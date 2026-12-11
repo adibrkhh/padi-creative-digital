@@ -48,6 +48,22 @@ export function cardImage(media: MediaDoc): { src: string; width?: number | null
   return src ? { src, width: media.width, height: media.height } : null
 }
 
+/**
+ * P08 (Adi, 2026-12-11): a project's cover. The poster image when there is
+ * one; otherwise a video-only project uses its video (first frame), so a
+ * video never has to be uploaded twice as a picture.
+ */
+export function projectCover(doc: Record<string, unknown>, title: string, locale: ContentLocale): ProjectCard['poster'] | null {
+  if (isMedia(doc.poster)) {
+    const poster = cardImage(doc.poster)
+    if (poster) return { src: poster.src, alt: altText(doc.poster, locale) || title, width: poster.width ?? 1200, height: poster.height ?? 900 }
+  }
+  const video = isMedia(doc.video) && doc.video.mimeType?.startsWith('video/') ? doc.video : null
+  const src = video ? mediaPath(video) : null
+  // Portrait by default: most short clips are 9:16.
+  return video && src ? { src, alt: title, width: video.width ?? 1080, height: video.height ?? 1920, fromVideo: true } : null
+}
+
 export const altText = (media: MediaDoc, locale: ContentLocale) => (locale === 'en' && media.alt?.english?.trim() ? media.alt.english : media.alt?.indonesia) ?? ''
 
 // Per field: an empty text (e.g. English not written yet) keeps the approved
@@ -92,15 +108,15 @@ export function mapHero(doc: Record<string, unknown> | null, locale: ContentLoca
 /** S01: hero media taken from featured projects (first three, in order). */
 export function heroFromProjects(projects: ProjectCard[]): HeroMedia[] {
   return projects.slice(0, 3).map((project) => project.video
-    ? { key: `project-${project.key}`, type: 'video', src: project.video.src, alt: project.poster.alt, width: project.poster.width, height: project.poster.height, poster: project.poster.src, demo: project.demo }
+    ? { key: `project-${project.key}`, type: 'video', src: project.video.src, alt: project.poster.alt, width: project.poster.width, height: project.poster.height, poster: project.poster.fromVideo ? undefined : project.poster.src, demo: project.demo }
     : { key: `project-${project.key}`, type: 'image', src: project.poster.src, alt: project.poster.alt, width: project.poster.width, height: project.poster.height, demo: project.demo })
 }
 
 export function mapProjects(docs: Array<Record<string, unknown>>, locale: ContentLocale): ProjectCard[] {
   const cards: ProjectCard[] = []
   for (const doc of docs) {
-    if (!isMedia(doc.poster) || typeof doc.title !== 'string' || !doc.title.trim() || typeof doc.slug !== 'string') continue
-    const poster = cardImage(doc.poster)
+    if (typeof doc.title !== 'string' || !doc.title.trim() || typeof doc.slug !== 'string') continue
+    const poster = projectCover(doc, doc.title, locale)
     if (!poster) continue
     const video = isMedia(doc.video) ? mediaPath(doc.video) : null
     cards.push({
@@ -109,7 +125,7 @@ export function mapProjects(docs: Array<Record<string, unknown>>, locale: Conten
       title: doc.title,
       category: projectLabel(doc.category, doc.services, locale),
       year: typeof doc.year === 'string' && doc.year ? doc.year : undefined,
-      poster: { src: poster.src, alt: altText(doc.poster, locale) || doc.title, width: poster.width ?? 1200, height: poster.height ?? 900 },
+      poster,
       video: video ? { src: video, type: (doc.video as MediaDoc).mimeType ?? 'video/mp4' } : undefined,
       demo: false,
     })

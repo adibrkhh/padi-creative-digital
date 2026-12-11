@@ -105,6 +105,26 @@ Status verified 2026-11-24 against GitHub:
   and page markup shared with the site (`project-detail.tsx`,
   `SelectedWorkCard`). Branch `feature/work-live-preview` (from
   `feature/studio-simplify`). Awaiting Adi's review.
+- **P08** — Video-only works, Karya by format and a simpler Karya form,
+  PREVIEW (Adi 2026-12-11: a video should not need a picture; Karya laid out
+  by format like the Kale Studio reference, with the PAdi identity).
+  Brings back P06 (`feature/work-by-format`, never merged; its migration was
+  replaced) on top of P07: /work grouped into Video / Foto / Desain, video
+  cards play muted with a sound pill. A work may be a video alone: the card,
+  homepage and hero play the video and show its first frame as the cover
+  (no picture needed; OG/JSON-LD images are skipped for those). *Tonton
+  lengkap* opens the full-video link, or without one plays the uploaded
+  video with sound in a full-screen dialog (Esc/close/backdrop). The form is
+  split into numbered sections: 1 · Karya (title, format), 2 · File (video,
+  image — required only without a video —, full-video link, more files),
+  3 · Keterangan (service checkboxes, summary, year, client), 4 · Cerita
+  proyek (optional, one checkbox), 5 · Beranda, Pengaturan lanjutan
+  (card label, slug — now filled from the title on the server —, order,
+  Google). Migration `20261211_021501_p08_video_only_works` (format and
+  full-video link columns). Deferred: an auto-captured cover image and video
+  uploads over about 4 MB (both need a CORS rule on the R2 bucket, set by
+  Adi in Cloudflare). Branch `feature/work-live-preview`. Rollback: Database
+  migration workflow `down` on development, then revert the commit.
 - **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
   tidak ada pengulangan, tidak double setup"). Walked every Studio form as
   an editor with dummy data on a local database, then: Klien without

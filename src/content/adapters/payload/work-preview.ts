@@ -58,10 +58,13 @@ export function buildWorkPreview(data: Doc, media: Map<string, MediaDoc>, client
 
   const notes: PreviewNote[] = []
   if (!title) notes.push({ level: 'error', text: locale === 'en' ? 'Judul English belum diisi: versi English karya ini tidak tampil di situs.' : 'Judul belum diisi.' })
-  if (!relationId(data.poster)) notes.push({ level: 'error', text: 'Gambar utama belum diunggah: karya belum bisa dipublikasikan.' })
-  else if (!poster) notes.push({ level: 'error', text: 'Gambar utama tidak ditemukan; pilih ulang gambarnya.' })
-  else if (!text(poster.alt?.indonesia)) notes.push({ level: 'tip', text: 'Gambar utama belum punya teks alternatif (dibaca pembaca layar dan Google).' })
-  if (!Array.isArray(data.services) || data.services.length === 0) notes.push({ level: 'error', text: 'Pilih minimal satu Layanan (di kanan): menjadi label kartu dan filter di Portofolio.' })
+  // P08: a video alone is enough; a picture is needed only without one.
+  const hasVideo = Boolean(resolve(data.video))
+  if (!relationId(data.poster) && !relationId(data.video)) notes.push({ level: 'error', text: 'Unggah videonya, atau gambarnya bila karya ini foto/desain: karya belum bisa dipublikasikan.' })
+  else if (relationId(data.poster) && !poster) notes.push({ level: 'error', text: 'Gambar sampul tidak ditemukan; pilih ulang gambarnya.' })
+  else if (relationId(data.video) && !hasVideo && !poster) notes.push({ level: 'error', text: 'Video tidak ditemukan; pilih ulang videonya.' })
+  else if (poster && !text(poster.alt?.indonesia)) notes.push({ level: 'tip', text: 'Gambar belum punya teks alternatif (dibaca pembaca layar dan Google).' })
+  if (!Array.isArray(data.services) || data.services.length === 0) notes.push({ level: 'error', text: 'Pilih minimal satu Layanan: tampil sebagai label kartu dan filter di Portofolio.' })
   if (title && !text(data.summary)) notes.push({ level: 'tip', text: 'Ringkasan masih kosong: halaman karya tampil tanpa kalimat pembuka.' })
   if (data.template === 'case' && project && project.caseStudy.length === 0) notes.push({ level: 'tip', text: 'Tampilan Case Study dipilih, tetapi isian Studi kasus masih kosong.' })
   if (client.chosen && !client.name) notes.push({ level: 'tip', text: 'Nama klien belum tampil: izin logonya belum Disetujui atau kliennya belum dipublikasikan.' })

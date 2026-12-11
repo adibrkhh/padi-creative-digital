@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: `${title} · PAdi Creative Digital`,
     description,
     alternates: { canonical: `/${locale}/work/${project.slug}`, languages },
-    openGraph: { title, description, images: [{ url: project.poster.src, width: project.poster.width, height: project.poster.height, alt: project.poster.alt }] },
+    // A video-only project has no picture: the site's default share image is used.
+    openGraph: { title, description, ...(project.poster.fromVideo ? {} : { images: [{ url: project.poster.src, width: project.poster.width, height: project.poster.height, alt: project.poster.alt }] }) },
   }
 }
 
@@ -50,7 +51,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
           '@type': 'CreativeWork',
           name: project.title,
           description: project.seo.description ?? project.summary,
-          image: absoluteUrl(project.poster.src),
+          ...(project.poster.fromVideo ? {} : { image: absoluteUrl(project.poster.src) }),
           url: absoluteUrl(`/${locale}/work/${project.slug}`),
           inLanguage: locale,
           ...(project.year ? { dateCreated: project.year } : {}),

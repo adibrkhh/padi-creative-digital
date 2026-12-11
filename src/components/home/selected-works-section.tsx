@@ -47,7 +47,7 @@ export function SelectedWorkCard({ project, index, locale, soundLabel, viewProje
           <VideoPreview
             src={project.video.src}
             type={project.video.type}
-            poster={project.poster.src}
+            poster={project.poster.fromVideo ? undefined : project.poster.src}
             width={project.poster.width}
             height={project.poster.height}
             soundLabel={soundLabel.replace('{title}', project.title)}

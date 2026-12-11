@@ -87,7 +87,11 @@ export interface ProjectCard {
   category: string
   /** Optional; shown only when supplied. */
   year?: string
-  poster: { src: string; alt: string; width: number; height: number }
+  /**
+   * The cover image. P08: a video-only project has none; then `src` is the
+   * video itself and `fromVideo` is true (its first frame is the cover).
+   */
+  poster: { src: string; alt: string; width: number; height: number; fromVideo?: boolean }
   /** Optional muted preview video; the poster is the fallback. */
   video?: { src: string; type: string }
   demo: boolean

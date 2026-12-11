@@ -59,6 +59,11 @@ export function ProjectDetail({ project, locale, services }: { project: WorkDeta
                 {project.year ? <div><dt>{copy.year}</dt><dd>{project.year}</dd></div> : null}
               </dl>
             ) : null}
+            {project.fullVideoUrl ? (
+              <a className="editorial-link project-full-video" href={project.fullVideoUrl} target="_blank" rel="noopener noreferrer">
+                {copy.watchFull} <span className="sr-only">{copy.newTab}</span><span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
           </header>
         </div>
 
