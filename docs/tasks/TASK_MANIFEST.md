@@ -133,6 +133,11 @@ Status verified 2026-11-24 against GitHub:
   MediaLightbox popups, also on homepage Selected Works); the click-anywhere
   behaviour applies to the homepage cards too, and the Indonesian "Tonton
   lengkap" accessible name now contains the visible words (WCAG 2.5.3).
+  English pages (Adi 2026-12-12: "/en/work tidak sama seperti ID"): /en/work,
+  project pages and homepage Selected Works list the same projects as /id;
+  English fields left empty show the Indonesian text (Payload locale
+  fallback), replacing the P01/P04 rule that hid projects without an English
+  title. The live preview now gives a tip instead of an error.
 - **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
   tidak ada pengulangan, tidak double setup"). Walked every Studio form as
   an editor with dummy data on a local database, then: Klien without

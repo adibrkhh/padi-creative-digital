@@ -34,7 +34,7 @@ describe('Work live preview (P07)', () => {
       'Unggah videonya, atau gambarnya bila karya ini foto/desain: karya belum bisa dipublikasikan.',
       'Pilih minimal satu Layanan: tampil sebagai label kartu dan filter di Portofolio.',
     ])
-    expect(buildWorkPreview({ poster: 5, services: ['creative-branding'] }, media, none, 'en').notes[0].text).toMatch(/Judul English belum diisi/)
+    expect(buildWorkPreview({ poster: 5, services: ['creative-branding'] }, media, none, 'en').notes[0]).toMatchObject({ level: 'tip', text: expect.stringMatching(/Judul English belum diisi: versi English situs memakai judul Indonesia/) })
     expect(buildWorkPreview(form({ poster: 99 }), media, none, 'id').notes[0].text).toMatch(/tidak ditemukan/)
     const tips = buildWorkPreview(form({ poster: 6, summary: '', template: 'case' }), media, { chosen: true }, 'id').notes
     expect(tips.every((note) => note.level === 'tip')).toBe(true)

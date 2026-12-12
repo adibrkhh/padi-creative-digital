@@ -114,7 +114,9 @@ pages as labelled drafts until reviewed.
 - Hero and Selected Works no longer fall back to Indonesian on `/en`: an
   empty English hero text uses the approved English copy (media still from
   the CMS), and a project appears on `/en` once its English title is filled
-  (the Karya panel says so; DeepL assist fills it).
+  (the Karya panel says so; DeepL assist fills it). *Superseded for
+  projects on 2026-12-12 (Adi): /en lists the same projects as /id, with
+  the Indonesian text where English is empty.*
 
 ## Applying on Development (before testing the Preview)
 

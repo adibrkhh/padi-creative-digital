@@ -11,10 +11,10 @@ describe('Work pages (P01)', () => {
 
   it('maps a project card and keeps only known services', () => {
     expect(mapWorkCard(project(), 'id')).toMatchObject({ key: '3', slug: 'identitas-kopi', title: 'Identitas Kopi', year: '2026', services: ['creative-branding'], poster: { src: '/api/media/file/poster.webp', alt: 'Alt poster.webp' }, demo: false })
-    // No English title: not shown on /en (no Indonesian fallback).
     expect(mapWorkCard(project(), 'id')).toMatchObject({ format: 'design', fullVideoUrl: undefined })
     expect(mapWorkCard(project({ format: 'photo', fullVideoUrl: ' https://www.instagram.com/reel/abc/ ' }), 'id')).toMatchObject({ format: 'photo', fullVideoUrl: 'https://www.instagram.com/reel/abc/' })
     expect(mapWorkCard(project({ format: 'bogus', fullVideoUrl: 'javascript:alert(1)' }), 'id')).toMatchObject({ format: 'design', fullVideoUrl: undefined })
+    // No title at all: left out (on /en the adapter already filled in the Indonesian title).
     expect(mapWorkCard(project({ title: '' }), 'en')).toBeNull()
     expect(mapWorkCard(project({ poster: null }), 'id')).toBeNull()
   })
@@ -76,5 +76,15 @@ describe('Work pages (P01)', () => {
 
   it('lets the translation assist fill case-study and SEO fields', () => {
     expect(translatableFields.projects).toEqual(expect.arrayContaining(['caseStudy.challenge', 'caseStudy.outcome', 'seo.title']))
+  })
+
+  it('shows the same projects on /en, with Indonesian text where English is empty (Adi, 2026-12-12)', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const file of ['src/content/adapters/payload/work.ts', 'src/content/adapters/payload/homepage.ts']) {
+      const source = readFileSync(file, 'utf8')
+      const projectQueries = source.split("collection: 'projects'").slice(1).map((rest) => rest.slice(0, 200))
+      expect(projectQueries.length).toBeGreaterThan(0)
+      for (const query of projectQueries) expect(query).toContain("fallbackLocale: 'id'")
+    }
   })
 })

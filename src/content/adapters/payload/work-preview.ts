@@ -57,7 +57,7 @@ export function buildWorkPreview(data: Doc, media: Map<string, MediaDoc>, client
   const project = mapWorkDetail(doc, locale)
 
   const notes: PreviewNote[] = []
-  if (!title) notes.push({ level: 'error', text: locale === 'en' ? 'Judul English belum diisi: versi English karya ini tidak tampil di situs.' : 'Judul belum diisi.' })
+  if (!title) notes.push(locale === 'en' ? { level: 'tip', text: 'Judul English belum diisi: versi English situs memakai judul Indonesia. Isi sendiri atau tekan "Isi dari versi Indonesia (DeepL)".' } : { level: 'error', text: 'Judul belum diisi.' })
   // P08: a video alone is enough; a picture is needed only without one.
   const hasVideo = Boolean(resolve(data.video))
   if (!relationId(data.poster) && !relationId(data.video)) notes.push({ level: 'error', text: 'Unggah videonya, atau gambarnya bila karya ini foto/desain: karya belum bisa dipublikasikan.' })

@@ -6,8 +6,9 @@ import { isFullVideoUrl, workFormat } from '../../../domain/content/work-format'
 import { altText, isMedia, mediaPath, projectCover, type MediaDoc } from './homepage-mapping'
 
 // P01: Payload project documents -> CMS-neutral Work shapes (pure, tested).
-// A language version needs its own title (no Indonesian on /en) and a cover
-// (poster image, or the video itself for a video-only project, P08).
+// A project needs a title (on /en the Indonesian one when English is empty,
+// via the adapter's locale fallback) and a cover (poster image, or the video
+// itself for a video-only project, P08).
 
 type Doc = Record<string, unknown>
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
