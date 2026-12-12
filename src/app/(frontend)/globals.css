@@ -3494,60 +3494,229 @@ html.menu-open .contact-fab {
 }
 
 /* ---------- P01 Work pages ---------- */
-.work-list {
+/* Adi (2026-11-30, preview): /work grouped by format, each with its own
+   grid: portrait video cards (9:16), photos (4:5) and designs (3:4). */
+.work-formats {
+  margin-bottom: clamp(1rem, 3vw, 1.5rem);
+}
+
+.work-formats ul {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rule);
+  list-style: none;
+}
+
+.work-formats li + li {
+  border-left: 1px solid var(--rule);
+}
+
+.work-formats a {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.95rem 0.5rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.work-formats a:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.work-formats-index {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.work-group {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+  scroll-margin-top: 5rem;
+}
+
+.work-group-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.work-group-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.work-group-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.work-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(0.9rem, 3vw, 2.5rem);
+  gap: clamp(1.5rem, 3vw, 2.25rem) clamp(0.75rem, 2vw, 1.25rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 64rem) {
-  .work-list {
+@media (min-width: 48rem) {
+  .work-grid[data-format="video"],
+  .work-grid[data-format="design"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* The homepage's asymmetric rhythm (spans and taller narrow media) does
-   not apply to the /work list: every card is the same size. */
-.work-list .work-card.work-list-card {
+@media (min-width: 64rem) {
+  .work-grid[data-format="video"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .work-grid[data-format="photo"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .work-grid[data-format="design"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The homepage's asymmetric rhythm does not apply here. */
+.work-grid .work-card.work-format-card {
   grid-column: auto;
 }
 
-.work-list .work-list-card .work-media {
-  aspect-ratio: 4 / 3;
+.work-grid .work-format-card .work-media {
+  aspect-ratio: 3 / 4;
 }
 
-/* Phones: square cards in two columns, like the homepage (Adi, 2026-11-26). */
+.work-grid[data-format="video"] .work-format-card .work-media {
+  aspect-ratio: 9 / 16;
+}
+
+.work-grid[data-format="photo"] .work-format-card .work-media {
+  aspect-ratio: 4 / 5;
+}
+
+.work-format-card .work-meta {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.work-format-card .work-title {
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.25;
+}
+
+.work-number {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.work-format-card .work-category {
+  grid-column: 1 / -1;
+  font-size: 0.62rem;
+}
+
+/* Controls over the media sit above the card link. */
+.sound-toggle.sound-pill {
+  top: 0.6rem;
+  right: 0.6rem;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  min-height: 2rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.sound-toggle.sound-pill[data-audible] {
+  background: var(--enso);
+  color: #fff;
+}
+
+.work-watch-full {
+  position: absolute;
+  z-index: 2;
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #141414 72%, transparent);
+  color: #f4f0e8;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.work-watch-full:hover {
+  background: var(--enso);
+  color: #fff;
+}
+
+.work-watch-full:focus-visible,
+.sound-pill:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.15rem;
+}
+
+.work-format-card .demo-badge {
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.project-full-video {
+  margin-top: 1.25rem;
+}
+
+/* Phones: two columns, compact text. */
 @media (max-width: 47.99rem) {
-  .work-list .work-list-card .work-media {
-    aspect-ratio: 1 / 1;
+  .work-formats a {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.7rem 0.25rem;
+    font-size: 0.8rem;
   }
 
-  .work-list .work-meta {
-    gap: 0.25rem;
-    padding-top: 0.6rem;
+  .work-format-card .work-title {
+    font-size: 0.95rem;
   }
 
-  .work-list .work-category {
-    font-size: 0.6rem;
-  }
-
-  .work-list .work-title {
-    font-size: 1rem;
-    line-height: 1.25;
-  }
-
-  .work-list .work-cue {
-    display: none;
-  }
-
-  .work-list .demo-badge {
-    top: 0.35rem;
-    left: 0.35rem;
+  .work-format-card .demo-badge {
     padding: 0.15rem 0.35rem;
     font-size: 0.5rem;
+  }
+
+  .sound-toggle.sound-pill,
+  .work-watch-full {
+    font-size: 0.62rem;
+    padding-inline: 0.6rem;
   }
 }
 
@@ -3995,3 +4164,222 @@ html.menu-open .contact-fab {
     transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 100ms ease;
   }
 }
+
+/* Selected Works modal viewer: "Watch full" (video) and "View +" (image)
+   buttons above the card link, and the modal they open. */
+.media-trigger {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, #141414 72%, transparent);
+  color: #f4f0e8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+
+.media-trigger:hover {
+  background: color-mix(in srgb, #141414 88%, transparent);
+}
+
+.media-trigger:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.2rem;
+}
+
+/* Video: centred at the bottom, always visible. */
+.media-trigger-video {
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Image: bottom right, revealed on hover/focus where a pointer can hover. */
+.media-trigger-image {
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+
+@media (hover: hover) {
+  .media-trigger-image {
+    opacity: 0;
+  }
+
+  .work-card:hover .media-trigger-image,
+  .media-trigger-image:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* The sound toggle moves to the top right so it never meets "Watch full". */
+.work-card .video-preview .sound-toggle {
+  top: 0.75rem;
+  bottom: auto;
+}
+
+.media-modal {
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: none;
+  height: min(52rem, calc(100dvh - 2rem));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, #f4f0e8 14%, transparent);
+  border-radius: 1rem;
+  background: #131312;
+  color: #f4f0e8;
+  overflow: hidden;
+}
+
+.media-modal::backdrop {
+  background: color-mix(in srgb, #000 78%, transparent);
+}
+
+.media-modal-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.media-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.media-modal-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-modal-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid color-mix(in srgb, #f4f0e8 35%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.media-modal-close:hover {
+  background: color-mix(in srgb, #f4f0e8 10%, transparent);
+}
+
+.media-modal-close:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.2rem;
+}
+
+.media-modal-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.media-modal-asset {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+@media (max-width: 47.99rem) {
+  .media-trigger {
+    min-height: 2.25rem;
+    padding: 0 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  .media-trigger-video,
+  .media-trigger-image {
+    bottom: 0.5rem;
+  }
+
+  .media-trigger-image {
+    right: 0.5rem;
+  }
+
+  .work-card .video-preview .sound-toggle {
+    top: 0.5rem;
+  }
+
+  .media-modal {
+    width: calc(100vw - 1rem);
+    height: calc(100dvh - 1rem);
+    border-radius: 0.75rem;
+  }
+
+  .media-modal-header {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .media-modal-body {
+    padding: 0 0.5rem 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-trigger {
+    transition: none;
+  }
+}
+/* P07: studio live preview beside the Karya form (never on the public site). */
+.live-preview { min-height: 100vh; padding-bottom: 4rem; }
+.live-preview-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 1rem; background: var(--ink); color: var(--paper); font-size: 0.8rem; font-weight: 600; }
+.live-preview-review, .live-preview-ok, .live-preview-empty, .live-preview-note { margin: 1rem; }
+.live-preview-review { display: grid; gap: 0.75rem; }
+.live-preview-errors, .live-preview-tips { padding: 0.75rem 1rem; border: 1px solid var(--rule); border-left-width: 4px; background: var(--paper-raised); font-size: 0.9rem; }
+.live-preview-errors { border-left-color: #b42318; }
+.live-preview-tips { border-left-color: #b54708; }
+.live-preview-review-title { margin: 0 0 0.35rem; font-weight: 700; }
+.live-preview-review ul { margin: 0; padding-left: 1.1rem; }
+.live-preview-review li + li { margin-top: 0.25rem; }
+.live-preview-ok { padding: 0.75rem 1rem; border: 1px solid var(--rule); border-left: 4px solid #067647; background: var(--paper-raised); font-size: 0.9rem; }
+.live-preview-empty, .live-preview-note { color: var(--ink-soft); font-size: 0.9rem; }
+.live-preview-section { margin-top: 2rem; border-top: 1px solid var(--rule); }
+.live-preview-label { margin: 0; padding: 0.75rem 1rem; color: var(--muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.live-preview-cards { padding: 0 1rem; }
+.live-preview-cards .works-grid { max-width: 36rem; margin: 0; }
+.live-preview-cards .work-grid { grid-template-columns: minmax(0, 15rem); margin: 0; }
+.live-preview-cards .work-grid[data-format="photo"] { grid-template-columns: minmax(0, 20rem); }
+.live-preview-cards.works-section { padding-block: 0; }
+.live-preview-page { padding-top: 0; }
+
+/* P08: "Tonton lengkap" as a button (opens the video modal). */
+button.work-watch-full { border: 0; cursor: pointer; font: inherit; font-size: 0.7rem; }
+
+/* P08 revision (Adi, 2026-12-12): a click anywhere on the media opens the
+   same viewer as the button (or the full video link), above the card's title
+   link but below the buttons and pills. */
+.work-media-open { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.work-media-open[data-kind="image"] { cursor: zoom-in; }

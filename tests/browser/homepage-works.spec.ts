@@ -104,3 +104,51 @@ test('Reduced motion shows posters without autoplay or sound controls', async ({
   expect(await isPaused(video)).toBe(true)
   await expect(works(page).locator('.sound-toggle')).toHaveCount(0)
 })
+
+test('"Watch full" opens the full video with sound; Close and Esc close it', async ({ page }) => {
+  await openHomepage(page, 'id')
+  const card = works(page).locator('[data-project="demo-project-01"]')
+  await card.scrollIntoViewIfNeeded()
+  await card.getByRole('button', { name: 'Tonton lengkap: DEMO · Proyek Contoh 01' }).click()
+  const dialog = page.getByRole('dialog', { name: 'DEMO · Proyek Contoh 01' })
+  await expect(dialog).toBeVisible()
+  const video = dialog.locator('video')
+  await expect(video).toHaveAttribute('controls', '')
+  expect(await isMuted(video)).toBe(false)
+  await dialog.getByRole('button', { name: 'Tutup' }).click()
+  await expect(dialog).toHaveCount(0)
+
+  await card.getByRole('button', { name: 'Tonton lengkap: DEMO · Proyek Contoh 01' }).click()
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+})
+
+test('"View" opens the large image and the backdrop closes it', async ({ page }) => {
+  await openHomepage(page, 'en')
+  const card = works(page).locator('[data-project="demo-project-02"]')
+  await card.scrollIntoViewIfNeeded()
+  await card.hover()
+  await card.getByRole('button', { name: 'View image: DEMO · Sample Project 02' }).click()
+  const dialog = page.getByRole('dialog', { name: 'DEMO · Sample Project 02' })
+  await expect(dialog.locator('img')).toBeVisible()
+  const viewport = page.viewportSize()!
+  await page.mouse.click(2, viewport.height - 2)
+  await expect(dialog).toHaveCount(0)
+  // The card itself still links to the project page.
+  await expect(card.getByRole('link', { name: 'DEMO · Sample Project 02' })).toHaveAttribute('href', '/en/work/demo-project-02')
+})
+
+test('A click anywhere on the picture or video opens its modal and stays on the page (P08 revision)', async ({ page }) => {
+  await openHomepage(page, 'en')
+  for (const [slug, kind] of [['demo-project-02', 'img'], ['demo-project-01', 'video']] as const) {
+    const card = works(page).locator(`[data-project="${slug}"]`)
+    await card.scrollIntoViewIfNeeded()
+    await card.locator('.work-media').click({ position: { x: 24, y: 24 } })
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.locator(kind)).toBeVisible()
+    await expect(page).toHaveURL(/\/en$/)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+})
