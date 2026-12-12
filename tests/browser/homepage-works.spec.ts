@@ -138,3 +138,17 @@ test('"View" opens the large image and the backdrop closes it', async ({ page })
   // The card itself still links to the project page.
   await expect(card.getByRole('link', { name: 'DEMO · Sample Project 02' })).toHaveAttribute('href', '/en/work/demo-project-02')
 })
+
+test('A click anywhere on the picture or video opens its modal and stays on the page (P08 revision)', async ({ page }) => {
+  await openHomepage(page, 'en')
+  for (const [slug, kind] of [['demo-project-02', 'img'], ['demo-project-01', 'video']] as const) {
+    const card = works(page).locator(`[data-project="${slug}"]`)
+    await card.scrollIntoViewIfNeeded()
+    await card.locator('.work-media').click({ position: { x: 24, y: 24 } })
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.locator(kind)).toBeVisible()
+    await expect(page).toHaveURL(/\/en$/)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+})

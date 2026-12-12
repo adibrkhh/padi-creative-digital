@@ -8,7 +8,9 @@ import { skipImageOptimization } from '@/lib/media-src'
 // PRD 04: 4–6 featured projects in an editorial asymmetric grid with minimal
 // cards (visual, always-visible title and category, optional year). The title
 // link covers the card; the sound toggle and the "Watch full" / "View" modal
-// buttons sit above it as separate controls.
+// buttons sit above it as separate controls. A click anywhere on the picture
+// or video opens the same modal (P08 revision, Adi 2026-12-12), so only the
+// text below it opens the project page.
 export function SelectedWorksSection({ content, locale }: { content: SelectedWorksContent; locale: string }) {
   if (content.projects.length === 0) return null
 
@@ -73,6 +75,7 @@ export function SelectedWorkCard({ project, index, locale, soundLabel, viewProje
           <MediaLightbox
             title={project.title}
             closeLabel={lightbox.closeLabel}
+            coverMedia
             {...(project.video
               ? {
                   media: { kind: 'video', src: project.video.src, type: project.video.type, poster: project.poster.fromVideo ? undefined : project.poster.src, width: project.poster.width, height: project.poster.height },

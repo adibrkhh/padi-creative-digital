@@ -89,7 +89,7 @@ Form Karya dibagi menjadi bagian bernomor. Isi bagian 1–3 lalu
 | 5 · Beranda | **Tampilkan di beranda** | Maksimal 6 di Karya Pilihan |
 | Pengaturan lanjutan | Label di kartu (60), Alamat halaman, Urutan, Tampilan di Google | Alamat otomatis dari judul bila kosong; urutan kecil tampil lebih dulu |
 
-**Di halaman Portofolio:** klik di mana saja pada video sama dengan
+**Di halaman Portofolio dan Karya Pilihan beranda:** klik di mana saja pada video sama dengan
 *Tonton lengkap*; klik pada foto/desain (atau *Lihat*) membuka gambarnya
 penuh di layar. Halaman karya dibuka lewat judulnya.
 

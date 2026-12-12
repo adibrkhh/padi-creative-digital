@@ -129,7 +129,10 @@ Status verified 2026-11-24 against GitHub:
   the chosen format in the browser (no server round trip, no lag); a click
   anywhere on a card's video or picture does the same as *Tonton lengkap* /
   the new *Lihat* (full-screen image) instead of opening the project page;
-  the title still opens the project page.
+  the title still opens the project page. Merged with PR #57 (shared
+  MediaLightbox popups, also on homepage Selected Works); the click-anywhere
+  behaviour applies to the homepage cards too, and the Indonesian "Tonton
+  lengkap" accessible name now contains the visible words (WCAG 2.5.3).
 - **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
   tidak ada pengulangan, tidak double setup"). Walked every Studio form as
   an editor with dummy data on a local database, then: Klien without
