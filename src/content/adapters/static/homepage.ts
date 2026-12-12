@@ -188,8 +188,8 @@ export const processSection: Record<ContentLocale, ProcessSectionContent> = {
 
 // PRD 04 — Selected Works. Section copy added 2026-11-24 (pending Adi's review).
 const selectedWorksCopy: Record<ContentLocale, Omit<SelectedWorksContent, 'projects'>> = {
-  id: { kicker: 'Portofolio', heading: 'Proyek Pilihan', viewAllLabel: 'Lihat semua proyek', viewAllPath: '/work', viewProjectLabel: 'Lihat detail proyek', soundLabel: 'Suara video {title}' },
-  en: { kicker: 'Work', heading: 'Selected Works', viewAllLabel: 'View all work', viewAllPath: '/work', viewProjectLabel: 'View project', soundLabel: 'Video sound: {title}' },
+  id: { kicker: 'Portofolio', heading: 'Proyek Pilihan', viewAllLabel: 'Lihat semua proyek', viewAllPath: '/work', viewProjectLabel: 'Lihat detail proyek', soundLabel: 'Suara video {title}', watchFullLabel: 'Tonton lengkap', viewImageLabel: 'Lihat', watchFullAriaLabel: 'Tonton video lengkap: {title}', viewImageAriaLabel: 'Lihat gambar: {title}', closeLabel: 'Tutup' },
+  en: { kicker: 'Work', heading: 'Selected Works', viewAllLabel: 'View all work', viewAllPath: '/work', viewProjectLabel: 'View project', soundLabel: 'Video sound: {title}', watchFullLabel: 'Watch full', viewImageLabel: 'View', watchFullAriaLabel: 'Watch full video: {title}', viewImageAriaLabel: 'View image: {title}', closeLabel: 'Close' },
 }
 
 // Six clearly fictional DEMO projects (PRD 19 seed plan) in a manual featured

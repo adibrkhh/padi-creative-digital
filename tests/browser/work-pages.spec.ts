@@ -71,3 +71,17 @@ test('project pages show Visual Showcase and Case Study, next project and the co
 test('unknown project slugs are not found', async ({ page }) => {
   expect((await page.goto('/id/work/tidak-ada'))?.status()).toBe(404)
 })
+
+test('work list: "View" opens the large image in a modal with title and Close', async ({ page }) => {
+  await page.goto('/en/work')
+  await page.waitForLoadState('networkidle')
+  const photo = page.getByRole('region', { name: 'Photography' }).locator('.work-card').first()
+  await photo.scrollIntoViewIfNeeded()
+  await photo.hover()
+  await photo.getByRole('button', { name: /^View image:/ }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('img')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Videos with a linked full version keep opening it in a new tab (covered above).
+})

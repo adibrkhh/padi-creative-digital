@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { VideoPreview } from '@/components/home/video-preview'
-import { WatchFull } from './watch-full'
+import { MediaLightbox } from '@/components/home/media-lightbox'
 import type { WorkCard } from '@/content/contracts/work'
 import type { Locale } from '@/lib/i18n/locales'
 import { workCopy } from '@/lib/i18n/work'
@@ -10,7 +10,7 @@ import { skipImageOptimization } from '@/lib/media-src'
 // Adi (2026-11-30, preview): one project in a /work format group. Video
 // cards are portrait and play their muted clip while in view (poster under
 // reduced motion), with a sound pill and "Watch full": the uploaded video
-// in a full-screen player, or the original video in a new tab when linked; photo and design cards show the poster. The title link
+// in a full-screen player, or the original video in a new tab when linked; photo and design cards show the poster with "View +" (large image in a modal). The title link
 // covers the card and opens the project page.
 
 const sizes = { video: '(min-width: 64rem) 20vw, (min-width: 48rem) 33vw, 50vw', photo: '(min-width: 64rem) 33vw, 50vw', design: '(min-width: 64rem) 25vw, (min-width: 48rem) 33vw, 50vw' }
@@ -51,8 +51,23 @@ export function WorkFormatCard({ project, locale, index }: { project: WorkCard; 
             <span aria-hidden="true">↗</span>
           </a>
         ) : clip ? (
-          <WatchFull src={clip.src} type={clip.type} title={project.title} label={copy.watchFull} closeLabel={copy.close} />
-        ) : null}
+          <MediaLightbox
+            title={project.title}
+            media={{ kind: 'video', src: clip.src, type: clip.type, poster: project.poster.fromVideo ? undefined : project.poster.src, width: project.poster.width, height: project.poster.height }}
+            triggerLabel={copy.watchFull}
+            triggerAriaLabel={`${copy.watchFull} · ${project.title}`}
+            triggerClassName="work-watch-full"
+            closeLabel={copy.close}
+          />
+        ) : (
+          <MediaLightbox
+            title={project.title}
+            media={{ kind: 'image', src: project.poster.src, alt: project.poster.alt, width: project.poster.width, height: project.poster.height }}
+            triggerLabel={copy.viewImage}
+            triggerAriaLabel={copy.viewImageAria.replace('{title}', project.title)}
+            closeLabel={copy.close}
+          />
+        )}
       </div>
       <div className="work-meta">
         <h3 className="work-title">

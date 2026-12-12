@@ -35,7 +35,9 @@ export const workCopy = {
     newTab: '(tab baru)',
     soundOff: 'Suara mati',
     soundOn: 'Suara nyala',
-    close: 'Tutup video',
+    close: 'Tutup',
+    viewImage: 'Lihat',
+    viewImageAria: 'Lihat gambar: {title}',
   },
   en: {
     title: 'Work',
@@ -68,6 +70,8 @@ export const workCopy = {
     newTab: '(new tab)',
     soundOff: 'Sound off',
     soundOn: 'Sound on',
-    close: 'Close video',
+    close: 'Close',
+    viewImage: 'View',
+    viewImageAria: 'View image: {title}',
   },
 } as const satisfies Record<Locale, Record<string, string>>
