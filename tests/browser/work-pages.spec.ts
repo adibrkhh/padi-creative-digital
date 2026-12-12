@@ -47,12 +47,12 @@ test('work list groups projects by format, video cards play muted with a sound p
   const design = page.getByRole('region', { name: 'Design' })
   await expect(design.locator('video, .sound-pill')).toHaveCount(0)
   const designCard = design.locator('.work-card').first()
-  await expect(designCard.getByRole('button', { name: /^View/ })).toBeVisible()
-  await designCard.locator('.work-media').click()
-  await expect(designCard.locator('dialog.watch-full-dialog[open] img')).toBeVisible()
+  await expect(designCard.getByRole('button', { name: /^View image/ })).toHaveCount(1)
+  await designCard.locator('.work-media').click({ position: { x: 20, y: 20 } })
+  await expect(page.locator('dialog.media-modal[open] img')).toBeVisible()
   expect(page.url()).toMatch(/\/en\/work$/)
   await page.keyboard.press('Escape')
-  await expect(page.locator('dialog.watch-full-dialog[open]')).toHaveCount(0)
+  await expect(page.locator('dialog.media-modal[open]')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
@@ -81,4 +81,18 @@ test('project pages show Visual Showcase and Case Study, next project and the co
 
 test('unknown project slugs are not found', async ({ page }) => {
   expect((await page.goto('/id/work/tidak-ada'))?.status()).toBe(404)
+})
+
+test('work list: "View" opens the large image in a modal with title and Close', async ({ page }) => {
+  await page.goto('/en/work')
+  await page.waitForLoadState('networkidle')
+  const photo = page.getByRole('region', { name: 'Photography' }).locator('.work-card').first()
+  await photo.scrollIntoViewIfNeeded()
+  await photo.hover()
+  await photo.getByRole('button', { name: /^View image:/ }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('img')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Videos with a linked full version keep opening it in a new tab (covered above).
 })

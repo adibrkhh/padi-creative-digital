@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { VideoPreview } from '@/components/home/video-preview'
-import { MediaViewer } from './watch-full'
+import { MediaLightbox } from '@/components/home/media-lightbox'
 import type { WorkCard } from '@/content/contracts/work'
 import type { Locale } from '@/lib/i18n/locales'
 import { workCopy } from '@/lib/i18n/work'
@@ -11,9 +11,9 @@ import { skipImageOptimization } from '@/lib/media-src'
 // cards are portrait and play their muted clip while in view (poster under
 // reduced motion), with a sound pill and "Watch full": the uploaded video
 // in a full-screen player, or the original video in a new tab when linked;
-// photo and design cards show the poster with "View" (full-screen image).
-// A click anywhere on the media does the same as that button (P08
-// revision); the title opens the project page.
+// photo and design cards show the poster with "View +" (large image in a
+// modal). A click anywhere on the media does the same as that button (P08
+// revision, Adi 2026-12-12); only the title opens the project page.
 
 const sizes = { video: '(min-width: 64rem) 20vw, (min-width: 48rem) 33vw, 50vw', photo: '(min-width: 64rem) 33vw, 50vw', design: '(min-width: 64rem) 25vw, (min-width: 48rem) 33vw, 50vw' }
 
@@ -46,21 +46,33 @@ export function WorkFormatCard({ project, locale, index }: { project: WorkCard; 
           />
         )}
         {project.demo ? <span className="demo-badge">DEMO</span> : null}
-        {clip ? (
-          <MediaViewer
-            media={{ kind: 'video', src: clip.src, type: clip.type }}
-            href={project.fullVideoUrl}
-            newTabLabel={copy.newTab}
+        {clip && project.fullVideoUrl ? (
+          <a className="work-media-open" href={project.fullVideoUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" />
+        ) : null}
+        {clip && project.fullVideoUrl ? (
+          <a className="work-watch-full" href={project.fullVideoUrl} target="_blank" rel="noopener noreferrer">
+            {copy.watchFull}
+            <span className="sr-only"> · {project.title} {copy.newTab}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ) : clip ? (
+          <MediaLightbox
             title={project.title}
-            label={copy.watchFull}
+            media={{ kind: 'video', src: clip.src, type: clip.type, poster: project.poster.fromVideo ? undefined : project.poster.src, width: project.poster.width, height: project.poster.height }}
+            triggerLabel={copy.watchFull}
+            triggerAriaLabel={`${copy.watchFull} · ${project.title}`}
+            triggerClassName="work-watch-full"
             closeLabel={copy.close}
+            coverMedia
           />
         ) : (
-          <MediaViewer
-            media={{ kind: 'image', src: project.poster.src, alt: project.poster.alt, width: project.poster.width, height: project.poster.height }}
+          <MediaLightbox
             title={project.title}
-            label={copy.viewFull}
-            closeLabel={copy.closeImage}
+            media={{ kind: 'image', src: project.poster.src, alt: project.poster.alt, width: project.poster.width, height: project.poster.height }}
+            triggerLabel={copy.viewImage}
+            triggerAriaLabel={copy.viewImageAria.replace('{title}', project.title)}
+            closeLabel={copy.close}
+            coverMedia
           />
         )}
       </div>

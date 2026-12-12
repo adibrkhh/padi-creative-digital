@@ -1,12 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ProjectCard, SelectedWorksContent } from '@/content/contracts/homepage'
+import { MediaLightbox } from './media-lightbox'
 import { VideoPreview } from './video-preview'
 import { skipImageOptimization } from '@/lib/media-src'
 
 // PRD 04: 4–6 featured projects in an editorial asymmetric grid with minimal
 // cards (visual, always-visible title and category, optional year). The title
-// link covers the card; the sound toggle sits above it as a separate control.
+// link covers the card; the sound toggle and the "Watch full" / "View" modal
+// buttons sit above it as separate controls.
 export function SelectedWorksSection({ content, locale }: { content: SelectedWorksContent; locale: string }) {
   if (content.projects.length === 0) return null
 
@@ -26,7 +28,7 @@ export function SelectedWorksSection({ content, locale }: { content: SelectedWor
 
         <ul className="works-grid">
           {content.projects.map((project, index) => (
-            <SelectedWorkCard key={project.key} project={project} index={index} locale={locale} soundLabel={content.soundLabel} viewProjectLabel={content.viewProjectLabel} />
+            <SelectedWorkCard key={project.key} project={project} index={index} locale={locale} soundLabel={content.soundLabel} viewProjectLabel={content.viewProjectLabel} lightbox={content} />
           ))}
         </ul>
 
@@ -38,8 +40,10 @@ export function SelectedWorksSection({ content, locale }: { content: SelectedWor
   )
 }
 
+type LightboxLabels = Pick<SelectedWorksContent, 'watchFullLabel' | 'viewImageLabel' | 'watchFullAriaLabel' | 'viewImageAriaLabel' | 'closeLabel'>
+
 /** One featured project card (also rendered by the studio live preview, P07). */
-export function SelectedWorkCard({ project, index, locale, soundLabel, viewProjectLabel }: { project: ProjectCard; index: number; locale: string; soundLabel: string; viewProjectLabel: string }) {
+export function SelectedWorkCard({ project, index, locale, soundLabel, viewProjectLabel, lightbox }: { project: ProjectCard; index: number; locale: string; soundLabel: string; viewProjectLabel: string; lightbox?: LightboxLabels }) {
   return (
     <li className="work-card" data-project={project.slug}>
       <div className="work-media">
@@ -65,6 +69,23 @@ export function SelectedWorkCard({ project, index, locale, soundLabel, viewProje
           />
         )}
         {project.demo ? <span className="demo-badge">DEMO</span> : null}
+        {lightbox ? (
+          <MediaLightbox
+            title={project.title}
+            closeLabel={lightbox.closeLabel}
+            {...(project.video
+              ? {
+                  media: { kind: 'video', src: project.video.src, type: project.video.type, poster: project.poster.fromVideo ? undefined : project.poster.src, width: project.poster.width, height: project.poster.height },
+                  triggerLabel: lightbox.watchFullLabel,
+                  triggerAriaLabel: lightbox.watchFullAriaLabel.replace('{title}', project.title),
+                }
+              : {
+                  media: { kind: 'image', src: project.poster.src, alt: project.poster.alt, width: project.poster.width, height: project.poster.height },
+                  triggerLabel: lightbox.viewImageLabel,
+                  triggerAriaLabel: lightbox.viewImageAriaLabel.replace('{title}', project.title),
+                })}
+          />
+        ) : null}
       </div>
       <div className="work-meta">
         <p className="work-category">
