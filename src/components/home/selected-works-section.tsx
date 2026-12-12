@@ -1,12 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { SelectedWorksContent } from '@/content/contracts/homepage'
+import { MediaLightbox } from './media-lightbox'
 import { VideoPreview } from './video-preview'
 import { skipImageOptimization } from '@/lib/media-src'
 
 // PRD 04: 4–6 featured projects in an editorial asymmetric grid with minimal
 // cards (visual, always-visible title and category, optional year). The title
-// link covers the card; the sound toggle sits above it as a separate control.
+// link covers the card; the sound toggle and the "Watch full" / "View" modal
+// buttons sit above it as separate controls.
 export function SelectedWorksSection({ content, locale }: { content: SelectedWorksContent; locale: string }) {
   if (content.projects.length === 0) return null
 
@@ -50,6 +52,21 @@ export function SelectedWorksSection({ content, locale }: { content: SelectedWor
                   />
                 )}
                 {project.demo ? <span className="demo-badge">DEMO</span> : null}
+                <MediaLightbox
+                  title={project.title}
+                  closeLabel={content.closeLabel}
+                  {...(project.video
+                    ? {
+                        media: { kind: 'video', src: project.video.src, type: project.video.type, poster: project.poster.src, width: project.poster.width, height: project.poster.height },
+                        triggerLabel: content.watchFullLabel,
+                        triggerAriaLabel: content.watchFullAriaLabel.replace('{title}', project.title),
+                      }
+                    : {
+                        media: { kind: 'image', ...project.poster },
+                        triggerLabel: content.viewImageLabel,
+                        triggerAriaLabel: content.viewImageAriaLabel.replace('{title}', project.title),
+                      })}
+                />
               </div>
               <div className="work-meta">
                 <p className="work-category">

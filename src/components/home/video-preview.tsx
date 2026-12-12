@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 // Only one preview may be audible: unmuting announces this id so the others mute.
-const audibleEvent = 'padi:audible-preview'
+export const audibleEvent = 'padi:audible-preview'
 
 interface VideoPreviewProps {
   src: string

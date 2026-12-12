@@ -3995,3 +3995,192 @@ html.menu-open .contact-fab {
     transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 100ms ease;
   }
 }
+
+/* Selected Works modal viewer: "Watch full" (video) and "View +" (image)
+   buttons above the card link, and the modal they open. */
+.media-trigger {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, #141414 72%, transparent);
+  color: #f4f0e8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+
+.media-trigger:hover {
+  background: color-mix(in srgb, #141414 88%, transparent);
+}
+
+.media-trigger:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.2rem;
+}
+
+/* Video: centred at the bottom, always visible. */
+.media-trigger-video {
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Image: bottom right, revealed on hover/focus where a pointer can hover. */
+.media-trigger-image {
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+
+@media (hover: hover) {
+  .media-trigger-image {
+    opacity: 0;
+  }
+
+  .work-card:hover .media-trigger-image,
+  .media-trigger-image:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* The sound toggle moves to the top right so it never meets "Watch full". */
+.work-card .video-preview .sound-toggle {
+  top: 0.75rem;
+  bottom: auto;
+}
+
+.media-modal {
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: none;
+  height: min(52rem, calc(100dvh - 2rem));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, #f4f0e8 14%, transparent);
+  border-radius: 1rem;
+  background: #131312;
+  color: #f4f0e8;
+  overflow: hidden;
+}
+
+.media-modal::backdrop {
+  background: color-mix(in srgb, #000 78%, transparent);
+}
+
+.media-modal-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.media-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.media-modal-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-modal-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid color-mix(in srgb, #f4f0e8 35%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.media-modal-close:hover {
+  background: color-mix(in srgb, #f4f0e8 10%, transparent);
+}
+
+.media-modal-close:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.2rem;
+}
+
+.media-modal-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.media-modal-asset {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+@media (max-width: 47.99rem) {
+  .media-trigger {
+    min-height: 2.25rem;
+    padding: 0 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  .media-trigger-video,
+  .media-trigger-image {
+    bottom: 0.5rem;
+  }
+
+  .media-trigger-image {
+    right: 0.5rem;
+  }
+
+  .work-card .video-preview .sound-toggle {
+    top: 0.5rem;
+  }
+
+  .media-modal {
+    width: calc(100vw - 1rem);
+    height: calc(100dvh - 1rem);
+    border-radius: 0.75rem;
+  }
+
+  .media-modal-header {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .media-modal-body {
+    padding: 0 0.5rem 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-trigger {
+    transition: none;
+  }
+}

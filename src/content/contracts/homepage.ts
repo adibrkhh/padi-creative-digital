@@ -103,6 +103,15 @@ export interface SelectedWorksContent {
   viewProjectLabel: string
   /** Accessible name template for the per-video sound toggle, `{title}`. */
   soundLabel: string
+  /** Card button that opens the full video in a modal, e.g. "Watch full". */
+  watchFullLabel: string
+  /** Card button that opens the large image in a modal, e.g. "View". */
+  viewImageLabel: string
+  /** Accessible name templates for those buttons, `{title}`. */
+  watchFullAriaLabel: string
+  viewImageAriaLabel: string
+  /** Modal close button. */
+  closeLabel: string
   /** Zero to six featured projects; the section is omitted when empty. */
   projects: ProjectCard[]
 }
