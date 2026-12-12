@@ -1,10 +1,13 @@
 import type { ContentLocale } from '../../contracts/content-service'
 import { servicePillarKeys, type ServicePillarKey } from '../../contracts/homepage'
 import type { WorkCard, WorkDetail, WorkMedia } from '../../contracts/work'
-import { altText, cardImage, isMedia, mediaPath, type MediaDoc } from './homepage-mapping'
+import { projectLabel } from '../../../domain/content/service-pillars'
+import { isFullVideoUrl, workFormat } from '../../../domain/content/work-format'
+import { altText, isMedia, mediaPath, projectCover, type MediaDoc } from './homepage-mapping'
 
 // P01: Payload project documents -> CMS-neutral Work shapes (pure, tested).
-// A language version needs its own title (no Indonesian on /en) and a poster.
+// A language version needs its own title (no Indonesian on /en) and a cover
+// (poster image, or the video itself for a video-only project, P08).
 
 type Doc = Record<string, unknown>
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
@@ -12,19 +15,21 @@ const isPillar = (value: unknown): value is ServicePillarKey => (servicePillarKe
 
 export function mapWorkCard(doc: Doc, locale: ContentLocale): WorkCard | null {
   const title = text(doc.title)
-  if (!title || typeof doc.slug !== 'string' || !isMedia(doc.poster)) return null
-  const poster = cardImage(doc.poster)
+  if (!title || typeof doc.slug !== 'string') return null
+  const poster = projectCover(doc, title, locale)
   if (!poster) return null
   const video = isMedia(doc.video) ? mediaPath(doc.video) : null
   return {
     key: String(doc.id),
     slug: doc.slug,
     title,
-    category: text(doc.category) ?? '',
+    category: projectLabel(doc.category, doc.services, locale),
     year: text(doc.year),
-    poster: { src: poster.src, alt: altText(doc.poster, locale) || title, width: poster.width ?? 1200, height: poster.height ?? 900 },
+    poster,
     video: video ? { src: video, type: (doc.video as MediaDoc).mimeType ?? 'video/mp4' } : undefined,
     services: Array.isArray(doc.services) ? doc.services.filter(isPillar) : [],
+    format: workFormat(doc.format, Boolean(video)),
+    fullVideoUrl: isFullVideoUrl(doc.fullVideoUrl) ? doc.fullVideoUrl.trim() : undefined,
     demo: false,
   }
 }
@@ -52,17 +57,21 @@ export function mapWorkDetail(doc: Doc, locale: ContentLocale, next?: { slug: st
   const caseGroup = (doc.caseStudy ?? {}) as Record<string, unknown>
   const client = doc.client && typeof doc.client === 'object' ? text((doc.client as { name?: unknown }).name) : undefined
   const seo = (doc.seo ?? {}) as { title?: unknown; description?: unknown }
-  const gallery = (Array.isArray(doc.gallery) ? doc.gallery : []).map((entry) => galleryItem(entry, locale, card.title)).filter((item): item is WorkMedia => Boolean(item))
+  // S01 (Adi, 2026-11-30): the poster (or its video) always opens the page,
+  // so it is never uploaded twice; the gallery follows without repeating it.
+  const posterId = isMedia(doc.poster) ? (doc.poster as { id?: unknown }).id : undefined
+  const gallery = (Array.isArray(doc.gallery) ? doc.gallery : [])
+    .filter((entry) => !(entry && typeof entry === 'object' && isMedia((entry as { media?: unknown }).media) && ((entry as { media: { id?: unknown } }).media.id === posterId)))
+    .map((entry) => galleryItem(entry, locale, card.title)).filter((item): item is WorkMedia => Boolean(item))
   return {
     ...card,
     summary: text(doc.summary),
     template,
     client,
     caseStudy: template === 'case' ? caseKeys.flatMap((key) => (text(caseGroup[key]) ? [{ key, text: text(caseGroup[key]) as string }] : [])) : [],
-    // The poster (or its video) opens the page when no gallery is set.
-    gallery: gallery.length ? gallery : [card.video
-      ? { kind: 'video', src: card.video.src, type: card.video.type, poster: card.poster.src, width: card.poster.width, height: card.poster.height }
-      : { kind: 'image', ...card.poster }],
+    gallery: [card.video
+      ? { kind: 'video', src: card.video.src, type: card.video.type, poster: card.poster.fromVideo ? undefined : card.poster.src, width: card.poster.width, height: card.poster.height }
+      : { kind: 'image', ...card.poster }, ...gallery],
     seo: { title: text(seo.title), description: text(seo.description) },
     next,
   }

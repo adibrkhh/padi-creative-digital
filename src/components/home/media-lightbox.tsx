@@ -7,7 +7,7 @@ import { skipImageOptimization } from '@/lib/media-src'
 import { audibleEvent } from './video-preview'
 
 type LightboxMedia =
-  | { kind: 'video'; src: string; type: string; poster: string; width: number; height: number }
+  | { kind: 'video'; src: string; type: string; poster?: string; width: number; height: number }
   | { kind: 'image'; src: string; alt: string; width: number; height: number }
 
 interface MediaLightboxProps {
@@ -18,13 +18,15 @@ interface MediaLightboxProps {
   /** Accessible name of the trigger (includes the project title). */
   triggerAriaLabel: string
   closeLabel: string
+  /** Replaces the default trigger styling (e.g. the /work "Watch full" pill). */
+  triggerClassName?: string
 }
 
 // Card trigger plus a modal viewer: the full video with sound and controls,
 // or the large image. Native <dialog> gives focus trapping and Esc; a click
 // on the backdrop (the dialog element itself) also closes it. Rendered in a
 // portal so card hover styles and the card's link never reach the modal.
-export function MediaLightbox({ title, media, triggerLabel, triggerAriaLabel, closeLabel }: MediaLightboxProps) {
+export function MediaLightbox({ title, media, triggerLabel, triggerAriaLabel, closeLabel, triggerClassName }: MediaLightboxProps) {
   const [open, setOpen] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -57,7 +59,7 @@ export function MediaLightbox({ title, media, triggerLabel, triggerAriaLabel, cl
     <>
       <button
         ref={triggerRef}
-        className={`media-trigger ${kindClass}`}
+        className={triggerClassName ?? `media-trigger ${kindClass}`}
         type="button"
         aria-haspopup="dialog"
         aria-label={triggerAriaLabel}
@@ -99,7 +101,8 @@ export function MediaLightbox({ title, media, triggerLabel, triggerAriaLabel, cl
                       playsInline
                       preload="auto"
                     >
-                      <source src={media.src} type={media.type} />
+                      {/* No cover image: start at the first frame so it shows before playing. */}
+                      <source src={media.poster ? media.src : `${media.src}#t=0.1`} type={media.type} />
                     </video>
                   ) : (
                     <Image

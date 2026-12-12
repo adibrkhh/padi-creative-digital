@@ -94,6 +94,52 @@ Status verified 2026-11-24 against GitHub:
   The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
+- **P07** — Karya live preview, PREVIEW (Adi 2026-12-10: like the Meta Ads
+  preview). Payload Live Preview (`@payloadcms/live-preview-react` 3.94.2)
+  beside the Karya form: homepage card (when featured), Portfolio card and
+  project page, redrawn from the unsaved form as the editor types; review box
+  (missing title/poster/services, tips); Ponsel/Tablet/Desktop sizes. Page
+  `/studio/pratinjau-langsung/karya` and its data route check content.read on
+  every request; nothing is saved, no migration. Opens by itself after the
+  first Simpan Draf (Payload has no live preview on the create form). Card
+  and page markup shared with the site (`project-detail.tsx`,
+  `SelectedWorkCard`). Branch `feature/work-live-preview` (from
+  `feature/studio-simplify`). Awaiting Adi's review.
+- **P08** — Video-only works, Karya by format and a simpler Karya form,
+  PREVIEW (Adi 2026-12-11: a video should not need a picture; Karya laid out
+  by format like the Kale Studio reference, with the PAdi identity).
+  Brings back P06 (`feature/work-by-format`, never merged; its migration was
+  replaced) on top of P07: /work grouped into Video / Foto / Desain, video
+  cards play muted with a sound pill. A work may be a video alone: the card,
+  homepage and hero play the video and show its first frame as the cover
+  (no picture needed; OG/JSON-LD images are skipped for those). *Tonton
+  lengkap* opens the full-video link, or without one plays the uploaded
+  video with sound in a full-screen dialog (Esc/close/backdrop). The form is
+  split into numbered sections: 1 · Karya (title, format), 2 · File (video,
+  image — required only without a video —, full-video link, more files),
+  3 · Keterangan (service checkboxes, summary, year, client), 4 · Cerita
+  proyek (optional, one checkbox), 5 · Beranda, Pengaturan lanjutan
+  (card label, slug — now filled from the title on the server —, order,
+  Google). Migration `20261211_021501_p08_video_only_works` (format and
+  full-video link columns). Deferred: an auto-captured cover image and video
+  uploads over about 4 MB (both need a CORS rule on the R2 bucket, set by
+  Adi in Cloudflare). Branch `feature/work-live-preview`. Rollback: Database
+  migration workflow `down` on development, then revert the commit.
+- **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
+  tidak ada pengulangan, tidak double setup"). Walked every Studio form as
+  an editor with dummy data on a local database, then: Klien without
+  Kategori and Karya terkait (hidden, data kept); Testimoni without Klien
+  terkait (hidden); Media English alt text optional (falls back to
+  Indonesian; migration `20261130_043724_s01_media_alt_optional`) and the
+  media picker shows/searches the alt text; Karya *Kategori* became optional
+  *Label di kartu* (empty = first service name); the poster always opens the
+  project page (gallery no longer needs it again); Hero gallery may stay
+  empty (first three featured projects' posters, also replacing DEMO);
+  Articles: publishing the Indonesian version counts as reviewed (box only
+  for English), author defaults to the signed-in name; permission date set
+  automatically on approval; shorter form texts and slug spacing. Branch
+  `feature/studio-simplify`. Rollback: Database migration workflow `down` on
+  development from this branch, then close the PR.
 - **Z02** — Second finalization audit (Adi 2026-11-29, master prompt):
   full re-run of every suite on `main` `85075cf`, production build with
   the CMS, crawl of 60 public and 60 studio pages with console inspection,

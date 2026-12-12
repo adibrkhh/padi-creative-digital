@@ -13,10 +13,10 @@ export const Clients: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'category', '_status'],
+    defaultColumns: ['name', '_status', 'updatedAt'],
     group: { id: 'Konten website', en: 'Website content' },
     description: {
-      id: 'Logo di bagian "Klien & Pengalaman" beranda. Pilih kategori yang jujur: Klien Studio (kontrak langsung dengan PAdi), Pengalaman Founder (pengalaman Adi sebelumnya), atau Kolaborasi Kreatif. Logo hanya tampil jika izinnya "Disetujui" dan sudah dipublikasikan.',
+      id: 'Logo di bagian "Klien & Pengalaman" beranda: cukup nama, logo, dan izin. Logo hanya tampil jika izinnya "Disetujui" dan sudah dipublikasikan.',
       en: 'Logos in the homepage "Clients & Experience" section; shown only when permission is approved and published.',
     },
   },
@@ -47,7 +47,9 @@ export const Clients: CollectionConfig = {
       name: 'category',
       label: { id: 'Kategori', en: 'Category' },
       type: 'select',
-      required: true,
+      // S01 (Adi, 2026-11-30): the grid shows logos only, so the category is
+      // no longer asked; stored values are kept.
+      admin: { hidden: true },
       options: [
         { value: clientCategories[0], label: { id: 'Klien Studio', en: 'Studio Client' } },
         { value: clientCategories[1], label: { id: 'Pengalaman Founder', en: 'Founder Experience' } },
@@ -61,7 +63,8 @@ export const Clients: CollectionConfig = {
       maxLength: 200,
       validate: (value: unknown) => !value || /^https:\/\/\S+$/.test(String(value)) || 'Awali dengan https://',
     },
-    { name: 'project', label: { id: 'Karya terkait (opsional)', en: 'Related project (optional)' }, type: 'relationship', relationTo: 'projects' },
+    // S01: set once, from the project (Karya → Klien); kept hidden here.
+    { name: 'project', label: { id: 'Karya terkait (opsional)', en: 'Related project (optional)' }, type: 'relationship', relationTo: 'projects', admin: { hidden: true } },
     permissionField(
       { id: 'Izin menampilkan logo', en: 'Permission to show the logo' },
       { id: 'Wajib: logo baru bisa dipublikasikan setelah statusnya "Disetujui".', en: 'Required: publishing needs an approved permission.' },

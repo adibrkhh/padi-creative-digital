@@ -109,7 +109,7 @@ test('"Watch full" opens the full video with sound; Close and Esc close it', asy
   await openHomepage(page, 'id')
   const card = works(page).locator('[data-project="demo-project-01"]')
   await card.scrollIntoViewIfNeeded()
-  await card.getByRole('button', { name: 'Tonton video penuh: DEMO · Proyek Contoh 01' }).click()
+  await card.getByRole('button', { name: 'Tonton video lengkap: DEMO · Proyek Contoh 01' }).click()
   const dialog = page.getByRole('dialog', { name: 'DEMO · Proyek Contoh 01' })
   await expect(dialog).toBeVisible()
   const video = dialog.locator('video')
@@ -118,7 +118,7 @@ test('"Watch full" opens the full video with sound; Close and Esc close it', asy
   await dialog.getByRole('button', { name: 'Tutup' }).click()
   await expect(dialog).toHaveCount(0)
 
-  await card.getByRole('button', { name: 'Tonton video penuh: DEMO · Proyek Contoh 01' }).click()
+  await card.getByRole('button', { name: 'Tonton video lengkap: DEMO · Proyek Contoh 01' }).click()
   await expect(dialog).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)

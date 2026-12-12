@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 test('work list shows every project, filters by service and fits the screen', async ({ page }) => {
   await page.goto('/id/work')
   await expect(page.getByRole('heading', { level: 1, name: 'Portofolio' })).toBeVisible()
-  const cards = page.locator('.work-list .work-card')
+  const cards = page.locator('.work-grid .work-card')
   await expect(cards).toHaveCount(6)
   const filter = page.getByRole('navigation', { name: 'Filter layanan' })
   await page.waitForLoadState('networkidle')
@@ -15,6 +15,34 @@ test('work list shows every project, filters by service and fits the screen', as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.goto('/id/work?service=bogus')
   await expect(cards).toHaveCount(6)
+})
+
+test('work list groups projects by format, video cards play muted with a sound pill and Watch full', async ({ page }) => {
+  await page.goto('/en/work')
+  const formats = page.getByRole('navigation', { name: 'Format' })
+  await expect(formats.getByRole('link')).toHaveText(['01Video', '02Photography', '03Design'])
+  for (const [name, count] of [['Video', 2], ['Photography', 2], ['Design', 2]] as const) {
+    const group = page.getByRole('region', { name })
+    await expect(group.getByRole('heading', { level: 3 })).toHaveCount(count)
+  }
+  const video = page.getByRole('region', { name: 'Video' })
+  const card = video.locator('.work-card').first()
+  // Portrait 9:16 cards.
+  const box = (await card.locator('.work-media').boundingBox())!
+  expect(Math.abs(box.height / box.width - 16 / 9)).toBeLessThan(0.02)
+  const full = card.getByRole('link', { name: /^Watch full/ })
+  await expect(full).toHaveAttribute('href', 'https://example.com/')
+  await expect(full).toHaveAttribute('target', '_blank')
+  await card.scrollIntoViewIfNeeded()
+  const clip = card.locator('video')
+  await expect.poll(() => clip.evaluate((element) => !(element as HTMLVideoElement).paused && (element as HTMLVideoElement).muted)).toBe(true)
+  const sound = card.getByRole('button', { name: /^Sound off/ })
+  await sound.click()
+  await expect(card.getByRole('button', { name: /^Sound on/ })).toBeVisible()
+  expect(await clip.evaluate((element) => (element as HTMLVideoElement).muted)).toBe(false)
+  // Photo and design cards have no video controls.
+  await expect(page.getByRole('region', { name: 'Design' }).locator('video, .work-watch-full')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
 test('project pages show Visual Showcase and Case Study, next project and the contact CTA', async ({ page }) => {
@@ -34,6 +62,7 @@ test('project pages show Visual Showcase and Case Study, next project and the co
   // Visual Showcase with a video: never plays by itself.
   await page.goto('/en/work/demo-project-01')
   await expect(page.getByRole('heading', { level: 2, name: 'Challenge' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Watch full/ })).toHaveAttribute('href', 'https://example.com/')
   const video = page.locator('.project-media').first()
   await expect(video).toHaveAttribute('controls', '')
   expect(await video.evaluate((element) => (element as HTMLVideoElement).paused && (element as HTMLVideoElement).muted)).toBe(true)
@@ -41,4 +70,18 @@ test('project pages show Visual Showcase and Case Study, next project and the co
 
 test('unknown project slugs are not found', async ({ page }) => {
   expect((await page.goto('/id/work/tidak-ada'))?.status()).toBe(404)
+})
+
+test('work list: "View" opens the large image in a modal with title and Close', async ({ page }) => {
+  await page.goto('/en/work')
+  await page.waitForLoadState('networkidle')
+  const photo = page.getByRole('region', { name: 'Photography' }).locator('.work-card').first()
+  await photo.scrollIntoViewIfNeeded()
+  await photo.hover()
+  await photo.getByRole('button', { name: /^View image:/ }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('img')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Videos with a linked full version keep opening it in a new tab (covered above).
 })

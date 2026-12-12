@@ -78,8 +78,9 @@ afterAll(async () => {
 })
 
 describe('C03b articles', () => {
-  it('refuses to publish an unreviewed or incomplete Indonesian version', async () => {
-    await expect(payload.create({ collection: 'articles', data: { ...article('unreviewed'), _status: 'published' }, locale: 'id', ...as('owner') })).rejects.toThrow(/reviewed/)
+  it('refuses an incomplete Indonesian version; publishing it counts as the review (S01)', async () => {
+    const untick = await payload.create({ collection: 'articles', data: { ...article('unreviewed'), _status: 'published' }, locale: 'id', ...as('owner') })
+    expect(untick.reviewed).toBe(true)
     await expect(payload.create({ collection: 'articles', data: { ...article('nocover', { cover: null, reviewed: true }), _status: 'published' }, locale: 'id', ...as('owner') })).rejects.toThrow(/cover/)
     const published = await payload.create({ collection: 'articles', data: { ...article('ok', { reviewed: true }), _status: 'published' }, locale: 'id', ...as('owner') })
     expect(published.publishedAt).toBeTruthy()
