@@ -4195,3 +4195,9 @@ button.work-watch-full { border: 0; cursor: pointer; font: inherit; font-size: 0
 .watch-full-video { display: block; width: auto; height: auto; max-width: min(100%, 64rem); max-height: calc(100dvh - 2rem); min-width: min(18rem, 100%); background: #000; }
 .watch-full-close { position: fixed; top: 0.75rem; right: 0.75rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 .watch-full-close:focus-visible { outline: 0.1875rem solid var(--focus); outline-offset: 0.15rem; }
+
+/* P08 revision: a click anywhere on the media opens the viewer (or the full
+   video link), above the card's title link but below the pills. */
+.work-media-open { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.work-media-open[data-kind="image"] { cursor: zoom-in; }
+.watch-full-image { display: block; width: auto; height: auto; max-width: min(100%, 80rem); max-height: calc(100dvh - 2rem); object-fit: contain; }

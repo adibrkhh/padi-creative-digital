@@ -87,7 +87,8 @@ export const Projects: CollectionConfig = {
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'video' } },
           admin: {
-            condition: (data) => (data?.format !== 'photo' && data?.format !== 'design') || Boolean(data?.video),
+            // Shown/hidden in the browser as soon as the format is chosen (no server round trip).
+            components: { Field: '@/components/content-panel/format-fields#VideoUploadField' },
             description: { id: 'MP4, sebaiknya tegak (9:16). Diputar tanpa suara di kartu; pengunjung bisa menyalakan suara dan menekan "Tonton lengkap". Tidak perlu gambar terpisah: bingkai pertama video menjadi sampulnya.', en: 'MP4, ideally portrait. Plays muted on the card; its first frame is the cover.' },
           },
         },
@@ -107,7 +108,7 @@ export const Projects: CollectionConfig = {
           type: 'text',
           maxLength: 500,
           admin: {
-            condition: (data) => data?.format === 'video' || Boolean(data?.video),
+            components: { Field: '@/components/content-panel/format-fields#FullVideoUrlField' },
             description: { id: 'Hanya bila video lengkapnya ada di YouTube, Instagram, TikTok, dll. Kosongkan: "Tonton lengkap" memutar video yang diunggah.', en: 'Only when the full video lives on YouTube, Instagram, TikTok, etc.' },
           },
           validate: (value: unknown) => !value || isFullVideoUrl(value) || 'Isi alamat lengkap yang diawali https://',

@@ -40,8 +40,19 @@ test('work list groups projects by format, video cards play muted with a sound p
   await sound.click()
   await expect(card.getByRole('button', { name: /^Sound on/ })).toBeVisible()
   expect(await clip.evaluate((element) => (element as HTMLVideoElement).muted)).toBe(false)
-  // Photo and design cards have no video controls.
-  await expect(page.getByRole('region', { name: 'Design' }).locator('video, .work-watch-full')).toHaveCount(0)
+  // A click anywhere on the video opens the same full video (P08 revision).
+  await expect(card.locator('a.work-media-open')).toHaveAttribute('href', 'https://example.com/')
+  // Photo and design cards have no video controls; "View" and a click on the
+  // picture open it full screen and stay on the page.
+  const design = page.getByRole('region', { name: 'Design' })
+  await expect(design.locator('video, .sound-pill')).toHaveCount(0)
+  const designCard = design.locator('.work-card').first()
+  await expect(designCard.getByRole('button', { name: /^View/ })).toBeVisible()
+  await designCard.locator('.work-media').click()
+  await expect(designCard.locator('dialog.watch-full-dialog[open] img')).toBeVisible()
+  expect(page.url()).toMatch(/\/en\/work$/)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('dialog.watch-full-dialog[open]')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 

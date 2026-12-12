@@ -125,6 +125,11 @@ Status verified 2026-11-24 against GitHub:
   uploads over about 4 MB (both need a CORS rule on the R2 bucket, set by
   Adi in Cloudflare). Branch `feature/work-live-preview`. Rollback: Database
   migration workflow `down` on development, then revert the commit.
+  Revisions (Adi 2026-12-11/12): the Video field and full-video link follow
+  the chosen format in the browser (no server round trip, no lag); a click
+  anywhere on a card's video or picture does the same as *Tonton lengkap* /
+  the new *Lihat* (full-screen image) instead of opening the project page;
+  the title still opens the project page.
 - **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
   tidak ada pengulangan, tidak double setup"). Walked every Studio form as
   an editor with dummy data on a local database, then: Klien without

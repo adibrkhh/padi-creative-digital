@@ -36,6 +36,8 @@ export const workCopy = {
     soundOff: 'Suara mati',
     soundOn: 'Suara nyala',
     close: 'Tutup video',
+    viewFull: 'Lihat',
+    closeImage: 'Tutup gambar',
   },
   en: {
     title: 'Work',
@@ -69,5 +71,7 @@ export const workCopy = {
     soundOff: 'Sound off',
     soundOn: 'Sound on',
     close: 'Close video',
+    viewFull: 'View',
+    closeImage: 'Close image',
   },
 } as const satisfies Record<Locale, Record<string, string>>
