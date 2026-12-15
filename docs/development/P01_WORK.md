@@ -27,7 +27,8 @@ foreign keys, rollback safe):
 ## Pages
 
 - **`/{locale}/work`**: every published project of that language in panel
-  order (a project without an English title is left out of `/en`), service
+  order (on `/en`, fields left empty in English show the Indonesian text,
+  so both languages list the same projects — Adi, 2026-12-12), service
   filter (`?service=`) showing only services that have projects, empty
   states. Desktop three columns, tablet two, phones two square columns (like
   the homepage).

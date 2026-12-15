@@ -6,8 +6,9 @@ import { mapWorkCard, mapWorkDetail } from './work-mapping'
 
 // Payload adapter for the Work pages (P01). Visitor access only: published
 // projects, and the client name only for a published, approved client (the
-// Clients read rule). No locale fallback: a project without an English title
-// is left out of /en. Cached with the homepage tag.
+// Clients read rule). Fields left empty in English fall back to the
+// Indonesian text, so /en lists the same projects as /id (Adi, 2026-12-12).
+// Cached with the homepage tag.
 
 async function payload() {
   const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('@payload-config')])
@@ -17,13 +18,13 @@ async function payload() {
 const loadProjects = publishedOrDraft('cms-work-list', async (draft, locale: ContentLocale) => {
   const cms = await payload()
   // Preview (C04): every project's latest draft, including unpublished ones.
-  const result = await cms.find({ collection: 'projects', locale, fallbackLocale: false, draft, depth: 1, limit: 200, sort: 'order', ...(draft ? {} : { where: { _status: { equals: 'published' } } }), overrideAccess: draft })
+  const result = await cms.find({ collection: 'projects', locale, fallbackLocale: 'id', draft, depth: 1, limit: 200, sort: 'order', ...(draft ? {} : { where: { _status: { equals: 'published' } } }), overrideAccess: draft })
   return result.docs as unknown as Array<Record<string, unknown>>
 })
 
 const loadProject = publishedOrDraft('cms-work-project', async (draft, locale: ContentLocale, slug: string) => {
   const cms = await payload()
-  const result = await cms.find({ collection: 'projects', locale, fallbackLocale: false, draft, depth: 2, limit: 1, where: draft ? { slug: { equals: slug } } : { and: [{ _status: { equals: 'published' } }, { slug: { equals: slug } }] }, overrideAccess: draft })
+  const result = await cms.find({ collection: 'projects', locale, fallbackLocale: 'id', draft, depth: 2, limit: 1, where: draft ? { slug: { equals: slug } } : { and: [{ _status: { equals: 'published' } }, { slug: { equals: slug } }] }, overrideAccess: draft })
   return (result.docs[0] ?? null) as unknown as Record<string, unknown> | null
 })
 

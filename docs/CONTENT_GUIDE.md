@@ -22,7 +22,7 @@ Batas karakter di bawah sama dengan yang dipakai panel.
 | Untuk | Ukuran yang disarankan | Format |
 | --- | --- | --- |
 | Hero beranda | Potret 4:5, minimal 1600 × 2000 px | JPG/WebP; video MP4 ≤ 15 detik tanpa suara |
-| Gambar utama karya | Lanskap 4:3 atau 16:10, minimal 1600 px lebar | JPG/WebP |
+| Gambar karya (Foto/Desain) | Lanskap 4:3 atau 16:10, minimal 1600 px lebar | JPG/WebP |
 | Galeri karya | Bebas, minimal 1600 px sisi panjang | JPG/WebP/MP4 |
 | Sampul artikel | Lanskap 16:9, minimal 1600 px lebar | JPG/WebP |
 | Foto tim | Potret, wajah dan bahu terlihat, latar polos | JPG; bingkai otomatis menyesuaikan |
@@ -74,22 +74,38 @@ Lima langkah: judul (60), penjelasan (240).
 
 ### 6. Karya (portofolio)
 
-| Isian | Catatan |
-| --- | --- |
-| Judul (120), Ringkasan (300) | |
-| Label di kartu (60) | Opsional; kosong = nama Layanan pertama |
-| Gambar utama | Wajib; satu gambar untuk kartu, beranda, hero (bila Unggulan) dan pembuka halaman karya |
-| Video pratinjau | Opsional |
-| Galeri karya | Opsional, maksimal 24, keterangan 160; tampil di bawah Gambar utama (jangan unggah Gambar utama lagi) |
-| Tampilan halaman | **Visual Showcase** (visual) atau **Case Study** (Tantangan 1200, Pendekatan 1200, Yang kami kerjakan 1500, Hasil 800 — hanya hasil yang benar dan disetujui klien) |
-| Alamat (slug) | Otomatis dari judul |
-| Tahun, **Layanan** (pilih minimal satu), Klien | Layanan menjadi label kartu dan filter di halaman Karya |
-| **Unggulan di beranda** + **Urutan** | Maksimal 6 di Karya Pilihan; urutan kecil tampil lebih dulu |
+Form Karya dibagi menjadi bagian bernomor. Isi bagian 1–3 lalu
+**Publikasikan**; bagian lain opsional dan tertutup sampai dibuka.
+
+| Bagian | Isian | Catatan |
+| --- | --- | --- |
+| 1 · Karya | Judul (120), **Jenis karya** | Video / Foto / Desain: kelompok di halaman Portofolio. Kosong = otomatis (Video bila ada video, selain itu Desain) |
+| 2 · File | **Video** | Karya video cukup videonya, **tanpa gambar**: kartu memutar video itu (tanpa suara), dan bingkai pertamanya menjadi sampul. Video tampil potret 9:16, jadi sebaiknya vertikal. Maksimal 4 MB per file (lihat catatan di bawah) |
+| 2 · File | **Gambar** | Wajib untuk Foto/Desain; opsional untuk Video (sebagai sampul pengganti) |
+| 2 · File | Tautan video lengkap | Opsional, https YouTube/Instagram/TikTok/Vimeo; *Tonton lengkap* membukanya di tab baru. Tanpa tautan, *Tonton lengkap* memutar video yang diunggah dengan suara di layar penuh |
+| 2 · File | File tambahan | Opsional, maksimal 24, keterangan 160; galeri di halaman karya |
+| 3 · Keterangan | **Layanan** (centang minimal satu), Ringkasan (300), Tahun, Klien | Layanan menjadi label kartu dan filter di halaman Karya |
+| 4 · Cerita proyek | Centang *Tambahkan cerita proyek* | Case Study: Tantangan 1200, Pendekatan 1200, Yang kami kerjakan 1500, Hasil 800 — hanya hasil yang benar dan disetujui klien |
+| 5 · Beranda | **Tampilkan di beranda** | Maksimal 6 di Karya Pilihan |
+| Pengaturan lanjutan | Label di kartu (60), Alamat halaman, Urutan, Tampilan di Google | Alamat otomatis dari judul bila kosong; urutan kecil tampil lebih dulu |
+
+**Di halaman Portofolio dan Karya Pilihan beranda:** klik di mana saja pada video sama dengan
+*Tonton lengkap*; klik pada foto/desain (atau *Lihat*) membuka gambarnya
+penuh di layar. Halaman karya dibuka lewat judulnya.
+
+**Batas ukuran video:** unggahan saat ini lewat server Vercel, jadi maksimal
+sekitar 4 MB per file. Unggahan langsung ke penyimpanan (R2) untuk video
+lebih besar perlu aturan CORS di bucket R2 dan belum diaktifkan.
+
+**Pratinjau langsung:** isi Judul lalu **Simpan Draf**; panel di samping
+form menampilkan kartu Beranda (bila tampil di beranda), kartu Portofolio, dan
+halaman karya, dan berubah saat mengetik. Kotak *Perlu dilengkapi* menyebut
+isian yang kurang. Pilih Ponsel/Tablet/Desktop di atas panel.
 
 ### 7. Hero beranda
 Teks kecil (60), judul besar (120), kalimat penjelas (240), dua tombol
 (teks 40 + tautan, mis. `/work`, `/contact`). Galeri boleh **dikosongkan**:
-beranda otomatis memakai Gambar utama 3 karya Unggulan teratas. Isi galeri
+beranda otomatis memakai gambar atau video 3 karya teratas yang tampil di beranda. Isi galeri
 (maksimal 3 gambar/video) hanya bila ingin gambar lain.
 
 ### 8. Artikel dan Kategori artikel

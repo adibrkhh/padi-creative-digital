@@ -51,12 +51,12 @@ const loadHero = publishedOrDraft('cms-hero', async (draft, locale: ContentLocal
 
 const loadFeaturedProjects = publishedOrDraft('cms-featured-projects', async (draft, locale: ContentLocale) => {
   const cms = await payload()
-  // No locale fallback: a project without an English title is left out of
-  // /en instead of showing its Indonesian title there.
+  // English fields left empty fall back to the Indonesian text, so /en shows
+  // the same featured projects as /id (Adi, 2026-12-12).
   const result = await cms.find({
     collection: 'projects',
     locale,
-    fallbackLocale: false,
+    fallbackLocale: 'id',
     draft,
     depth: 1,
     limit: 6,

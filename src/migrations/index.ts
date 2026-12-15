@@ -20,6 +20,7 @@ import * as migration_20261128_094409_c06b_leader_socials from './20261128_09440
 import * as migration_20261128_121148_c06c_people_list from './20261128_121148_c06c_people_list';
 import * as migration_20261128_134021_c06d_media_subject from './20261128_134021_c06d_media_subject';
 import * as migration_20261130_043724_s01_media_alt_optional from './20261130_043724_s01_media_alt_optional';
+import * as migration_20261211_021501_p08_video_only_works from './20261211_021501_p08_video_only_works';
 
 export const migrations = [
   {
@@ -131,5 +132,10 @@ export const migrations = [
     up: migration_20261130_043724_s01_media_alt_optional.up,
     down: migration_20261130_043724_s01_media_alt_optional.down,
     name: '20261130_043724_s01_media_alt_optional',
+  },
+  {
+    up: migration_20261211_021501_p08_video_only_works.up,
+    down: migration_20261211_021501_p08_video_only_works.down,
+    name: '20261211_021501_p08_video_only_works',
   },
 ];
