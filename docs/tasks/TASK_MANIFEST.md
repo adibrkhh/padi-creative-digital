@@ -94,7 +94,7 @@ Status verified 2026-11-24 against GitHub:
   The carousel uses native scroll snapping like the hero gallery. Checked at 21 sizes in light and
   dark, including long names and texts. See
   `docs/development/C06_LEADERSHIP.md`.
-- **P07** — Karya live preview, PREVIEW (Adi 2026-12-10: like the Meta Ads
+- **P07** — Karya live preview, MERGED (PR #56 → #55 → `main` `ad45e27`, 2026-12-15) (Adi 2026-12-10: like the Meta Ads
   preview). Payload Live Preview (`@payloadcms/live-preview-react` 3.94.2)
   beside the Karya form: homepage card (when featured), Portfolio card and
   project page, redrawn from the unsaved form as the editor types; review box
@@ -104,9 +104,9 @@ Status verified 2026-11-24 against GitHub:
   first Simpan Draf (Payload has no live preview on the create form). Card
   and page markup shared with the site (`project-detail.tsx`,
   `SelectedWorkCard`). Branch `feature/work-live-preview` (from
-  `feature/studio-simplify`). Awaiting Adi's review.
+  `feature/studio-simplify`).
 - **P08** — Video-only works, Karya by format and a simpler Karya form,
-  PREVIEW (Adi 2026-12-11: a video should not need a picture; Karya laid out
+  MERGED (PR #56/#57 → #55 → `main` `ad45e27`, 2026-12-15) (Adi 2026-12-11: a video should not need a picture; Karya laid out
   by format like the Kale Studio reference, with the PAdi identity).
   Brings back P06 (`feature/work-by-format`, never merged; its migration was
   replaced) on top of P07: /work grouped into Video / Foto / Desain, video
@@ -138,7 +138,7 @@ Status verified 2026-11-24 against GitHub:
   English fields left empty show the Indonesian text (Payload locale
   fallback), replacing the P01/P04 rule that hid projects without an English
   title. The live preview now gives a tip instead of an error.
-- **S01** — Studio simplification, PREVIEW (Adi 2026-11-30: "lebih simple,
+- **S01** — Studio simplification, MERGED (PR #55 → `main` `ad45e27`, 2026-12-15) (Adi 2026-11-30: "lebih simple,
   tidak ada pengulangan, tidak double setup"). Walked every Studio form as
   an editor with dummy data on a local database, then: Klien without
   Kategori and Karya terkait (hidden, data kept); Testimoni without Klien
