@@ -37,15 +37,16 @@ describe('minimal Media collection', () => {
     expect(await Media.access?.read?.({ req: { user: null } } as never)).toEqual({ visibility: { equals: 'public' } })
   })
 
-  it('requires explicit Indonesian and English alt text fields', () => {
-    const alt = Media.fields.find((field) => 'name' in field && field.name === 'alt')
+  it('requires Indonesian alt text; English is optional (S01, falls back to Indonesian)', () => {
+    const alt = Media.fields.find((field) => 'name' in field && field.name === 'alt') as { type: string; fields: Array<Record<string, unknown>> }
     expect(alt).toMatchObject({
       type: 'group',
       fields: [
         { name: 'indonesia', type: 'text', required: true, maxLength: 300 },
-        { name: 'english', type: 'text', required: true, maxLength: 300 },
+        { name: 'english', type: 'text', maxLength: 300 },
       ],
     })
+    expect(alt.fields[1].required).toBeUndefined()
   })
 
   it('denies every write operation to anonymous requests (F04c)', async () => {

@@ -65,7 +65,7 @@ export function articleReadyToPublish(article: ArticleDraft): PublishProblem[] {
   if (!richTextPlain(article.body)) problems.push({ path: 'body', message: 'Isi artikel versi Indonesia masih kosong.' })
   if (!article.cover) problems.push({ path: 'cover', message: 'Pilih gambar sampul sebelum menerbitkan.' })
   if (!article.category) problems.push({ path: 'category', message: 'Pilih kategori sebelum menerbitkan.' })
-  if (article.reviewed !== true) problems.push({ path: 'reviewed', message: 'Baca ulang versi Indonesia, lalu centang "Sudah ditinjau" sebelum menerbitkan.' })
+  if (article.reviewed !== true) problems.push({ path: 'reviewed', message: 'Versi Indonesia belum ditinjau.' })
   return problems
 }
 

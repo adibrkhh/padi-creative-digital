@@ -87,7 +87,11 @@ export interface ProjectCard {
   category: string
   /** Optional; shown only when supplied. */
   year?: string
-  poster: { src: string; alt: string; width: number; height: number }
+  /**
+   * The cover image. P08: a video-only project has none; then `src` is the
+   * video itself and `fromVideo` is true (its first frame is the cover).
+   */
+  poster: { src: string; alt: string; width: number; height: number; fromVideo?: boolean }
   /** Optional muted preview video; the poster is the fallback. */
   video?: { src: string; type: string }
   demo: boolean
@@ -103,6 +107,15 @@ export interface SelectedWorksContent {
   viewProjectLabel: string
   /** Accessible name template for the per-video sound toggle, `{title}`. */
   soundLabel: string
+  /** Card button that opens the full video in a modal, e.g. "Watch full". */
+  watchFullLabel: string
+  /** Card button that opens the large image in a modal, e.g. "View". */
+  viewImageLabel: string
+  /** Accessible name templates for those buttons, `{title}`. */
+  watchFullAriaLabel: string
+  viewImageAriaLabel: string
+  /** Modal close button. */
+  closeLabel: string
   /** Zero to six featured projects; the section is omitted when empty. */
   projects: ProjectCard[]
 }
@@ -160,7 +173,8 @@ export type ClientCategory = (typeof clientCategories)[number]
 export interface ClientEntry {
   key: string
   name: string
-  category: ClientCategory
+  /** Stored for older entries only; no longer asked or shown (S01). */
+  category?: ClientCategory
   logo: { src: string; width: number; height: number }
   /** One-colour silhouette of the logo (2026-11-28), when its background could be removed. */
   mark?: { src: string; width: number; height: number }

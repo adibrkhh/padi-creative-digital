@@ -89,6 +89,14 @@ describe('C02b clients and testimonials', () => {
     expect((internal.docs.find((doc) => doc.name === `C02b live ${suffix}`) as { permission?: { notes?: string } }).permission?.notes).toBe('Disetujui lewat email pemilik')
   })
 
+  it('needs no category and dates an approval automatically (S01)', async () => {
+    const doc = await payload.create({ collection: 'clients', data: { ...client('s01', 'approved'), category: undefined, _status: 'published' }, ...as('admin') })
+    expect(doc.category ?? null).toBeNull()
+    expect(doc.permission?.date).toBeTruthy()
+    const waiting = await payload.create({ collection: 'clients', data: { ...client('s01-wait', 'pending'), _status: 'draft' }, draft: true, ...as('admin') })
+    expect(waiting.permission?.date ?? null).toBeNull()
+  })
+
   it('names a project client to visitors only when that client is approved and published (P01)', async () => {
     const pending = await payload.create({ collection: 'clients', data: { ...client('p01-pending', 'pending'), _status: 'draft' }, draft: true, ...as('admin') })
     const approved = await payload.create({ collection: 'clients', data: { ...client('p01-approved', 'approved'), _status: 'published' }, ...as('admin') })

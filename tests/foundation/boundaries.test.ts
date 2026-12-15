@@ -58,6 +58,9 @@ it('active F01 route graphs do not reach CMS configuration or database packages'
     // The (payload) group is the C01 content panel, behind the same switch
     // (see the content panel guard test below).
     if (typeof entry === 'string' && entry.startsWith('(payload)')) continue
+    // P07: the Karya live preview beside the content panel, behind the same
+    // switch and content.read (see tests/foundation/work-live-preview.test.ts).
+    if (typeof entry === 'string' && entry.startsWith('(live-preview)')) continue
     if (typeof entry === 'string' && /(^|\/)(page|layout|route)\.tsx?$/.test(entry)) visit(path.resolve('src/app', entry))
   }
   expect(visited.size).toBeGreaterThan(0)

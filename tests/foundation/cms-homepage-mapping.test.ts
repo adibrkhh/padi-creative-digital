@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapHero, mapProjects, mediaPath } from '../../src/content/adapters/payload/homepage-mapping'
+import { altText, heroFromProjects, mapHero, mapProjects, mediaPath } from '../../src/content/adapters/payload/homepage-mapping'
 import type { HeroSectionContent } from '../../src/content/contracts/homepage'
 
 const labels: HeroSectionContent = {
@@ -10,6 +10,25 @@ const labels: HeroSectionContent = {
 const image = (name: string, extra: Record<string, unknown> = {}) => ({ url: `https://preview.example.invalid/api/media/file/${name}`, mimeType: 'image/webp', width: 1600, height: 2000, alt: { indonesia: `Alt ${name}`, english: `Alt EN ${name}` }, ...extra })
 
 describe('CMS homepage mapping (C01)', () => {
+  it('uses the Indonesian alternative text where the English one is empty (S01)', () => {
+    expect(altText({ alt: { indonesia: 'Kemasan kopi', english: '' } } as never, 'en')).toBe('Kemasan kopi')
+    expect(altText({ alt: { indonesia: 'Kemasan kopi', english: null } } as never, 'en')).toBe('Kemasan kopi')
+    expect(altText({ alt: { indonesia: 'Kemasan kopi', english: 'Coffee pack' } } as never, 'en')).toBe('Coffee pack')
+    expect(altText({ alt: { indonesia: 'Kemasan kopi', english: 'Coffee pack' } } as never, 'id')).toBe('Kemasan kopi')
+  })
+
+  it('fills an empty hero gallery from the first three featured projects (S01)', () => {
+    const projects = mapProjects([1, 2, 3, 4].map((id) => ({ id, title: `Karya ${id}`, slug: `karya-${id}`, poster: image(`p${id}.webp`), video: id === 2 ? { url: '/api/media/file/clip.mp4', mimeType: 'video/mp4' } : null })), 'id')
+    const media = heroFromProjects(projects)
+    expect(media.map((item) => [item.key, item.type, item.src])).toEqual([
+      ['project-1', 'image', '/api/media/file/p1.webp'],
+      ['project-2', 'video', '/api/media/file/clip.mp4'],
+      ['project-3', 'image', '/api/media/file/p3.webp'],
+    ])
+    expect(media[1].poster).toBe('/api/media/file/p2.webp')
+    expect(media[0].alt).toBe('Alt p1.webp')
+  })
+
   it('serves media through site-relative Payload file paths', () => {
     expect(mediaPath(image('hero.webp'))).toBe('/api/media/file/hero.webp')
     expect(mediaPath({ url: null })).toBeNull()

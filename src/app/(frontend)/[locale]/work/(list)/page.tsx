@@ -1,15 +1,18 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { WorkListCard } from '@/components/work/work-card'
+import { WorkFormatCard } from '@/components/work/work-format-card'
 import { servicePillarKeys, type ServicePillarKey } from '@/content/contracts/homepage'
 import { homepageContent } from '@/content/homepage'
 import { workContent } from '@/content/work'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
 import { workCopy } from '@/lib/i18n/work'
+import { groupByFormat } from '@/domain/content/work-format'
 
 // P01 (PRD 04): every published project in panel order, with a service
 // filter (only services that have projects) and a graceful empty state.
+// Adi (2026-11-30, preview): grouped by format (Video, Photo, Design), each
+// group with its own grid, and a row of anchors to the groups.
 
 const isPillar = (value: unknown): value is ServicePillarKey => (servicePillarKeys as readonly unknown[]).includes(value)
 const href = (locale: Locale, service?: string) => `/${locale}/work${service ? `?service=${service}` : ''}`
@@ -32,6 +35,7 @@ export default async function WorkPage({ params, searchParams }: { params: Promi
   const filters = expertise.pillars.filter((pillar) => used.has(pillar.key))
   const shown = service ? projects.filter((project) => project.services.includes(service)) : projects
   const active = filters.find((pillar) => pillar.key === service)
+  const groups = groupByFormat(shown)
 
   return (
     <main id="main-content" className="insights-page work-page site-container">
@@ -53,9 +57,35 @@ export default async function WorkPage({ params, searchParams }: { params: Promi
       ) : null}
 
       {shown.length ? (
-        <ul className="work-list">
-          {shown.map((project) => <WorkListCard key={project.key} project={project} locale={locale} viewLabel={copy.view} />)}
-        </ul>
+        <>
+          {groups.length > 1 ? (
+            <nav className="work-formats" aria-label={copy.formats}>
+              <ul>
+                {groups.map((group, index) => (
+                  <li key={group.format}>
+                    <a href={`#work-${group.format}`}>
+                      <span className="work-formats-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                      {copy[group.format]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+          {groups.map((group, index) => (
+            <section key={group.format} className="work-group" id={`work-${group.format}`} aria-labelledby={`work-${group.format}-heading`}>
+              <header className="work-group-header">
+                <h2 className="work-group-title" id={`work-${group.format}-heading`}>{copy[group.format]}</h2>
+                <p className="work-group-count">
+                  {String(index + 1).padStart(2, '0')} / {(group.projects.length === 1 ? copy.countOne : copy.countMany).replace('{n}', String(group.projects.length))}
+                </p>
+              </header>
+              <ul className="work-grid" data-format={group.format}>
+                {group.projects.map((project, position) => <WorkFormatCard key={project.key} project={project} locale={locale} index={position} />)}
+              </ul>
+            </section>
+          ))}
+        </>
       ) : (
         <div className="insights-empty">
           <p>{service ? copy.emptyFilter : copy.empty}</p>

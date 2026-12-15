@@ -114,15 +114,16 @@ describe('CMS site sections mapping (C02a)', () => {
 })
 
 describe('CMS clients and testimonials mapping (C02b)', () => {
-  it('maps clients with a valid category and logo, keeping only https links', async () => {
+  it('maps clients with a logo (category optional since S01), keeping only https links', async () => {
     const { mapClients } = await import('../../src/content/adapters/payload/homepage-mapping')
     expect(mapClients([
       { id: 1, name: 'Kopi Senja', category: 'studio-client', logo: image('kopi.png'), url: 'https://kopi.example' },
       { id: 2, name: 'Tanpa logo', category: 'studio-client', logo: null },
-      { id: 3, name: 'Kategori salah', category: 'partner', logo: image('x.png') },
+      { id: 3, name: 'Tanpa kategori', category: null, logo: image('x.png') },
       { id: 4, name: 'Pengalaman', category: 'founder-experience', logo: image('exp.png'), url: 'http://insecure.example' },
     ])).toEqual([
       { key: '1', name: 'Kopi Senja', category: 'studio-client', logo: { src: '/api/media/file/kopi.png', width: 400, height: 120 }, url: 'https://kopi.example', demo: false },
+      { key: '3', name: 'Tanpa kategori', category: undefined, logo: { src: '/api/media/file/x.png', width: 400, height: 120 }, url: undefined, demo: false },
       { key: '4', name: 'Pengalaman', category: 'founder-experience', logo: { src: '/api/media/file/exp.png', width: 400, height: 120 }, url: undefined, demo: false },
     ])
   })

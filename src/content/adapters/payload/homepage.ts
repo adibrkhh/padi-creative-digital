@@ -2,7 +2,7 @@ import 'server-only'
 import type { ContentLocale } from '../../contracts/content-service'
 import type { ClientEntry, HomepageContentService, SelectedWorksContent } from '../../contracts/homepage'
 import type { LogoMediaRef } from '../../../server/media/logo-mark'
-import { mapArticles, mapClients, mapPricingPreview, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
+import { heroFromProjects, mapArticles, mapClients, mapPricingPreview, mapHero, mapProcess, mapProjects, mapServices, mapStudio, mapTestimonials } from './homepage-mapping'
 import { isPayloadPreview, publishedOrDraft } from './preview'
 
 // Payload adapter for the homepage (C01/C02a/C02b/C03): Hero, Selected Works,
@@ -51,12 +51,12 @@ const loadHero = publishedOrDraft('cms-hero', async (draft, locale: ContentLocal
 
 const loadFeaturedProjects = publishedOrDraft('cms-featured-projects', async (draft, locale: ContentLocale) => {
   const cms = await payload()
-  // No locale fallback: a project without an English title is left out of
-  // /en instead of showing its Indonesian title there.
+  // English fields left empty fall back to the Indonesian text, so /en shows
+  // the same featured projects as /id (Adi, 2026-12-12).
   const result = await cms.find({
     collection: 'projects',
     locale,
-    fallbackLocale: false,
+    fallbackLocale: 'id',
     draft,
     depth: 1,
     limit: 6,
@@ -124,7 +124,14 @@ export function createPayloadHomepageContent(fallback: HomepageContentService): 
     async getHeroSection(locale) {
       const labels = await fallback.getHeroSection(locale)
       try {
-        return mapHero(await loadHero(locale), locale, labels) ?? labels
+        const hero = mapHero(await loadHero(locale), locale, labels) ?? { ...labels }
+        // S01 (Adi, 2026-11-30): an empty (or DEMO) hero gallery shows the
+        // poster images of the first three featured projects (no second upload).
+        if (hero.media.every((item) => item.demo)) {
+          const projects = heroFromProjects(mapProjects(await loadFeaturedProjects(locale), locale))
+          if (projects.length) hero.media = projects
+        }
+        return hero
       } catch {
         return labels
       }

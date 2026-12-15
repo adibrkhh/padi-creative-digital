@@ -10,7 +10,14 @@ import { demoProjectPillars, demoProjects } from './homepage'
 
 function demoCards(locale: ContentLocale): WorkCard[] {
   if (!isDemoContentAllowed()) return []
-  return demoProjects(locale).map((project, index) => ({ ...project, services: [demoProjectPillars[index]] }))
+  // DEMO formats: the two projects with a clip are videos (example.com stands
+  // in for the full video), the rest alternate photo and design.
+  return demoProjects(locale).map((project, index) => ({
+    ...project,
+    services: [demoProjectPillars[index]],
+    format: project.video ? 'video' : index % 2 === 0 ? 'photo' : 'design',
+    fullVideoUrl: project.video ? 'https://example.com/' : undefined,
+  }))
 }
 
 const demoCase = (locale: ContentLocale): WorkDetail['caseStudy'] => locale === 'id'
