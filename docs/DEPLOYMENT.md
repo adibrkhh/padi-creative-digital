@@ -50,23 +50,35 @@ Each step needs Adi's approval. Order matters.
 
 ### B. Production services (Adi creates; values go straight into Vercel and GitHub)
 
-- [ ] Neon Production project (PostgreSQL 17), with a migration role and a
-      least-privilege runtime role (see
-      [development/F02_CONNECTION_GUIDE.md](development/F02_CONNECTION_GUIDE.md)).
-      Choose a plan whose restore window you accept.
-- [ ] R2 token scoped to `padi-media-production` (bucket exists, private).
-- [ ] New `PAYLOAD_SECRET` for Production (never reuse Preview's).
-- [ ] GitHub Environment `production` with `DATABASE_MIGRATION_URL`,
-      `DATABASE_URL`, `PAYLOAD_SECRET`, `APP_ENV=production`, `APP_URL`,
-      `R2_*`.
+Done by Adi on 2026-12-15 (values only in the password manager and GitHub):
+
+- [x] Neon Production project `padi-production` (PostgreSQL 17, Singapore,
+      Free plan, branch `production`), database `padi`. The database owner
+      is **`padi_owner`**, so `padi_owner` is the migration role here (the
+      Development project uses `padi_migrator`; the code does not require a
+      name). `padi_runtime` was created in SQL as `padi_owner` with the
+      grants from
+      [development/F02_CONNECTION_GUIDE.md](development/F02_CONNECTION_GUIDE.md),
+      default privileges `FOR ROLE padi_owner`; checked: not a member of
+      `neon_superuser`. An unused dashboard role `padi_migrator` exists and
+      may be deleted later. The Free plan has a short restore window.
+- [x] R2 token scoped to `padi-media-production` (bucket exists, private).
+- [x] New `PAYLOAD_SECRET` for Production (not Preview's).
+- [x] GitHub Environment `production`: secrets `DATABASE_MIGRATION_URL`
+      (`padi_owner`, direct), `DATABASE_URL` (`padi_runtime`, pooled),
+      `PAYLOAD_SECRET`, `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`,
+      `R2_SECRET_ACCESS_KEY`; variable `APP_URL` (the vercel.app address
+      until the domain is chosen). `APP_ENV` comes from the workflow input.
+      Nothing was added to Vercel Production yet.
 
 ### C. Production safeguards (built in Q03; nothing to change in code)
 
 The switches below exist and are **off** by default. Details:
 [development/Q03_PRODUCTION.md](development/Q03_PRODUCTION.md).
 
-- [ ] In the GitHub Environment `production`, add Adi as a **required
-      reviewer**, so every Production workflow run waits for approval.
+- [x] In the GitHub Environment `production`, add Adi as a **required
+      reviewer**, so every Production workflow run waits for approval
+      (done 2026-12-15, deployment branch limited to `main`).
 - [ ] The **Database migration** and **Account owner** workflows offer the
       target `production`; it runs only when the `confirm` box says
       exactly `production`.
@@ -81,7 +93,8 @@ The switches below exist and are **off** by default. Details:
 
 - [ ] **Database migration** workflow, target `production`, `status`, then
       `migrate` (the runner requires `--confirm-production`), then `status`.
-- [ ] Runtime auth privileges (`scripts/sql/runtime-auth-privileges.sql`).
+- [ ] Runtime auth privileges (`scripts/sql/runtime-auth-privileges.sql`),
+      run as `padi_owner` on Production (the schema owner there).
 - [ ] **Account owner** workflow, `bootstrap`, target `production`; remove
       the owner password secret afterwards.
 
