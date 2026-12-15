@@ -123,7 +123,12 @@ Status verified 2026-11-24 against GitHub:
   Google). Migration `20261211_021501_p08_video_only_works` (format and
   full-video link columns). Deferred: an auto-captured cover image and video
   uploads over about 4 MB (both need a CORS rule on the R2 bucket, set by
-  Adi in Cloudflare). Branch `feature/work-live-preview`. Rollback: Database
+  Adi in Cloudflare). 2026-12-15: Adi set the CORS rule on
+  `padi-media-development` (GET/PUT/HEAD, localhost:3000 and one preview
+  alias; harmless while unused). The follow-up V01 (direct browser-to-R2
+  uploads up to 50 MB, auto cover) was proposed and DEFERRED by Adi ("belum
+  saatnya"): videos stay under 4 MB, longer films use the full-video link.
+  Branch `feature/work-live-preview`. Rollback: Database
   migration workflow `down` on development, then revert the commit.
   Revisions (Adi 2026-12-11/12): the Video field and full-video link follow
   the chosen format in the browser (no server round trip, no lag); a click
